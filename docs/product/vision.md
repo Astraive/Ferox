@@ -466,8 +466,8 @@ This is the agreed product direction, not a fixed implementation schedule. Retai
 ### Related project documents
 
 - [Ferox project](https://github.com/Astraive/Ferox)
-- [Ferox profile catalog](../Profiles/ProfileCatalog.md)
-- [Ferox–Scud–Glint ecosystem architecture](../Architecture/EcosystemArchitecture.md)
+- [Ferox profile catalog](../profiles/profile-catalog.md)
+- [Ferox–Scud–Glint ecosystem architecture](../architecture/ecosystem-architecture.md)
 - [Scud project](https://github.com/Astraive/Scud)
 - [Glint project](https://github.com/Astraive/Glint)
 
