@@ -1,0 +1,69 @@
+{
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "serial-login",
+      "row": "BOOT-BIOS-TCG",
+      "attempted": true,
+      "artifact": "fixture-ferox-optical",
+      "artifact_identity_verified": true,
+      "firmware_optical_chain_verified": true,
+      "interactive_serial": true,
+      "expected": "Pass"
+    },
+    {
+      "id": "reference-only",
+      "row": "BOOT-BIOS-TCG",
+      "attempted": false,
+      "reference_lab_run": "arch-optical",
+      "reference_interactive_serial": true,
+      "expected": "Not run"
+    },
+    {
+      "id": "banner-only",
+      "row": "BOOT-BIOS-TCG",
+      "attempted": true,
+      "artifact": "fixture-ferox-optical",
+      "artifact_identity_verified": true,
+      "firmware_optical_chain_verified": true,
+      "interactive_serial": false,
+      "expected": "Fail"
+    },
+    {
+      "id": "device-unavailable",
+      "row": "PHYSICAL-BOOT",
+      "attempted": false,
+      "physical_available": false,
+      "different_row_vm_passed": true,
+      "expected": "Not run"
+    },
+    {
+      "id": "approved-exclusion",
+      "row": "PHYSICAL-DEVICE",
+      "attempted": false,
+      "reviewed_exclusion": "F1-only virtual target scope excludes this physical capability",
+      "expected": "Not applicable"
+    },
+    {
+      "id": "incomplete-restore",
+      "row": "RESTORE-VM",
+      "attempted": true,
+      "restored_version_and_console_verified": true,
+      "preservation_attempted": false,
+      "independent_preservation_receipt": false,
+      "expected": "Fail",
+      "secondary_expected": {
+        "PRESERVE-USER-DATA": "Not run"
+      }
+    },
+    {
+      "id": "wrong-accelerator",
+      "row": "BOOT-KVM",
+      "attempted": true,
+      "expected_accelerator": "kvm",
+      "observed_accelerator": "tcg",
+      "interactive_serial": true,
+      "expected": "Fail"
+    }
+  ]
+}
