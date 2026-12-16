@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -eu
+
+if [ "$#" -ne 1 ] || [ -z "$1" ]; then
+    echo "ERROR: commit-msg requires the commit message file path." >&2
+    exit 2
+fi
+
+root=$(git rev-parse --show-toplevel)
+exec "$root/.githooks/run-python" "$root/scripts/check-conventions.py" --message-file "$1"
