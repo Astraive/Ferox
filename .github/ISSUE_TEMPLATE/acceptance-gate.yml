@@ -1,0 +1,51 @@
+name: "Milestone acceptance"
+description: "Review a phase against explicit criteria without implying release approval."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing issues](https://github.com/Astraive/Ferox/issues) first. See the [issue guide](https://github.com/Astraive/Ferox/blob/main/docs/project/management/issues/issue-structure.md).
+        Do not paste credentials, private device identifiers, personal archives or vulnerability details. Use the [security policy](https://github.com/Astraive/Ferox/blob/main/SECURITY.md) for private reports.
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: "Milestone to review"
+      description: "Select an agreed phase. Search for an existing gate before creating another."
+      options:
+        - "F0 — Planning & decisions"
+        - "F1 — Minimal boot"
+        - "F2 — Installation & recovery"
+        - "F3 — Package integration & updates"
+        - "F4 — Profiles & portability"
+        - "F5 — Hardware & deployment"
+        - "F6 — Release readiness"
+    validations:
+      required: true
+  - type: textarea
+    id: gate
+    attributes:
+      label: "Scope and prerequisites"
+      description: "List gate ID, source sections, prerequisite tickets, artifact or record revisions and approved exclusions."
+    validations:
+      required: true
+  - type: textarea
+    id: matrix
+    attributes:
+      label: "Evidence by criterion and target"
+      description: "Record the expected result, observed result, receipt link and verdict for each row. Use Not run when missing."
+    validations:
+      required: true
+  - type: textarea
+    id: hold
+    attributes:
+      label: "Open risks and blockers"
+      description: "Describe failures, missing proof, unresolved risks and owner for each follow-up. If none, explain what was checked."
+    validations:
+      required: true
+  - type: textarea
+    id: signoff
+    attributes:
+      label: "Sign-off and decision"
+      description: "Name the maintainer and independent reviewer roles, and record the owner decision or pending review. Never assume approval."
+    validations:
+      required: true
