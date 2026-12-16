@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -eu
+
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 &&
+        "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' >/dev/null 2>&1; then
+        exec "$candidate" "$@"
+    fi
+done
+
+echo "ERROR: Ferox Git hooks require Python 3.12 or newer (python3 or python on PATH)." >&2
+exit 1
