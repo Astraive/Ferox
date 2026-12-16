@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "ticket": "FND-001",
+  "researchDateUtc": "2026-12-16",
+  "reviewOnly": true,
+  "cases": [
+    {
+      "id": "pinned-reference",
+      "base": "arch-linux",
+      "architecture": "x86_64",
+      "evidenceScope": "source-identity",
+      "upstreamSource": {
+        "project": "archlinux/archiso",
+        "release": "v92",
+        "revision": "8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+        "url": "https://github.com/archlinux/archiso/tree/8e3ead17e1e5cfde503534d23be918b8787d3dd3"
+      },
+      "packagingSource": {
+        "release": "92-1",
+        "revision": "eae5a23075bf9100d00155449a22d36c940b3b7e",
+        "url": "https://gitlab.archlinux.org/archlinux/packaging/packages/archiso/-/tree/eae5a23075bf9100d00155449a22d36c940b3b7e"
+      },
+      "packageSnapshot": {
+        "date": "2026-12-15",
+        "architecture": "x86_64",
+        "indexes": [
+          {
+            "repository": "core",
+            "url": "https://archive.archlinux.org/repos/2026/12/15/core/os/x86_64/core.db",
+            "sha256": "0ea1840932b6ab7f735f19edfd241c38b713b3d10c7af3c9a8964722f1b095ee"
+          },
+          {
+            "repository": "extra",
+            "url": "https://archive.archlinux.org/repos/2026/12/15/extra/os/x86_64/extra.db",
+            "sha256": "381c236bfce0981b1c18a2733e836680dd68f97625304a118ba1d2648b241d99"
+          }
+        ],
+        "samplePackage": {
+          "filename": "archiso-92-1-any.pkg.tar.zst",
+          "version": "92-1",
+          "architecture": "any",
+          "licenseMetadata": "GPL-3.0-or-later",
+          "url": "https://archive.archlinux.org/packages/a/archiso/archiso-92-1-any.pkg.tar.zst",
+          "sha256": "a79f7a3a3032295e9d041c759e47ee4324166aa4c1cf19a4c3e5550ade5312e2",
+          "detachedSignatureSha256": "eea96c020f0f29ae49b205e2808e5e89f9d7bfe4b36be534e8c98c443228f3ca",
+          "signatureVerification": "not-run",
+          "redistribution": "pending-review"
+        }
+      },
+      "labReference": {
+        "release": "v20261215.640028",
+        "url": "https://geo.mirror.pkgbuild.com/images/v20261215.640028/Arch-Linux-x86_64-cloudimg-20261215.640028.qcow2",
+        "checksumUrl": "https://geo.mirror.pkgbuild.com/images/v20261215.640028/Arch-Linux-x86_64-cloudimg-20261215.640028.qcow2.SHA256",
+        "sha256": "3de1de012f79d1a1f7b06be245563f37074f02502361016419e3dcb35e64cb29",
+        "signatureUrl": "https://geo.mirror.pkgbuild.com/images/v20261215.640028/Arch-Linux-x86_64-cloudimg-20261215.640028.qcow2.sig",
+        "signatureSha256": "43c610f76bed360682b684381c2f712820376398dd38b8df4d084b56be5552cb",
+        "keySource": "https://github.com/archlinux/arch-boxes/blob/7f733af26fe9a0c93fdabba13e7803cbe803374a/README.md",
+        "keyFingerprint": "1B9A16984A4E8CB448712D2AE0B78BF4326C6F8F",
+        "signingSubkeyFingerprint": "656E4C5AC1CC3B86E539D97E343635A6859A9174",
+        "signatureVerification": "verified-with-pinned-project-key",
+        "redistribution": "reference-only"
+      },
+      "expectedDisposition": "pinned-for-review-only"
+    },
+    {
+      "id": "missing-snapshot",
+      "base": "arch-linux",
+      "architecture": "x86_64",
+      "sameOtherInputsAs": "pinned-reference",
+      "packageSnapshot": null,
+      "replacementSelector": "unversioned current mirror",
+      "expectedDisposition": "hold-missing-snapshot"
+    }
+  ],
+  "holdForBuild": [
+    "approved-versioned-architecture-profile",
+    "complete-package-and-source-closure",
+    "verified-package-signature-chain",
+    "component-redistribution-review",
+    "accepted-input-decision"
+  ]
+}
