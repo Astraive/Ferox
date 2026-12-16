@@ -36,7 +36,7 @@ Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, namespaces/OCI,
 
 ## Project files
 
-[Vision](Docs/Product/Vision.md) — Current product vision: 67 optional profiles, native-first package management, portable ZIP import/export, registry, architecture, non-negotiable principles and deployment scope.
+[Vision](docs/product/vision.md) — Current product vision: 67 optional profiles, native-first package management, portable ZIP import/export, registry, architecture, non-negotiable principles and deployment scope.
 
 ## Scud engineering specifications
 
@@ -44,7 +44,7 @@ Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, namespaces/OCI,
 
 ## Repository Guide
 
-- [Documentation index](Docs/README.md)
+- [Documentation index](docs/README.md)
 - [Contributing](CONTRIBUTING.md)
 - [Support](SUPPORT.md)
 - [Security policy](SECURITY.md)
