@@ -1,0 +1,41 @@
+{
+  "study": "OSB-009",
+  "inputRevision": "0b519361cdca1cef174758baf97dced9978656fd",
+  "build": {
+    "host": "x86_64",
+    "compiler": "GCC 14.2.0",
+    "target": "x86_64",
+    "compilerTarget": "x86_64-linux-gnu",
+    "environment": "disposable Arch Linux x86_64 guest",
+    "tool": "mkarchiso",
+    "output": "Ferox x86_64 live ISO",
+    "artifactSha256": null,
+    "ownerRole": "image maintainer"
+  },
+  "boot": {
+    "target": "x86_64",
+    "runtime": "qemu-system-x86_64",
+    "version": "10.0.13",
+    "machine": "pc-i440fx-10.0",
+    "accelerator": "tcg",
+    "firmware": "SeaBIOS 1.16.3-2 bios-256k.bin",
+    "firmwareSha256": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "media": "read-only virtual optical drive",
+    "console": "ttyS0,115200n8",
+    "ownerRole": "VM verifier"
+  },
+  "cases": [
+    {
+      "id": "reference",
+      "runtimeTargets": [
+        "x86_64"
+      ],
+      "expected": "propose"
+    },
+    {
+      "id": "compiler-only",
+      "runtimeTargets": [],
+      "expected": "hold"
+    }
+  ]
+}
