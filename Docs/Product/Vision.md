@@ -2,7 +2,8 @@
 
 > Planning baseline. Proposed components, workflows, and command examples are not statements of delivered functionality.
 
-> **Fierce. Untamed. Unrestricted.**  
+> **Fierce. Untamed. Unrestricted.**
+>
 > One OS. Every ecosystem. Every workflow. Full control.
 
 | Field | Decision |
