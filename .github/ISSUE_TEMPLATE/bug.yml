@@ -1,0 +1,44 @@
+name: "Bug report"
+description: "Report a reproducible discrepancy in a Ferox artifact or document."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing issues](https://github.com/Astraive/Ferox/issues) first. See the [issue guide](https://github.com/Astraive/Ferox/blob/main/docs/project/management/issues/issue-structure.md).
+        Do not paste credentials, private device identifiers, personal archives or vulnerability details. Use the [security policy](https://github.com/Astraive/Ferox/blob/main/SECURITY.md) for private reports.
+  - type: textarea
+    id: artifact
+    attributes:
+      label: "Revision and target"
+      description: "Give the source revision or image digest. State VM or physical hardware, firmware and selected profiles where applicable."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: "Steps to reproduce"
+      description: "Use a disposable target for installation or recovery tests. Do not repeat destructive steps on a working system."
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: "Expected and observed behavior"
+      description: "Separate both outcomes, impact on access or data, and any safe workaround."
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: "Sanitized evidence"
+      description: "Include a short redacted excerpt or link to a public test record. Do not upload personal profile backups."
+    validations:
+      required: false
+  - type: textarea
+    id: tracking
+    attributes:
+      label: "Planning references"
+      description: "If known, give a stable ID and parent, milestone, priority, size, owning area and applicable platforms. Triage assigns missing values."
+    validations:
+      required: false

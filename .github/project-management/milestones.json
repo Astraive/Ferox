@@ -1,0 +1,156 @@
+[
+  {
+    "repository": "Ferox",
+    "id": "F0",
+    "title": "F0 — Planning & decisions",
+    "goal": "Choose a base and input policy, an evidence matrix and the host/package boundary.",
+    "entry_conditions": [
+      "The product vision and ownership boundaries are available for review."
+    ],
+    "exit_conditions": [
+      "Three recorded decisions; a traceable issue tree, project mapping and independent evidence review."
+    ],
+    "gate": "FQA-F0",
+    "risks": [
+      "An open decision recorded as an accepted platform."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Choose a base and input policy, an evidence matrix and the host/package boundary. Exit: Three recorded decisions; a traceable issue tree, project mapping and independent evidence review. Gate: FQA-F0."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F1",
+    "title": "F1 — Minimal boot",
+    "goal": "Boot one minimal image with no desktop or profiles required.",
+    "entry_conditions": [
+      "F0 signed off; base inputs and target firmware agreed."
+    ],
+    "exit_conditions": [
+      "Two clean builds compared, inputs and checksums recorded, agreed boot paths reach a usable headless console offline."
+    ],
+    "gate": "FQA-F1",
+    "risks": [
+      "A generic Linux test image mistaken for Ferox."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Boot one minimal image with no desktop or profiles required. Exit: Two clean builds compared, inputs and checksums recorded, agreed boot paths reach a usable headless console offline. Gate: FQA-F1."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F2",
+    "title": "F2 — Installation & recovery",
+    "goal": "Install to a disposable target and prove rollback without losing unrelated data.",
+    "entry_conditions": [
+      "F1 signed off; storage and rollback boundaries reviewed."
+    ],
+    "exit_conditions": [
+      "Preview and cancel leave target untouched. After installation, reboot and restore the previous usable state with sentinel data intact."
+    ],
+    "gate": "FQA-F2",
+    "risks": [
+      "Unclear write boundaries or an incomplete restore."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Install to a disposable target and prove rollback without losing unrelated data. Exit: Preview and cancel leave target untouched. After installation, reboot and restore the previous usable state with sentinel data intact. Gate: FQA-F2."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F3",
+    "title": "F3 — Package integration & updates",
+    "goal": "Coordinate host changes through a versioned package interface.",
+    "entry_conditions": [
+      "F2 signed off; package contract and compatible dependency revisions available."
+    ],
+    "exit_conditions": [
+      "Inspect plans, apply a host change, recover from interruption, and prove foreign files stay out of host ownership."
+    ],
+    "gate": "FQA-F3",
+    "risks": [
+      "Package records and host snapshots disagree."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Coordinate host changes through a versioned package interface. Exit: Inspect plans, apply a host change, recover from interruption, and prove foreign files stay out of host ownership. Gate: FQA-F3."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F4",
+    "title": "F4 — Profiles & portability",
+    "goal": "Manage optional profiles with one generic engine and portable ZIPs.",
+    "entry_conditions": [
+      "F3 signed off; profile ownership and archive contracts reviewed."
+    ],
+    "exit_conditions": [
+      "Exercise zero, selected, shared and all-67 plans. Round-trip single, selected and all archives locally, preserving personal settings and reporting conflicts."
+    ],
+    "gate": "FQA-F4",
+    "risks": [
+      "Installed capability mistaken for permission to activate services."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Manage optional profiles with one generic engine and portable ZIPs. Exit: Exercise zero, selected, shared and all-67 plans. Round-trip single, selected and all archives locally, preserving personal settings and reporting conflicts. Gate: FQA-F4."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F5",
+    "title": "F5 — Hardware & deployment",
+    "goal": "Establish compatibility by deployment and device class.",
+    "entry_conditions": [
+      "F4 signed off; test targets, access and evidence obligations agreed."
+    ],
+    "exit_conditions": [
+      "Publish separate VM, physical and cloud results for the agreed matrix, including headless operation, optional desktop fallback and explicit unsupported cases."
+    ],
+    "gate": "FQA-F5",
+    "risks": [
+      "Untested devices or skipped accessibility paths counted as supported."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Establish compatibility by deployment and device class. Exit: Publish separate VM, physical and cloud results for the agreed matrix, including headless operation, optional desktop fallback and explicit unsupported cases. Gate: FQA-F5."
+  },
+  {
+    "repository": "Ferox",
+    "id": "F6",
+    "title": "F6 — Release readiness",
+    "goal": "Decide whether a scoped candidate can enter a release process.",
+    "entry_conditions": [
+      "F5 signed off; candidate revision, permitted redistribution and support owner identified."
+    ],
+    "exit_conditions": [
+      "Review provenance, restore instructions, upgrade evidence, support exclusions, maintenance capacity and outstanding defects. Record a go or hold decision."
+    ],
+    "gate": "FQA-F6",
+    "risks": [
+      "An unapproved release or unsupported maintenance promise."
+    ],
+    "signoff": [
+      "Responsible maintainer",
+      "Independent evidence reviewer",
+      "Project owner"
+    ],
+    "description": "Decide whether a scoped candidate can enter a release process. Exit: Review provenance, restore instructions, upgrade evidence, support exclusions, maintenance capacity and outstanding defects. Record a go or hold decision. Gate: FQA-F6."
+  }
+]

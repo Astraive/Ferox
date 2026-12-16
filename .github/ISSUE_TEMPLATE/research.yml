@@ -1,0 +1,50 @@
+name: "Research decision"
+description: "Compare options before selecting a base, target or compatibility boundary."
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing issues](https://github.com/Astraive/Ferox/issues) first. See the [issue guide](https://github.com/Astraive/Ferox/blob/main/docs/project/management/issues/issue-structure.md).
+        Do not paste credentials, private device identifiers, personal archives or vulnerability details. Use the [security policy](https://github.com/Astraive/Ferox/blob/main/SECURITY.md) for private reports.
+  - type: textarea
+    id: tracking
+    attributes:
+      label: "Planning references"
+      description: "If known, give a stable ID and parent, milestone, priority, size, owning area and applicable platforms. Triage assigns missing values."
+    validations:
+      required: false
+  - type: textarea
+    id: question
+    attributes:
+      label: "Decision and source"
+      description: "Cite the requirement and specify which decision this work must enable."
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: "Options and trade-offs"
+      description: "Include the simplest alternative, rejection criteria, constraints and unknowns."
+    validations:
+      required: true
+  - type: textarea
+    id: timebox
+    attributes:
+      label: "Timebox and stop condition"
+      description: "State the effort limit and what would justify a hold rather than a premature decision."
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Verification plan"
+      description: "State target, required artifacts, expected result and how to record skipped or failed checks."
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: "Dependencies and related work"
+      description: "List hard blockers, what this unblocks and related context separately. Use verified links or state none."
+    validations:
+      required: true
