@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+exec "$root/.githooks/run-python" "$root/scripts/check-repository.py"

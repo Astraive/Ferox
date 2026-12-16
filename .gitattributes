@@ -1,0 +1,5 @@
+# POSIX hooks and helpers must stay executable via their LF shebangs.
+.githooks/commit-msg text eol=lf
+.githooks/pre-commit text eol=lf
+.githooks/run-python text eol=lf
+.githooks/*.sh text eol=lf
