@@ -4,6 +4,7 @@ Ferox is at the design stage. Start with the product vision, then read the archi
 
 - [Product Vision](product/vision.md)
 - [Ecosystem Architecture](architecture/ecosystem-architecture.md)
+- [Proposed boot and recovery evidence matrix](architecture/target-contract/boot-and-recovery-evidence-matrix.md)
 - [Profile Catalog](profiles/profile-catalog.md)
 - [Naming conventions](standards/naming-conventions.md)
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
