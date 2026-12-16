@@ -1,0 +1,297 @@
+[
+  {
+    "name": "priority:P0",
+    "color": "B60205",
+    "description": "Blocks an exit criterion or risks data loss, loss of access or an unsafe image."
+  },
+  {
+    "name": "priority:P1",
+    "color": "D93F0B",
+    "description": "Required for an agreed phase outcome or a high-impact compatibility decision."
+  },
+  {
+    "name": "priority:P2",
+    "color": "1D76DB",
+    "description": "Planned improvement with a safe, documented alternative."
+  },
+  {
+    "name": "priority:P3",
+    "color": "64748B",
+    "description": "Optional polish or deferred improvement outside current exit criteria."
+  },
+  {
+    "name": "size:S",
+    "color": "DDF4FF",
+    "description": "One person-day or less."
+  },
+  {
+    "name": "size:M",
+    "color": "80C8FF",
+    "description": "Over one and up to three person-days."
+  },
+  {
+    "name": "size:L",
+    "color": "3388D7",
+    "description": "Over three and up to five person-days."
+  },
+  {
+    "name": "size:XL",
+    "color": "123D72",
+    "description": "Roadmap or epic only. Split implementation before marking it ready."
+  },
+  {
+    "name": "kind:roadmap",
+    "color": "24292F",
+    "description": "The top-level scope, evidence and phase index."
+  },
+  {
+    "name": "kind:epic",
+    "color": "563D7C",
+    "description": "Workstream grouping independently verifiable outcomes."
+  },
+  {
+    "name": "kind:task",
+    "color": "0052CC",
+    "description": "One outcome with a test or a reviewed decision."
+  },
+  {
+    "name": "kind:gate",
+    "color": "A40E26",
+    "description": "Independent phase sign-off, not a feature or release."
+  },
+  {
+    "name": "type:epic",
+    "color": "7353BA",
+    "description": "Plan and coordinate a workstream or roadmap."
+  },
+  {
+    "name": "type:feature",
+    "color": "7353BA",
+    "description": "Add a capability for the user or administrator."
+  },
+  {
+    "name": "type:task",
+    "color": "7353BA",
+    "description": "Implement a bounded internal change or integration."
+  },
+  {
+    "name": "type:bug",
+    "color": "B60205",
+    "description": "Observed result conflicts with a stated Ferox behavior."
+  },
+  {
+    "name": "type:enhancement",
+    "color": "7353BA",
+    "description": "Improve an existing capability."
+  },
+  {
+    "name": "type:chore",
+    "color": "7353BA",
+    "description": "Routine repository or tooling change."
+  },
+  {
+    "name": "type:documentation",
+    "color": "7353BA",
+    "description": "Change a guide, specification or decision record."
+  },
+  {
+    "name": "type:test",
+    "color": "7353BA",
+    "description": "Exercise a requirement or independently review an acceptance gate."
+  },
+  {
+    "name": "type:research",
+    "color": "7353BA",
+    "description": "Compare options and record a decision with supporting evidence."
+  },
+  {
+    "name": "type:security",
+    "color": "7353BA",
+    "description": "Public defensive policy or hardening work. Report vulnerabilities privately."
+  },
+  {
+    "name": "type:refactor",
+    "color": "7353BA",
+    "description": "Reorganize internals without changing supported behavior."
+  },
+  {
+    "name": "type:performance",
+    "color": "7353BA",
+    "description": "Measure or improve a specified resource budget."
+  },
+  {
+    "name": "type:maintenance",
+    "color": "7353BA",
+    "description": "Maintain compatibility or an existing support commitment."
+  },
+  {
+    "name": "type:duplicate",
+    "color": "7353BA",
+    "description": "Retain a pointer to the canonical report without claiming a delivery."
+  },
+  {
+    "name": "area:foundation",
+    "color": "096B68",
+    "description": "Decisions, support boundaries and the build baseline."
+  },
+  {
+    "name": "area:image",
+    "color": "096B68",
+    "description": "Source inputs, minimal image contents and build reproducibility."
+  },
+  {
+    "name": "area:boot",
+    "color": "096B68",
+    "description": "Firmware paths, startup and access to the recovery console."
+  },
+  {
+    "name": "area:installer",
+    "color": "096B68",
+    "description": "Installation plans and explicit storage consent."
+  },
+  {
+    "name": "area:recovery",
+    "color": "096B68",
+    "description": "Rollback boundaries, interrupted operations and data preservation."
+  },
+  {
+    "name": "area:updates",
+    "color": "096B68",
+    "description": "Version transitions and coordinated system change."
+  },
+  {
+    "name": "area:package-integration",
+    "color": "096B68",
+    "description": "The host side of the package engine contract."
+  },
+  {
+    "name": "area:profiles",
+    "color": "096B68",
+    "description": "Manifest lifecycle, shared ownership and composition."
+  },
+  {
+    "name": "area:portability",
+    "color": "096B68",
+    "description": "Local profile export, ZIP import and offline operation."
+  },
+  {
+    "name": "area:hardware",
+    "color": "096B68",
+    "description": "Driver, kernel and device compatibility evidence."
+  },
+  {
+    "name": "area:provisioning",
+    "color": "096B68",
+    "description": "Headless, server and cloud provisioning."
+  },
+  {
+    "name": "area:desktop",
+    "color": "096B68",
+    "description": "Optional desktop integration and fallback."
+  },
+  {
+    "name": "area:quality",
+    "color": "096B68",
+    "description": "Acceptance evidence, test matrices and independent sign-off."
+  },
+  {
+    "name": "area:release-engineering",
+    "color": "096B68",
+    "description": "Release policy, artifact provenance and support windows."
+  },
+  {
+    "name": "area:registry",
+    "color": "096B68",
+    "description": "Optional profile discovery and provenance."
+  },
+  {
+    "name": "area:configuration",
+    "color": "096B68",
+    "description": "Explicit host policy, defaults and manual administration."
+  },
+  {
+    "name": "area:documentation",
+    "color": "096B68",
+    "description": "Operator guides and product traceability."
+  },
+  {
+    "name": "area:accessibility",
+    "color": "096B68",
+    "description": "Accessible installation, management and recovery."
+  },
+  {
+    "name": "area:licensing",
+    "color": "096B68",
+    "description": "Redistribution and third-party component eligibility."
+  },
+  {
+    "name": "area:performance",
+    "color": "096B68",
+    "description": "Measured boot time, resource use and runtime overhead."
+  },
+  {
+    "name": "area:privacy",
+    "color": "096B68",
+    "description": "Opt-in behavior, data handling and redaction."
+  },
+  {
+    "name": "platform:all",
+    "color": "4861A4",
+    "description": "Applies across all declared targets. Do not combine with narrower labels."
+  },
+  {
+    "name": "platform:linux",
+    "color": "4861A4",
+    "description": "Linux host behavior independent of firmware or deployment."
+  },
+  {
+    "name": "platform:headless",
+    "color": "4861A4",
+    "description": "No graphical desktop or display required."
+  },
+  {
+    "name": "platform:desktop",
+    "color": "4861A4",
+    "description": "Workstation or graphical user session."
+  },
+  {
+    "name": "platform:vm",
+    "color": "4861A4",
+    "description": "Virtual machine evidence, not physical-device proof."
+  },
+  {
+    "name": "platform:bare-metal",
+    "color": "4861A4",
+    "description": "Physical device or firmware evidence."
+  },
+  {
+    "name": "platform:cloud",
+    "color": "4861A4",
+    "description": "Cloud image or provisioning path."
+  },
+  {
+    "name": "platform:cli",
+    "color": "4861A4",
+    "description": "Terminal and command-line workflows."
+  },
+  {
+    "name": "path:critical",
+    "color": "B60205",
+    "description": "Work on an effort-weighted longest hard-dependency chain to a gate."
+  },
+  {
+    "name": "breaking",
+    "color": "B91C1C",
+    "description": "Requires a documented compatibility and migration decision."
+  },
+  {
+    "name": "dependencies",
+    "color": "64748B",
+    "description": "Dependency update requiring review."
+  },
+  {
+    "name": "github_actions",
+    "color": "64748B",
+    "description": "Changes to the GitHub Actions configuration or pinned actions."
+  }
+]

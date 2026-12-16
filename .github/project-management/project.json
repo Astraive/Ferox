@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "mode": "desired-state",
+  "project": {
+    "owner": "Astraive",
+    "desired_title": "Ferox — Master Development Roadmap",
+    "repositories": [
+      "Astraive/Ferox"
+    ],
+    "note": "Resolve the live project from the organization and repository before applying any change. This is not an inventory of active settings."
+  },
+  "fields": [
+    {
+      "name": "Status",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "Backlog",
+        "Ready",
+        "In Progress",
+        "In Review",
+        "Blocked",
+        "Done"
+      ]
+    },
+    {
+      "name": "Priority",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ]
+    },
+    {
+      "name": "Size",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
+    },
+    {
+      "name": "Work type",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "Epic",
+        "Feature",
+        "Task",
+        "Bug",
+        "Enhancement",
+        "Chore",
+        "Documentation",
+        "Test",
+        "Research",
+        "Security",
+        "Refactor",
+        "Performance",
+        "Maintenance",
+        "Duplicate"
+      ]
+    },
+    {
+      "name": "Kind",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "roadmap",
+        "epic",
+        "task",
+        "gate"
+      ]
+    },
+    {
+      "name": "Area",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "foundation",
+        "image",
+        "boot",
+        "installer",
+        "recovery",
+        "updates",
+        "package-integration",
+        "profiles",
+        "portability",
+        "hardware",
+        "provisioning",
+        "desktop",
+        "quality",
+        "release-engineering",
+        "registry",
+        "configuration",
+        "documentation",
+        "accessibility",
+        "licensing",
+        "performance",
+        "privacy"
+      ]
+    },
+    {
+      "name": "Platform",
+      "kind": "MULTI_SELECT",
+      "options": [
+        "all",
+        "linux",
+        "headless",
+        "desktop",
+        "vm",
+        "bare-metal",
+        "cloud",
+        "cli"
+      ]
+    },
+    {
+      "name": "Phase",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "F0",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5",
+        "F6"
+      ]
+    },
+    {
+      "name": "Blocked",
+      "kind": "SINGLE_SELECT",
+      "options": [
+        "Yes",
+        "No"
+      ]
+    },
+    {
+      "name": "Effort",
+      "kind": "NUMBER"
+    },
+    {
+      "name": "Target release",
+      "kind": "TEXT"
+    },
+    {
+      "name": "Start",
+      "kind": "DATE"
+    },
+    {
+      "name": "Target",
+      "kind": "DATE"
+    },
+    {
+      "name": "Title",
+      "kind": "NATIVE_TITLE"
+    },
+    {
+      "name": "Repository",
+      "kind": "NATIVE_REPOSITORY"
+    },
+    {
+      "name": "Milestone",
+      "kind": "NATIVE_MILESTONE"
+    },
+    {
+      "name": "Labels",
+      "kind": "NATIVE_LABELS"
+    },
+    {
+      "name": "Assignees",
+      "kind": "NATIVE_ASSIGNEES"
+    },
+    {
+      "name": "Parent issue",
+      "kind": "NATIVE_PARENT_ISSUE"
+    },
+    {
+      "name": "Sub-issues progress",
+      "kind": "NATIVE_SUB_ISSUES_PROGRESS"
+    }
+  ],
+  "views": [
+    {
+      "name": "Master Roadmap",
+      "layout": "BOARD_LAYOUT",
+      "filter": "label:\"kind:roadmap\",\"kind:epic\",\"kind:gate\"",
+      "group_by": "Phase",
+      "purpose": "Group workstreams and phase gates by Phase; monitor Status without requiring dates."
+    },
+    {
+      "name": "Development Board",
+      "layout": "BOARD_LAYOUT",
+      "filter": "label:\"kind:task\"",
+      "group_by": "Status",
+      "purpose": "Move individual work items through implementation and verification."
+    },
+    {
+      "name": "Backlog",
+      "layout": "TABLE_LAYOUT",
+      "filter": "status:Backlog",
+      "group_by": "Area",
+      "purpose": "Triage gaps in evidence, scope, ownership and sizing."
+    },
+    {
+      "name": "Epics",
+      "layout": "TABLE_LAYOUT",
+      "filter": "label:\"kind:epic\"",
+      "group_by": "Phase",
+      "purpose": "Inspect child progress and workstream scope."
+    },
+    {
+      "name": "Milestones",
+      "layout": "ROADMAP_LAYOUT",
+      "filter": "label:\"kind:gate\"",
+      "group_by": "Milestone",
+      "purpose": "Compare gate windows to their prerequisite decisions."
+    },
+    {
+      "name": "Critical Path",
+      "layout": "TABLE_LAYOUT",
+      "filter": "label:\"path:critical\",\"priority:P0\" -status:Done",
+      "group_by": "Phase",
+      "purpose": "Inspect the longest known blocker chain alongside independent P0 items."
+    },
+    {
+      "name": "Blocked",
+      "layout": "TABLE_LAYOUT",
+      "filter": "status:Blocked",
+      "group_by": "Area",
+      "purpose": "Review who can clear each dependency."
+    },
+    {
+      "name": "Quality Gates",
+      "layout": "TABLE_LAYOUT",
+      "filter": "label:\"kind:gate\"",
+      "group_by": "Phase",
+      "purpose": "Inspect accepted evidence, failed rows and untested targets."
+    },
+    {
+      "name": "Repository Work",
+      "layout": "TABLE_LAYOUT",
+      "filter": "repo:Astraive/Ferox",
+      "group_by": "Milestone",
+      "purpose": "Reconcile the repository issue list with project membership."
+    }
+  ],
+  "manual_fallbacks": [
+    "Preserve every platform as platform:* labels when multi-select is unavailable.",
+    "Use native Milestone, not a shadow field. If Phase is absent, group by Milestone.",
+    "Keep unscheduled items in table views until dates have been approved.",
+    "Backfill pre-existing issues separately. Reconcile closure evidence before setting Done.",
+    "Verification is an evidence checkpoint during In Review, not a seventh status or automatic closure."
+  ]
+}
