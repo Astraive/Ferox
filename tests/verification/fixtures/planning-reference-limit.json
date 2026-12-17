@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "criterionId": "DEMO-PLANNING-001",
+  "source": {
+    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+  },
+  "subject": {
+    "kind": "fixture",
+    "identity": "docs/architecture/target-contract/examples/fnd-002.json",
+    "sha256": "d75327c86e4f4b8a7f9abfae1f024c3fc528b2c2a6623fb38425547b53e77249"
+  },
+  "target": {
+    "id": "paper-reference-scope",
+    "modality": "paper",
+    "configuration": "Read the synthetic reference-only row of the FND-002 matrix"
+  },
+  "procedure": {
+    "id": "fnd-002-reference-only-classification",
+    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+  },
+  "observation": {
+    "capturedAt": "2026-12-17T06:58:33Z",
+    "verdict": "Pass",
+    "evidencePointer": "docs/architecture/target-contract/examples/fnd-002.json#reference-only",
+    "result": "The planning classification matched: reference guest evidence leaves Ferox not run.",
+    "limitations": [
+      "Paper classification only. Neither a Ferox image nor a guest ran."
+    ]
+  }
+}
