@@ -1,0 +1,154 @@
+{
+  "study": "OSB-013",
+  "synthetic": true,
+  "bootAttempted": false,
+  "inputPins": {
+    "OSB-010": [
+      "bd30cf84f6db54f4b848485b4878e8c336ef3d4a",
+      "separate-firmware-eligibility-from-firmware-availability.md",
+      "cab53dd088fe23db3f83057c76ef24bcbf4e5506"
+    ],
+    "OSB-011": [
+      "36c5fec8bd5937682065e81827759c0e7b21289b",
+      "define-the-minimum-proof-of-an-interactive-shell.md",
+      "d45e68b42f498e6bd91f7acee0ae4d7a18ab204c"
+    ],
+    "FND-002": [
+      "3ec59500bfb7ba55fa32f438eebaa727ab975e8a",
+      "boot-and-recovery-evidence-matrix.md",
+      "0a32914fb7b6a531ef0297b57c41fc53ab98f368"
+    ]
+  },
+  "target": {
+    "target": "x86_64",
+    "runtime": "qemu-system-x86_64",
+    "version": "10.0.13",
+    "machine": "pc-i440fx-10.0",
+    "accelerator": "tcg",
+    "firmware": "SeaBIOS 1.16.3-2 bios-256k.bin",
+    "firmwareSha256": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "media": "read-only virtual optical drive",
+    "console": "ttyS0,115200n8",
+    "ownerRole": "VM verifier",
+    "rowId": "BOOT-BIOS-TCG",
+    "hostArchitecture": "x86_64",
+    "artifactLabel": "synthetic-paper-live-iso",
+    "artifactSha256": null
+  },
+  "totalSeconds": 180,
+  "stageSeconds": [
+    45,
+    55,
+    40,
+    40,
+    35,
+    30
+  ],
+  "cases": [
+    {
+      "id": "slow-advancing",
+      "session": "session-slow-advancing",
+      "nonce": "slow-advancing-synthetic",
+      "captureEndSeconds": 180,
+      "events": [
+        [40, "session-slow-advancing", "rx", "optical-route-entered"],
+        [85, "session-slow-advancing", "rx", "live-userspace-entered"],
+        [120, "session-slow-advancing", "rx", "login:"],
+        [151, "session-slow-advancing", "rx", "operator$ "],
+        [157, "session-slow-advancing", "tx", "printf 'FEROX-%s:%s\\n' 'slow-advancing-synthetic' \"$((6 * 7))\""],
+        [171, "session-slow-advancing", "rx", "FEROX-slow-advancing-synthetic:42"]
+      ],
+      "expected": {
+        "verdict": "checkpoint-complete",
+        "reason": "response-observed",
+        "elapsedSeconds": 171,
+        "lastCheckpoint": "challenge-response",
+        "lastCheckpointSeconds": 171,
+        "applicableDeadlineSeconds": 180
+      }
+    },
+    {
+      "id": "cutoff-before-challenge",
+      "session": "session-cutoff-before-challenge",
+      "nonce": "cutoff-before-challenge-synthetic",
+      "captureEndSeconds": 180,
+      "events": [
+        [40, "session-cutoff-before-challenge", "rx", "optical-route-entered"],
+        [85, "session-cutoff-before-challenge", "rx", "live-userspace-entered"],
+        [120, "session-cutoff-before-challenge", "rx", "login:"],
+        [151, "session-cutoff-before-challenge", "rx", "operator$ "]
+      ],
+      "expected": {
+        "verdict": "inconclusive",
+        "reason": "total-cutoff",
+        "elapsedSeconds": 180,
+        "lastCheckpoint": "shell-prompt",
+        "lastCheckpointSeconds": 151,
+        "applicableDeadlineSeconds": 180
+      }
+    },
+    {
+      "id": "stalled-with-noise",
+      "session": "session-stalled-with-noise",
+      "nonce": "stalled-with-noise-synthetic",
+      "captureEndSeconds": 180,
+      "events": [
+        [40, "session-stalled-with-noise", "rx", "optical-route-entered"],
+        [85, "session-stalled-with-noise", "rx", "live-userspace-entered"],
+        [95, "session-stalled-with-noise", "rx", "live-userspace-entered"],
+        [112, "session-stalled-with-noise", "rx", "console noise"],
+        [125, "session-stalled-with-noise", "rx", "login:"]
+      ],
+      "expected": {
+        "verdict": "inconclusive",
+        "reason": "stage-cutoff",
+        "elapsedSeconds": 125,
+        "lastCheckpoint": "live-userspace",
+        "lastCheckpointSeconds": 85,
+        "applicableDeadlineSeconds": 125
+      }
+    },
+    {
+      "id": "other-session-and-late-response",
+      "session": "session-other-session-and-late-response",
+      "nonce": "other-session-and-late-response-synthetic",
+      "captureEndSeconds": 180,
+      "events": [
+        [40, "session-other-session-and-late-response", "rx", "optical-route-entered"],
+        [85, "session-other-session-and-late-response", "rx", "live-userspace-entered"],
+        [120, "session-other-session-and-late-response", "rx", "login:"],
+        [151, "session-other-session-and-late-response", "rx", "operator$ "],
+        [157, "session-other-session-and-late-response", "tx", "printf 'FEROX-%s:%s\\n' 'other-session-and-late-response-synthetic' \"$((6 * 7))\""],
+        [164, "session-other-session-and-late-response", "rx", "printf 'FEROX-%s:%s\\n' 'other-session-and-late-response-synthetic' \"$((6 * 7))\""],
+        [171, "unrelated-old-session", "rx", "FEROX-other-session-and-late-response-synthetic:42"],
+        [180, "session-other-session-and-late-response", "rx", "FEROX-other-session-and-late-response-synthetic:42"]
+      ],
+      "expected": {
+        "verdict": "inconclusive",
+        "reason": "total-cutoff",
+        "elapsedSeconds": 180,
+        "lastCheckpoint": "challenge-sent",
+        "lastCheckpointSeconds": 157,
+        "applicableDeadlineSeconds": 180
+      }
+    },
+    {
+      "id": "capture-ended-early",
+      "session": "session-capture-ended-early",
+      "nonce": "capture-ended-early-synthetic",
+      "captureEndSeconds": 112,
+      "events": [
+        [40, "session-capture-ended-early", "rx", "optical-route-entered"],
+        [85, "session-capture-ended-early", "rx", "live-userspace-entered"]
+      ],
+      "expected": {
+        "verdict": "inconclusive",
+        "reason": "capture-ended",
+        "elapsedSeconds": 112,
+        "lastCheckpoint": "live-userspace",
+        "lastCheckpointSeconds": 85,
+        "applicableDeadlineSeconds": 125
+      }
+    }
+  ]
+}
