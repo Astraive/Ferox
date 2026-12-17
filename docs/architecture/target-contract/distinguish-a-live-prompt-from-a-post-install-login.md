@@ -19,7 +19,7 @@ observing the selected device and root.
 
 | Proposed classification | What would distinguish it |
 | --- | --- |
-| **Live prompt** | The observed firmware/loader path selected the identified read-only live ISO. The observed root is the nominated live overlay backed by that ISO; a positioned target disk does not change this provenance. |
+| **Live prompt** | The observed firmware/loader path selected the identified read-only live ISO. The observed root is the nominated live overlay backed by that ISO; an attached target disk does not change this provenance. |
 | **Post-install login** | A distinct restart is recorded after installation, the live ISO is detached, and both the observed boot device and observed root match the installer record's exact disposable target disk and root identity. The fresh serial checkpoint belongs to this restart. |
 | **Unproven origin** | A complete or incomplete prompt cannot supply missing loader/source, session, or root proof. Withhold the origin verdict; don't silently turn it into a live or installed success. |
 

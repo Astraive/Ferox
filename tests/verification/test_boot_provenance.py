@@ -24,7 +24,8 @@ def classify_origin(receipt):
     ):
         return "live"
     if (
-        target and iso is None and receipt["restartRunId"] != target["installRunId"]
+        target and target["installRunId"] and target["diskId"] and target["rootId"]
+        and iso is None and receipt["restartRunId"] != target["installRunId"]
         and selected == {"kind": "disk", "id": target["diskId"]}
         and root == {"kind": "installed-root", "backingId": target["diskId"], "id": target["rootId"]}
     ):
@@ -85,6 +86,28 @@ class BootProvenancePaperTests(unittest.TestCase):
         for restart in (None, receipt["recordedInstallTarget"]["installRunId"]):
             with self.subTest(restart=restart):
                 self.assertEqual(classify_origin({**receipt, "restartRunId": restart}), "unproven")
+
+    def test_installed_origin_requires_bound_installer_disk_and_root_identities(self):
+        receipt = self.load_cases()["installed-reference"]["receipt"]
+        target = receipt["recordedInstallTarget"]
+        for absent in ("installRunId", "diskId", "rootId"):
+            with self.subTest(absent=absent):
+                incomplete = {**target, absent: None}
+                ambiguous = {
+                    **receipt,
+                    "recordedInstallTarget": incomplete,
+                    "observedBootSource": {"kind": "disk", "id": incomplete["diskId"]},
+                    "observedRoot": {
+                        "kind": "installed-root",
+                        "backingId": incomplete["diskId"],
+                        "id": incomplete["rootId"],
+                    },
+                }
+                self.assertEqual(classify_origin(ambiguous), "unproven")
+
+    def test_an_attached_iso_prevents_installed_credit_even_with_an_observed_disk(self):
+        receipt = self.load_cases()["installed-reference"]["receipt"]
+        self.assertEqual(classify_origin({**receipt, "attachedLiveIso": "fixture-live-iso"}), "unproven")
 
     def test_complete_prompt_without_confirmed_root_keeps_origin_unproven(self):
         case = self.load_cases()["root-unconfirmed"]
