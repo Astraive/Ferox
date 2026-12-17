@@ -1,0 +1,161 @@
+{
+  "ticket": "OSB-016",
+  "synthetic": true,
+  "actualFeroxVerdict": "Not run",
+  "inputs": [
+    {
+      "revision": "bd30cf84f6db54f4b848485b4878e8c336ef3d4a",
+      "path": "docs/architecture/target-contract/separate-firmware-eligibility-from-firmware-availability.md",
+      "gitBlob": "cab53dd088fe23db3f83057c76ef24bcbf4e5506"
+    },
+    {
+      "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a",
+      "path": "docs/architecture/target-contract/boot-and-recovery-evidence-matrix.md",
+      "gitBlob": "0a32914fb7b6a531ef0297b57c41fc53ab98f368"
+    }
+  ],
+  "rowId": "BOOT-BIOS-TCG",
+  "row": {
+    "architecture": "x86_64 Linux host / x86_64 guest",
+    "emulator": "QEMU 10.0.13",
+    "machine": "pc-i440fx-10.0",
+    "accelerator": "TCG",
+    "firmware": "SeaBIOS",
+    "firmwareSha256": "75a57a2948a4cddeaa44e379222e2a949dd62bafc9ade5a02768a872a00bd874",
+    "inputManifestSha256": "7d8012cde7941276ad8d2cbc6181b2ecd1cc9e914e80a1fd17da1bcbde528bbf",
+    "console": "ttyS0,115200n8",
+    "media": "read-only optical",
+    "network": "disabled",
+    "stopRule": "Predeclared stage boundary; no deployable timeout in this study",
+    "ownerRole": "VM verifier"
+  },
+  "artifacts": {
+    "pristine": {
+      "id": "synthetic-pristine-optical",
+      "sha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd"
+    },
+    "disposable": {
+      "id": "synthetic-changed-optical",
+      "sha256": "7440215aa0ece731fb8c6c03582b3caa19054e80872d90dc12c4c9fa431a321d",
+      "derivedFrom": "synthetic-pristine-optical"
+    }
+  },
+  "referenceReceipts": {
+    "first": {
+      "runId": "paper-pristine-first",
+      "target": "BOOT-BIOS-TCG",
+      "artifactId": "synthetic-pristine-optical",
+      "artifactSha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd",
+      "expectedLastStage": "interactive-response",
+      "reportedLastStage": "interactive-response",
+      "interactiveResponse": "paper-pristine-first"
+    },
+    "changed": {
+      "runId": "paper-changed",
+      "target": "BOOT-BIOS-TCG",
+      "artifactId": "synthetic-changed-optical",
+      "artifactSha256": "7440215aa0ece731fb8c6c03582b3caa19054e80872d90dc12c4c9fa431a321d",
+      "expectedLastStage": "firmware-media-check",
+      "reportedLastStage": "firmware-media-check",
+      "interactiveResponse": null
+    },
+    "rerun": {
+      "runId": "paper-pristine-rerun",
+      "target": "BOOT-BIOS-TCG",
+      "artifactId": "synthetic-pristine-optical",
+      "artifactSha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd",
+      "expectedLastStage": "interactive-response",
+      "reportedLastStage": "interactive-response",
+      "interactiveResponse": "paper-pristine-rerun"
+    }
+  },
+  "cases": [
+    {
+      "id": "paired-control",
+      "replaces": {},
+      "expectedPaperVerdict": "paper-control-matched"
+    },
+    {
+      "id": "clean-rerun-omitted",
+      "replaces": {
+        "rerun": null
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    },
+    {
+      "id": "rerun-reuses-session",
+      "replaces": {
+        "rerun": {
+          "runId": "paper-pristine-first",
+          "target": "BOOT-BIOS-TCG",
+          "artifactId": "synthetic-pristine-optical",
+          "artifactSha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd",
+          "expectedLastStage": "interactive-response",
+          "reportedLastStage": "interactive-response",
+          "interactiveResponse": "paper-pristine-rerun"
+        }
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    },
+    {
+      "id": "rerun-reuses-response",
+      "replaces": {
+        "rerun": {
+          "runId": "paper-pristine-rerun",
+          "target": "BOOT-BIOS-TCG",
+          "artifactId": "synthetic-pristine-optical",
+          "artifactSha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd",
+          "expectedLastStage": "interactive-response",
+          "reportedLastStage": "interactive-response",
+          "interactiveResponse": "paper-pristine-first"
+        }
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    },
+    {
+      "id": "rerun-target-mismatch",
+      "replaces": {
+        "rerun": {
+          "runId": "paper-pristine-rerun",
+          "target": "different-paper-tuple",
+          "artifactId": "synthetic-pristine-optical",
+          "artifactSha256": "d1ff1449ed133c03cc1b8c561a7942309ccbedb092d1310ceabecea5962e9ecd",
+          "expectedLastStage": "interactive-response",
+          "reportedLastStage": "interactive-response",
+          "interactiveResponse": "paper-pristine-rerun"
+        }
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    },
+    {
+      "id": "rerun-source-digest-mismatch",
+      "replaces": {
+        "rerun": {
+          "runId": "paper-pristine-rerun",
+          "target": "BOOT-BIOS-TCG",
+          "artifactId": "synthetic-pristine-optical",
+          "artifactSha256": "52e52d3addfa8c856894462270697ad042cdd1011ddffcb240f9e75ec1daef2b",
+          "expectedLastStage": "interactive-response",
+          "reportedLastStage": "interactive-response",
+          "interactiveResponse": "paper-pristine-rerun"
+        }
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    },
+    {
+      "id": "changed-stage-mismatch",
+      "replaces": {
+        "changed": {
+          "runId": "paper-changed",
+          "target": "BOOT-BIOS-TCG",
+          "artifactId": "synthetic-changed-optical",
+          "artifactSha256": "7440215aa0ece731fb8c6c03582b3caa19054e80872d90dc12c4c9fa431a321d",
+          "expectedLastStage": "firmware-media-check",
+          "reportedLastStage": "unclassified",
+          "interactiveResponse": null
+        }
+      },
+      "expectedPaperVerdict": "hold-attribution"
+    }
+  ]
+}
