@@ -1,0 +1,212 @@
+{
+  "studyId": "OSB-019",
+  "syntheticOnly": true,
+  "inputRevisions": {
+    "nativeOwnership": {
+      "commit": "75a1289f7c5c478ea54f9086ff2a91493699c096",
+      "path": "docs/architecture/host-image-boundary/assign-ownership-for-build-root-and-live-root-package-records.md",
+      "blob": "cafbf735ce4289b477a430a9e40cba34f8c8ab1c"
+    },
+    "transactionBoundary": {
+      "commit": "ea2075ca5a7ea7dff82e43c05d944bb93c8eca8e",
+      "path": "docs/architecture/host-package-transaction-boundary.md",
+      "blob": "936f7caa457de94ae1267b871b41c8772d21404a"
+    },
+    "composition": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/product/vision.md",
+      "blob": "09af6dd652463e02136cb77fcbe715fcfae26b42"
+    },
+    "ecosystem": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/architecture/ecosystem-architecture.md",
+      "blob": "777f34f34263f158cac3b3b12b9b84a6d17f1082"
+    }
+  },
+  "plan": {
+    "revision": "synthetic-native-plan-r3",
+    "root": "synthetic-builder-B",
+    "inventory": "synthetic-empty-B0",
+    "hostPolicy": "synthetic-policy-P7",
+    "architecture": "x86_64",
+    "prospectiveEffects": [
+      "builder-native-package-files",
+      "builder-native-database"
+    ],
+    "approvedToStage": false,
+    "requestedInputs": [
+      "native:paper-shell@P1"
+    ],
+    "inputs": {
+      "native:paper-shell@P1": {
+        "identity": {
+          "ecosystem": "native",
+          "name": "paper-shell",
+          "version": "P1",
+          "architecture": "x86_64",
+          "sourceSnapshot": "fictional-native-snapshot-r7",
+          "sha256": "5e94fba3028615f85603c7c752bd59b812ad47d60d1356ecbb9a46b31db2d264"
+        },
+        "requires": [
+          "native:paper-terminal@T4"
+        ]
+      },
+      "native:paper-terminal@T4": {
+        "identity": {
+          "ecosystem": "native",
+          "name": "paper-terminal",
+          "version": "T4",
+          "architecture": "x86_64",
+          "sourceSnapshot": "fictional-native-snapshot-r7",
+          "sha256": "85244744a2ad1501b67e7d80e49888d354e5e2328610422b52c30f35bc19a26a"
+        },
+        "requires": []
+      }
+    }
+  },
+  "referenceLocalReceipts": {
+    "native:paper-shell@P1": {
+      "identity": {
+        "ecosystem": "native",
+        "name": "paper-shell",
+        "version": "P1",
+        "architecture": "x86_64",
+        "sourceSnapshot": "fictional-native-snapshot-r7",
+        "sha256": "5e94fba3028615f85603c7c752bd59b812ad47d60d1356ecbb9a46b31db2d264"
+      },
+      "present": true,
+      "digestVerified": true
+    },
+    "native:paper-terminal@T4": {
+      "identity": {
+        "ecosystem": "native",
+        "name": "paper-terminal",
+        "version": "T4",
+        "architecture": "x86_64",
+        "sourceSnapshot": "fictional-native-snapshot-r7",
+        "sha256": "85244744a2ad1501b67e7d80e49888d354e5e2328610422b52c30f35bc19a26a"
+      },
+      "present": true,
+      "digestVerified": true
+    }
+  },
+  "cases": [
+    {
+      "case": "reference-pinned-local-closure",
+      "dropLocalObjects": [],
+      "changeLocalReceipt": {},
+      "expected": {
+        "handoff": "complete-offline",
+        "onlineResolution": "not-needed",
+        "unresolved": []
+      }
+    },
+    {
+      "case": "contrast-required-provider-missing",
+      "dropLocalObjects": [
+        "native:paper-terminal@T4"
+      ],
+      "changeLocalReceipt": {},
+      "expected": {
+        "handoff": "hold-before-staging",
+        "onlineResolution": "forbidden",
+        "unresolved": [
+          {
+            "input": "native:paper-terminal@T4",
+            "reason": "missing-local-object"
+          }
+        ]
+      }
+    },
+    {
+      "case": "provider-receipt-without-object",
+      "dropLocalObjects": [],
+      "changeLocalReceipt": {
+        "native:paper-terminal@T4": {
+          "present": false
+        }
+      },
+      "expected": {
+        "handoff": "hold-before-staging",
+        "onlineResolution": "forbidden",
+        "unresolved": [
+          {
+            "input": "native:paper-terminal@T4",
+            "reason": "missing-local-object"
+          }
+        ]
+      }
+    },
+    {
+      "case": "provider-digest-not-verified",
+      "dropLocalObjects": [],
+      "changeLocalReceipt": {
+        "native:paper-terminal@T4": {
+          "digestVerified": false
+        }
+      },
+      "expected": {
+        "handoff": "hold-before-staging",
+        "onlineResolution": "forbidden",
+        "unresolved": [
+          {
+            "input": "native:paper-terminal@T4",
+            "reason": "unverified-local-object"
+          }
+        ]
+      }
+    },
+    {
+      "case": "provider-from-other-source",
+      "dropLocalObjects": [],
+      "changeLocalReceipt": {
+        "native:paper-terminal@T4": {
+          "identity": {
+            "ecosystem": "native",
+            "name": "paper-terminal",
+            "version": "T4",
+            "architecture": "x86_64",
+            "sourceSnapshot": "fictional-other-snapshot-r1",
+            "sha256": "85244744a2ad1501b67e7d80e49888d354e5e2328610422b52c30f35bc19a26a"
+          }
+        }
+      },
+      "expected": {
+        "handoff": "hold-before-staging",
+        "onlineResolution": "forbidden",
+        "unresolved": [
+          {
+            "input": "native:paper-terminal@T4",
+            "reason": "identity-mismatch"
+          }
+        ]
+      }
+    },
+    {
+      "case": "provider-identity-bytes-differ",
+      "dropLocalObjects": [],
+      "changeLocalReceipt": {
+        "native:paper-terminal@T4": {
+          "identity": {
+            "ecosystem": "native",
+            "name": "paper-terminal",
+            "version": "T4",
+            "architecture": "x86_64",
+            "sourceSnapshot": "fictional-native-snapshot-r7",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "expected": {
+        "handoff": "hold-before-staging",
+        "onlineResolution": "forbidden",
+        "unresolved": [
+          {
+            "input": "native:paper-terminal@T4",
+            "reason": "identity-mismatch"
+          }
+        ]
+      }
+    }
+  ]
+}
