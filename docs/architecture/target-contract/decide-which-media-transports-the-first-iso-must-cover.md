@@ -71,6 +71,67 @@ granting physical-device access, but adds a row for each included firmware
 configuration. Network boot, real USB, installed-system boot and recovery
 are outside this study and cannot borrow either result.
 
+### Reproduce the paper classifications
+
+Run this from the repository root with Python 3 and Git. The
+[synthetic fixture](examples/osb-014.json) names the exact prerequisite
+document blobs and a **fictional** ISO digest. Receipt booleans are assumed
+facts in the paper exercise, not observations from a VM.
+
+```python
+import json
+import subprocess
+from pathlib import Path
+
+fixture = Path("docs/architecture/target-contract/examples/osb-014.json")
+data = json.loads(fixture.read_text())
+assert data["studyId"] == "OSB-014" and data["syntheticOnly"] is True
+for name in ("osb009", "fnd002"):
+    pin = data["inputRevisions"][name]
+    subprocess.run(["git", "merge-base", "--is-ancestor", pin["commit"], "HEAD"],
+                   check=True)
+    for rev in (pin["commit"], "HEAD"):
+        actual = subprocess.check_output(
+            ["git", "rev-parse", f"{rev}:{pin['path']}"], text=True
+        ).strip()
+        assert actual == pin["blob"], (name, rev, actual)
+
+def classify(transport, row, receipt):
+    if receipt["observedTransport"] != transport:
+        return "not-run-wrong-transport"
+    if receipt["isoSha256"] != data["syntheticIsoSha256"]:
+        return "unresolved-artifact-mismatch"
+    if receipt["observedGuestTuple"] != data["guestTuple"]:
+        return "unresolved-tuple-mismatch"
+    if any(receipt[key] != row[key] for key in ("entry", "mediaBinding")):
+        return "unresolved-path-mismatch"
+    if not all(receipt[key] is True for key in ("firmwareTrace", "nonceBoundSerialShell")):
+        return "unresolved-incomplete-observation"
+    return "paper-match"
+
+for case in data["cases"]:
+    observed = {}
+    for transport, row in data["rows"].items():
+        receipt = data["receipts"][case["candidateFor"][transport]].copy()
+        if transport == "removable":
+            receipt.update(case.get("removableOverride", {}))
+        verdict = classify(transport, row, receipt)
+        observed[transport] = verdict
+        print(case["id"], transport, verdict)
+    assert observed == case["expected"], (case["id"], observed)
+```
+
+| Case | Optical paper verdict | Removable paper verdict |
+| --- | --- | --- |
+| Matched optical and removable receipts | Paper match | Paper match |
+| Only optical evidence offered to both | Paper match | Not run: observed transport was optical |
+| Removable receipt names another digest | Paper match | Unresolved: artifact does not match |
+| Removable receipt reports the optical entry | Paper match | Unresolved: loader path does not match |
+| Removable receipt reports a different machine | Paper match | Unresolved: guest tuple does not match |
+
+The last three are negative input checks, not claims that corresponding
+runs happened. A paper match in this table grants no real **Pass**.
+
 **Independent planning reviewer:** pending; reproduce the matched and
 optical-only classifications at the exact reviewed revision and record a
 dated decision or hold. **Remaining decision owner:** Ferox project owner
