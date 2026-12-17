@@ -2,7 +2,7 @@
 
 **Paper study for [OSB-016 / Ferox #30](https://github.com/Astraive/Ferox/issues/30).**
 No medium was created, modified, imported, or booted. All run and artifact
-identities in the fixture will be synthetic. This protocol addresses one live
+identities in the fixture are synthetic. This protocol addresses one live
 optical boot row, not installation, restore, physical hardware, or adoption.
 
 ## Reviewed input and row
@@ -47,7 +47,8 @@ Record the expected and reported last stage, distinct session/run and
 artifact identities, source linkage, and result for each observation.
 The VM verifier owns the record; an independent planning reviewer records
 the exact revisions, a dated verdict for each case, and any dissent.
-The project owner still decides whether to adopt this protocol and target.
+The independent reviewer has not yet recorded a decision. The project owner
+still decides whether to adopt this protocol and target.
 
 | Case | Only distinction from the reference | Planning verdict |
 | --- | --- | --- |
@@ -58,3 +59,67 @@ A clean rerun requires another isolated session, but without it a transient
 fixture problem can masquerade as a media effect. Both cases remain
 **Not run** for actual Ferox boot evidence. A recommendation or synthetic
 classification is not sign-off.
+
+## Reproduce the paper verdicts
+
+Run this from the repository root: the [fixture](examples/osb-016.json)
+is data only. Its digests and response bindings are placeholders, not
+records of artifacts, sessions or interaction. The missing-rerun case
+removes exactly that receipt. The extra controls reject reused sessions
+or responses, a different target, an altered source digest and a mismatched
+observed stage.
+
+```python
+import json
+import subprocess
+from pathlib import Path
+
+path = Path("docs/architecture/target-contract/examples/osb-016.json")
+study = json.loads(path.read_text(encoding="utf-8"))
+assert study["synthetic"] and study["actualFeroxVerdict"] == "Not run"
+for item in study["inputs"]:
+    revision, source, blob = item["revision"], item["path"], item["gitBlob"]
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, "HEAD"], check=True)
+    for rev in (revision, "HEAD"):
+        assert subprocess.check_output(
+            ["git", "rev-parse", f"{rev}:{source}"], text=True
+        ).strip() == blob
+
+pristine = study["artifacts"]["pristine"]
+disposable = study["artifacts"]["disposable"]
+assert pristine["id"] != disposable["id"]
+assert pristine["sha256"] != disposable["sha256"]
+assert disposable["derivedFrom"] == pristine["id"]
+
+
+def matches(receipt, artifact, stage, interactive):
+    return (
+        receipt is not None
+        and receipt["target"] == study["rowId"]
+        and receipt["artifactId"] == artifact["id"]
+        and receipt["artifactSha256"] == artifact["sha256"]
+        and receipt["expectedLastStage"] == receipt["reportedLastStage"] == stage
+        and receipt["interactiveResponse"] == (receipt["runId"] if interactive else None)
+    )
+
+
+cases = {case["id"]: case for case in study["cases"]}
+assert len(cases) == len(study["cases"])
+assert cases["paired-control"]["replaces"] == {}
+assert cases["clean-rerun-omitted"]["replaces"] == {"rerun": None}
+for case in cases.values():
+    first, changed, rerun = (
+        (study["referenceReceipts"] | case["replaces"])[key]
+        for key in ("first", "changed", "rerun")
+    )
+    ids = [receipt["runId"] for receipt in (first, changed, rerun) if receipt]
+    matched = (
+        len(ids) == len(set(ids)) == 3
+        and matches(first, pristine, "interactive-response", True)
+        and matches(changed, disposable, "firmware-media-check", False)
+        and matches(rerun, pristine, "interactive-response", True)
+    )
+    verdict = "paper-control-matched" if matched else "hold-attribution"
+    assert verdict == case["expectedPaperVerdict"], (case["id"], verdict)
+    print(case["id"], verdict, study["actualFeroxVerdict"])
+```
