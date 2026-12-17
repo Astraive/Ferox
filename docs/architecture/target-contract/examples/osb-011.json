@@ -1,0 +1,61 @@
+{
+  "study": "OSB-011",
+  "inputRevision": "145c8b4a236f1cf45668db1e67520af2f713804b",
+  "synthetic": true,
+  "artifactSha256": null,
+  "console": "ttyS0,115200n8",
+  "shellPrompt": "operator@ferox:~$ ",
+  "cases": [
+    {
+      "id": "interactive-reference",
+      "session": "serial-a",
+      "nonce": "sample-a",
+      "events": [
+        ["serial-a", "ttyS0,115200n8", "rx", "operator@ferox:~$ "],
+        ["serial-a", "ttyS0,115200n8", "tx", "printf 'FEROX-%s:%s\\n' 'sample-a' \"$((6 * 7))\""],
+        ["serial-a", "ttyS0,115200n8", "rx", "FEROX-sample-a:42"]
+      ],
+      "expected": "checkpoint-complete"
+    },
+    {
+      "id": "banner-only",
+      "session": "serial-b",
+      "nonce": "sample-b",
+      "events": [["serial-b", "ttyS0,115200n8", "rx", "Ferox synthetic live system\nferox login:"]],
+      "expected": "incomplete"
+    },
+    {
+      "id": "command-echo-only",
+      "session": "serial-c",
+      "nonce": "sample-c",
+      "events": [
+        ["serial-c", "ttyS0,115200n8", "rx", "operator@ferox:~$ "],
+        ["serial-c", "ttyS0,115200n8", "tx", "printf 'FEROX-%s:%s\\n' 'sample-c' \"$((6 * 7))\""],
+        ["serial-c", "ttyS0,115200n8", "rx", "printf 'FEROX-%s:%s\\n' 'sample-c' \"$((6 * 7))\""]
+      ],
+      "expected": "incomplete"
+    },
+    {
+      "id": "response-in-another-session",
+      "session": "serial-d",
+      "nonce": "sample-d",
+      "events": [
+        ["serial-d", "ttyS0,115200n8", "rx", "operator@ferox:~$ "],
+        ["serial-d", "ttyS0,115200n8", "tx", "printf 'FEROX-%s:%s\\n' 'sample-d' \"$((6 * 7))\""],
+        ["serial-after-restart", "ttyS0,115200n8", "rx", "FEROX-sample-d:42"]
+      ],
+      "expected": "incomplete"
+    },
+    {
+      "id": "stale-nonce",
+      "session": "serial-e",
+      "nonce": "sample-e",
+      "events": [
+        ["serial-e", "ttyS0,115200n8", "rx", "operator@ferox:~$ "],
+        ["serial-e", "ttyS0,115200n8", "tx", "printf 'FEROX-%s:%s\\n' 'sample-e' \"$((6 * 7))\""],
+        ["serial-e", "ttyS0,115200n8", "rx", "FEROX-sample-old:42"]
+      ],
+      "expected": "incomplete"
+    }
+  ]
+}
