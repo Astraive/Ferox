@@ -8,3 +8,4 @@ Ferox is at the design stage. Start with the product vision, then read the archi
 - [Profile Catalog](profiles/profile-catalog.md)
 - [Naming conventions](standards/naming-conventions.md)
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
+- [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
