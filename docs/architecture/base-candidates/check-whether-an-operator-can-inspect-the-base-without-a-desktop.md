@@ -54,6 +54,92 @@ local account, native database, sysfs or mount metadata is unavailable, record
 the affected route as held rather than substituting an external dashboard or
 inspecting a different root.
 
+## Reproduce the paper classification
+
+From the Git repository root, use the [six-case fixture](examples/osb-003.json).
+The replay checks the source Git objects and snapshot identities, then scores
+each required action without making desktop or network prerequisites. It runs
+only Python and read-only Git queries; it does not invoke guest inspection
+commands.
+
+```sh
+python3 - <<'PY'
+import json
+import subprocess
+from pathlib import Path
+
+
+def git(*args):
+    return subprocess.check_output(("git", *args), text=True).strip()
+
+
+path = Path("docs/architecture/base-candidates/examples/osb-003.json")
+fixture = json.loads(path.read_text(encoding="utf-8"))
+assert (fixture["ticket"], fixture["scope"], fixture["execution"]) == (
+    "OSB-003", "paper-only", "Not run"
+)
+inputs = {}
+for key, pin in fixture["pins"].items():
+    ref = pin["revision"] + ":" + pin["path"]
+    assert git("rev-parse", ref) == pin["blob"], key
+    if key != "packagePolicy":
+        inputs[key] = json.loads(git("show", ref))
+arch = inputs["archive"]["cases"][0]["packageSnapshot"]
+debian = inputs["bootstrap"]["routes"]["debian"]
+assert fixture["bases"]["arch"] == {
+    "architecture": arch["architecture"], "snapshot": arch["date"],
+    "ownershipTool": "pacman",
+    "indexSha256": {item["repository"]: item["sha256"] for item in arch["indexes"]},
+}
+assert inputs["bootstrap"]["routes"]["arch"]["snapshot"] == arch["date"]
+assert fixture["bases"]["debian"] == {
+    "architecture": "amd64", "snapshot": debian["snapshot"],
+    "ownershipTool": "dpkg-query",
+    "indexSha256": {"inRelease": debian["inReleaseSha256"],
+                    "mainAmd64PackagesXz": debian["mainAmd64PackagesXzSha256"]},
+}
+requirements = {
+    "package-ownership": "nativeDatabase",
+    "service-status": "systemManager",
+    "block-devices": "sysfs",
+    "root-mount": "procMountInfo",
+}
+options = {
+    "graphical-disk-view": "desktop",
+    "authenticated-remote-dashboard": "network",
+}
+scenario_changes = {
+    "reference": {},
+    "offline-headless": {"desktop": False, "network": False},
+    "offline-no-manager": {"desktop": False, "network": False, "systemManager": False},
+}
+required_cases = {(b, s) for b in fixture["bases"] for s in scenario_changes}
+seen = set()
+for case in fixture["cases"]:
+    key = case["base"], case["scenario"]
+    assert key in required_cases and key not in seen, case["id"]
+    seen.add(key)
+    assert case["id"] == "-".join(key) and case["changes"] == scenario_changes[key[1]]
+    context = fixture["reference"] | case["changes"]
+    held = [action for action, needed in requirements.items()
+            if not (context["terminal"] and context[needed])]
+    unavailable = [action for action, needed in options.items() if not context[needed]]
+    verdict = "hold-" + "+".join(held) if held else "all-local-routes-described"
+    assert case["expected"] == {
+        "verdict": verdict, "heldActions": held, "unavailableOptional": unavailable,
+    }, case["id"]
+    print(case["id"], verdict, "optional unavailable:", ", ".join(unavailable) or "none")
+assert seen == required_cases
+PY
+```
+
+Expect separate reference and headless verdicts for Arch and Debian:
+`all-local-routes-described` in both, with the two optional workflows first
+becoming unavailable in the headless case. Each no-manager control must
+output `hold-service-status`, retaining the other described routes. The
+reviewer should verify the guest assumptions and literal native command
+semantics, rerun the replay, and attach a dated decision or hold to #12.
+
 **Recommendation and trade-off:** keep all four inspections local and treat
 the graphical view and remote dashboard as conveniences only. The Arch and
 Debian cases have no paper capability gap when the common prerequisites hold;

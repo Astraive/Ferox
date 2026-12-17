@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-003",
+  "scope": "paper-only",
+  "execution": "Not run",
+  "researchDateUtc": "2026-12-17",
+  "preparer": "Sol 6.2 High",
+  "independentReview": null,
+  "pins": {
+    "bootstrap": {
+      "revision": "94cde6abe0f78b7bd5d88ec68f4a76a0e8efe729",
+      "path": "docs/architecture/base-candidates/examples/osb-001.json",
+      "blob": "834de3b0ab3b35ed14b515b90306c651e2492f73"
+    },
+    "archive": {
+      "revision": "94cde6abe0f78b7bd5d88ec68f4a76a0e8efe729",
+      "path": "docs/architecture/input-policy/examples/fnd-001.json",
+      "blob": "63d3f3bcd8e5b98c1b9bee0f4cdd8c486f66c663"
+    },
+    "packagePolicy": {
+      "revision": "ea2075ca5a7ea7dff82e43c05d944bb93c8eca8e",
+      "path": "docs/architecture/host-package-transaction-boundary.md",
+      "blob": "936f7caa457de94ae1267b871b41c8772d21404a"
+    }
+  },
+  "bases": {
+    "arch": {
+      "architecture": "x86_64",
+      "snapshot": "2026-12-15",
+      "ownershipTool": "pacman",
+      "indexSha256": {
+        "core": "0ea1840932b6ab7f735f19edfd241c38b713b3d10c7af3c9a8964722f1b095ee",
+        "extra": "381c236bfce0981b1c18a2733e836680dd68f97625304a118ba1d2648b241d99"
+      }
+    },
+    "debian": {
+      "architecture": "amd64",
+      "snapshot": "20261215T025209Z",
+      "ownershipTool": "dpkg-query",
+      "indexSha256": {
+        "inRelease": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+        "mainAmd64PackagesXz": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412"
+      }
+    }
+  },
+  "reference": {
+    "terminal": true,
+    "desktop": true,
+    "network": true,
+    "nativeDatabase": true,
+    "systemManager": true,
+    "sysfs": true,
+    "procMountInfo": true
+  },
+  "cases": [
+    {
+      "id": "arch-reference",
+      "base": "arch",
+      "scenario": "reference",
+      "changes": {},
+      "expected": {
+        "verdict": "all-local-routes-described",
+        "heldActions": [],
+        "unavailableOptional": []
+      }
+    },
+    {
+      "id": "arch-offline-headless",
+      "base": "arch",
+      "scenario": "offline-headless",
+      "changes": {
+        "desktop": false,
+        "network": false
+      },
+      "expected": {
+        "verdict": "all-local-routes-described",
+        "heldActions": [],
+        "unavailableOptional": [
+          "graphical-disk-view",
+          "authenticated-remote-dashboard"
+        ]
+      }
+    },
+    {
+      "id": "arch-offline-no-manager",
+      "base": "arch",
+      "scenario": "offline-no-manager",
+      "changes": {
+        "desktop": false,
+        "network": false,
+        "systemManager": false
+      },
+      "expected": {
+        "verdict": "hold-service-status",
+        "heldActions": [
+          "service-status"
+        ],
+        "unavailableOptional": [
+          "graphical-disk-view",
+          "authenticated-remote-dashboard"
+        ]
+      }
+    },
+    {
+      "id": "debian-reference",
+      "base": "debian",
+      "scenario": "reference",
+      "changes": {},
+      "expected": {
+        "verdict": "all-local-routes-described",
+        "heldActions": [],
+        "unavailableOptional": []
+      }
+    },
+    {
+      "id": "debian-offline-headless",
+      "base": "debian",
+      "scenario": "offline-headless",
+      "changes": {
+        "desktop": false,
+        "network": false
+      },
+      "expected": {
+        "verdict": "all-local-routes-described",
+        "heldActions": [],
+        "unavailableOptional": [
+          "graphical-disk-view",
+          "authenticated-remote-dashboard"
+        ]
+      }
+    },
+    {
+      "id": "debian-offline-no-manager",
+      "base": "debian",
+      "scenario": "offline-no-manager",
+      "changes": {
+        "desktop": false,
+        "network": false,
+        "systemManager": false
+      },
+      "expected": {
+        "verdict": "hold-service-status",
+        "heldActions": [
+          "service-status"
+        ],
+        "unavailableOptional": [
+          "graphical-disk-view",
+          "authenticated-remote-dashboard"
+        ]
+      }
+    }
+  ]
+}
