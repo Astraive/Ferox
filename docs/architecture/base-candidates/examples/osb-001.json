@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-001",
+  "scope": "paper-only",
+  "comparisonTarget": "x86_64 empty staging root, offline assembly, native shell without a desktop",
+  "routes": {
+    "arch": {
+      "bootstrapTool": "pacstrap-pacman",
+      "seedIdentity": "arch-boxes-v20261215.640028",
+      "inputRecord": "../../input-policy/examples/fnd-001.json",
+      "archisoSourceRevision": "8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+      "archisoPackageRevision": "eae5a23075bf9100d00155449a22d36c940b3b7e",
+      "snapshot": "2026-12-15",
+      "stockReferenceInstalledPackageCount": 204,
+      "inputCase": "pinned-reference"
+    },
+    "debian": {
+      "bootstrapTool": "debootstrap-dpkg",
+      "seedIdentity": "debian-13.8.0-amd64-netinst",
+      "debootstrapVersion": "1.0.141",
+      "snapshot": "20261215T025209Z",
+      "inReleaseSha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "mainAmd64PackagesXzSha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+      "netinstManifestSha256": "d83c76727f9ff6ed6a021ff3c428166093acc5489181f06969ecb3d113b2f8f8",
+      "netinstPublishedSha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e"
+    }
+  },
+  "cases": [
+    {"id": "arch-reference", "route": "arch", "hostToolsReady": true, "seedIdentity": null, "seedToolsReady": false, "offlineInputsReady": true, "expected": ["staged-native-shell", "route-described-only"]},
+    {"id": "arch-no-tool", "route": "arch", "hostToolsReady": false, "seedIdentity": null, "seedToolsReady": false, "offlineInputsReady": true, "expected": ["pacstrap-pacman", "hold-native-tools"]},
+    {"id": "arch-wrong-seed", "route": "arch", "hostToolsReady": false, "seedIdentity": "debian-13.8.0-amd64-netinst", "seedToolsReady": true, "offlineInputsReady": true, "expected": ["pacstrap-pacman", "hold-native-tools"]},
+    {"id": "arch-seeded", "route": "arch", "hostToolsReady": false, "seedIdentity": "arch-boxes-v20261215.640028", "seedToolsReady": true, "offlineInputsReady": true, "expected": ["staged-native-shell", "route-described-only"]},
+    {"id": "arch-missing-closure", "route": "arch", "hostToolsReady": false, "seedIdentity": "arch-boxes-v20261215.640028", "seedToolsReady": true, "offlineInputsReady": false, "expected": ["local-repository", "hold-offline-inputs"]},
+    {"id": "debian-reference", "route": "debian", "hostToolsReady": true, "seedIdentity": null, "seedToolsReady": false, "offlineInputsReady": true, "expected": ["staged-native-shell", "route-described-only"]},
+    {"id": "debian-no-tool", "route": "debian", "hostToolsReady": false, "seedIdentity": null, "seedToolsReady": false, "offlineInputsReady": true, "expected": ["debootstrap-dpkg", "hold-native-tools"]},
+    {"id": "debian-seed-image-alone", "route": "debian", "hostToolsReady": false, "seedIdentity": "debian-13.8.0-amd64-netinst", "seedToolsReady": false, "offlineInputsReady": true, "expected": ["debootstrap-dpkg", "hold-native-tools"]},
+    {"id": "debian-seeded", "route": "debian", "hostToolsReady": false, "seedIdentity": "debian-13.8.0-amd64-netinst", "seedToolsReady": true, "offlineInputsReady": true, "expected": ["staged-native-shell", "route-described-only"]},
+    {"id": "debian-missing-closure", "route": "debian", "hostToolsReady": false, "seedIdentity": "debian-13.8.0-amd64-netinst", "seedToolsReady": true, "offlineInputsReady": false, "expected": ["local-repository", "hold-offline-inputs"]}
+  ]
+}
