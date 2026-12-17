@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-004",
+  "scope": "paper-only",
+  "researchDateUtc": "2026-12-17",
+  "policyRevision": "b2cdd9492716ca5d614b9a385942d86aff60dca3",
+  "preparer": "Sol 6.2 High",
+  "independentReview": null,
+  "decisionOwner": "Ferox project owner (FND-001)",
+  "comparisonTarget": "x86_64/amd64 empty staging root, offline assembly and native shell, no desktop; BIOS asset examples only",
+  "bases": [
+    {
+      "id": "arch",
+      "architecture": "x86_64",
+      "archive": "https://archive.archlinux.org/repos/2026/12/15/",
+      "indexes": [
+        {"path": "core/os/x86_64/core.db", "sha256": "0ea1840932b6ab7f735f19edfd241c38b713b3d10c7af3c9a8964722f1b095ee"},
+        {"path": "extra/os/x86_64/extra.db", "sha256": "381c236bfce0981b1c18a2733e836680dd68f97625304a118ba1d2648b241d99"},
+        {"path": "core/os/x86_64/core.files", "sha256": "0fbf3539c691481ce78c694c8228118135769ab5b0bb45a0b7e2dea01d758d1d"}
+      ],
+      "inputs": [
+        {
+          "role": "source",
+          "revision": "8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+          "sourceUrl": "https://github.com/archlinux/archiso/tree/8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+          "packagingRevision": "eae5a23075bf9100d00155449a22d36c940b3b7e",
+          "boundary": "source-reference",
+          "reviewOwner": "Ferox build maintainer",
+          "requiredEvidence": "Exact upstream source, recipe, patches and digests; terms and notices; correspondence to the exact supplied binary."
+        },
+        {
+          "role": "build-utility",
+          "revision": "92-1",
+          "package": "archiso-92-1-any.pkg.tar.zst",
+          "sha256": "a79f7a3a3032295e9d041c759e47ee4324166aa4c1cf19a4c3e5550ade5312e2",
+          "index": "extra/os/x86_64/extra.db",
+          "boundary": "build-host-only",
+          "reviewOwner": "Ferox build maintainer",
+          "requiredEvidence": "Exact package bytes/signature and matching recipe/source; bundle notices if shared; reclassify any tool-supplied bytes that enter the image."
+        },
+        {
+          "role": "boot-asset",
+          "revision": "6.04.pre3.r3.g05ac953c-5",
+          "package": "syslinux-6.04.pre3.r3.g05ac953c-5-x86_64.pkg.tar.zst",
+          "sha256": "f2ab0414cbd0302591e99a1e59075ac878fb48aa8b86c221228b2316a120274e",
+          "index": "core/os/x86_64/core.db",
+          "memberIndex": "core/os/x86_64/core.files",
+          "member": "usr/lib/syslinux/bios/ldlinux.c32",
+          "boundary": "proposed-bios-media-copy",
+          "reviewOwner": "Distribution and licensing reviewer",
+          "requiredEvidence": "Exact package-to-member mapping and extracted digest; member-specific terms/notices, corresponding source and patches for the proposed media copy."
+        },
+        {
+          "role": "runtime-package",
+          "revision": "5.3.20-1",
+          "package": "bash-5.3.20-1-x86_64.pkg.tar.zst",
+          "sha256": "73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1",
+          "index": "core/os/x86_64/core.db",
+          "boundary": "proposed-root-payload",
+          "reviewOwner": "Distribution and licensing reviewer",
+          "requiredEvidence": "Exact native package, recipe and upstream source; package and dependency terms, patches, notices and corresponding-source disposition."
+        }
+      ]
+    },
+    {
+      "id": "debian",
+      "architecture": "amd64",
+      "archive": "https://snapshot.debian.org/archive/debian/20261215T025209Z/",
+      "indexes": [
+        {"path": "dists/trixie/main/binary-amd64/Packages.xz", "sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412"},
+        {"path": "dists/trixie/main/Contents-amd64.gz", "sha256": "3fb7f46705dee87d0721df64b7bc461a862edb4933c358973d55954e1fb0db48"}
+      ],
+      "inputs": [
+        {
+          "role": "source",
+          "revision": "1.0.141",
+          "sourceUrl": "https://sources.debian.org/src/debootstrap/1.0.141/",
+          "descriptorUrl": "https://deb.debian.org/debian/pool/main/d/debootstrap/debootstrap_1.0.141.dsc",
+          "descriptorSha256": "165df822ce7d0d1958b1a04d21dd62d5577bc8f050cbee2b82df6c8428ea9e61",
+          "boundary": "source-reference",
+          "reviewOwner": "Ferox build maintainer",
+          "requiredEvidence": "Exact source descriptor and its referenced files, packaging patches and terms; correspondence to the exact supplied binary."
+        },
+        {
+          "role": "build-utility",
+          "revision": "1.0.141",
+          "package": "pool/main/d/debootstrap/debootstrap_1.0.141_all.deb",
+          "sha256": "8c02cb8ad712eb67afb0d23fab175c562804cc97eda70b70cb0f3bc2a21732d7",
+          "index": "dists/trixie/main/binary-amd64/Packages.xz",
+          "boundary": "build-host-only",
+          "reviewOwner": "Ferox build maintainer",
+          "requiredEvidence": "Exact authenticated index-to-package reference and bytes, matched source and notices if sharing a tool bundle; classify any shipped tool-supplied bytes separately."
+        },
+        {
+          "role": "boot-asset",
+          "revision": "2.12-9+deb13u4",
+          "package": "pool/main/g/grub2/grub-pc-bin_2.12-9+deb13u4_amd64.deb",
+          "sha256": "f8f78f08e57bb90cb030d70303286bc71a759bad1ec89eac2e3e20916d5c42cd",
+          "sourceRevision": "grub2 2.12-9+deb13u4",
+          "index": "dists/trixie/main/binary-amd64/Packages.xz",
+          "memberIndex": "dists/trixie/main/Contents-amd64.gz",
+          "member": "usr/lib/grub/i386-pc/normal.mod",
+          "boundary": "proposed-bios-media-copy",
+          "reviewOwner": "Distribution and licensing reviewer",
+          "requiredEvidence": "Exact package-to-member mapping and extracted digest; member-specific terms, source release, patches and notices for the proposed media copy."
+        },
+        {
+          "role": "runtime-package",
+          "revision": "5.2.37-2+b10",
+          "sourceRevision": "bash 5.2.37-2",
+          "package": "pool/main/b/bash/bash_5.2.37-2+b10_amd64.deb",
+          "sha256": "2fd7b04f1b7caa29c4e683f5216e6af354a41e3cdcf6e75394d7cda680f9ab82",
+          "index": "dists/trixie/main/binary-amd64/Packages.xz",
+          "boundary": "proposed-root-payload",
+          "reviewOwner": "Distribution and licensing reviewer",
+          "requiredEvidence": "Match the exact binary rebuild to source and build inputs; trace package and dependency terms, patches, notices and corresponding-source disposition."
+        }
+      ]
+    }
+  ],
+  "contrast": {
+    "replaceRole": "runtime-package",
+    "replacement": {
+      "role": "runtime-package",
+      "revision": "runtime-blob-fixture/v1",
+      "synthetic": true,
+      "identityAndTrust": "assume-valid-for-paper-contrast",
+      "documentedGrant": null,
+      "boundary": "proposed-root-payload",
+      "reviewOwner": "Distribution and licensing reviewer",
+      "requiredEvidence": "Applicable documented grant and terms for these exact bytes and use; source and notices where required."
+    }
+  },
+  "cases": [
+    {"id": "arch-reference", "base": "arch", "case": "reference", "expectedVerdict": "worksheet-ready-for-review", "expectedDistribution": "pending"},
+    {"id": "arch-contrast", "base": "arch", "case": "contrast", "expectedVerdict": "hold-undocumented-grant", "expectedDistribution": "pending"},
+    {"id": "debian-reference", "base": "debian", "case": "reference", "expectedVerdict": "worksheet-ready-for-review", "expectedDistribution": "pending"},
+    {"id": "debian-contrast", "base": "debian", "case": "contrast", "expectedVerdict": "hold-undocumented-grant", "expectedDistribution": "pending"}
+  ]
+}

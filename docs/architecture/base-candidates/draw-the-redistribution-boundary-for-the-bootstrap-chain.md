@@ -63,6 +63,94 @@ use, plus corresponding source/notices where required, or review removal
 or a separately pinned replacement. The three unchanged rows remain
 pending on their original evidence; nothing advances the release decision.
 
+## Repeat the paper review
+
+Open the [versioned fixture](examples/osb-004.json) and use the recorded
+policy revision. From each pinned archive, compare the SHA-256 of the
+recorded package and contents indexes. Match the package version, filename
+and recorded checksum to the relevant package index, and use the contents
+index to check the boot member's owning package. Confirm the Arch commit and
+packaging revision against the FND-001 source record. Compare the Debian
+source descriptor digest and read the versioned copyright references for
+[debootstrap](https://sources.debian.org/src/debootstrap/1.0.141/debian/copyright/),
+[grub2](https://sources.debian.org/src/grub2/2.12-9%2Bdeb13u4/debian/copyright/)
+and [bash](https://sources.debian.org/src/bash/5.2.37-2/debian/copyright/).
+These are leads for review, not a conclusion about the chosen media.
+
+This offline replay checks the worksheet's classification and separate
+verdicts. It doesn't obtain or authenticate payloads or adjudicate rights.
+Run from the repository root with Python, then attach the exact PR revision,
+base and case IDs, first changed step, independent reviewer and dated
+classification or hold to the issue.
+
+```python
+import json
+import re
+from pathlib import Path
+
+p = Path("docs/architecture/base-candidates/examples/osb-004.json")
+record = json.loads(p.read_text(encoding="utf-8"))
+assert record["scope"] == "paper-only"
+
+requirements = {
+    "source": ("source-reference", "Ferox build maintainer"),
+    "build-utility": ("build-host-only", "Ferox build maintainer"),
+    "boot-asset": ("proposed-bios-media-copy", "Distribution and licensing reviewer"),
+    "runtime-package": ("proposed-root-payload", "Distribution and licensing reviewer"),
+}
+hex256 = re.compile(r"[0-9a-f]{64}")
+bases = {}
+for base in record["bases"]:
+    indexes = {entry["path"]: entry["sha256"] for entry in base["indexes"]}
+    assert len(indexes) == len(base["indexes"])
+    assert all(hex256.fullmatch(digest) for digest in indexes.values())
+    rows = {row["role"]: row for row in base["inputs"]}
+    assert len(rows) == len(base["inputs"]) == 4 and rows.keys() == requirements.keys()
+    for role, row in rows.items():
+        assert (row["boundary"], row["reviewOwner"]) == requirements[role]
+        assert row["revision"] and row["requiredEvidence"]
+        if role != "source":
+            assert row["index"] in indexes and hex256.fullmatch(row["sha256"])
+        if role == "boot-asset":
+            assert row["member"] and row["memberIndex"] in indexes
+    assert base["id"] not in bases
+    bases[base["id"]] = rows
+
+fnd = json.loads((p.parent / "../../input-policy/examples/fnd-001.json").read_text())
+pin = next(case for case in fnd["cases"] if case["id"] == "pinned-reference")
+assert bases["arch"]["source"]["revision"] == pin["upstreamSource"]["revision"]
+assert bases["arch"]["source"]["packagingRevision"] == pin["packagingSource"]["revision"]
+assert bases["arch"]["build-utility"]["sha256"] == pin["packageSnapshot"]["samplePackage"]["sha256"]
+assert hex256.fullmatch(bases["debian"]["source"]["descriptorSha256"])
+
+contrast = record["contrast"]
+role, blob = contrast["replaceRole"], contrast["replacement"]
+assert role == blob["role"] == "runtime-package"
+assert blob["synthetic"] and blob["identityAndTrust"] == "assume-valid-for-paper-contrast"
+assert (blob["boundary"], blob["reviewOwner"]) == requirements[role]
+assert blob["revision"] and blob["requiredEvidence"]
+
+seen = set()
+for case in record["cases"]:
+    key = (case["base"], case["case"])
+    assert key not in seen
+    seen.add(key)
+    baseline = bases[case["base"]]
+    rows = dict(baseline)
+    if case["case"] == "contrast":
+        rows[role] = blob
+        assert [k for k in baseline if rows[k] != baseline[k]] == [role]
+        assert rows[role]["documentedGrant"] is None
+        verdict = "hold-undocumented-grant"
+    else:
+        assert case["case"] == "reference" and rows == baseline
+        verdict = "worksheet-ready-for-review"
+    assert (verdict, "pending") == (case["expectedVerdict"], case["expectedDistribution"])
+    print(case["id"], verdict, "distribution pending", sep=": ")
+
+assert seen == {(base, case) for base in ("arch", "debian") for case in ("reference", "contrast")}
+```
+
 ## Recommendation and open decisions
 
 Prefer Arch for further paper review in line with FND-001, not as an
