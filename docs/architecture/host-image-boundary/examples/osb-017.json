@@ -1,0 +1,157 @@
+{
+  "studyId": "OSB-017",
+  "syntheticOnly": true,
+  "inputRevisions": {
+    "composition": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/product/vision.md",
+      "blob": "09af6dd652463e02136cb77fcbe715fcfae26b42"
+    },
+    "ecosystem": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/architecture/ecosystem-architecture.md",
+      "blob": "777f34f34263f158cac3b3b12b9b84a6d17f1082"
+    },
+    "fnd003": {
+      "commit": "ea2075ca5a7ea7dff82e43c05d944bb93c8eca8e",
+      "path": "docs/architecture/host-package-transaction-boundary.md",
+      "blob": "936f7caa457de94ae1267b871b41c8772d21404a"
+    }
+  },
+  "priorLiveInventory": {
+    "root": "prior-L",
+    "authority": "native-manager",
+    "path": "/usr/bin/bash",
+    "owner": "native:bash@N1"
+  },
+  "hostAdmission": {
+    "root": "B",
+    "ecosystem": "native",
+    "artifact": "native:bash@N2"
+  },
+  "candidateManifest": {
+    "root": "candidate-L",
+    "path": "/usr/bin/bash",
+    "expectedOwner": "native:bash@N2"
+  },
+  "proposals": {
+    "native": {
+      "displayName": "bash",
+      "root": "B",
+      "ecosystem": "native",
+      "artifact": "native:bash@N2"
+    },
+    "foreign": {
+      "displayName": "bash",
+      "root": "U",
+      "ecosystem": "foreign",
+      "artifact": "foreign:bash@F1"
+    }
+  },
+  "inventories": {
+    "build": {
+      "root": "B",
+      "authority": "native-manager",
+      "path": "/usr/bin/bash",
+      "owner": "native:bash@N2"
+    },
+    "candidateLive": {
+      "root": "candidate-L",
+      "authority": "native-manager",
+      "path": "/usr/bin/bash",
+      "owner": "native:bash@N2"
+    },
+    "foreign": {
+      "root": "U",
+      "authority": "foreign-manager",
+      "path": "/usr/bin/bash",
+      "owner": "foreign:bash@F1"
+    },
+    "candidateMismatch": {
+      "root": "candidate-L",
+      "authority": "native-manager",
+      "path": "/usr/bin/bash",
+      "owner": "native:bash@other"
+    }
+  },
+  "cases": [
+    {
+      "id": "reference-native-proposal",
+      "proposal": "native",
+      "buildInventory": "build",
+      "candidateLiveInventory": "candidateLive",
+      "expected": {
+        "hostAdmission": "matches",
+        "buildOwner": "native:bash@N2",
+        "candidateLiveOwner": "native:bash@N2",
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "paper-match"
+      }
+    },
+    {
+      "id": "foreign-same-name-and-path",
+      "proposal": "foreign",
+      "buildInventory": null,
+      "candidateLiveInventory": "foreign",
+      "expected": {
+        "hostAdmission": "hold",
+        "buildOwner": null,
+        "candidateLiveOwner": null,
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "hold-foreign-proposal"
+      }
+    },
+    {
+      "id": "native-plan-and-build-without-live-inventory",
+      "proposal": "native",
+      "buildInventory": "build",
+      "candidateLiveInventory": null,
+      "expected": {
+        "hostAdmission": "matches",
+        "buildOwner": "native:bash@N2",
+        "candidateLiveOwner": null,
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "hold-no-matching-live-owner"
+      }
+    },
+    {
+      "id": "foreign-path-offered-as-live-evidence",
+      "proposal": "native",
+      "buildInventory": "build",
+      "candidateLiveInventory": "foreign",
+      "expected": {
+        "hostAdmission": "matches",
+        "buildOwner": "native:bash@N2",
+        "candidateLiveOwner": null,
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "hold-no-matching-live-owner"
+      }
+    },
+    {
+      "id": "native-plan-with-live-owner-mismatch",
+      "proposal": "native",
+      "buildInventory": "build",
+      "candidateLiveInventory": "candidateMismatch",
+      "expected": {
+        "hostAdmission": "matches",
+        "buildOwner": "native:bash@N2",
+        "candidateLiveOwner": null,
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "hold-no-matching-live-owner"
+      }
+    },
+    {
+      "id": "native-plan-without-build-inventory",
+      "proposal": "native",
+      "buildInventory": null,
+      "candidateLiveInventory": "candidateLive",
+      "expected": {
+        "hostAdmission": "matches",
+        "buildOwner": null,
+        "candidateLiveOwner": null,
+        "priorLiveOwner": "native:bash@N1",
+        "verdict": "hold-no-matching-build-owner"
+      }
+    }
+  ]
+}
