@@ -86,13 +86,15 @@ class ReceiptTests(unittest.TestCase):
                 del receipt[key]
                 self.assert_invalid(receipt, f"/{key}")
 
-    def test_observed_image_without_digest_is_rejected_even_when_it_failed(self):
-        for verdict in ("Pass", "Fail"):
-            with self.subTest(verdict=verdict):
-                receipt = fixture("pass")
-                receipt["observation"]["verdict"] = verdict
-                del receipt["subject"]["sha256"]
-                self.assert_invalid(receipt, "/subject/sha256")
+    def test_observed_image_or_fixture_without_digest_is_rejected(self):
+        for kind in ("image", "fixture"):
+            for verdict in ("Pass", "Fail"):
+                with self.subTest(kind=kind, verdict=verdict):
+                    receipt = fixture("pass")
+                    receipt["subject"]["kind"] = kind
+                    receipt["observation"]["verdict"] = verdict
+                    del receipt["subject"]["sha256"]
+                    self.assert_invalid(receipt, "/subject/sha256")
 
     def test_incomplete_artifact_digest_is_rejected(self):
         receipt = fixture("pass")

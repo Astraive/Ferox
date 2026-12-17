@@ -2,12 +2,12 @@
   "schemaVersion": "1.0",
   "criterionId": "DEMO-IMAGE-001",
   "source": {
-    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
   },
   "subject": {
-    "kind": "image",
-    "identity": "synthetic-image-fixture",
-    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    "kind": "fixture",
+    "identity": "console-result.txt",
+    "sha256": "2b0f06a38a9d4fac5e2d236aa97c140cf81f45dabd9efa78a53b78524f194793"
   },
   "target": {
     "id": "synthetic-bios-console",
@@ -16,13 +16,15 @@
   },
   "procedure": {
     "id": "synthetic-console-procedure",
-    "revision": "cccccccccccccccccccccccccccccccccccccccc"
+    "revision": "42861e58fc2cd7bebbf98d0a13685be8104d41515242fe10dd980444e5cfc996"
   },
   "observation": {
     "capturedAt": "2026-12-17T00:00:00Z",
     "verdict": "Pass",
     "evidencePointer": "synthetic-fixture:console-result",
     "result": "The synthetic transcript contains a matching challenge and response.",
-    "limitations": ["Synthetic data only; not a Ferox boot result"]
+    "limitations": [
+      "Synthetic data only; not a Ferox boot result"
+    ]
   }
 }
