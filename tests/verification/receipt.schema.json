@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ferox:verification-receipt:1.0",
+  "title": "Ferox verification receipt v1.0",
+  "description": "Shape of one observation for a single criterion, subject, procedure and target. Not a gate decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "criterionId", "source", "subject", "target", "procedure", "observation"],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "criterionId": { "$ref": "#/$defs/nonblank" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["revision"],
+      "properties": {
+        "revision": { "$ref": "#/$defs/revision" }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "identity"],
+      "properties": {
+        "kind": { "enum": ["source", "fixture", "image"] },
+        "identity": { "$ref": "#/$defs/nonblank" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "modality", "configuration"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonblank" },
+        "modality": { "enum": ["paper", "synthetic", "vm", "physical"] },
+        "configuration": { "$ref": "#/$defs/nonblank" }
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonblank" },
+        "revision": { "$ref": "#/$defs/revision" }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "verdict", "evidencePointer", "result", "limitations"],
+      "properties": {
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z(?![\\s\\S])"
+        },
+        "verdict": { "enum": ["Pass", "Fail", "Not run", "Not applicable"] },
+        "evidencePointer": { "$ref": "#/$defs/nonblank" },
+        "result": { "$ref": "#/$defs/nonblank" },
+        "limitations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/nonblank" }
+        },
+        "rationale": { "$ref": "#/$defs/nonblank" }
+      }
+    },
+    "dispositions": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/disposition" },
+        "owner": { "$ref": "#/$defs/disposition" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["observation", "subject"],
+        "properties": {
+          "observation": {
+            "required": ["verdict"],
+            "properties": { "verdict": { "enum": ["Pass", "Fail"] } }
+          },
+          "subject": {
+            "required": ["kind"],
+            "properties": { "kind": { "enum": ["fixture", "image"] } }
+          }
+        }
+      },
+      "then": {
+        "properties": { "subject": { "required": ["sha256"] } }
+      }
+    },
+    {
+      "if": {
+        "required": ["observation"],
+        "properties": {
+          "observation": {
+            "required": ["verdict"],
+            "properties": { "verdict": { "enum": ["Not run", "Not applicable"] } }
+          }
+        }
+      },
+      "then": {
+        "properties": { "observation": { "required": ["rationale"] } }
+      }
+    }
+  ],
+  "$defs": {
+    "nonblank": { "type": "string", "pattern": "\\S" },
+    "revision": { "type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})(?![\\s\\S])" },
+    "disposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "evidencePointer"],
+      "properties": {
+        "decision": { "$ref": "#/$defs/nonblank" },
+        "evidencePointer": { "$ref": "#/$defs/nonblank" }
+      }
+    }
+  }
+}

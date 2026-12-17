@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "1.0",
+  "criterionId": "DEMO-IMAGE-001",
+  "source": {
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "subject": {
+    "kind": "image",
+    "identity": "synthetic-image-fixture",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "target": {
+    "id": "synthetic-bios-console",
+    "modality": "synthetic",
+    "configuration": "Paper fixture for a BIOS console; no VM execution"
+  },
+  "procedure": {
+    "id": "synthetic-console-procedure",
+    "revision": "cccccccccccccccccccccccccccccccccccccccc"
+  },
+  "observation": {
+    "capturedAt": "2026-12-17T00:00:00Z",
+    "verdict": "Pass",
+    "evidencePointer": "synthetic-fixture:console-result",
+    "result": "The synthetic transcript contains a matching challenge and response.",
+    "limitations": ["Synthetic data only; not a Ferox boot result"]
+  }
+}
