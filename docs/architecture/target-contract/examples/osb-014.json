@@ -1,0 +1,162 @@
+{
+  "studyId": "OSB-014",
+  "syntheticOnly": true,
+  "inputRevisions": {
+    "osb009": {
+      "repository": "Astraive/Ferox",
+      "commit": "6892556823ea4cd11fa3f941b72abeb086a007e9",
+      "path": "docs/architecture/target-contract/select-a-first-guest-architecture-using-available-evidence.md",
+      "blob": "d523f38c4de47e057f9ed5613c40e5e6993da5e0"
+    },
+    "fnd002": {
+      "repository": "Astraive/Ferox",
+      "commit": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a",
+      "path": "docs/architecture/target-contract/boot-and-recovery-evidence-matrix.md",
+      "blob": "0a32914fb7b6a531ef0297b57c41fc53ab98f368"
+    },
+    "archisoLayout": {
+      "repository": "archlinux/archiso",
+      "version": "v92",
+      "commit": "8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+      "paths": [
+        "configs/releng/profiledef.sh",
+        "archiso/mkarchiso"
+      ]
+    },
+    "uefiMediaPath": "UEFI 2.10 Errata A, section 3.5.1.1"
+  },
+  "guestTuple": {
+    "host": "x86_64-linux",
+    "guest": "x86_64",
+    "emulator": "QEMU 10.0.13",
+    "machine": "pc-i440fx-10.0",
+    "firmware": "SeaBIOS (synthetic pinned fixture)",
+    "accelerator": "tcg",
+    "console": "ttyS0,115200n8",
+    "ownerRole": "VM verifier"
+  },
+  "syntheticIsoSha256": "f62ce7e35cb5e5435cc7c61dd307c62bff776a019c6ec0afb1179628a2c269f7",
+  "rows": {
+    "optical": {
+      "entry": "bios-el-torito-isolinux",
+      "mediaBinding": "read-only-optical"
+    },
+    "removable": {
+      "entry": "bios-hybrid-mbr-isolinux",
+      "mediaBinding": "disposable-emulated-removable-block"
+    }
+  },
+  "receipts": {
+    "optical": {
+      "observedTransport": "optical",
+      "entry": "bios-el-torito-isolinux",
+      "mediaBinding": "read-only-optical",
+      "isoSha256": "f62ce7e35cb5e5435cc7c61dd307c62bff776a019c6ec0afb1179628a2c269f7",
+      "firmwareTrace": true,
+      "nonceBoundSerialShell": true,
+      "observedGuestTuple": {
+        "host": "x86_64-linux",
+        "guest": "x86_64",
+        "emulator": "QEMU 10.0.13",
+        "machine": "pc-i440fx-10.0",
+        "firmware": "SeaBIOS (synthetic pinned fixture)",
+        "accelerator": "tcg",
+        "console": "ttyS0,115200n8",
+        "ownerRole": "VM verifier"
+      }
+    },
+    "removable": {
+      "observedTransport": "removable",
+      "entry": "bios-hybrid-mbr-isolinux",
+      "mediaBinding": "disposable-emulated-removable-block",
+      "isoSha256": "f62ce7e35cb5e5435cc7c61dd307c62bff776a019c6ec0afb1179628a2c269f7",
+      "firmwareTrace": true,
+      "nonceBoundSerialShell": true,
+      "observedGuestTuple": {
+        "host": "x86_64-linux",
+        "guest": "x86_64",
+        "emulator": "QEMU 10.0.13",
+        "machine": "pc-i440fx-10.0",
+        "firmware": "SeaBIOS (synthetic pinned fixture)",
+        "accelerator": "tcg",
+        "console": "ttyS0,115200n8",
+        "ownerRole": "VM verifier"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "reference",
+      "candidateFor": {
+        "optical": "optical",
+        "removable": "removable"
+      },
+      "expected": {
+        "optical": "paper-match",
+        "removable": "paper-match"
+      }
+    },
+    {
+      "id": "optical-only",
+      "candidateFor": {
+        "optical": "optical",
+        "removable": "optical"
+      },
+      "expected": {
+        "optical": "paper-match",
+        "removable": "not-run-wrong-transport"
+      }
+    },
+    {
+      "id": "different-removable-bytes",
+      "candidateFor": {
+        "optical": "optical",
+        "removable": "removable"
+      },
+      "removableOverride": {
+        "isoSha256": "a79a5cc0031e406ecee7bcae43618ca641b52e5a36846858758c4ddf0771b717"
+      },
+      "expected": {
+        "optical": "paper-match",
+        "removable": "unresolved-artifact-mismatch"
+      }
+    },
+    {
+      "id": "wrong-removable-entry",
+      "candidateFor": {
+        "optical": "optical",
+        "removable": "removable"
+      },
+      "removableOverride": {
+        "entry": "bios-el-torito-isolinux"
+      },
+      "expected": {
+        "optical": "paper-match",
+        "removable": "unresolved-path-mismatch"
+      }
+    },
+    {
+      "id": "wrong-removable-machine",
+      "candidateFor": {
+        "optical": "optical",
+        "removable": "removable"
+      },
+      "removableOverride": {
+        "observedGuestTuple": {
+          "host": "x86_64-linux",
+          "guest": "x86_64",
+          "emulator": "QEMU 10.0.13",
+          "machine": "q35",
+          "firmware": "SeaBIOS (synthetic pinned fixture)",
+          "accelerator": "tcg",
+          "console": "ttyS0,115200n8",
+          "ownerRole": "VM verifier"
+        }
+      },
+      "expected": {
+        "optical": "paper-match",
+        "removable": "unresolved-tuple-mismatch"
+      }
+    }
+  ]
+}
