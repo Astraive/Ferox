@@ -11,7 +11,7 @@ FIXTURE = ROOT / "docs/architecture/target-contract/examples/osb-015.json"
 
 def classify_origin(receipt):
     """Classify only the explicit synthetic facts; a prompt alone has no provenance."""
-    if receipt["checkpoint"] != "complete":
+    if receipt["checkpoint"] != "complete" or not receipt["restartRunId"]:
         return "unproven"
     selected = receipt["observedBootSource"]
     root = receipt["observedRoot"]
@@ -79,6 +79,12 @@ class BootProvenancePaperTests(unittest.TestCase):
         self.assertEqual(classify_origin(case["receipt"]), "live")
         self.assertEqual(case["expectedOrigin"], "live")
         self.assertEqual(case["expectedClaim"], "rejected")
+
+    def test_installed_origin_needs_an_identified_distinct_restart(self):
+        receipt = self.load_cases()["installed-reference"]["receipt"]
+        for restart in (None, receipt["recordedInstallTarget"]["installRunId"]):
+            with self.subTest(restart=restart):
+                self.assertEqual(classify_origin({**receipt, "restartRunId": restart}), "unproven")
 
     def test_complete_prompt_without_confirmed_root_keeps_origin_unproven(self):
         case = self.load_cases()["root-unconfirmed"]
