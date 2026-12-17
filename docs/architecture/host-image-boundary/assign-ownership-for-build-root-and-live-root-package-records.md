@@ -73,6 +73,75 @@ the explicit host policy boundary. A future approved host export would
 need its own scope and would not make a foreign package the host owner;
 no export, service startup, or package command is part of this study.
 
+## Reproduce the classifications
+
+Use Python 3 and Git from the repository root. The
+[synthetic fixture](examples/osb-017.json) pins the three inputs above and
+contains fictional package revisions and inventory observations. A null
+result means **no matching owner was established** for that output, not
+that an observed record was erased or that the file is absent. The
+contrasting fixture changes the proposal first; its same-name/path record
+is offered from a different root and cannot serve as candidate live
+evidence. The additional rows exercise missing and mismatched observations.
+
+```python
+import json
+import subprocess
+from pathlib import Path
+
+path = Path("docs/architecture/host-image-boundary/examples/osb-017.json")
+study = json.loads(path.read_text())
+assert study["studyId"] == "OSB-017" and study["syntheticOnly"] is True
+for pin in study["inputRevisions"].values():
+    subprocess.run(["git", "merge-base", "--is-ancestor", pin["commit"], "HEAD"],
+                   check=True)
+    revision_path = f"{pin['commit']}:{pin['path']}"
+    blob = subprocess.check_output(["git", "rev-parse", revision_path], text=True)
+    assert blob.strip() == pin["blob"], (revision_path, blob)
+
+admission = study["hostAdmission"]
+manifest = study["candidateManifest"]
+prior = study["priorLiveInventory"]
+proposals = study["proposals"]
+inventory = study["inventories"]
+assert (manifest["root"], prior["root"], admission["root"],
+        proposals["foreign"]["root"]) == ("candidate-L", "prior-L", "B", "U")
+assert manifest["expectedOwner"] == admission["artifact"]
+assert proposals["native"]["displayName"] == proposals["foreign"]["displayName"]
+assert inventory["foreign"]["path"] == manifest["path"] == prior["path"]
+
+
+def matching_owner(key, root, owner):
+    expected = {"root": root, "authority": "native-manager",
+                "path": manifest["path"], "owner": owner}
+    return owner if inventory.get(key) == expected else None
+
+
+def classify(case):
+    plan = proposals[case["proposal"]]
+    out = {"hostAdmission": "hold", "buildOwner": None,
+           "candidateLiveOwner": None, "priorLiveOwner": prior["owner"]}
+    if any(plan[key] != value for key, value in admission.items()):
+        return out | {"verdict": "hold-foreign-proposal"}
+    out["hostAdmission"] = "matches"
+    out["buildOwner"] = matching_owner(case["buildInventory"], admission["root"],
+                                       admission["artifact"])
+    if out["buildOwner"] is None:
+        return out | {"verdict": "hold-no-matching-build-owner"}
+    out["candidateLiveOwner"] = matching_owner(case["candidateLiveInventory"],
+                                               manifest["root"],
+                                               manifest["expectedOwner"])
+    verdict = ("paper-match" if out["candidateLiveOwner"] is not None
+               else "hold-no-matching-live-owner")
+    return out | {"verdict": verdict}
+
+
+for case in study["cases"]:
+    observed = classify(case)
+    print(case["id"], observed["verdict"], observed["candidateLiveOwner"])
+    assert observed == case["expected"], (case["id"], observed)
+```
+
 **Independent planning reviewer:** pending; reproduce both classifications
 against the dated revision and record a decision or hold. **Remaining
 decision owner:** Ferox maintainer for image admission and evidence
