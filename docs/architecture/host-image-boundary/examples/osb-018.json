@@ -1,0 +1,115 @@
+{
+  "studyId": "OSB-018",
+  "fixtureRevision": "osb-018-paper-v1",
+  "syntheticOnly": true,
+  "inputRevisions": {
+    "compositionRules": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/product/vision.md",
+      "blob": "09af6dd652463e02136cb77fcbe715fcfae26b42"
+    },
+    "ecosystemBoundaries": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/architecture/ecosystem-architecture.md",
+      "blob": "777f34f34263f158cac3b3b12b9b84a6d17f1082"
+    },
+    "transactionBoundary": {
+      "commit": "ea2075ca5a7ea7dff82e43c05d944bb93c8eca8e",
+      "path": "docs/architecture/host-package-transaction-boundary.md",
+      "blob": "936f7caa457de94ae1267b871b41c8772d21404a"
+    },
+    "nativeOwnership": {
+      "commit": "75a1289f7c5c478ea54f9086ff2a91493699c096",
+      "path": "docs/architecture/host-image-boundary/assign-ownership-for-build-root-and-live-root-package-records.md",
+      "blob": "cafbf735ce4289b477a430a9e40cba34f8c8ab1c"
+    },
+    "nativeOwnershipFixture": {
+      "commit": "75a1289f7c5c478ea54f9086ff2a91493699c096",
+      "path": "docs/architecture/host-image-boundary/examples/osb-017.json",
+      "blob": "1820393906a31131ec8a513cdd98693549e146a1"
+    }
+  },
+  "sharedBaseline": {
+    "dependencyOf": "native:example-workload@1",
+    "hostAdmittedDependency": "native:example-helper@1",
+    "stagedRoot": "paper-image-A",
+    "liveRoot": "paper-boot-A",
+    "unit": "example-helper.service",
+    "nativeReceipt": {
+      "authority": "native-manager",
+      "root": "paper-image-A",
+      "artifact": "native:example-helper@1",
+      "ownedUnit": "example-helper.service"
+    },
+    "enablementRecord": {
+      "authority": "staged-configuration",
+      "root": "paper-image-A",
+      "unit": "example-helper.service",
+      "state": "disabled"
+    },
+    "liveObservation": null
+  },
+  "grantRecords": {
+    "enableStaged": {"effect": "enable", "root": "paper-image-A", "unit": "example-helper.service"},
+    "startLive": {"effect": "first-start", "root": "paper-boot-A", "unit": "example-helper.service"},
+    "mismatchedStart": {"effect": "first-start", "root": "paper-boot-B", "unit": "example-helper.service"},
+    "mismatchedEnable": {"effect": "enable", "root": "paper-image-A", "unit": "other-helper.service"}
+  },
+  "cases": [
+    {
+      "id": "reference",
+      "grants": ["enableStaged", "startLive"],
+      "expected": {
+        "package": "installed", "unit": "present", "enabled": "disabled", "running": "Not run",
+        "approvedImageEffects": ["install", "enable"],
+        "separateLiveEligibility": "approved-for-later-live-apply",
+        "queuedStartup": false,
+        "verdict": "separate-scopes"
+      }
+    },
+    {
+      "id": "contrast-no-activation-consent",
+      "grants": [],
+      "expected": {
+        "package": "installed", "unit": "present", "enabled": "disabled", "running": "Not run",
+        "approvedImageEffects": ["install"],
+        "separateLiveEligibility": "not-approved",
+        "queuedStartup": false,
+        "verdict": "startup-excluded-no-consent"
+      }
+    },
+    {
+      "id": "enable-only",
+      "grants": ["enableStaged"],
+      "expected": {
+        "package": "installed", "unit": "present", "enabled": "disabled", "running": "Not run",
+        "approvedImageEffects": ["install", "enable"],
+        "separateLiveEligibility": "not-approved",
+        "queuedStartup": false,
+        "verdict": "startup-excluded-no-consent"
+      }
+    },
+    {
+      "id": "first-start-only",
+      "grants": ["startLive"],
+      "expected": {
+        "package": "installed", "unit": "present", "enabled": "disabled", "running": "Not run",
+        "approvedImageEffects": ["install"],
+        "separateLiveEligibility": "approved-for-later-live-apply",
+        "queuedStartup": false,
+        "verdict": "separate-scopes"
+      }
+    },
+    {
+      "id": "wrong-target-or-unit",
+      "grants": ["mismatchedStart", "mismatchedEnable"],
+      "expected": {
+        "package": "installed", "unit": "present", "enabled": "disabled", "running": "Not run",
+        "approvedImageEffects": ["install"],
+        "separateLiveEligibility": "not-approved",
+        "queuedStartup": false,
+        "verdict": "startup-excluded-scope-mismatch"
+      }
+    }
+  ]
+}
