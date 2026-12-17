@@ -1,0 +1,49 @@
+{
+  "study": "OSB-010",
+  "synthetic": true,
+  "inputRevisions": {
+    "guestTuple": "6892556823ea4cd11fa3f941b72abeb086a007e9",
+    "evidenceMatrix": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+  },
+  "guestArchitecture": "x86_64",
+  "bootAttempted": false,
+  "rows": {
+    "BOOT-BIOS-TCG": {
+      "eligibility": "proposed-required",
+      "inclusionReason": "Exercise the legacy optical loader on the reviewed BIOS reference route.",
+      "fixtureParts": ["seabios"]
+    },
+    "BOOT-UEFI-TCG": {
+      "eligibility": "proposed-required",
+      "inclusionReason": "Exercise the ordinary UEFI optical loader separately from BIOS.",
+      "fixtureParts": ["ovmfCode", "ovmfVars"]
+    }
+  },
+  "referenceInventory": {
+    "seabios": "assumed-pin-match",
+    "ovmfCode": "assumed-pin-match",
+    "ovmfVars": "assumed-pin-match"
+  },
+  "cases": [
+    {
+      "id": "reference",
+      "changes": {},
+      "expectedFixtureStatus": {"BOOT-BIOS-TCG": "assumed-available", "BOOT-UEFI-TCG": "assumed-available"}
+    },
+    {
+      "id": "ovmf-pair-removed",
+      "changes": {"ovmfCode": "missing", "ovmfVars": "missing"},
+      "expectedFixtureStatus": {"BOOT-BIOS-TCG": "assumed-available", "BOOT-UEFI-TCG": "missing-fixture"}
+    },
+    {
+      "id": "ovmf-vars-removed",
+      "changes": {"ovmfVars": "missing"},
+      "expectedFixtureStatus": {"BOOT-BIOS-TCG": "assumed-available", "BOOT-UEFI-TCG": "missing-fixture"}
+    },
+    {
+      "id": "ovmf-code-mismatch",
+      "changes": {"ovmfCode": "wrong-pin"},
+      "expectedFixtureStatus": {"BOOT-BIOS-TCG": "assumed-available", "BOOT-UEFI-TCG": "fixture-mismatch"}
+    }
+  ]
+}
