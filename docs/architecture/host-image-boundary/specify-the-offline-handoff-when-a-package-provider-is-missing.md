@@ -60,6 +60,108 @@ Independent planning reviewer and dated decision or hold: pending.
 Classifying the reference as complete is not independent sign-off or
 authorization to stage, build, release, or advance F0.
 
+## Reproduce the paper verdicts
+
+From the repository root, run the Python 3 block below with Git available.
+The [fixture](examples/osb-019.json) describes a frozen synthetic native
+closure and local receipt assertions, not package files or signature
+evidence. Its SHA-256 values label fictional bytes. The Git checks verify
+the immutable document inputs; the classifier never opens a package
+manager, fetches anything, or writes a staged image.
+
+Both required cases use `synthetic-native-plan-r3` in
+`synthetic-builder-B`. The contrast removes only
+`native:paper-terminal@T4` and its receipt from local availability; the
+selected provider and dependency edge remain in the plan. The resulting
+diagnostic includes the required identity from that original plan. The
+four controls distinguish a receipt without an object, unverified bytes,
+a changed snapshot, and a changed digest.
+
+```python
+import json
+import subprocess
+from copy import deepcopy
+from pathlib import Path
+
+fixture = Path("docs/architecture/host-image-boundary/examples/osb-019.json")
+study = json.loads(fixture.read_text(encoding="utf-8"))
+assert study["studyId"] == "OSB-019" and study["syntheticOnly"] is True
+for pin in study["inputRevisions"].values():
+    subprocess.run(["git", "merge-base", "--is-ancestor", pin["commit"], "HEAD"],
+                   check=True)
+    blob = subprocess.check_output(
+        ["git", "rev-parse", f"{pin['commit']}:{pin['path']}"], text=True
+    )
+    assert blob.strip() == pin["blob"], pin
+
+plan = study["plan"]
+assert plan["approvedToStage"] is False
+binding = {
+    "revision": "synthetic-native-plan-r3",
+    "root": "synthetic-builder-B",
+    "inventory": "synthetic-empty-B0",
+    "hostPolicy": "synthetic-policy-P7",
+    "architecture": "x86_64",
+}
+assert {key: plan[key] for key in binding} == binding
+before = json.dumps(plan, sort_keys=True)
+
+def classify(plan, local):
+    needed, unresolved = set(), []
+    pending = list(plan["requestedInputs"])
+    while pending:
+        key = pending.pop()
+        if key in needed:
+            continue
+        needed.add(key)
+        entry = plan["inputs"].get(key)
+        receipt = local.get(key)
+        if entry is None:
+            unresolved.append({"input": key, "reason": "missing-frozen-input"})
+            continue
+        pending.extend(entry["requires"])
+        if receipt is None or receipt.get("present") is not True:
+            reason = "missing-local-object"
+        elif receipt.get("identity") != entry["identity"]:
+            reason = "identity-mismatch"
+        elif receipt.get("digestVerified") is not True:
+            reason = "unverified-local-object"
+        else:
+            continue
+        unresolved.append({"input": key, "reason": reason})
+    return {
+        "handoff": "hold-before-staging" if unresolved else "complete-offline",
+        "onlineResolution": "forbidden" if unresolved else "not-needed",
+        "unresolved": unresolved,
+    }
+
+for case in study["cases"]:
+    local = deepcopy(study["referenceLocalReceipts"])
+    for key in case["dropLocalObjects"]:
+        del local[key]
+    for key, changes in case["changeLocalReceipt"].items():
+        local[key].update(changes)
+    if case["case"] == "contrast-required-provider-missing":
+        unchanged = deepcopy(study["referenceLocalReceipts"])
+        del unchanged["native:paper-terminal@T4"]
+        assert local == unchanged
+    result = classify(plan, local)
+    assert result == case["expected"], (case["case"], result)
+    assert json.dumps(plan, sort_keys=True) == before
+    print(case["case"], plan["revision"],
+          result["handoff"], result["onlineResolution"])
+    for gap in result["unresolved"]:
+        identity = plan["inputs"].get(gap["input"], {}).get("identity")
+        print(gap["input"], gap["reason"], identity)
+```
+
+For AC1, the reference yields `complete-offline` and `not-needed`.
+For AC2, the contrast yields `hold-before-staging` and reports
+`native:paper-terminal@T4` as `missing-local-object`. The unchanged plan,
+exact input pins, and separate reference and contrasting verdicts are the
+replay evidence for AC3. The outputs do not certify an actual offline
+builder or apply receipt.
+
 ## Immutable sources
 
 - [OSB-017 at its exact merge](https://github.com/Astraive/Ferox/blob/75a1289f7c5c478ea54f9086ff2a91493699c096/docs/architecture/host-image-boundary/assign-ownership-for-build-root-and-live-root-package-records.md):
