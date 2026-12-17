@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-005",
+  "dateUtc": "2026-12-17",
+  "feroxInputRevision": "e3c36d3664d75047e5fc713941016c0080aaf184",
+  "prerequisiteReceipts": {
+    "OSB-001": {
+      "mergeRevision": "94cde6abe0f78b7bd5d88ec68f4a76a0e8efe729",
+      "reviewedHead": "f215d88a19c2b4bb7aba17fe9fa2fb9fa1b1a468",
+      "receiptUrl": "https://github.com/Astraive/Ferox/issues/10#issuecomment-7804156383"
+    },
+    "OSB-002": {
+      "mergeRevision": "8b655cc33edec11b6e54f89ce2c8aad28e2e13a1",
+      "reviewedHead": "5713b3223d87293e6cc3e3b69bad67e2fa285c18",
+      "receiptUrl": "https://github.com/Astraive/Ferox/issues/11#issuecomment-7804633762"
+    }
+  },
+  "scope": "synthetic x86-64 native kernel, Bash and file-tools guest; no network at replay; no execution",
+  "synthetic": true,
+  "reviewOnly": true,
+  "candidates": {
+    "arch": {
+      "nativeArchitecture": "x86_64",
+      "priorRevision": "2026-12-15",
+      "archiveScope": "Arch Linux Archive core + extra",
+      "requiredStages": [
+        "pin-coherent-core-extra-and-native-tooling",
+        "recreate-arch-native-staging-and-pacman-db",
+        "reassemble-dependent-candidate-outputs",
+        "recheck-restore-inputs-and-receipt"
+      ]
+    },
+    "debian": {
+      "nativeArchitecture": "amd64",
+      "priorRevision": "20261215T025209Z",
+      "archiveScope": "Debian 13 trixie/main base comparison only",
+      "requiredStages": [
+        "pin-exact-base-import-release-index-and-native-tooling",
+        "recreate-debian-native-staging-and-dpkg-db",
+        "reassemble-dependent-candidate-outputs",
+        "recheck-restore-inputs-and-receipt"
+      ]
+    }
+  },
+  "startingState": {
+    "originalLock": "retained",
+    "priorNativeInputs": "retained",
+    "localPriorBinaryArchive": "complete-exact",
+    "upstreamPriorBinaryArchive": "complete-exact",
+    "retainedPriorOutput": "absent",
+    "rollbackState": "retained",
+    "independentRecords": "retained",
+    "replacementCapture": "separately-pinned"
+  },
+  "cases": [
+    {
+      "id": "routine-replacement",
+      "changes": {},
+      "expected": {
+        "originalInputRoute": "exact-local-closure",
+        "dependentOutputs": "can-plan-rebuild",
+        "rollback": "review-restore-preconditions",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "lost-upstream",
+      "changes": {
+        "upstreamPriorBinaryArchive": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "exact-local-closure",
+        "dependentOutputs": "can-plan-rebuild",
+        "rollback": "review-restore-preconditions",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "removed-old-binaries",
+      "changes": {
+        "upstreamPriorBinaryArchive": "missing",
+        "localPriorBinaryArchive": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "hold-original-binaries-unavailable",
+        "dependentOutputs": "hold-dependent-rebuild",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "original-refill-only",
+      "changes": {
+        "localPriorBinaryArchive": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "reacquire-exact-original-first",
+        "dependentOutputs": "hold-until-refill-verified",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "head-is-not-refill",
+      "changes": {
+        "upstreamPriorBinaryArchive": "different-epoch",
+        "localPriorBinaryArchive": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "hold-original-binaries-unavailable",
+        "dependentOutputs": "hold-dependent-rebuild",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "prior-output-only",
+      "changes": {
+        "upstreamPriorBinaryArchive": "missing",
+        "localPriorBinaryArchive": "missing",
+        "retainedPriorOutput": "independently-pinned"
+      },
+      "expected": {
+        "originalInputRoute": "hold-original-binaries-unavailable",
+        "dependentOutputs": "hold-dependent-rebuild",
+        "rollback": "hold-rollback-existing-output-only",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "restore-state-missing",
+      "changes": {
+        "rollbackState": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "exact-local-closure",
+        "dependentOutputs": "can-plan-rebuild",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "missing-lock",
+      "changes": {
+        "originalLock": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "hold-original-identity",
+        "dependentOutputs": "hold-dependent-rebuild",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "native-prerequisite-missing",
+      "changes": {
+        "priorNativeInputs": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "hold-native-prerequisite",
+        "dependentOutputs": "hold-dependent-rebuild",
+        "rollback": "hold-rollback",
+        "independentOutputs": "can-recreate-paper-receipt",
+        "replacement": "can-plan-separate-refresh"
+      }
+    },
+    {
+      "id": "replacement-not-pinned",
+      "changes": {
+        "replacementCapture": "missing",
+        "independentRecords": "missing"
+      },
+      "expected": {
+        "originalInputRoute": "exact-local-closure",
+        "dependentOutputs": "can-plan-rebuild",
+        "rollback": "review-restore-preconditions",
+        "independentOutputs": "hold-independent-receipt",
+        "replacement": "hold-replacement"
+      }
+    }
+  ]
+}
