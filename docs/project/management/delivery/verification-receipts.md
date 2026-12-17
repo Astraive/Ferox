@@ -9,8 +9,10 @@ It is not the [acceptance gate](acceptance-gates.md) or a release decision.
   on an image or fixture also requires its SHA-256. If the artifact was needed
   but unavailable, record **Not run**, not an observed failure.
 - Record the UTC capture time, the evidence pointer, the observed result, and
-  explicit limitations. Use **Not applicable** only for a scoped exclusion;
-  both **Not run** and **Not applicable** require a rationale.
+  explicit limitations. An empty limitations list means the recorder
+  explicitly found none for this observation, not that limits were omitted.
+  Use **Not applicable** only for a scoped exclusion; both **Not run** and
+  **Not applicable** require a rationale.
 - Reviewer and owner dispositions, if recorded, each point to their own
   decision evidence. They are separate from the observation and do not
   change its verdict.
@@ -38,3 +40,25 @@ not attest to those claims. Exit `1` means the input is rejected and error
 locations use JSON Pointer. For a read or bundled schema error, exit `2`
 means validation did not complete. The examples are synthetic; neither is
 Ferox build, boot, or hardware evidence.
+
+## Reproduce the synthetic evidence
+
+The `synthetic-fixture:console-result` pointer names the committed
+[transcript](../../../../tests/verification/fixtures/console-result.txt).
+The receipt records the SHA-256 of those exact bytes and the SHA-256 of the
+[test procedure](../../../../tests/verification/test_synthetic_evidence.py)
+as its procedure revision. The source revision identifies the baseline
+Ferox evidence matrix, not a boot image.
+
+From the repository root, run:
+
+```sh
+python3 -B -m unittest discover -s tests/verification -p test_synthetic_evidence.py -v
+```
+
+This separate, local procedure verifies both digests and confirms that the
+fixed challenge has its expected response. Altered bytes fail the digest
+check. A wrong response still fails when its own digest matches. The
+`synthetic-fixture:missing-input` pointer refers to the not-run receipt's own
+rationale: no image bytes or target result exist in that example.
+The generic validator does not open either pointer.

@@ -3,3 +3,7 @@
 .githooks/pre-commit text eol=lf
 .githooks/run-python text eol=lf
 .githooks/*.sh text eol=lf
+
+# Preserve the exact synthetic artifact and procedure bytes used by VER-001.
+tests/verification/fixtures/console-result.txt text eol=lf
+tests/verification/test_synthetic_evidence.py text eol=lf
