@@ -46,6 +46,43 @@ those targets an exclusion from a different gate.
 | Reference | Assume the two eligible fixture sets are on the runner and match their hypothetical pins. No run takes place. | Retain both proposed required rows with separate reasons. Each is pending its other run gates; both actual verdicts remain **Not run**. |
 | Ordinary UEFI fixture removed | Start from the reference inputs and remove only the OVMF code and variable-store fixture pair. | BIOS is unchanged. Ordinary UEFI remains proposed required and **Not run (fixture unavailable)**; no waiver and no substitute BIOS receipt. |
 
+Run this reproduction from the repository root. The
+[synthetic fixture](examples/osb-010.json) changes inventory only; it
+does not represent an OVMF binary, a measured run or actual availability.
+A partial pair and a wrong code pin are additional controls.
+
+```python
+import json
+from pathlib import Path
+
+root = Path("docs/architecture/target-contract")
+study = json.loads((root / "examples/osb-010.json").read_text(encoding="utf-8"))
+guest = json.loads((root / "examples/osb-009.json").read_text(encoding="utf-8"))
+assert study["synthetic"] and study["bootAttempted"] is False
+assert study["guestArchitecture"] == guest["boot"]["target"]
+rows = study["rows"]
+assert set(rows) == {"BOOT-BIOS-TCG", "BOOT-UEFI-TCG"}
+assert set(rows["BOOT-UEFI-TCG"]["fixtureParts"]) == {"ovmfCode", "ovmfVars"}
+assert {case["id"] for case in study["cases"]} == {
+    "reference", "ovmf-pair-removed", "ovmf-vars-removed", "ovmf-code-mismatch"
+}
+for case in study["cases"]:
+    inventory = study["referenceInventory"] | case["changes"]
+    expected = case["expectedFixtureStatus"]
+    assert set(expected) == set(rows)
+    for row_id, row in rows.items():
+        assert row["eligibility"] == "proposed-required" and row["inclusionReason"]
+        statuses = [inventory[part] for part in row["fixtureParts"]]
+        assert statuses and set(statuses) <= {"assumed-pin-match", "missing", "wrong-pin"}
+        fixture_status = (
+            "missing-fixture" if "missing" in statuses else
+            "fixture-mismatch" if "wrong-pin" in statuses else
+            "assumed-available"
+        )
+        assert fixture_status == expected[row_id], (case["id"], row_id, fixture_status)
+        print(case["id"], row_id, row["eligibility"], fixture_status, "Not run")
+```
+
 The two routes add one firmware fixture and one independent receipt, but
 collapsing them would hide an unexercised loader. The VM verifier owns the
 fixture inventory and can resume a missing row by restoring and verifying
