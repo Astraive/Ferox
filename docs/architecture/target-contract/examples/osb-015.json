@@ -1,0 +1,78 @@
+{
+  "synthetic": true,
+  "feroxRuntimeEvidence": "Not run",
+  "sourceRevisions": {
+    "matrix": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a",
+    "checkpoint": "36c5fec8bd5937682065e81827759c0e7b21289b"
+  },
+  "cases": [
+    {
+      "id": "live-reference",
+      "claimedOrigin": "live",
+      "receipt": {
+        "restartRunId": "paper-live-01",
+        "checkpoint": "complete",
+        "attachedLiveIso": "fixture-live-iso",
+        "recordedInstallTarget": null,
+        "observedBootSource": { "kind": "optical", "id": "fixture-live-iso" },
+        "observedRoot": { "kind": "live-overlay", "backingId": "fixture-live-iso", "id": "fixture-live-root" }
+      },
+      "expectedOrigin": "live",
+      "expectedClaim": "supported-by-fixture"
+    },
+    {
+      "id": "installed-reference",
+      "claimedOrigin": "installed",
+      "receipt": {
+        "restartRunId": "paper-restart-02",
+        "checkpoint": "complete",
+        "attachedLiveIso": null,
+        "recordedInstallTarget": {
+          "installRunId": "paper-install-01",
+          "diskId": "fixture-target-disk",
+          "rootId": "fixture-target-root"
+        },
+        "observedBootSource": { "kind": "disk", "id": "fixture-target-disk" },
+        "observedRoot": { "kind": "installed-root", "backingId": "fixture-target-disk", "id": "fixture-target-root" }
+      },
+      "expectedOrigin": "installed",
+      "expectedClaim": "supported-by-fixture"
+    },
+    {
+      "id": "iso-retained",
+      "claimedOrigin": "installed",
+      "receipt": {
+        "restartRunId": "paper-restart-03",
+        "checkpoint": "complete",
+        "attachedLiveIso": "fixture-live-iso",
+        "recordedInstallTarget": {
+          "installRunId": "paper-install-01",
+          "diskId": "fixture-target-disk",
+          "rootId": "fixture-target-root"
+        },
+        "observedBootSource": { "kind": "optical", "id": "fixture-live-iso" },
+        "observedRoot": { "kind": "live-overlay", "backingId": "fixture-live-iso", "id": "fixture-live-root" }
+      },
+      "expectedOrigin": "live",
+      "expectedClaim": "rejected"
+    },
+    {
+      "id": "root-unconfirmed",
+      "claimedOrigin": "installed",
+      "receipt": {
+        "restartRunId": "paper-restart-04",
+        "checkpoint": "complete",
+        "attachedLiveIso": null,
+        "recordedInstallTarget": {
+          "installRunId": "paper-install-01",
+          "diskId": "fixture-target-disk",
+          "rootId": "fixture-target-root"
+        },
+        "observedBootSource": { "kind": "disk", "id": "fixture-target-disk" },
+        "observedRoot": { "kind": "installed-root", "backingId": "fixture-target-disk", "id": null }
+      },
+      "expectedOrigin": "unproven",
+      "expectedClaim": "unproven"
+    }
+  ]
+}
