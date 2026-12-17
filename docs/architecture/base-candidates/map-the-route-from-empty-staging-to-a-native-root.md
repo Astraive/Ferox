@@ -20,7 +20,8 @@ published native inputs --> verify, retain and transfer read-only
                                                  |
                     reviewed toolchain + local repository/closure
                             /                                 \
-       Arch: pacstrap -> pacman                Debian: debootstrap -> dpkg
+       Arch: stage profile overlay             Debian: debootstrap -> dpkg
+             then pacstrap -> pacman
                             |                                  |
     staged packages + pacman database         configured packages + dpkg database
                             |                                  |
@@ -36,7 +37,7 @@ build input set.
 | --- | --- | --- |
 | Independent builder seed | The [FND-001 source example](../input-policy/examples/fnd-001.json) pins the Arch Boxes seed `v20261215.640028`, checksum and upstream key. Use a disposable derivative of that seed, with pinned `pacman` and `arch-install-scripts` (provides `pacstrap`), dependencies and keyring admitted before network removal. For the lab ISO only, stage Archiso `92-1` and its build-only tools here, not in the candidate root by inference. | An independent reviewed Debian builder can start from the Debian 13.8.0 amd64 [netinst checksum list](https://cdimage.debian.org/debian-cd/13.8.0/amd64/iso-cd/SHA256SUMS), plus a separately retained builder bundle with [debootstrap 1.0.141](https://sources.debian.org/src/debootstrap/1.0.141/), its helpers, extraction tools, privilege/filesystem support and Debian archive keyring. The netinst ISO alone is not asserted to contain all tools or the target closure. Verify its checksum list signature and exact image bytes before using it. Neither Debian seed nor bundle was prepared or run here. |
 | Native repository transfer | Take the `core` and `extra` indexes for `x86_64` from the `2026-12-15` Arch Linux Archive, as pinned by FND-001. Retain the resolved native packages, signatures and matching source/notice inventory. Give the disposable Arch builder a read-only local mirror and a scratch-local configuration with no remote fallback. | Take `trixie/main` for `amd64` (and applicable `all`) from the [2026-12-15 02:52:09 UTC Debian snapshot](https://snapshot.debian.org/archive/debian/20261215T025209Z/). Retain the authenticated `InRelease` and index, exact `.deb` closure and matching source/notice inventory. Feed the builder a read-only local replica, or a retained download tarball in addition to the authenticated metadata. The scope is a base comparison, not a proposal to omit a security channel from a maintained image. |
-| Empty root to package database | In the Arch builder, `pacstrap` delegates to native `pacman` against the staging path with the retained indexes, package set and configured keyring. [Archiso v92's package stage](https://github.com/archlinux/archiso/blob/8e3ead17e1e5cfde503534d23be918b8787d3dd3/archiso/mkarchiso#L2748-L2795) follows this boundary. Resolve the proposed Ferox package set under its own approved lock; the lab profile is not that set. Keep native ownership with the installed root. | In the Debian builder, [debootstrap's `minbase` route](https://manpages.debian.org/trixie/debootstrap/debootstrap.8.en.html) takes the pinned local input, extracts and configures the native userspace, leaving dpkg ownership records. A consumed download tarball supplies bytes but does not replace the independent `debootstrap` tool or its archive trust checks. |
+| Empty root to package database | In the Arch builder, `pacstrap` delegates to native `pacman` against the staging path with the retained indexes, package set and configured keyring. [Archiso v92's package stage](https://github.com/archlinux/archiso/blob/8e3ead17e1e5cfde503534d23be918b8787d3dd3/archiso/mkarchiso#L348-L377) follows this boundary after staging the profile overlay. Resolve the proposed Ferox package set under its own approved lock; the lab profile is not that set. Keep native ownership with the installed root. | In the Debian builder, [debootstrap's `minbase` route](https://manpages.debian.org/trixie/debootstrap/debootstrap.8.en.html) takes the pinned local input, extracts and configures the native userspace, leaving dpkg ownership records. A consumed download tarball supplies bytes but does not replace the independent `debootstrap` tool or its archive trust checks. |
 | First native shell | Inspect the staged userspace and its pacman database, then use the target shell from the staged root under controlled local execution. Boot-loader, kernel, media and login evidence remain separate. | Inspect the staged userspace and its dpkg database, then use the target shell from the staged root under the same controlled local execution. Boot-loader, kernel, media and login evidence remain separate. |
 
 The Debian snapshot's `InRelease` and `main/binary-amd64/Packages.xz` bytes
@@ -53,10 +54,13 @@ complete package/source closure or execution was verified here.
   existing tools do not show that an arbitrary host can bootstrap with nothing.
 - **Stock reference:** The Archiso `92-1` lab run used the unchanged upstream
   [v92 baseline package list](https://github.com/archlinux/archiso/blob/8e3ead17e1e5cfde503534d23be918b8787d3dd3/configs/baseline/packages.x86_64).
-  With the guest network absent and the retained mirror read-only, its empty
-  target root resolved and installed 204 native packages. This count documents
-  that particular upstream profile and snapshot, not builder-tool dependencies,
-  a Ferox package or source closure, or a Debian comparison result.
+  With no guest network and the retained mirror read-only, a separate empty-root
+  preflight resolved 204 native packages. The stock build then started from
+  blank staging, [copied the profile overlay](https://github.com/archlinux/archiso/blob/8e3ead17e1e5cfde503534d23be918b8787d3dd3/archiso/mkarchiso#L319-L323)
+  before its [package phase](https://github.com/archlinux/archiso/blob/8e3ead17e1e5cfde503534d23be918b8787d3dd3/archiso/mkarchiso#L1859-L1863),
+  and installed 204 packages. The count is specific to that upstream profile
+  and snapshot. It is not a builder-tool dependency count, a Ferox package or
+  source closure, or a Debian comparison result.
 - **Diagnostic versus Ferox:** Earlier stock runs stopping before ISO output,
   and a separate profile variant used to diagnose packing, are not additional
   stock successes. The independently checked stock artifact is a laboratory
