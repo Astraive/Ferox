@@ -1,0 +1,154 @@
+{
+  "studyId": "OSB-020",
+  "syntheticOnly": true,
+  "actualExecution": "Not run",
+  "inputRevisions": {
+    "ownership": {
+      "commit": "75a1289f7c5c478ea54f9086ff2a91493699c096",
+      "path": "docs/architecture/host-image-boundary/assign-ownership-for-build-root-and-live-root-package-records.md",
+      "blob": "cafbf735ce4289b477a430a9e40cba34f8c8ab1c"
+    },
+    "transaction": {
+      "commit": "ea2075ca5a7ea7dff82e43c05d944bb93c8eca8e",
+      "path": "docs/architecture/host-package-transaction-boundary.md",
+      "blob": "936f7caa457de94ae1267b871b41c8772d21404a"
+    },
+    "vision": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/product/vision.md",
+      "blob": "09af6dd652463e02136cb77fcbe715fcfae26b42"
+    },
+    "boundaries": {
+      "commit": "0b519361cdca1cef174758baf97dced9978656fd",
+      "path": "docs/architecture/ecosystem-architecture.md",
+      "blob": "777f34f34263f158cac3b3b12b9b84a6d17f1082"
+    }
+  },
+  "roles": {
+    "nativeInventory": "native-manager:H",
+    "reconciliationOwner": "Scud",
+    "hostDecisionOwner": "Ferox"
+  },
+  "inputs": {
+    "root": "H",
+    "prior": {
+      "root": "H",
+      "generation": "G0",
+      "records": [
+        {
+          "slot": "base",
+          "artifact": "native:base-tool@B1",
+          "file": "/usr/bin/base-tool",
+          "ownerAuthority": "native-manager:H"
+        },
+        {
+          "slot": "local",
+          "artifact": "native:local-tool@L1",
+          "file": "/usr/bin/local-tool",
+          "ownerAuthority": "native-manager:H"
+        }
+      ]
+    },
+    "refresh": {
+      "candidateGeneration": "G1",
+      "reviewedBaseInput": "native:base-tool@B2",
+      "baseReason": "base-manifest",
+      "oldBaseInput": "native:base-tool@B1"
+    },
+    "manual": {
+      "root": "H",
+      "requester": "example-operator",
+      "receipt": "manual-local",
+      "artifact": "native:local-tool@L1"
+    },
+    "priorProfile": {
+      "id": "profile-dev",
+      "artifact": "native:local-tool@L1"
+    },
+    "candidate": {
+      "root": "H",
+      "generation": "G1",
+      "records": [
+        {
+          "slot": "base",
+          "artifact": "native:base-tool@B2",
+          "file": "/usr/bin/base-tool",
+          "ownerAuthority": "native-manager:H"
+        },
+        {
+          "slot": "local",
+          "artifact": "native:local-tool@L1",
+          "file": "/usr/bin/local-tool",
+          "ownerAuthority": "native-manager:H"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "reference",
+      "selectedProfiles": [
+        "profile-dev"
+      ],
+      "evidence": "complete",
+      "expected": {
+        "disposition": "both-source-reasons-and-owners-visible",
+        "baseArtifact": "native:base-tool@B2",
+        "baseReasons": [
+          "base-manifest"
+        ],
+        "localArtifact": "native:local-tool@L1",
+        "localReasons": [
+          "manual-local",
+          "profile-dev"
+        ],
+        "fileOwnerAuthority": "native-manager:H",
+        "reconciliationOwner": "Scud",
+        "hostDecisionOwner": "Ferox",
+        "detachedReasons": [],
+        "localRemovalProposed": false
+      }
+    },
+    {
+      "id": "detach-profile",
+      "selectedProfiles": [],
+      "evidence": "complete",
+      "expected": {
+        "disposition": "manual-request-and-package-retained",
+        "baseArtifact": "native:base-tool@B2",
+        "baseReasons": [
+          "base-manifest"
+        ],
+        "localArtifact": "native:local-tool@L1",
+        "localReasons": [
+          "manual-local"
+        ],
+        "fileOwnerAuthority": "native-manager:H",
+        "reconciliationOwner": "Scud",
+        "hostDecisionOwner": "Ferox",
+        "detachedReasons": [
+          "profile-dev"
+        ],
+        "localRemovalProposed": false
+      }
+    },
+    {
+      "id": "missing-manual-receipt",
+      "selectedProfiles": [],
+      "evidence": "manual-receipt-unavailable",
+      "expected": {
+        "disposition": "hold-missing-manual-evidence",
+        "localRemovalProposed": false
+      }
+    },
+    {
+      "id": "wrong-root-inventory",
+      "selectedProfiles": [],
+      "evidence": "candidate-inventory-from-wrong-root",
+      "expected": {
+        "disposition": "hold-mismatched-native-inventory",
+        "localRemovalProposed": false
+      }
+    }
+  ]
+}
