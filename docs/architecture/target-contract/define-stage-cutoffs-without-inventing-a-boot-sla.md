@@ -42,14 +42,101 @@ need their own rows and receipts.
 3. At completion or stop, retain the last verified checkpoint and its
    timestamp, total elapsed time, next missing observation if any, applicable
    deadline and rationale, plus a sanitized trace binding observations to
-   identity and direction. Save any cutoff receipt before stopping the
-   disposable attempt; a rerun uses fresh identifiers and a nonce.
+   identity and direction. Freeze the trace when observation stops, then
+   follow the pinned guest stop procedure and retain the receipt separately.
+   A rerun uses fresh identifiers and a nonce.
 4. A trace stopped without the interactive response is **Inconclusive** for
    the paper observation, never a boot pass. For an approved real run whose
    required evidence was not obtained, FND-002 still classifies its row as
    **Fail** with the missing proof and stop reason. An unattempted row, including
    the real Ferox row here, remains **Not run**. Even a complete synthetic
    checkpoint says nothing about an actual boot.
+
+## Reproduce the paper observations
+
+The [synthetic inputs](examples/osb-013.json) share the target, one mock
+artifact label, and the same budgets: 180 seconds total; 45, 55, 40, 40,
+35, and 30 seconds for the successive checkpoints. The numbers were chosen
+to illustrate the rules, not calibrated to a reference image. Each case
+starts a separate hypothetical session at zero. All events refer to the
+row's declared serial console. Each entry gives the monotonic second,
+session ID, direction and exact observed text.
+
+| Case | Last checkpoint (elapsed from launch) | Observation end and rationale | Paper verdict |
+| --- | --- | --- | --- |
+| Slow but advancing | Exact challenge response at 171 s | Stop at 171 s: every new checkpoint fell strictly inside its stage deadline; the response arrived before the 180 s total cutoff. | Checkpoint complete |
+| Cutoff before the challenge | Shell prompt at 151 s | Stop at 180 s: the total cutoff is earlier than the 186 s stage cutoff for sending the challenge; neither TX nor the exact response was captured. | Inconclusive |
+| Stall with repeated output | Live-userspace checkpoint at 85 s | Stop at 125 s: duplicate output did not extend the 40 s wait for login; an event at the cutoff does not count. | Inconclusive |
+| Other-session and late response | Challenge TX at 157 s | Stop at 180 s: the command echo and another session's response do not count; the correct session's response at the cutoff is too late. | Inconclusive |
+| Capture ended early | Live-userspace checkpoint at 85 s | Capture ended at 112 s, before the 125 s stage cutoff, with no login prompt. | Inconclusive |
+
+Replay from the repository root; the Git pins bind the two prerequisite
+documents and the parent without claiming any verified VM inputs.
+
+```python
+from pathlib import Path
+from subprocess import check_output
+import json
+
+root = Path("docs/architecture/target-contract")
+fixture = json.loads((root / "examples/osb-013.json").read_text(encoding="utf-8"))
+assert fixture["synthetic"] is True and fixture["bootAttempted"] is False
+for revision, file, blob in fixture["inputPins"].values():
+    refs = (f"{revision}:{root / file}", f"HEAD:{root / file}")
+    for ref in refs:
+        assert check_output(["git", "rev-parse", ref], text=True).strip() == blob, ref
+target = fixture["target"]
+assert target["rowId"] == "BOOT-BIOS-TCG" and target["artifactSha256"] is None
+baseline = json.loads((root / "examples/osb-009.json").read_text(encoding="utf-8"))["boot"]
+assert all(target[key] == value for key, value in baseline.items())
+total, budgets, cases = fixture["totalSeconds"], fixture["stageSeconds"], fixture["cases"]
+assert total > 0 and len(budgets) == 6 and min(budgets) > 0
+for key in ("id", "session", "nonce"):
+    assert len({case[key] for case in cases}) == len(cases)
+
+for case in cases:
+    nonce = case["nonce"]
+    command = rf'''printf 'FEROX-%s:%s\n' '{nonce}' "$((6 * 7))"'''
+    stages = [
+        ("optical-route", "rx", "optical-route-entered"),
+        ("live-userspace", "rx", "live-userspace-entered"),
+        ("login-prompt", "rx", "login:"),
+        ("shell-prompt", "rx", "operator$ "),
+        ("challenge-sent", "tx", command),
+        ("challenge-response", "rx", f"FEROX-{nonce}:42"),
+    ]
+    end = case["captureEndSeconds"]
+    times = [event[0] for event in case["events"]]
+    assert times == sorted(times) and all(0 <= t <= end for t in times)
+    i, checkpoint, observed = 0, "launch", 0
+    deadline = min(total, budgets[i])
+    for now, session, direction, content in case["events"]:
+        if now >= deadline:
+            break
+        if session != case["session"] or (direction, content) != stages[i][1:]:
+            continue
+        checkpoint, observed = stages[i][0], now
+        i += 1
+        if i == len(stages):
+            break
+        deadline = min(total, observed + budgets[i])
+    if i == len(stages):
+        verdict, reason, elapsed = "checkpoint-complete", "response-observed", observed
+    else:
+        verdict, elapsed = "inconclusive", min(end, deadline)
+        reason = ("capture-ended" if end < deadline else
+                  "total-cutoff" if deadline == total else "stage-cutoff")
+    got = dict(verdict=verdict, reason=reason, elapsedSeconds=elapsed,
+               lastCheckpoint=checkpoint, lastCheckpointSeconds=observed,
+               applicableDeadlineSeconds=deadline)
+    assert got == case["expected"], (case["id"], got)
+    print(case["id"], verdict, reason, elapsed, checkpoint, observed, deadline)
+```
+
+Compare both required cases from the same fixture revision and record
+separate reviewer verdicts and the date. The controls check that a same-time
+boundary, repeated output, interrupted capture and off-session evidence
+cannot be promoted to success. Every actual evidence row remains **Not run**.
 
 ## Ownership and trade-offs
 
