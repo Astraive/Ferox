@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-002",
+  "researchDateUtc": "2026-12-17",
+  "feroxInputRevision": "94cde6abe0f78b7bd5d88ec68f4a76a0e8efe729",
+  "syntheticCases": true,
+  "reviewOnly": true,
+  "guestRequirement": {
+    "hardwareArchitecture": "x86-64",
+    "nativeKernel": true,
+    "nativeShell": "bash",
+    "fileTools": "coreutils",
+    "networkAtReplay": "none",
+    "nativeDependencyClosure": "full-and-verified"
+  },
+  "candidates": {
+    "arch": {
+      "revision": "2026-12-15",
+      "architecture": "x86_64",
+      "snapshotUrl": "https://archive.archlinux.org/repos/2026/12/15/",
+      "metadata": [
+        {
+          "file": "arch-core.db",
+          "url": "https://archive.archlinux.org/repos/2026/12/15/core/os/x86_64/core.db",
+          "bytes": 131028,
+          "sha256": "0ea1840932b6ab7f735f19edfd241c38b713b3d10c7af3c9a8964722f1b095ee"
+        },
+        {
+          "file": "arch-extra.db",
+          "url": "https://archive.archlinux.org/repos/2026/12/15/extra/os/x86_64/extra.db",
+          "bytes": 9117042,
+          "sha256": "381c236bfce0981b1c18a2733e836680dd68f97625304a118ba1d2648b241d99"
+        }
+      ],
+      "samplePackages": [
+        {
+          "name": "bash",
+          "version": "5.3.20-1",
+          "file": "bash-5.3.20-1-x86_64.pkg.tar.zst",
+          "bytes": 2001850,
+          "sha256": "73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1"
+        },
+        {
+          "name": "coreutils",
+          "version": "9.12-3",
+          "file": "coreutils-9.12-3-x86_64.pkg.tar.zst",
+          "bytes": 3074275,
+          "sha256": "cc26997b36bff4a8e175f7daaf060551b74cc6332e034fa1e4267f988b934ed3"
+        },
+        {
+          "name": "linux",
+          "version": "7.3.8.arch1-1",
+          "file": "linux-7.3.8.arch1-1-x86_64.pkg.tar.zst",
+          "bytes": 158709478,
+          "sha256": "2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121"
+        }
+      ],
+      "metadataBytes": 9248070,
+      "samplePackageBytesFromIndexes": 163785603,
+      "authenticationAtStudyScope": {
+        "indexes": "sha256-matched-fnd-001",
+        "archSampleSignatureFieldsPresent": true,
+        "packageSignaturesVerified": false
+      },
+      "packageClosureObserved": false
+    },
+    "debian": {
+      "revision": "20261215T025209Z",
+      "architecture": "amd64",
+      "snapshotUrl": "https://snapshot.debian.org/archive/debian/20261215T025209Z/",
+      "metadata": [
+        {
+          "file": "debian-InRelease",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T025209Z/dists/trixie/InRelease",
+          "bytes": 140420,
+          "sha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870"
+        },
+        {
+          "file": "debian-amd64-Packages.xz",
+          "url": "https://snapshot.debian.org/archive/debian/20261215T025209Z/dists/trixie/main/binary-amd64/Packages.xz",
+          "bytes": 9679304,
+          "sha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412"
+        }
+      ],
+      "samplePackages": [
+        {
+          "name": "bash",
+          "version": "5.2.37-2+b10",
+          "file": "pool/main/b/bash/bash_5.2.37-2+b10_amd64.deb",
+          "bytes": 1500792,
+          "sha256": "2fd7b04f1b7caa29c4e683f5216e6af354a41e3cdcf6e75394d7cda680f9ab82"
+        },
+        {
+          "name": "coreutils",
+          "version": "9.7-3",
+          "file": "pool/main/c/coreutils/coreutils_9.7-3_amd64.deb",
+          "bytes": 3023556,
+          "sha256": "1299ab6f9389a288eb2f5f3dd222c26cc777b9a2d5ecb6ee4cbd340cebcdada2"
+        },
+        {
+          "name": "linux-image-amd64",
+          "version": "6.12.117-1",
+          "file": "pool/main/l/linux-signed-amd64/linux-image-amd64_6.12.117-1_amd64.deb",
+          "bytes": 1476,
+          "sha256": "c91bd9b74771215b734ac74717b7994f654d694091336f381c9f6b5368a88b5d"
+        },
+        {
+          "name": "linux-image-6.12.117+deb13-amd64",
+          "version": "6.12.117-1",
+          "file": "pool/main/l/linux-signed-amd64/linux-image-6.12.117+deb13-amd64_6.12.117-1_amd64.deb",
+          "bytes": 108488460,
+          "sha256": "ca712d36790184f6ac125ce2b20ea4e2202ae6bb7817b7de268f1f0115ccda73"
+        }
+      ],
+      "metadataBytes": 9819724,
+      "samplePackageBytesFromIndexes": 113014284,
+      "authenticationAtStudyScope": {
+        "indexes": "two-trixie-signatures-and-release-sha256-chain-verified",
+        "verifiedSigners": [
+          "04B54C3CDCA79751B16BC6B5225629DF75B188BD",
+          "41587F7DB8C774BCCF131416762F67A0B2C39DE4"
+        ],
+        "keyringSha256": {
+          "automatic": "8dbd0029697f8c9b009eeb9a153c6536b62ca031fa0a5b4cec74e8d718fccef6",
+          "stable": "abced156a22aa8683b228299ac35c1ea51515eef900cec0e562f56716dfe3915"
+        },
+        "signedReleaseDateUtc": "2026-11-21T09:15:44Z",
+        "validUntil": null
+      },
+      "packageClosureObserved": false
+    }
+  },
+  "cases": [
+    {
+      "id": "arch-retained-original",
+      "candidate": "arch",
+      "returnedRevision": "2026-12-15",
+      "metadataMatches": true,
+      "trustVerified": true,
+      "closureComplete": true,
+      "expected": "original-snapshot-only"
+    },
+    {
+      "id": "arch-rolling-head-only",
+      "candidate": "arch",
+      "returnedRevision": null,
+      "metadataMatches": false,
+      "trustVerified": false,
+      "closureComplete": false,
+      "expected": "hold-original-unavailable"
+    },
+    {
+      "id": "arch-missing-payload",
+      "candidate": "arch",
+      "returnedRevision": "2026-12-15",
+      "metadataMatches": true,
+      "trustVerified": true,
+      "closureComplete": false,
+      "expected": "hold-incomplete-closure"
+    },
+    {
+      "id": "arch-unverified-trust",
+      "candidate": "arch",
+      "returnedRevision": "2026-12-15",
+      "metadataMatches": true,
+      "trustVerified": false,
+      "closureComplete": true,
+      "expected": "hold-unverified-trust"
+    },
+    {
+      "id": "debian-retained-original",
+      "candidate": "debian",
+      "returnedRevision": "20261215T025209Z",
+      "metadataMatches": true,
+      "trustVerified": true,
+      "closureComplete": true,
+      "expected": "original-snapshot-only"
+    },
+    {
+      "id": "debian-rolling-head-only",
+      "candidate": "debian",
+      "returnedRevision": null,
+      "metadataMatches": false,
+      "trustVerified": false,
+      "closureComplete": false,
+      "expected": "hold-original-unavailable"
+    },
+    {
+      "id": "debian-missing-payload",
+      "candidate": "debian",
+      "returnedRevision": "20261215T025209Z",
+      "metadataMatches": true,
+      "trustVerified": true,
+      "closureComplete": false,
+      "expected": "hold-incomplete-closure"
+    },
+    {
+      "id": "debian-unverified-trust",
+      "candidate": "debian",
+      "returnedRevision": "20261215T025209Z",
+      "metadataMatches": true,
+      "trustVerified": false,
+      "closureComplete": true,
+      "expected": "hold-unverified-trust"
+    },
+    {
+      "id": "arch-wrong-index",
+      "candidate": "arch",
+      "returnedRevision": "2026-12-15",
+      "metadataMatches": false,
+      "trustVerified": true,
+      "closureComplete": true,
+      "expected": "hold-identity-mismatch"
+    },
+    {
+      "id": "debian-earlier-alias",
+      "candidate": "debian",
+      "returnedRevision": "synthetic-earlier-import",
+      "metadataMatches": true,
+      "trustVerified": true,
+      "closureComplete": true,
+      "expected": "hold-identity-mismatch"
+    }
+  ]
+}
