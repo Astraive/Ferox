@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "criterionId": "DEMO-IMAGE-001",
+  "source": {
+    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+  },
+  "subject": {
+    "kind": "image",
+    "identity": "proposed-image-not-built"
+  },
+  "target": {
+    "id": "synthetic-uefi-console",
+    "modality": "synthetic",
+    "configuration": "Paper fixture for a UEFI console; image intentionally absent"
+  },
+  "procedure": {
+    "id": "synthetic-console-procedure",
+    "revision": "42861e58fc2cd7bebbf98d0a13685be8104d41515242fe10dd980444e5cfc996"
+  },
+  "observation": {
+    "capturedAt": "2026-12-17T00:00:00Z",
+    "verdict": "Not run",
+    "evidencePointer": "synthetic-fixture:missing-input",
+    "result": "No execution occurred.",
+    "rationale": "No image identity was available.",
+    "limitations": [
+      "No observation from this target"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+challenge FEROX-RECEIPT-01
+response FEROX-RECEIPT-01
