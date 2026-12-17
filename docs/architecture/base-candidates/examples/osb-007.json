@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "ticket": "OSB-007",
+  "dateUtc": "2026-12-17",
+  "scope": "paper-only",
+  "comparisonTarget": "x86_64 empty staging root, offline assembly, native shell without a desktop",
+  "pinnedInputRecord": {
+    "path": "osb-001.json",
+    "feroxRevision": "94cde6abe0f78b7bd5d88ec68f4a76a0e8efe729"
+  },
+  "requiredCapabilities": [
+    "authorized",
+    "sameInputs",
+    "mount",
+    "filesystem",
+    "ownership",
+    "nativeTools",
+    "offline",
+    "isolated"
+  ],
+  "recipes": {
+    "arch": {
+      "id": "arch-staging-v1",
+      "pins": {
+        "bootstrapTool": "pacstrap-pacman",
+        "seedIdentity": "arch-boxes-v20261215.640028",
+        "archisoSourceRevision": "8e3ead17e1e5cfde503534d23be918b8787d3dd3",
+        "archisoPackageRevision": "eae5a23075bf9100d00155449a22d36c940b3b7e",
+        "snapshot": "2026-12-15",
+        "inputRecord": "../../input-policy/examples/fnd-001.json",
+        "inputCase": "pinned-reference"
+      },
+      "approval": "not-recorded"
+    },
+    "debian": {
+      "id": "debian-staging-v1",
+      "pins": {
+        "bootstrapTool": "debootstrap-dpkg",
+        "seedIdentity": "debian-13.8.0-amd64-netinst",
+        "debootstrapVersion": "1.0.141",
+        "snapshot": "20261215T025209Z",
+        "inReleaseSha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+        "mainAmd64PackagesXzSha256": "be3d7d96a040eda0505c1808cccc67f183bbc05dff0842c50f88e6c396557412",
+        "netinstManifestSha256": "d83c76727f9ff6ed6a021ff3c428166093acc5489181f06969ecb3d113b2f8f8",
+        "netinstPublishedSha256": "3770c7a54890f7574a68a8b402e553806a81d6bccfb379554caad3a9a857931e"
+      },
+      "approval": "not-recorded"
+    }
+  },
+  "decision": {
+    "approval": "not-recorded",
+    "liveFallback": "blocked"
+  },
+  "cases": [
+    {"id": "arch-guest-reference", "candidate": "arch", "lane": "disposable-guest", "recipe": "arch-staging-v1", "expected": ["none", "guest-described-only"]},
+    {"id": "arch-isolated-reference", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "expected": ["none", "isolated-builder-described-only"]},
+    {"id": "arch-mount-denied", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "expected": ["mount", "blocked"]},
+    {"id": "arch-mount-authorized-guest", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "arch-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "guest-fallback-conditional"]},
+    {"id": "arch-mount-unapproved-guest", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "arch-staging-v1", "scenario": "hypothetical", "present": ["filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "arch-mount-wrong-inputs", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "arch-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership"]}, "expected": ["mount", "blocked"]},
+    {"id": "arch-mount-guest-wrong-ownership", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "arch-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "arch-mount-guest-also-denied", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "arch-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "arch-mount-wrong-recipe", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["mount"], "fallback": {"recipe": "different-recipe", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "arch-filesystem-missing", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["filesystem"], "expected": ["filesystem", "blocked"]},
+    {"id": "arch-ownership-missing", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["ownership"], "expected": ["ownership", "blocked"]},
+    {"id": "arch-tools-missing", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["nativeTools"], "expected": ["nativeTools", "blocked"]},
+    {"id": "arch-offline-missing", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["offline"], "expected": ["offline", "blocked"]},
+    {"id": "arch-isolation-missing", "candidate": "arch", "lane": "isolated-builder", "recipe": "arch-staging-v1", "missing": ["isolated"], "expected": ["isolated", "blocked"]},
+    {"id": "debian-guest-reference", "candidate": "debian", "lane": "disposable-guest", "recipe": "debian-staging-v1", "expected": ["none", "guest-described-only"]},
+    {"id": "debian-isolated-reference", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "expected": ["none", "isolated-builder-described-only"]},
+    {"id": "debian-mount-denied", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "expected": ["mount", "blocked"]},
+    {"id": "debian-mount-authorized-guest", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "debian-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "guest-fallback-conditional"]},
+    {"id": "debian-mount-unapproved-guest", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "debian-staging-v1", "scenario": "hypothetical", "present": ["filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "debian-mount-wrong-inputs", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "debian-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership"]}, "expected": ["mount", "blocked"]},
+    {"id": "debian-mount-guest-wrong-ownership", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "debian-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "debian-mount-guest-also-denied", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "debian-staging-v1", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "debian-mount-wrong-recipe", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["mount"], "fallback": {"recipe": "different-recipe", "scenario": "hypothetical", "present": ["authorized", "filesystem", "isolated", "mount", "nativeTools", "offline", "ownership", "sameInputs"]}, "expected": ["mount", "blocked"]},
+    {"id": "debian-filesystem-missing", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["filesystem"], "expected": ["filesystem", "blocked"]},
+    {"id": "debian-ownership-missing", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["ownership"], "expected": ["ownership", "blocked"]},
+    {"id": "debian-tools-missing", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["nativeTools"], "expected": ["nativeTools", "blocked"]},
+    {"id": "debian-offline-missing", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["offline"], "expected": ["offline", "blocked"]},
+    {"id": "debian-isolation-missing", "candidate": "debian", "lane": "isolated-builder", "recipe": "debian-staging-v1", "missing": ["isolated"], "expected": ["isolated", "blocked"]}
+  ]
+}
