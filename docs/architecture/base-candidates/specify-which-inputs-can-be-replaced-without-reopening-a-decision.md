@@ -35,3 +35,89 @@ For an actual locator correction, the fetch receipt names the old and new addres
 - Prepared by **Sol 6.2 High** on 2026-12-17 UTC. Independent planning reviewer, dated finding and dissent: **pending**; no dissent was assessed by this worksheet. Record those explicitly on the review.
 - The build maintainer owns source/package equivalence and the new revision proposal if input identity changes. The security reviewer owns keyring, metadata and signature policy. The distribution/licensing reviewer owns use, notices and corresponding-source disposition.
 - A verified locator correction maintains availability without redoing content review, but still requires a traceable fetch and unchanged trust and rights. A genuinely new revision costs closure verification and review, but prevents silent substitution under a familiar version. [FND-001](https://github.com/Astraive/Ferox/issues/5) owns any remaining policy decision. No package, build, boot, redistribution, or [F0](https://github.com/Astraive/Ferox/issues/8) acceptance is asserted.
+
+## Reproduce the paper classifications
+
+From a Ferox checkout containing the full pinned revisions, run the command below. It compares the [fixture](examples/osb-008.json) against the cited Git blobs, then independently evaluates each case from its unchanged baseline. It reads local Git objects and the fixture only; it does not resolve or fetch a locator.
+
+```sh
+python3 - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+
+fixture = Path("docs/architecture/base-candidates/examples/osb-008.json")
+study = json.loads(fixture.read_text(encoding="utf-8"))
+assert study["ticket"] == "OSB-008" and study["comparisonTarget"]["build"] == "not-run"
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True)
+
+anchors = {}
+for ref in study["sources"]:
+    spec = f'{ref["commit"]}:{ref["path"]}'
+    assert git("rev-parse", spec).strip() == ref["blob"], spec
+    if ref["ticket"].startswith("OSB-"):
+        anchors[ref["ticket"]] = json.loads(git("show", spec))
+
+snapshot = anchors["OSB-002"]["candidates"]
+worksheet = {row["id"]: row for row in anchors["OSB-004"]["bases"]}
+baseline = study["baseline"]
+assert set(baseline) == set(snapshot) == set(worksheet) == {"arch", "debian"}
+for base, prior in baseline.items():
+    row = worksheet[base]
+    pins = snapshot[base]
+    tool = next(item for item in row["inputs"] if item["role"] == "build-utility")
+    source = next(item for item in row["inputs"] if item["role"] == "source")
+    index = next(item for item in row["indexes"] if item["path"] == tool["index"])
+    assert prior["snapshot"] == pins["revision"] and row["archive"] == pins["snapshotUrl"]
+    assert prior["architecture"] == pins["architecture"] == row["architecture"]
+    assert prior["sha256"] == tool["sha256"] and prior["version"] == tool["revision"]
+    assert prior["filename"] == tool["package"].rsplit("/", 1)[-1]
+    assert prior["indexPath"] == index["path"] and prior["indexSha256"] == index["sha256"]
+    assert any(item["sha256"] == index["sha256"] for item in pins["metadata"])
+    if base == "arch":
+        assert prior["sourcePin"] == {
+            "upstreamCommit": source["revision"], "packagingCommit": source["packagingRevision"],
+        }
+    else:
+        assert prior["sourcePin"] == {
+            "descriptorSha256": source["descriptorSha256"], "sourceVersion": source["revision"],
+        }
+    assert prior["rights"]["use"] == tool["boundary"] == "build-host-only"
+
+def classify(before, after, changed):
+    if not after["retrievalVerified"]:
+        return "hold-missing-retrieval-evidence", None
+    if {"sourcePin", "sha256", "architecture", "snapshot", "indexPath", "indexSha256",
+        "displayName", "version", "filename", "inputRevision"}.intersection(changed):
+        return "hold-new-reviewed-input-revision", None
+    if before["trustPolicy"] != after["trustPolicy"]:
+        return "hold-security-review", None
+    if before["rights"] != after["rights"]:
+        return "hold-rights-review", None
+    if changed == ["locator"]:
+        return "retain-input-revision", before["inputRevision"]
+    raise AssertionError(f"no recognized comparison: {changed}")
+
+seen = set()
+for case in study["cases"]:
+    before = baseline[case["base"]]
+    assert case["amend"].keys() <= before.keys()
+    after = before | case["amend"]
+    assert before["displayName"] == after["displayName"]
+    assert before["version"] == after["version"]
+    assert all(row["locator"].split("/")[2].endswith(".invalid") for row in [before, after])
+    changed = [key for key in before if before[key] != after[key]]
+    assert changed == case["expectedChanged"], (case["id"], changed)
+    verdict, revision = classify(before, after, changed)
+    assert (verdict, revision) == (case["expectedVerdict"], case["resultingInputRevision"])
+    assert case["id"] not in seen
+    seen.add(case["id"])
+    print(case["id"], before["inputRevision"], ",".join(changed), verdict, revision or "-", sep=" | ")
+assert seen == {f"{base}-{kind}" for base in baseline
+                for kind in ("reference", "contrast", "unverified", "changed-trust")}
+PY
+```
+
+Expected: eight independent records, with a retained input revision only for the two verified locator-only moves. Both changed digest/source cases require a new review, and the two controls per base stay on hold. The actual artifact check remains **Not run**.
