@@ -34,6 +34,20 @@ The [FND-001 fixture](input-policy/examples/fnd-001.json) is complete for **sour
 
 The signed Arch Boxes image is an upstream lab artifact. It is not a Ferox input root and does not establish how any Ferox image boots. The dated archive was reachable and its recorded index bytes matched; that observation does not claim the individual packages were built reproducibly from source.
 
+## Partial upstream source replay
+
+The [source replay record](input-policy/examples/fnd-001-source-replays.json) links three exact public Arch package archives to the immutable packaging recipes named by their embedded `.BUILDINFO` hashes. For each recipe, the commit-addressed and tag-addressed upstream inputs reconstructed the same unprefixed Git TAR checksum. The recorded archive digests are for those reconstructed TAR bytes, not for the compressed downloads. The recipes and builds were not run.
+
+| Package | Recipe checksum replayed | Upstream tag signature in this review |
+| --- | --- | --- |
+| systemd 262.2-1 | SHA-512 | Verified against the recipe-pinned certificate |
+| PAM 1.7.3-1 | BLAKE2b-512 | Verified against a recipe-pinned certificate |
+| libseccomp 2.6.2-1 | SHA-256 and BLAKE2b-512 | Upstream GitHub reported valid; independent pinned-certificate verification was not rerun |
+
+For PAM, the provider TARs omit files under `export-ignore`. Both replays restored only entries proven by the exact pinned upstream Git tree, as required by the [Arch Git source archive procedure](https://gitlab.archlinux.org/pacman/pacman/-/blob/v7.1.0/scripts/libmakepkg/source/git.sh.in). The release tarball was not substituted. The local consistency test checks the committed evidence against its stated scope; it does not fetch or replay the archives.
+
+These observations do not authenticate the repository indexes, reverify the Arch package signatures, recheck membership in a frozen Ferox manifest, complete the package and source closure, or approve redistribution. No package was admitted or installed. The build and F0 holds below are unchanged.
+
 ## Build holds and ownership
 
 - The **Ferox build maintainer** must review the exact architecture/profile, freeze the full package and source closure, and demonstrate that it resolves without moving inputs.
