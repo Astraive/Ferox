@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "ticket": "FND-001",
+  "reviewDateUtc": "2026-12-18",
+  "evidenceScope": "upstream-source-checksum-replay",
+  "reviewOnly": true,
+  "packages": [
+    {
+      "package": {
+        "name": "systemd",
+        "version": "262.2-1",
+        "architecture": "x86_64",
+        "url": "https://archive.archlinux.org/packages/s/systemd/systemd-262.2-1-x86_64.pkg.tar.zst",
+        "sha256": "38a9c2d5e4f5db9bbb2c58d274de973d6637c87eba81c19c7a1b4fb1aca0b513",
+        "buildInfoRecipeSha256": "5866a4ba79ed3f7c4086b01c8be387d66df1eef667b2d265e5ae2029a7132b17",
+        "freshDetachedSignatureVerification": "not-run",
+        "admission": "not-evaluated"
+      },
+      "recipe": {
+        "revision": "9bf08f852e3fb165b385c9bc07de161c24530945",
+        "url": "https://gitlab.archlinux.org/archlinux/packaging/packages/systemd/-/blob/9bf08f852e3fb165b385c9bc07de161c24530945/PKGBUILD",
+        "sha256": "5866a4ba79ed3f7c4086b01c8be387d66df1eef667b2d265e5ae2029a7132b17",
+        "expectedUpstreamArchiveDigests": {
+          "sha512": "b4d5c9847ce5f724b826ac4226f1f509e88e3f1a5862283177f46f20b00bc91e06681641245dd5b7d049417db93a84f3f16771b293665077da18ff88ec2316ae"
+        }
+      },
+      "upstream": {
+        "tag": "v262.2",
+        "tagObject": "205d6abd8bed2ad7b4bfe7b0140ca70d7b2e0159",
+        "tagObjectUrl": "https://api.github.com/repos/systemd/systemd/git/tags/205d6abd8bed2ad7b4bfe7b0140ca70d7b2e0159",
+        "peeledCommit": "63511d7283d7d0e2a2fc28075481afaf1a7be8f5",
+        "freshTagVerification": "verified-with-recipe-pinned-certificate",
+        "freshVerifiedPrimaryFingerprint": "A9EA9081724FFAE0484C35A1A81CEA22BC8C7E2E"
+      },
+      "reconstructions": [
+        {
+          "selector": "commit",
+          "url": "https://codeload.github.com/systemd/systemd/tar.gz/63511d7283d7d0e2a2fc28075481afaf1a7be8f5",
+          "bytes": 110387200,
+          "sha256": "b8c2cec36dbf4fc2496073c36fda1653d73fa3bb841b939482870724dbddd1f7",
+          "recipeDigests": {
+            "sha512": "b4d5c9847ce5f724b826ac4226f1f509e88e3f1a5862283177f46f20b00bc91e06681641245dd5b7d049417db93a84f3f16771b293665077da18ff88ec2316ae"
+          }
+        },
+        {
+          "selector": "tag",
+          "url": "https://codeload.github.com/systemd/systemd/tar.gz/refs/tags/v262.2",
+          "bytes": 110387200,
+          "sha256": "b8c2cec36dbf4fc2496073c36fda1653d73fa3bb841b939482870724dbddd1f7",
+          "recipeDigests": {
+            "sha512": "b4d5c9847ce5f724b826ac4226f1f509e88e3f1a5862283177f46f20b00bc91e06681641245dd5b7d049417db93a84f3f16771b293665077da18ff88ec2316ae"
+          }
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "pam",
+        "version": "1.7.3-1",
+        "architecture": "x86_64",
+        "url": "https://archive.archlinux.org/repos/2026/12/15/core/os/x86_64/pam-1.7.3-1-x86_64.pkg.tar.zst",
+        "sha256": "78edd987656671b1995412b60ac1a1ae92f7110a14ea3722c2ef3a81e928d7fb",
+        "buildInfoRecipeSha256": "f42f4c64a75d736d077c0979f80c90e50cd8913f21b619f02c122d3c932e9a70",
+        "freshDetachedSignatureVerification": "not-run",
+        "admission": "not-evaluated"
+      },
+      "recipe": {
+        "revision": "8d366d7b5a846cc26dcbb99c5123ff5413ba81b6",
+        "url": "https://gitlab.archlinux.org/archlinux/packaging/packages/pam/-/blob/8d366d7b5a846cc26dcbb99c5123ff5413ba81b6/PKGBUILD",
+        "sha256": "f42f4c64a75d736d077c0979f80c90e50cd8913f21b619f02c122d3c932e9a70",
+        "expectedUpstreamArchiveDigests": {
+          "blake2b512": "a533679b3362f9ebb67a7652454af9402ee845e1bd6f99064b870b38f9dc7a6ec62a73d65af2086e863448742714b6eb6a91d0ad2209e77325fd127635230648"
+        }
+      },
+      "upstream": {
+        "tag": "v1.7.3",
+        "tagObject": "ff3d4644bfd518642429cf9335c6b4253bb2d734",
+        "tagObjectUrl": "https://api.github.com/repos/linux-pam/linux-pam/git/tags/ff3d4644bfd518642429cf9335c6b4253bb2d734",
+        "peeledCommit": "28fce1fd55b003fec90f34e5bc785e9439b216f2",
+        "freshTagVerification": "verified-with-recipe-pinned-certificate",
+        "freshVerifiedPrimaryFingerprint": "7BECFE3AF7B280BB52FF77F104BA4521C996DDE1"
+      },
+      "reconstructions": [
+        {
+          "selector": "commit",
+          "url": "https://codeload.github.com/linux-pam/linux-pam/tar.gz/28fce1fd55b003fec90f34e5bc785e9439b216f2",
+          "bytes": 4945920,
+          "sha256": "6a9c0d410666e2398a705f07957f379303c7dceed7c4a04118d829fad90bd3ad",
+          "recipeDigests": {
+            "blake2b512": "a533679b3362f9ebb67a7652454af9402ee845e1bd6f99064b870b38f9dc7a6ec62a73d65af2086e863448742714b6eb6a91d0ad2209e77325fd127635230648"
+          }
+        },
+        {
+          "selector": "tag",
+          "url": "https://codeload.github.com/linux-pam/linux-pam/tar.gz/refs/tags/v1.7.3",
+          "bytes": 4945920,
+          "sha256": "6a9c0d410666e2398a705f07957f379303c7dceed7c4a04118d829fad90bd3ad",
+          "recipeDigests": {
+            "blake2b512": "a533679b3362f9ebb67a7652454af9402ee845e1bd6f99064b870b38f9dc7a6ec62a73d65af2086e863448742714b6eb6a91d0ad2209e77325fd127635230648"
+          }
+        }
+      ]
+    },
+    {
+      "package": {
+        "name": "libseccomp",
+        "version": "2.6.2-1",
+        "architecture": "x86_64",
+        "url": "https://archive.archlinux.org/repos/2026/12/15/core/os/x86_64/libseccomp-2.6.2-1-x86_64.pkg.tar.zst",
+        "sha256": "c9d02d05cdb05cf10096dda3ebaabcf0c7a63bef360886a50427e7fea9ecb3e8",
+        "buildInfoRecipeSha256": "a83388ab09d3a01209028522a34d6e2955e4a84453abfaf31a4d840801d9c9b1",
+        "freshDetachedSignatureVerification": "not-run",
+        "admission": "not-evaluated"
+      },
+      "recipe": {
+        "revision": "e945f5af451efb31427ba684dde302945829498a",
+        "url": "https://gitlab.archlinux.org/archlinux/packaging/packages/libseccomp/-/blob/e945f5af451efb31427ba684dde302945829498a/PKGBUILD",
+        "sha256": "a83388ab09d3a01209028522a34d6e2955e4a84453abfaf31a4d840801d9c9b1",
+        "expectedUpstreamArchiveDigests": {
+          "sha256": "d50fd20cecea0e8bb4b0cb3bd5c485c86886bbc3cbc8bd60a38ed3870e3b3b85",
+          "blake2b512": "9aa7ae359863b9874b19e904f1c0d32f910a4a70cab852d153222e995745a02797af456b8bc12b28925d58a34a5b531ef472834a88a19e1d5d873abc15ae2185"
+        }
+      },
+      "upstream": {
+        "tag": "v2.6.2",
+        "tagObject": "3a988efc60b8edf266c343e0ce1c487741430448",
+        "tagObjectUrl": "https://api.github.com/repos/seccomp/libseccomp/git/tags/3a988efc60b8edf266c343e0ce1c487741430448",
+        "peeledCommit": "72d90906ebcc6a2706868d58404e10a3086ed142",
+        "freshTagVerification": "provider-reported-valid-only",
+        "freshVerifiedPrimaryFingerprint": null
+      },
+      "reconstructions": [
+        {
+          "selector": "commit",
+          "url": "https://codeload.github.com/seccomp/libseccomp/tar.gz/72d90906ebcc6a2706868d58404e10a3086ed142",
+          "bytes": 1505280,
+          "sha256": "d50fd20cecea0e8bb4b0cb3bd5c485c86886bbc3cbc8bd60a38ed3870e3b3b85",
+          "recipeDigests": {
+            "sha256": "d50fd20cecea0e8bb4b0cb3bd5c485c86886bbc3cbc8bd60a38ed3870e3b3b85",
+            "blake2b512": "9aa7ae359863b9874b19e904f1c0d32f910a4a70cab852d153222e995745a02797af456b8bc12b28925d58a34a5b531ef472834a88a19e1d5d873abc15ae2185"
+          }
+        },
+        {
+          "selector": "tag",
+          "url": "https://codeload.github.com/seccomp/libseccomp/tar.gz/refs/tags/v2.6.2",
+          "bytes": 1505280,
+          "sha256": "d50fd20cecea0e8bb4b0cb3bd5c485c86886bbc3cbc8bd60a38ed3870e3b3b85",
+          "recipeDigests": {
+            "sha256": "d50fd20cecea0e8bb4b0cb3bd5c485c86886bbc3cbc8bd60a38ed3870e3b3b85",
+            "blake2b512": "9aa7ae359863b9874b19e904f1c0d32f910a4a70cab852d153222e995745a02797af456b8bc12b28925d58a34a5b531ef472834a88a19e1d5d873abc15ae2185"
+          }
+        }
+      ]
+    }
+  ],
+  "remaining": {
+    "fullPackageAndSourceClosure": "unverified",
+    "repositoryIndexAuthentication": "unverified",
+    "redistribution": "pending-review",
+    "inputDecision": "pending-acceptance"
+  }
+}
