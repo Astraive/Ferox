@@ -27,8 +27,11 @@ jobs:
           from tempfile import TemporaryDirectory
 
           ARCHIVE = "https://archive.ubuntu.com/ubuntu/dists/noble-updates/InRelease"
-          KEYRING = Path("/usr/share/keyrings/ubuntu-archive-keyring.gpg")
-          # Canonical security docs: Ubuntu Archive Automatic Signing Key (2018).
+          # Canonical Security docs publish this keyring URL and all three primary fingerprints.
+          KEYRING_URL = "https://archive.ubuntu.com/ubuntu/project/ubuntu-archive-keyring.gpg"
+          KEYRING_SIZE = 3607
+          KEYRING_SHA256 = "80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31"
+          # Only Canonical's Ubuntu Archive Automatic Signing Key (2018) may verify InRelease.
           PRIMARY = b"F6ECB3762474EDA9D21B7022871920D1991BC93C"
           BYTE_CAP = 524288
 
@@ -155,28 +158,41 @@ jobs:
                       hashlib.sha256(release).hexdigest())
 
           def trust_tooling_holds():
-              reasons = []
+              return [reason for path, reason in (("/usr/bin/curl", "curl_unavailable"),
+                                                  ("/usr/bin/gpgv", "gpgv_unavailable"))
+                      if not os.access(path, os.X_OK)]
+
+          def fixed_fetch(scratch, url, path, limit, seconds):
               try:
-                  s = KEYRING.lstat()
-                  if not stat.S_ISREG(s.st_mode):
-                      reasons.append("archive_keyring_not_regular")
-                  elif s.st_uid != 0:
-                      reasons.append("archive_keyring_not_root_owned")
-                  elif s.st_mode & 0o022:
-                      reasons.append("archive_keyring_unsafe_mode")
-                  elif not os.access(KEYRING, os.R_OK):
-                      reasons.append("archive_keyring_unreadable")
-              except FileNotFoundError:
-                  reasons.append("archive_keyring_missing")
-              except PermissionError:
-                  reasons.append("archive_keyring_inspection_denied")
+                  fetch = subprocess.run(
+                      ["/usr/bin/curl", "--disable", "--silent", "--fail", "--proto", "=https",
+                       "--retry", "0", "--max-redirs", "0", "--connect-timeout", "8", "--max-time", str(seconds),
+                       "--max-filesize", str(limit), "--output", str(path),
+                       "--write-out", "%{http_code}", url],
+                      cwd=scratch, env={"HOME": str(scratch), "LC_ALL": "C"}, stdin=subprocess.DEVNULL,
+                      stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=seconds + 5)
+                  return fetch.returncode == 0 and fetch.stdout == b"200"
+              except (OSError, subprocess.SubprocessError):
+                  return False
+
+          def keyring_identity(path):
+              def identity(s):
+                  return s.st_dev, s.st_ino, s.st_size, s.st_mode, s.st_uid, s.st_ctime_ns, s.st_mtime_ns
+              try:
+                  flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW | os.O_NONBLOCK
+                  with os.fdopen(os.open(path, flags), "rb") as f:
+                      s = os.fstat(f.fileno())
+                      if (not stat.S_ISREG(s.st_mode) or s.st_uid != os.getuid()
+                              or s.st_mode & 0o077 or s.st_size != KEYRING_SIZE):
+                          return None
+                      data = f.read(KEYRING_SIZE + 1)
+                      original = identity(s)
+                      if (len(data) != KEYRING_SIZE or hashlib.sha256(data).hexdigest() != KEYRING_SHA256
+                              or original != identity(os.fstat(f.fileno())) or original != identity(path.lstat())):
+                          return None
+                      return original
               except OSError:
-                  reasons.append("archive_keyring_uninspectable")
-              for path, reason in (("/usr/bin/curl", "curl_unavailable"),
-                                   ("/usr/bin/gpgv", "gpgv_unavailable")):
-                  if not os.access(path, os.X_OK):
-                      reasons.append(reason)
-              return reasons
+                  return None
 
           def probe_archive(scratch, now):
               holds = trust_tooling_holds()
@@ -184,27 +200,27 @@ jobs:
                   for reason in holds:
                       print("trust_tooling_reason", reason)
                   return "trust_tooling_held", None
-              wrapped, release, status = (scratch/p for p in ("InRelease", "Release", "status"))
-              env = {"HOME": str(scratch), "LC_ALL": "C"}
-              try:
-                  fetch = subprocess.run(
-                      ["/usr/bin/curl", "--disable", "--silent", "--fail", "--proto", "=https",
-                       "--retry", "0", "--max-redirs", "0", "--connect-timeout", "8", "--max-time", "35",
-                       "--max-filesize", str(BYTE_CAP), "--output", str(wrapped),
-                       "--write-out", "%{http_code}", ARCHIVE],
-                      cwd=scratch, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                      stderr=subprocess.DEVNULL, timeout=40)
-                  if fetch.returncode or fetch.stdout != b"200" or not bounded(wrapped, BYTE_CAP):
-                      return "transport_held", None
-              except (OSError, subprocess.SubprocessError):
+              keyring, wrapped, release, status = (scratch/p for p in (
+                  "pinned-ubuntu-archive.gpg", "InRelease", "Release", "status"))
+              if not fixed_fetch(scratch, KEYRING_URL, keyring, KEYRING_SIZE, 15):
+                  return "pinned_keyring_transport_held", None
+              key_id = keyring_identity(keyring)
+              if key_id is None:
+                  return "pinned_keyring_integrity_held", None
+              if not fixed_fetch(scratch, ARCHIVE, wrapped, BYTE_CAP, 35) or not bounded(wrapped, BYTE_CAP):
                   return "transport_held", None
+              if keyring_identity(keyring) != key_id:
+                  return "pinned_keyring_integrity_held", None
+              env = {"HOME": str(scratch), "LC_ALL": "C"}
               try:
                   with status.open("xb") as stream:
                       check = subprocess.run(
-                          ["/usr/bin/gpgv", "--homedir", str(scratch), "--keyring", str(KEYRING),
+                          ["/usr/bin/gpgv", "--homedir", str(scratch), "--keyring", str(keyring),
                            "--status-fd", "1", "--output", str(release), str(wrapped)],
                           cwd=scratch, env=env, stdin=subprocess.DEVNULL, stdout=stream,
                           stderr=subprocess.DEVNULL, timeout=10)
+                  if keyring_identity(keyring) != key_id:
+                      return "pinned_keyring_integrity_held", None
                   raw, records = bounded(release, BYTE_CAP), bounded(status, 16384)
                   if check.returncode or not raw or not records:
                       return "signature_held", None
