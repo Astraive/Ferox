@@ -48,6 +48,8 @@ For PAM, the provider TARs omit files under `export-ignore`. Both replays restor
 
 These observations do not authenticate the repository indexes, reverify the Arch package signatures, recheck membership in a frozen Ferox manifest, complete the package and source closure, or approve redistribution. No package was admitted or installed. The build and F0 holds below are unchanged.
 
+The [source and notice crosswalk](input-policy/fnd-001-source-notices.md) records selected upstream documents and packaging differences. It does not establish redistribution rights or change the build hold.
+
 ## Build holds and ownership
 
 - The **Ferox build maintainer** must review the exact architecture/profile, freeze the full package and source closure, and demonstrate that it resolves without moving inputs.
