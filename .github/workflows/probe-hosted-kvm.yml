@@ -1,0 +1,61 @@
+name: Check hosted runner KVM access
+'on':
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  probe-kvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Query the KVM API as the runner user
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          import fcntl
+          import os
+          import platform
+          import sys
+
+          # Linux v6.12, adc218676eef25575469234709c2d87185ca223a:
+          # include/uapi/linux/kvm.h and include/uapi/asm-generic/ioctl.h.
+          # On x86-64, _IO(0xAE, 0x00) is KVM_GET_API_VERSION.
+          KVM_GET_API_VERSION = 0xAE00
+          KVM_API_VERSION = 12
+
+          def probe():
+              if sys.platform != "linux" or platform.machine() != "x86_64":
+                  print("unsupported_runner")
+                  return 7
+
+              # Test normal client open permissions; only a query is issued.
+              try:
+                  fd = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+              except FileNotFoundError as exc:
+                  print("device_missing", exc.errno)
+                  return 2
+              except PermissionError as exc:
+                  print("open_denied", exc.errno)
+                  return 3
+              except OSError as exc:
+                  print("open_failed", exc.errno)
+                  return 4
+
+              try:
+                  version = fcntl.ioctl(fd, KVM_GET_API_VERSION, 0)
+              except OSError as exc:
+                  print("api_query_failed", exc.errno)
+                  return 5
+              finally:
+                  os.close(fd)
+
+              if version != KVM_API_VERSION:
+                  print("unsupported_api", version)
+                  return 6
+
+              print("available", version)
+              return 0
+
+          if __name__ == "__main__":
+              raise SystemExit(probe())
+          PY
