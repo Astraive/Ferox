@@ -1,0 +1,281 @@
+name: Observe hosted memory bound
+'on':
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Classify twice-sampled memory observability
+        shell: bash
+        run: |
+          /usr/bin/python3 -I -B - <<'PY'
+          from contextlib import ExitStack
+          import ctypes
+          import fcntl
+          import os
+          import platform
+          import re
+          import stat
+          import sys
+          import time
+
+          PROC, CGROUP2, NSFS = 0x9FA0, 0x63677270, 0x6E736673
+          INITIAL_INODE, INITIAL_ID = 4026531835, 5
+          CLONE_NEWCGROUP = 0x02000000
+          # Linux v7.0 x86-64: include/uapi/linux/{nsfs.h,stat.h}.
+          NS_GET_NSTYPE, NS_GET_ID = 0xB703, 0x8008B70D
+          AT_EMPTY_PATH, STATX_MNT_ID = 0x1000, 0x1000
+          MOUNT_CAP, CGROUP_CAP, MEM_CAP = 524288, 8192, 65536
+          MAX_VALUES = 2**63 - 1
+
+          class Hold(Exception):
+              pass
+
+          def require(condition):
+              if not condition:
+                  raise Hold
+
+          class Linux:
+              def __init__(self):
+                  require(ctypes.sizeof(ctypes.c_long) == 8)
+                  libc = ctypes.CDLL(None)
+                  self.statx = libc.statx
+                  self.statx.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                                         ctypes.c_uint, ctypes.c_void_p]
+                  self.statx.restype = ctypes.c_int
+                  self.fstatfs = libc.fstatfs
+                  self.fstatfs.argtypes = [ctypes.c_int, ctypes.c_void_p]
+                  self.fstatfs.restype = ctypes.c_int
+
+              def getpid(self):
+                  return os.getpid()
+
+              def open(self, name, parent=None, *, directory=False, follow_ns=False):
+                  flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NONBLOCK
+                  if follow_ns:
+                      require(parent is not None and name == "cgroup" and not directory)
+                  else:
+                      flags |= os.O_NOFOLLOW
+                  if directory:
+                      flags |= os.O_DIRECTORY
+                  return os.open(name, flags, dir_fd=parent)
+
+              def readlink(self, name, parent):
+                  return os.readlink(name, dir_fd=parent)
+
+              def close(self, fd):
+                  os.close(fd)
+
+              def info(self, fd):
+                  return os.fstat(fd)
+
+              def filesystem(self, fd):
+                  # x86-64 statfs starts with a native long f_type; buffer is oversized.
+                  buf = (ctypes.c_long * 64)()
+                  require(self.fstatfs(fd, buf) == 0)
+                  return buf[0]
+
+              def mount_id(self, fd):
+                  # x86-64 Linux statx is 256 bytes; stx_mnt_id is at byte 144.
+                  buf = (ctypes.c_uint64 * 32)()
+                  require(self.statx(fd, b"", AT_EMPTY_PATH, STATX_MNT_ID, buf) == 0)
+                  mask = ctypes.c_uint32.from_buffer(buf).value
+                  require(mask & STATX_MNT_ID and buf[18] > 0)
+                  return buf[18]
+
+              def namespace_type(self, fd):
+                  return fcntl.ioctl(fd, NS_GET_NSTYPE)
+
+              def namespace_id(self, fd):
+                  buf = bytearray(8)
+                  require(fcntl.ioctl(fd, NS_GET_ID, buf, True) == 0)
+                  return int.from_bytes(buf, "little")
+
+              def read(self, fd, limit, guard):
+                  data = bytearray()
+                  while len(data) < limit:
+                      guard()
+                      chunk = os.read(fd, limit - len(data))
+                      guard()
+                      if not chunk:
+                          break
+                      data.extend(chunk)
+                  return bytes(data)
+
+          def deadline(clock=time.monotonic):
+              stop = clock() + 4.0
+              def guard():
+                  require(clock() < stop)
+              return guard
+
+          def parse_mount(data):
+              require(data.endswith(b"\n") and data.count(b"\n") <= 4096
+                      and not re.search(rb"[^\x20-\x7e\n]", data))
+              candidates, full_roots, ids = [], [], set()
+              for row in data[:-1].split(b"\n"):
+                  left, sep, right = row.partition(b" - ")
+                  a, b = left.split(b" "), right.split(b" ")
+                  require(sep and all(a) and all(b) and len(a) >= 6 and len(b) == 3)
+                  require(re.fullmatch(rb"[1-9][0-9]{0,9}", a[0]) and
+                          re.fullmatch(rb"[0-9]{1,10}", a[1]) and
+                          re.fullmatch(rb"[0-9]{1,10}:[0-9]{1,10}", a[2]))
+                  mid = int(a[0])
+                  require(mid not in ids)
+                  ids.add(mid)
+                  if b[0] == b"cgroup2" and a[3] == b"/":
+                      full_roots.append(mid)
+                  if a[4] == b"/sys/fs/cgroup":
+                      candidates.append((mid, a[2], a[3], b[0]))
+              require(len(candidates) == 1)
+              mid, pair, root, fs = candidates[0]
+              require(root == b"/" and fs == b"cgroup2" and full_roots == [mid])
+              return mid, tuple(map(int, pair.split(b":")))
+
+          def parse_membership(data):
+              require(data.startswith(b"0::/") and data.endswith(b"\n"))
+              parts = data[4:-1].split(b"/") if data != b"0::/\n" else []
+              require(len(parts) <= 32 and all(
+                  p not in (b".", b"..") and re.fullmatch(rb"[0-9A-Za-z_.@:+-]{1,255}", p) for p in parts))
+              return tuple(p.decode("ascii") for p in parts)
+
+          def uint(data):
+              require(re.fullmatch(rb"(?:0|[1-9][0-9]{0,18})", data))
+              value = int(data)
+              require(value <= MAX_VALUES)
+              return value
+
+          def host_available(data):
+              lines = [line for line in data.split(b"\n") if line.startswith(b"MemAvailable:")]
+              require(len(lines) == 1)
+              m = re.fullmatch(rb"MemAvailable:[ \t]+([0-9]{1,19}) kB", lines[0])
+              require(m)
+              available = uint(m[1])*1024
+              require(available <= MAX_VALUES)
+              return available
+
+          def snapshot(k, guard):
+              with ExitStack() as stack:
+                  def opened(name, parent=None, *, directory=False, follow_ns=False):
+                      guard()
+                      try:
+                          fd = k.open(name, parent, directory=directory, follow_ns=follow_ns)
+                      except OSError:
+                          raise Hold from None
+                      stack.callback(k.close, fd)
+                      guard()
+                      return fd
+
+                  def file_id(fd, typ, fs, expected=None, device=None):
+                      guard()
+                      state = k.info(fd)
+                      mount = k.mount_id(fd)
+                      require(stat.S_IFMT(state.st_mode) == typ and k.filesystem(fd) == fs)
+                      require(expected is None or mount == expected)
+                      require(device is None or (os.major(state.st_dev), os.minor(state.st_dev)) == device)
+                      guard()
+                      return (mount, state.st_dev, state.st_ino, state.st_mode)
+
+                  def read(parent, name, fs, mount, limit, device=None):
+                      fd = opened(name, parent)
+                      before = file_id(fd, stat.S_IFREG, fs, mount, device)
+                      data = k.read(fd, limit + 1, guard)
+                      guard()
+                      require(0 < len(data) <= limit)
+                      require(file_id(fd, stat.S_IFREG, fs, mount, device) == before)
+                      return before, data
+
+                  pid = k.getpid()
+                  require(type(pid) is int and pid > 0)
+                  root = opened("/", directory=True)
+                  proc = opened("proc", root, directory=True)
+                  proc_id = file_id(proc, stat.S_IFDIR, PROC)
+                  proc_mount = proc_id[0]
+                  require(k.readlink("self", proc) == str(pid))
+                  process = opened(str(pid), proc, directory=True)
+                  proc_self = file_id(process, stat.S_IFDIR, PROC, proc_mount)
+                  nsdir = opened("ns", process, directory=True)
+                  nsdir_id = file_id(nsdir, stat.S_IFDIR, PROC, proc_mount)
+                  expected_link = f"cgroup:[{INITIAL_INODE}]"
+                  require(k.readlink("cgroup", nsdir) == expected_link)
+                  ns = opened("cgroup", nsdir, follow_ns=True)
+                  ns_id = file_id(ns, stat.S_IFREG, NSFS)
+                  require(ns_id[2] == INITIAL_INODE and k.namespace_type(ns) == CLONE_NEWCGROUP
+                          and k.namespace_id(ns) == INITIAL_ID)
+                  require(k.readlink("cgroup", nsdir) == expected_link)
+
+                  mi = read(process, "mountinfo", PROC, proc_mount, MOUNT_CAP)
+                  cg = read(process, "cgroup", PROC, proc_mount, CGROUP_CAP)
+                  mount, device = parse_mount(mi[1])
+                  parts = parse_membership(cg[1])
+                  available_id, available = read(proc, "meminfo", PROC, proc_mount, MEM_CAP)
+                  sysfd = opened("sys", root, directory=True)
+                  fsfd = opened("fs", sysfd, directory=True)
+                  current = opened("cgroup", fsfd, directory=True)
+                  ancestry = [file_id(current, stat.S_IFDIR, CGROUP2, mount, device)]
+                  limits, usage = [], []
+                  for name in parts:
+                      current = opened(name, current, directory=True)
+                      directory_id = file_id(current, stat.S_IFDIR, CGROUP2, mount, device)
+                      max_id, bound = read(current, "memory.max", CGROUP2, mount, 32, device)
+                      used_id, used = read(current, "memory.current", CGROUP2, mount, 32, device)
+                      require(bound.endswith(b"\n") and used.endswith(b"\n"))
+                      limits.append(None if bound == b"max\n" else uint(bound[:-1]))
+                      usage.append(uint(used[:-1]))
+                      require(file_id(current, stat.S_IFDIR, CGROUP2, mount, device) == directory_id)
+                      ancestry.append((directory_id, max_id, used_id))
+
+                  # Detect changes within a sample as well as across the two samples.
+                  require(k.getpid() == pid and k.readlink("self", proc) == str(pid))
+                  require(k.readlink("cgroup", nsdir) == expected_link)
+                  require(file_id(ns, stat.S_IFREG, NSFS) == ns_id)
+                  require(read(process, "mountinfo", PROC, proc_mount, MOUNT_CAP) == mi)
+                  require(read(process, "cgroup", PROC, proc_mount, CGROUP_CAP) == cg)
+                  guard()
+                  identity = (pid, proc_id, proc_self, nsdir_id, ns_id, mi, cg, available_id,
+                              tuple(ancestry))
+                  return identity, tuple(limits), tuple(usage), host_available(available)
+
+          def estimate(a, b):
+              require(a[0] == b[0] and a[1] == b[1])
+              usable = min(a[3], b[3])
+              for maximum, used_a, used_b in zip(a[1], a[2], b[2], strict=True):
+                  if maximum is not None:
+                      usable = min(usable, max(0, maximum - max(used_a, used_b)))
+              return usable
+
+          def supported():
+              u = os.uname()
+              release = platform.freedesktop_os_release()
+              return (u.sysname, u.machine, sys.byteorder, release.get("ID"),
+                      release.get("VERSION_ID")) == ("Linux", "x86_64", "little", "ubuntu", "24.04") and (
+                  re.fullmatch(r"7\.0\.0-[1-9][0-9]{0,5}-azure", u.release) is not None)
+
+          def main():
+              # This band is an observation, not an allocation proof or authorization.
+              try:
+                  if not supported():
+                      print("unsupported_runner")
+                      return 2
+                  guard = deadline()
+                  k = Linux()
+                  a = snapshot(k, guard)
+                  guard()
+                  b = snapshot(k, guard)
+                  bound = estimate(a, b)
+                  guard()
+              except Exception:
+                  print("memory_observation_held")
+                  return 3
+              if bound < 6 * 1024**3:
+                  print("memory_below_6gib_indicators_only")
+                  return 4
+              print("memory_at_least_6gib_indicators_only")
+              return 0
+
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          PY
