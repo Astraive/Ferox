@@ -33,8 +33,22 @@ jobs:
           path: ${{ runner.temp }}/work/cache
           key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
 
+      - name: Restore downloaded compilers
+        id: compilers
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache/compilers
+          key: compilers-${{ hashFiles('image/inputs.json', 'tests/toolchain/make-root.sh') }}
+
       - name: Make the pinned build root
         run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache"
+
+      - name: Save downloaded compilers
+        if: steps.compilers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache/compilers
+          key: ${{ steps.compilers.outputs.cache-primary-key }}
 
       # These read the root and the package files from outside, as a build can do before it assembles the image.
       - name: Check the build root and its packages
