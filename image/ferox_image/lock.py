@@ -117,8 +117,16 @@ class Lock:
 
     @property
     def identity(self) -> str:
-        """The canonical digest of the plan. It ignores key order, row order and the note."""
-        return sha256(canonical_bytes(document(replace(self, note=None))))
+        """The canonical digest of the plan: what goes in and what is done with it.
+
+        The order of keys and of package rows, the note, and the addresses the bytes come from do not count.
+        """
+        def content(value):
+            if isinstance(value, dict):
+                return {key: content(item) for key, item in value.items() if key not in ("note", "locator")}
+            return [content(item) for item in value] if isinstance(value, list) else value
+
+        return sha256(canonical_bytes(content(document(self))))
 
 
 MISSING = object()  # its absence was reported where the field was expected
