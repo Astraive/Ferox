@@ -54,7 +54,7 @@ def shell(cases, vm):
 def offline_defaults(cases, vm):
     who = cases.ask(vm, "id -u")
     files = cases.ask(vm, "mkdir ~/work && cd ~/work && echo b >one && echo a >>one && cp one two && mv two three "
-                          "&& sort three | tr '\\n' ' ' && ls && rm one three && cd && rmdir work && echo done")
+                          "&& sort three | tr '\\n' ' ' && ls -1 && rm one three && cd && rmdir work && echo done")
     clock = cases.ask(vm, "timedatectl")
     cases.case("SYS-011/offline-defaults", "Use help and ordinary file commands as the live user, without a network.",
                expected="Usable shell behavior does not demand online time or account configuration.",
@@ -77,17 +77,16 @@ def language(cases, vm):
     vm.settle()
     vm.send("LANG=xx_XX.UTF-8 bash -l\r")
     command, answer = question()
-    warning = vm.expect(r"[^\n]*cannot change locale[^\n]*|" + LIVE_PROMPT, 30 * cases.slow, consume=False)[0]
     vm.expect(LIVE_PROMPT, 30 * cases.slow)
-    vm.settle()
-    observed = {"warning": warning.strip(), "answer": cases.ask(vm, command).startswith(answer),
+    observed = {"explanation": cases.ask(vm, "locale 2>&1 >/dev/null | head -n1"), "answer": cases.ask(vm, command).startswith(answer),
                 "text": cases.ask(vm, f"echo '{SAMPLE}'"), "language": cases.ask(vm, "echo $LANG"),
                 "diagnostic": cases.ask(vm, "ls /none")}
     vm.send("exit\r")
     vm.expect(LIVE_PROMPT, 30 * cases.slow)
     cases.case("OSB-186/unavailable-locale", "Ask for the language xx_XX.UTF-8, which the image does not have.",
                expected="The documented fallback keeps the prompt usable without fetching data.",
-               require={"answer": True, "text": SAMPLE, "language": "xx_XX.UTF-8",
+               require={"explanation": "locale: Cannot set LC_CTYPE to default locale: No such file or directory",
+                        "answer": True, "text": SAMPLE, "language": "xx_XX.UTF-8",
                         "diagnostic": "ls: cannot access '/none': No such file or directory"}, observed=observed)
 
 
@@ -189,20 +188,22 @@ def declared_consoles(cases):
 
 def screen_only(cases, vm, proof):
     """Work from the keyboard alone, and have the guest copy what tty1 shows to a disk."""
+    time.sleep(45 * cases.slow)  # nothing says when the login is up, and a key press would hold the boot menu
     deadline = time.monotonic() + 240 * cases.slow
     while time.monotonic() < deadline:
         command, answer = question()
         vm.type_on_keyboard(f"clear; {command}\n")
         time.sleep(1)
-        vm.type_on_keyboard("{ cat /sys/class/tty/console/active; systemctl is-active serial-getty@ttyS0; "
+        vm.type_on_keyboard("{ cat /sys/class/tty/ttyS0/type; systemctl is-active serial-getty@ttyS0; "
                             "sudo cat /dev/vcs1; } | sudo dd of=/dev/vda conv=sync,fsync\n")
         time.sleep(4)
         seen = proof.read_bytes().replace(b"\0", b"").decode("utf-8", "replace")
         found = re.search(re.escape(answer) + r"(\w+)", seen)
         if found:
-            consoles, unit = seen.split("\n")[:2]
-            return {"screen": found[1], "consoles": consoles.split(), "serialLogin": unit}
-    return {"screen": None, "consoles": [], "serialLogin": "unknown"}
+            port, unit = seen.split("\n")[:2]
+            # Type 0 means that no serial port answered at the place where the kernel looked for one.
+            return {"screen": found[1], "present": ["tty0", *(["ttyS0"] if port != "0" else [])], "serialLogin": unit}
+    return {"screen": None, "present": [], "serialLogin": "unknown"}
 
 
 def proof_disk(cases, name):
@@ -220,7 +221,7 @@ def no_serial_port(cases):
                    require={"screen": "tty1", "serialLogin": "inactive", "serialText": 0,
                             "decision": {"interactive": "tty1", "alsoInteractive": [], "state": "alternative"}},
                    observed={**seen, "serialText": len(vm.text()), "decision": live_terminal.select(
-                       POLICY, "console=tty0 console=ttyS0,115200", seen["consoles"])})
+                       POLICY, "console=tty0 console=ttyS0,115200", seen["present"])})
     disk.unlink()
 
 
@@ -235,8 +236,9 @@ def wrong_outlet(cases):
             shell_found = False
         cases.case("SYS-010/wrong-outlet", "Connect the capture to the second serial port, while the system uses the first.",
                    expected="An incompatible configuration reports the missing usable console, although the system started.",
-                   require={"shellOnTheCapture": False, "systemStarted": True},
-                   observed={"shellOnTheCapture": shell_found, "systemStarted": seen["screen"] == "tty1", **seen})
+                   require={"shellOnTheCapture": False, "systemStarted": True, "serialLogin": "active"},
+                   observed={"shellOnTheCapture": shell_found, "systemStarted": seen["screen"] == "tty1", **seen},
+                   limits=("The login runs on the first serial port, which is there but connected to nothing.",))
     disk.unlink()
 
 
