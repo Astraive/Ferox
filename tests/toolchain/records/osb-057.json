@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-057",
+  "deliverable": "Rust toolchain manifest",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_057.py",
+    "revision": "683d2d33f594c72285d45dd14bc542c1f5d79e845e4fe20a558a107197e434a3"
+  },
+  "cases": [
+    {
+      "id": "pinned-compiler",
+      "role": "reference",
+      "situation": "Build the smallest helper twice, in two directories, with the pinned compiler and without network.",
+      "inputs": {
+        "step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+      },
+      "outputs": {
+        "elsewhere/helper": "374883f3247fc5dd8c5b5c553b91662e7b92d1ef2554dc2d45b98d6a09ee7d50",
+        "step-ran": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "step-runner-helper": "374883f3247fc5dd8c5b5c553b91662e7b92d1ef2554dc2d45b98d6a09ee7d50"
+      },
+      "expected": "Compiler, target, dependency lock and binary are identified, and both builds are equal.",
+      "required": {
+        "helperRan": true,
+        "refused": [],
+        "sameBinary": true
+      },
+      "observed": {
+        "build": {
+          "binary": {
+            "digest": "sha256:374883f3247fc5dd8c5b5c553b91662e7b92d1ef2554dc2d45b98d6a09ee7d50",
+            "machine": "x86_64"
+          },
+          "compiler": {
+            "digest": "sha256:47b6a400c16d590bdbafbcca8a541abe4eb722e32a98301a4cffbe99a955dfa2",
+            "executable": "/usr/bin/rustc",
+            "host": "x86_64",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "1.100.1"
+          },
+          "dependencyLock": "sha256:f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d"
+        },
+        "helperRan": true,
+        "refused": [],
+        "sameBinary": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-compiler",
+      "role": "contrasting",
+      "situation": "Replace the compiler by one that reports the same version, but is not the pinned file.",
+      "inputs": {
+        "step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+      },
+      "outputs": {
+        "bin/rustc": "17d29056c89bbc2551f23ac3258f8c442a9673fdd1094834c837a5d34b158e6c"
+      },
+      "expected": "It is refused, so there is no helper and no step runs.",
+      "required": {
+        "build": null,
+        "codes": [
+          "unapproved-compiler"
+        ],
+        "helperRan": false,
+        "sameVersion": true
+      },
+      "observed": {
+        "build": null,
+        "codes": [
+          "unapproved-compiler"
+        ],
+        "helperRan": false,
+        "sameVersion": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Ferox builds its image with Bash and Python. This crate is a test fixture, and no Rust helper is part of a build.",
+    "The compiler is the snapshot's own rust package. rustup and its toolchain files are not used.",
+    "The crate has no dependencies, so its lock names only itself."
+  ]
+}
