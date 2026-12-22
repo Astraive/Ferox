@@ -71,7 +71,9 @@ class ParsingTest(unittest.TestCase):
 
     def test_recipes_that_download_are_noticed(self):
         self.assertRegex("prepare() {\n  cargo fetch --locked\n}", collect_sources.FETCHES)
-        self.assertNotRegex("build() {\n  make curl-config\n}", collect_sources.FETCHES)
+        self.assertRegex("  curl -LO https://example.org/a", collect_sources.FETCHES)
+        for harmless in ("build() {\n  make curl-config\n}", "makedepends=(\n  curl libarchive\n  curl\n)"):
+            self.assertNotRegex(harmless, collect_sources.FETCHES)
 
 
 class CollectingTest(unittest.TestCase):
@@ -133,6 +135,19 @@ class CollectingTest(unittest.TestCase):
         self.assertEqual(collect_sources.pinned_by_parent("gvdb", {"glib": (path, tree)}), pin)
         with self.assertRaisesRegex(SourceError, "nothing says"):
             collect_sources.pinned_by_parent("other", {"glib": (path, tree)})
+
+    def test_submodules_without_a_source_are_named(self):
+        path = self.repository()
+        settings = path / ".gitmodules"
+        settings.write_text("".join(f'[submodule "{label}"]\n\tpath = {where}\n\turl = https://example.org/{url}\n'
+                                    for label, where, url in (("one", "lib/one", "first.git"), ("two", "lib/two", "second"))))
+        git = ["git", "-C", path]
+        subprocess.run([*git, "add", settings], check=True)
+        for where in ("lib/one", "lib/two"):
+            subprocess.run([*git, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},{where}"], check=True)
+        tree = subprocess.run([*git, "write-tree"], check=True, capture_output=True, text=True).stdout.strip()
+        self.assertEqual(collect_sources.unlisted_submodules(path, tree, {"first"}), ["lib/two"])
+        self.assertEqual(collect_sources.unlisted_submodules(path, tree, {"one", "second"}), [])
 
     def test_packing_respects_the_size_limit(self):
         records = []
