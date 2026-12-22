@@ -5,6 +5,8 @@ name: Check the image inputs
       - image/inputs.lock.json
       - image/ferox_image/**
       - scripts/acquire-image-inputs.py
+      - scripts/admit-image-inputs.py
+      - scripts/list-redistribution.py
       - .github/workflows/check-image-inputs.yml
   # Runs on main keep the store in the cache, so that pull requests do not download it from Arch again.
   push:
@@ -85,3 +87,64 @@ jobs:
             "$RUNNER_TEMP/third.json"
           jq -e '[.unresolved[] | [.code, (.related | length > 0)]] | length == 2 and all(. == ["unavailable-object", true])' \
             "$RUNNER_TEMP/third.json"
+
+      - name: Verify every object with the locked Arch keyring and make the input directory
+        run: |
+          python3 -B scripts/admit-image-inputs.py admit --store "$STORE" --output "$RUNNER_TEMP/inputs" \
+            --report "$RUNNER_TEMP/admission.json"
+          jq '{lock, policy, state, inputs: (.inputs | map(.state) | group_by(.) | map({(.[0]): length}) | add),
+               proofs: (.proofs | map("\(.source): \(.state), \(.detail)") | group_by(.) | map({(.[0]): length}) | add),
+               signers: ([.proofs[].signer | values] | unique | length)}' "$RUNNER_TEMP/admission.json"
+          sudo unshare --net python3 -B scripts/admit-image-inputs.py check "$RUNNER_TEMP/inputs"
+
+      - name: Change one byte of a real package; neither the store nor the input directory may be used
+        run: |
+          filename="$(jq -r '.packages[] | select(.target == "image" and .name == "bash").filename' image/inputs.lock.json)"
+          # The store and the input directory share this file.
+          flip() { python3 -I -c 'import sys
+          with open(sys.argv[1], "r+b") as file:
+              file.seek(100000); byte = file.read(1)[0]; file.seek(100000); file.write(bytes([byte ^ 1]))' \
+            "$RUNNER_TEMP/inputs/packages/$filename"; }
+          flip
+          if python3 -B scripts/admit-image-inputs.py check "$RUNNER_TEMP/inputs"; then exit 1; fi
+          if python3 -B scripts/admit-image-inputs.py admit --store "$STORE" --output "$RUNNER_TEMP/again" \
+            --report "$RUNNER_TEMP/changed.json" 2>/dev/null; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/again"
+          jq '[.inputs[].state] | group_by(.) | map({(.[0]): length}) | add' "$RUNNER_TEMP/changed.json"
+          jq -e '[.findings[] | [.code, .subject]] | unique | . == [["content-mismatch", "build:core/bash"],
+                                                                     ["content-mismatch", "image:core/bash"]]' \
+            "$RUNNER_TEMP/changed.json"
+          flip
+
+      - name: List the redistribution state of the real inputs
+        run: |
+          python3 -B scripts/list-redistribution.py --inputs "$RUNNER_TEMP/inputs" --output "$RUNNER_TEMP/ledger.json"
+          jq '{lock, note, image: (.image | del(.ingredients)),
+               uses: (.components | group_by(.use) | map({(.[0].use): length}) | add),
+               withRecipe: ([.components[] | select(.recipe.pkgbuild)] | length),
+               embedded: ([.components[] | select(.embedded // [] | length > 0)
+                           | {key, files: (.embedded | length), decisions: ([.embedded[].decision] | unique)}])}' \
+            "$RUNNER_TEMP/ledger.json"
+          # Nothing was reviewed, so nothing may be called eligible.
+          jq -e '.image.verdicts | keys == ["pending"]' "$RUNNER_TEMP/ledger.json"
+
+      - name: Find the component of each file in a root made of the real packages
+        run: |
+          root="$RUNNER_TEMP/root"
+          mkdir "$root"
+          # Only the packages' files. No hook or install script runs, so this is not the finished image.
+          jq -r '.packages[] | select(.target == "image").filename' image/inputs.lock.json \
+            | while read -r filename; do
+                tar --extract --zstd --file "$RUNNER_TEMP/inputs/packages/$filename" --directory "$root" --anchored \
+                  --exclude .BUILDINFO --exclude .INSTALL --exclude .MTREE --exclude .PKGINFO --exclude .CHANGELOG
+              done
+          chmod -R u+rwX "$root"
+          list() { python3 -B scripts/list-redistribution.py --inputs "$RUNNER_TEMP/inputs" --root "$root" --output "$1"; }
+          list "$RUNNER_TEMP/clean.json"
+          jq -e '.root | {files, dispositions, new}, (.new == [])' "$RUNNER_TEMP/clean.json"
+          filename="$(jq -r '.packages[] | select(.name == "archiso").filename' image/inputs.lock.json)"
+          tar --extract --zstd --file "$RUNNER_TEMP/inputs/packages/$filename" --directory "$root" usr/bin/mkarchiso
+          list "$RUNNER_TEMP/helper.json"
+          jq -e '.root.new | ., (map([.path, .reason, .component])
+                                 == [["usr/bin/mkarchiso", "build-only-file", "build:extra/archiso"]])' \
+            "$RUNNER_TEMP/helper.json"
