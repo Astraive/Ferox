@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-media-layout",
+  "root": {"path": "/ferox/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576},
+  "boot": {
+    "/ferox/boot/x86_64/vmlinuz-linux": "The kernel, for the BIOS boot loader.",
+    "/ferox/boot/x86_64/initramfs-linux.img": "Microcode and initramfs, for the BIOS boot loader.",
+    "/boot/syslinux/isolinux.bin": "The BIOS boot loader on an optical medium.",
+    "/boot/syslinux/isohdpfx.bin": "The boot code for a BIOS that starts the medium as a disk.",
+    "/boot/syslinux/*.c32": "Modules of the BIOS boot loader.",
+    "/boot/syslinux/syslinux.cfg": "The entry of the BIOS boot loader.",
+    "/EFI/BOOT/BOOTx64.EFI": "The UEFI boot loader, a copy of the one in the partition.",
+    "/loader/loader.conf": "Settings of the UEFI boot loader.",
+    "/loader/entries/01-ferox.conf": "The entry of the UEFI boot loader."
+  },
+  "records": {
+    "/boot/*.uuid": "The mark by which the initramfs knows its medium.",
+    "/ferox/x86_64/airootfs.sha512": "The digest of the packed root, which the initramfs can check.",
+    "/ferox/pkglist.x86_64.txt": "The packages of the root.",
+    "/ferox/version": "The version of the image."
+  }
+}

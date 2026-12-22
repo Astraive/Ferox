@@ -27,16 +27,17 @@ class EarlyStopTest(unittest.TestCase):
         self.assertIn(old, text)
         file.write_text(text.replace(old, new))
 
-    def refused(self, *reasons: str) -> None:
+    def refused(self, *reasons: str, output: Path | None = None) -> None:
         """An offline build with an empty cache can get no further than to its first input."""
-        output, work = self.directory / "output", self.directory / "work"
+        output, work = output or self.directory / "output", self.directory / "work"
         run = subprocess.run([self.directory / "repository/scripts/build-iso.sh", "--output", output, "--work", work,
                               "--offline"], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
         self.assertEqual(run.returncode, 1, run.stderr)
         for reason in reasons:
             self.assertIn(reason, run.stderr)
-        self.assertEqual(list(output.iterdir()), [])
-        self.assertEqual(list(work.glob("run.*")), [])
+        self.assertFalse(output.exists())
+        self.assertEqual(list(self.directory.glob(".output.part-*")), [])
+        self.assertEqual(list(work.glob("job-*")), [])
         self.planned = (work / "cache").exists()
 
     def test_without_inputs(self):
@@ -56,6 +57,29 @@ class EarlyStopTest(unittest.TestCase):
     def test_another_recipe_than_the_locked_one_stops_before_the_acquisition(self):
         self.change("image/chroot-build.sh", "pacman-key --init", "pacman-key --init || true")
         self.refused("image/chroot-build.sh is not the one that the input lock names for prepare")
+        self.assertFalse(self.planned)
+
+    def test_overlapping_directories_stop_before_the_first_file(self):
+        self.refused("overlapping-paths", output=self.directory / "work/output")
+        self.assertFalse((self.directory / "work").exists())
+
+    def mount(self, *what) -> None:
+        (self.directory / "work").mkdir()
+        subprocess.run(["mount", *what, self.directory / "work"], check=True)
+        self.addCleanup(subprocess.run, ["umount", self.directory / "work"], check=True)
+
+    def test_a_small_disk_stops_before_the_acquisition(self):
+        self.mount("-t", "tmpfs", "-o", "size=256m", "tmpfs")
+        self.refused("insufficient-space", "has 256 MiB")
+        self.assertFalse(self.planned)
+
+    def test_a_file_system_without_links_or_owners_stops_before_the_acquisition(self):
+        disk = self.directory / "disk.img"
+        with disk.open("wb") as file:
+            file.truncate(40 << 30)  # sparse: large enough for a build, if it were another file system
+        subprocess.run(["mkfs.fat", "-F", "32", disk], check=True, stdout=subprocess.DEVNULL)
+        self.mount("-o", "loop", disk)
+        self.refused("symbolicLinks: missing-property", "hardLinks", "ownership", "modes", "capabilities", "caseSensitiveNames")
         self.assertFalse(self.planned)
 
 

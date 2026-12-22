@@ -103,9 +103,46 @@ def partitions(stream) -> dict:
 
 def extents(sector, primary: bytes) -> dict[int, str]:
     """The files of the volume by the sector they start at, with the names of the plain ISO 9660 tree."""
-    result, waiting, seen = {}, [("", primary[156:190])], set()
+    return {start: plain for plain, _, start, _ in walk(sector, primary)}
+
+
+def files(iso: Path) -> dict[str, dict[str, int]]:
+    """Where each file of the medium starts and how long it is, by the name that Linux shows, in the order of the names."""
+    with iso.open("rb") as stream:
+        def sector(number: int, count: int = 1) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(count * SECTOR)
+
+        result: dict[str, dict[str, int]] = {}
+        for _, name, start, length in walk(sector, sector(16)):
+            if name in result:
+                raise refuse("repeated-name", "/files", "the medium has two files of this name", subject=name)
+            result[name] = {"start": start * SECTOR, "bytes": length}
+    return {name: result[name] for name in sorted(result, key=lambda name: name.encode("utf-8", "surrogateescape"))}
+
+
+def rock_ridge_name(area: bytes, sector) -> str | None:
+    """The long name in a directory record's system use area (IEEE P1282 NM, SUSP CE), or None without one."""
+    name, offset, seen = b"", 0, False
+    while offset + 4 <= len(area):
+        kind, size = area[offset:offset + 2], area[offset + 2]
+        if size < 4:
+            break
+        field = area[offset:offset + size]
+        if kind == b"NM":
+            name, seen = name + field[5:], True
+        elif kind == b"CE":
+            block, start, length = (int.from_bytes(field[at:at + 4], "little") for at in (4, 12, 20))
+            area += sector(block)[start:start + length]
+        offset += size
+    return name.decode("utf-8", "surrogateescape") if seen else None
+
+
+def walk(sector, primary: bytes) -> list[tuple[str, str, int, int]]:
+    """Each file with its plain ISO 9660 path, its long path, its first sector and its length."""
+    result, waiting, seen = [], [("", "", primary[156:190])], set()
     while waiting:
-        parent, record = waiting.pop()
+        parent, long_parent, record = waiting.pop()
         start, length = int.from_bytes(record[2:6], "little"), int.from_bytes(record[10:14], "little")
         if start in seen:
             continue
@@ -123,10 +160,13 @@ def extents(sector, primary: bytes) -> dict[int, str]:
             if name in (b"\0", b"\1"):
                 continue
             path = f"{parent}/{name.decode('ascii', 'replace').partition(';')[0]}"
+            use = 33 + item[32] + (item[32] + 1) % 2
+            long_name = rock_ridge_name(item[use:], sector)
+            long_path = f"{long_parent}/{long_name or path.rpartition('/')[2]}"
             if item[25] & 2:
-                waiting.append((path, item))
+                waiting.append((path, long_path, item))
             else:
-                result[int.from_bytes(item[2:6], "little")] = path
+                result.append((path, long_path, int.from_bytes(item[2:6], "little"), int.from_bytes(item[10:14], "little")))
     return result
 
 

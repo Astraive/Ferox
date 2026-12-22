@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-build-environment",
+  "host": {
+    "set": {
+      "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "HOME": "/root",
+      "LANG": "C.UTF-8",
+      "TERM": "dumb"
+    },
+    "pass": {
+      "HTTPS_PROXY": "The way to the package archive on a network without a direct one.",
+      "https_proxy": "The same, in the spelling of other programs.",
+      "SSL_CERT_FILE": "The certificates of such a network. Every input is still checked against the lock."
+    },
+    "require": {}
+  },
+  "stage": {
+    "set": {
+      "PATH": "/usr/bin",
+      "HOME": "/root",
+      "LANG": "C.UTF-8",
+      "TERM": "dumb"
+    },
+    "pass": {},
+    "require": {
+      "SOURCE_DATE_EPOCH": "The time of every generated file and of the medium: midnight UTC of the snapshot's date in image/inputs.json."
+    }
+  }
+}
