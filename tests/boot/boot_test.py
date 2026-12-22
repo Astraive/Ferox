@@ -48,6 +48,8 @@ GUEST_FACTS = {
     # Let the boot finish first. "degraded" is recorded, not judged.
     "systemState": "timeout 150 systemctl is-system-running --wait >/dev/null; systemctl is-system-running",
     "failedUnits": "SYSTEMD_COLORS=0 systemctl list-units --failed --plain --no-legend --no-pager",
+    # The text on the first screen console, which a person sees instead of the serial line.
+    "screen": "tr -d '\\0' </dev/vcs1 | fold -w 80 | grep -v '^ *$'",
     "links": "ip -br link",
     "cmdline": "cat /proc/cmdline",
     "kernel": "uname -r",
@@ -169,6 +171,8 @@ def judge_guest(facts, firmware, subject_kind):
             return "the guest did not say which units failed"
         if units["output"].strip():
             return "units failed: " + ", ".join(line.split()[0] for line in units["output"].strip().splitlines())
+        if not re.search(r"root@ferox|login:", (facts.get("screen") or {}).get("output", "")):
+            return "no prompt on the first screen console"
     seen = (facts.get("firmware") or {}).get("output")
     if seen in ("bios", "uefi") and seen != firmware:
         return f"the guest reports a {seen} boot, not {firmware}"

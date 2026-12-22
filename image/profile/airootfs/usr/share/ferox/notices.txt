@@ -1,0 +1,12 @@
+Ferox Linux is made of free software from many projects, and of firmware and microcode that their
+makers allow to be passed on unchanged. It comes with no warranty.
+
+Licenses: each package's license text is under /usr/share/licenses. The release page has a list of all
+packages with their licenses.
+
+Source code: the source code of every package in this image is on the same release page as the image,
+in the files named ferox-<version>-sources-<number>.tar:
+  https://github.com/Astraive/Ferox/releases
+
+Ferox is derived from Arch Linux. It is a separate project, not made, supported or endorsed by Arch
+Linux. Please report problems with Ferox to Ferox. Arch Linux is a trademark of its owners.
