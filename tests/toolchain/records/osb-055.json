@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-055",
+  "deliverable": "Toolchain probe",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_055.py",
+    "revision": "7463b29f9111e11b2502dcbd372819e68b2ae7638a2289c4688c6298551a342d"
+  },
+  "cases": [
+    {
+      "id": "native-compiler",
+      "role": "reference",
+      "situation": "Probe the pinned gcc for the target x86_64 and compile an empty program with it.",
+      "inputs": {
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "sample.c": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+      },
+      "expected": "Its file, the processor it runs on and its output target are reported.",
+      "required": {
+        "compiled": "x86_64",
+        "refused": []
+      },
+      "observed": {
+        "compiled": "x86_64",
+        "probe": {
+          "digest": "sha256:8aac907d6fbf40394b424b5fa4a2ad1aa291dac7d3a0315c5b415c1f5ace1287",
+          "executable": "/usr/bin/gcc",
+          "host": "x86_64",
+          "target": "x86_64-pc-linux-gnu",
+          "version": "16.2.1"
+        },
+        "refused": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "compiler-for-another-target",
+      "role": "contrasting",
+      "situation": "Use a gcc that runs on the same computer, but makes programs for aarch64.",
+      "inputs": {
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "sample.c": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
+      },
+      "expected": "It is refused before it gets a source file.",
+      "required": {
+        "compiled": null,
+        "refused": [
+          {
+            "code": "wrong-compiler-target",
+            "path": "/target",
+            "related": [],
+            "subject": "/usr/bin/aarch64-linux-gnu-gcc"
+          },
+          {
+            "code": "unapproved-compiler",
+            "path": "/tools",
+            "related": [],
+            "subject": "/usr/bin/aarch64-linux-gnu-gcc"
+          }
+        ]
+      },
+      "observed": {
+        "compiled": null,
+        "probe": {
+          "digest": "sha256:fcf6be0b21e6d6d9271c52d0a348954c006c5858b8e6e595a3c133c841a84edf",
+          "executable": "/usr/bin/aarch64-linux-gnu-gcc",
+          "host": "x86_64",
+          "target": "aarch64-linux-gnu",
+          "version": "16.2.0"
+        },
+        "refused": [
+          {
+            "code": "wrong-compiler-target",
+            "path": "/target",
+            "related": [],
+            "subject": "/usr/bin/aarch64-linux-gnu-gcc"
+          },
+          {
+            "code": "unapproved-compiler",
+            "path": "/tools",
+            "related": [],
+            "subject": "/usr/bin/aarch64-linux-gnu-gcc"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Two GCC packages of the pinned snapshot. The image build itself compiles nothing.",
+    "A probe says what a compiler is for, not that its programs work."
+  ]
+}

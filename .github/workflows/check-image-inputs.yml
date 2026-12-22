@@ -36,7 +36,8 @@ jobs:
           persist-credentials: false
 
       - name: Name the store
-        run: echo "STORE=$RUNNER_TEMP/image-inputs" >>"$GITHUB_ENV"
+        # The same place as in the image workflow, so that they can share the cache.
+        run: echo "STORE=$RUNNER_TEMP/work/cache" >>"$GITHUB_ENV"
 
       # Every object is compared with the lock again, wherever it comes from.
       - name: Restore the store
@@ -45,6 +46,8 @@ jobs:
         with:
           path: ${{ env.STORE }}
           key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          # An older store has most objects of a new lock.
+          restore-keys: image-input-store-
 
       - name: Acquire every object of the real lock
         run: |

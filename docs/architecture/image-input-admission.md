@@ -2,7 +2,7 @@
 
 The [input lock](image-input-lock.md) says which exact files may enter an image build. This page is about getting those files, and only those, in front of the build.
 
-**The build does not use this yet.** `scripts/build-iso.sh` still downloads with curl and pacman.
+`scripts/build-iso.sh` builds only from an admitted input directory. It downloads nothing in any other way.
 
 ## Acquire
 
@@ -74,14 +74,16 @@ Expired keys are refused, which is stricter than pacman. An old lock therefore s
 
 A proof holds for one object, one signature and one policy revision. It is not signed. `check` protects against mix-ups, damage and changes since the admission, not against someone who can rewrite both the directory and the lock.
 
-### What the build needs to change
+### What the build does with it
 
-1. Acquire into `WORK/cache` and admit into the run's own directory, before the bootstrap system is unpacked.
-2. Take the indexes, the bootstrap system and pacman's package cache from the input directory, and start both stages without network.
-3. Run `check` before each stage.
+1. The [target plan](image-targets.md) and the recipe of the lock are checked first. A build that may not be made asks for nothing.
+2. `acquire` fills `WORK/cache`, which is the only step that uses the network. With `--offline`, everything has to be there.
+3. `admit` makes an input directory for this one build, and every package is searched for programs of another processor.
+4. The bootstrap system, the indexes and pacman's cache come from that directory. `check` runs again right before each stage, and the packages cannot be written during it. pacman checks the signatures once more.
+5. The prepared build system must hold exactly the locked build packages and the [pinned tools](image-toolchain.md), and the finished image exactly the locked image packages.
 
-The `prepare` stage also upgrades packages that came with the bootstrap system. The lock's build list covers all of them, and the build already stops when its build system is not exactly that list, so no other package will be missed offline.
+A failure at any point leaves the output directory empty. The build receipt names the lock's identity and the digest of `admission.json`.
 
 ## Evidence
 
-The records [BLD-002](../../tests/evidence/records/bld-002.json) and [OSB-034](../../tests/evidence/records/osb-034.json) to [OSB-043](../../tests/evidence/records/osb-043.json) use a made-up archive on local servers, and so do [BLD-003](../../tests/evidence/records/bld-003.json) and [OSB-044](../../tests/evidence/records/osb-044.json) to [OSB-050](../../tests/evidence/records/osb-050.json), with throwaway keys. [make_input_mirror.py](../../tests/evidence/make_input_mirror.py) shows how it was made. The [input workflow](../../.github/workflows/check-image-inputs.yml) acquires the objects of the real lock from the Arch archive, repeats that without a network interface, verifies them with the real keyring, and shows that one changed byte stops the admission.
+The records [BLD-002](../../tests/evidence/records/bld-002.json) and [OSB-034](../../tests/evidence/records/osb-034.json) to [OSB-043](../../tests/evidence/records/osb-043.json) use a made-up archive on local servers, and so do [BLD-003](../../tests/evidence/records/bld-003.json) and [OSB-044](../../tests/evidence/records/osb-044.json) to [OSB-050](../../tests/evidence/records/osb-050.json), with throwaway keys. [make_input_mirror.py](../../tests/evidence/make_input_mirror.py) shows how it was made. The [input workflow](../../.github/workflows/check-image-inputs.yml) acquires the objects of the real lock from the Arch archive, repeats that without a network interface, verifies them with the real keyring, and shows that one changed byte stops the admission. The [image workflow](../../.github/workflows/image-job.yml) builds the image from the admitted files twice, in two fresh directories, and stops a build that lacks one of them.

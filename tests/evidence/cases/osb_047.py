@@ -5,7 +5,7 @@ from ferox_image.admit import admit, check, publish
 
 ticket = evidence.Ticket(
     "OSB-047", "Cache admission trace",
-    limits=("build-iso.sh does not call the check yet. It has to run right before the build reads the directory; "
+    limits=("The check runs right before each stage of build-iso.sh, which mounts the packages read-only; "
             "what changes after the check is not seen.",))
 APP = "image:core/app"
 
