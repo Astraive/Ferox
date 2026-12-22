@@ -73,14 +73,6 @@ jobs:
           path: ${{ runner.temp }}/work/cache
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
-      - name: Probe
+      - name: Probe serial text
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/iso" "$RUNNER_TEMP/x"
-          sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
-          sudo unsquashfs -q -n -d "$RUNNER_TEMP/x/root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
-          sudo python3 -B probe/probe.py root "$RUNNER_TEMP/x/root"
-      - name: Probe guests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          python3 -B probe/probe.py guest "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/results"
+        run: python3 -B probe/serial.py "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/results"
