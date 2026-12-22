@@ -1,0 +1,184 @@
+name: Build and test the Ferox image
+'on':
+  pull_request:
+    paths:
+      - image/**
+      - scripts/build-iso.sh
+      - tests/**
+      - .github/workflows/build-image.yml
+  workflow_dispatch:
+    inputs:
+      upload-iso:
+        description: Keep the ISO as an artifact for three days (its redistribution is not reviewed)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          # archlinux-keyring holds the key that the Arch bootstrap system is checked with.
+          sudo apt-get install -y -q --no-install-recommends \
+            archlinux-keyring pacman-package-manager shellcheck \
+            qemu-system-x86 ovmf seabios \
+            btrfs-progs dmsetup dosfstools e2fsprogs fdisk squashfs-tools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+
+      - name: Static checks
+        run: |
+          mapfile -t scripts < <(git ls-files 'image/*.sh' 'scripts/*.sh' 'tests/*.sh')
+          shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install
+          "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
+          "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
+          # Real pacman against the profile's hooks; it can only work as root.
+          sudo python3 -B -m unittest discover -s tests/image -p test_identity_upgrade.py
+          # The installer's preview and refusals, on loop devices.
+          sudo python3 -B -m unittest discover -s tests/installer
+
+      - name: Choose the accelerator
+        id: accelerator
+        run: |
+          # The runner user may not open /dev/kvm by default. This machine is thrown away after the job.
+          if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; fi
+          # Create a virtual machine: the device can be there without working.
+          if python3 -I - <<'PY'
+          import fcntl, os
+          KVM_GET_API_VERSION, KVM_CREATE_VM = 0xAE00, 0xAE01
+          device = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+          assert fcntl.ioctl(device, KVM_GET_API_VERSION, 0) == 12
+          os.close(fcntl.ioctl(device, KVM_CREATE_VM, 0))
+          PY
+          then accel=kvm; else accel=tcg; echo "::warning::KVM does not work here; using slow software emulation"; fi
+          echo "accel=$accel" | tee -a "$GITHUB_OUTPUT"
+
+      # Saves the archive a gigabyte per run. Everything in it is verified again on each build.
+      - name: Restore downloaded inputs
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
+
+      - name: Build the ISO
+        id: build
+        timeout-minutes: 60
+        run: |
+          df -h "$RUNNER_TEMP"
+          sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+
+      - name: Save downloaded inputs
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      # Each test runs even when another one failed, as long as there is an image.
+      - name: Boot test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-0.1.0-dev-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios"
+
+      - name: Boot test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-0.1.0-dev-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
+
+      - name: Install test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-0.1.0-dev-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-bios"
+
+      - name: Install test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-0.1.0-dev-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-uefi"
+
+      - name: Check the receipts' form
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mapfile -t receipts < <(find "$RUNNER_TEMP/results" -name '*receipt.json')
+          (( ${#receipts[@]} ))
+          for receipt in "${receipts[@]}"; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done
+
+      - name: Write the summary
+        if: always()
+        env:
+          ACCEL: ${{ steps.accelerator.outputs.accel }}
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          python3 -I -B - "$RUNNER_TEMP" >>"$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          temp = Path(sys.argv[1])
+          def cell(text):
+              return " ".join(str(text).split()).replace("|", "\\|")
+          print("### Ferox image (prototype)\n\n| Check | Verdict | Result |\n| --- | --- | --- |")
+          detail = ""
+          receipt = temp / "image/build-receipt.json"
+          if receipt.is_file():
+              build = json.loads(receipt.read_text())
+              detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
+                        f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
+          print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
+          for name in ("boot-bios", "boot-uefi", "install-bios", "install-uefi"):
+              found = sorted((temp / "results" / name).glob("*receipt.json"))
+              if not found:
+                  print(f"| {name} | no receipt | |")
+              for path in found:
+                  seen = json.loads(path.read_text()).get("observation", {})
+                  label = name if path.name == "receipt.json" else f"{name}, {path.stem.removesuffix('-receipt')}"
+                  print(f"| {label} | {cell(seen.get('verdict', '?'))} | {cell(seen.get('result', ''))} |")
+          print(f"\nAccelerator: {os.environ['ACCEL'] or 'not chosen'}. The ISO is kept only for a manual run with upload-iso.")
+          PY
+
+      - name: Upload receipts and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-evidence
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/results
+            ${{ runner.temp }}/image
+            !${{ runner.temp }}/image/*.iso
+            !${{ runner.temp }}/results/**/*.img
+            !${{ runner.temp }}/results/**/*.fd
+
+      - name: Upload the ISO
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload-iso && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ferox-0.1.0-dev-x86_64-unreviewed
+          retention-days: 3
+          path: |
+            ${{ runner.temp }}/image/*.iso
+            ${{ runner.temp }}/image/SHA256SUMS
