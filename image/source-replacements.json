@@ -1,0 +1,14 @@
+{
+  "https://git.gnu.org.ua/gdbm.git": {
+    "url": "https://git.savannah.gnu.org/git/gdbm.git",
+    "reason": "The project's own server answers with an error. Savannah is GNU's server for the same repository, and the recipe's checksum still applies."
+  },
+  "https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz": {
+    "source": "newt-r0-52-25::git+https://pagure.io/newt.git#commit=9b9e7e8936f51f83a7259c5f0a9b4ff909cbd39a",
+    "reason": "Pagure no longer makes archives, so the recipe's checksum cannot be compared. This is the commit of the tag r0-52-25 in the same project's repository, and also in its maintainer's copy on GitHub."
+  },
+  "hg+https://hg.mozilla.org/projects/nss#tag=NSS_3_135_RTM": {
+    "source": "nss::hg+https://hg.mozilla.org/projects/nss#revision=d6f3ac908ea8f1c9f82ad4d18e0caf8b88120ce6",
+    "reason": "The recipe's checksum changes with the Mercurial version that makes the archive. This is the revision that the tag NSS_3_135_RTM names in the project's repository."
+  }
+}

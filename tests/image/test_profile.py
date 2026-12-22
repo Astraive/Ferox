@@ -30,14 +30,14 @@ class ProfileTest(unittest.TestCase):
         result = subprocess.run(["bash", "-euc", f"declare -A file_permissions; {script}", "profile",
                                  PROFILE / "profiledef.sh"], check=True, capture_output=True, text=True)
         self.assertEqual(dict(line.split("=", 1) for line in result.stdout.splitlines()), {
-            "iso_name": "ferox", "iso_version": "0.1.0-dev", "iso_label": "FEROX_010DEV", "install_dir": "ferox",
+            "iso_name": "ferox", "iso_version": "0.1.0-alpha.1", "iso_label": "FEROX_010A1", "install_dir": "ferox",
             "arch": "x86_64", "pacman_conf": "pacman.conf", "airootfs_image_type": "squashfs",
             "modes": "bios.syslinux uefi.systemd-boot", "installer": "0:0:755"})
 
     def test_build_script_uses_the_profile_names(self):
         script = (ROOT / "scripts/build-iso.sh").read_text()
-        self.assertIn("iso=ferox-0.1.0-dev-x86_64.iso", script)
-        self.assertIn("label=FEROX_010DEV", script)
+        self.assertIn("iso=ferox-0.1.0-alpha.1-x86_64.iso", script)
+        self.assertIn("label=FEROX_010A1", script)
 
     def test_every_boot_entry_ends_with_both_consoles(self):
         found = []
@@ -157,7 +157,7 @@ class IdentityTest(unittest.TestCase):
         values = dict(line.split("=", 1) for line in shlex.split(text))
         self.assertEqual({key: values[key] for key in ("NAME", "PRETTY_NAME", "ID", "ID_LIKE", "VERSION_ID")}, {
             "NAME": "Ferox", "PRETTY_NAME": "Ferox Linux (prototype)", "ID": "ferox", "ID_LIKE": "arch",
-            "VERSION_ID": "0.1.0-dev"})
+            "VERSION_ID": "0.1.0-alpha.1"})
         self.assertEqual((OVERLAY / "etc/hostname").read_text(), "ferox\n")
 
     def test_packaged_os_release_is_not_overlaid(self):

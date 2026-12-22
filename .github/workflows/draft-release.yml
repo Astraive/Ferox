@@ -1,0 +1,18 @@
+name: Make a draft release
+# Builds and tests the image, then attaches that ISO and the source code of its packages to a draft
+# release. A person reads the draft and publishes it; this workflow cannot.
+'on':
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: draft-release
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/image-job.yml
+    with:
+      draft-release: true
