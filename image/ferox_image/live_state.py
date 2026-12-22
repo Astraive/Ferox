@@ -62,6 +62,8 @@ def check_writers(policy: Policy, writers: Mapping[str, str]) -> list[Diagnostic
     found = []
     for path, writer in sorted(writers.items()):
         place = policy.place(path)
+        if place is None and path != "/" and any(PurePosixPath(path) in PurePosixPath(one).parents for one in policy.paths):
+            continue  # a directory such as /var, which only leads to listed places
         if place is None:
             found.append(Diagnostic("unmapped-writer", path, f"{writer} writes where no owner and lifetime is recorded",
                                     subject=writer))
