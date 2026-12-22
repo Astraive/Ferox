@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2034  # mkarchiso sources this file and reads the variables.
+
+# Every value is fixed: nothing here may depend on the build's date or host.
+iso_name="ferox"
+iso_version="0.1.0-dev"
+iso_label="FEROX_010DEV"
+iso_publisher="Ferox <https://github.com/Astraive/Ferox>"
+iso_application="Ferox Linux live medium (prototype)"
+install_dir="ferox"
+arch="x86_64"
+bootmodes=('bios.syslinux'
+           'uefi.systemd-boot')
+pacman_conf="pacman.conf"
+airootfs_image_type="squashfs"
+# zstd rather than xz: several times faster to build and to unpack, for a somewhat larger image.
+airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
+# mkarchiso copies the overlay without its file modes, so executables must be listed.
+file_permissions=(
+  ["/usr/local/bin/ferox-install"]="0:0:755"
+)

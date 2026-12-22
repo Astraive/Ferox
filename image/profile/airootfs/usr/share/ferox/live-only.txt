@@ -1,0 +1,16 @@
+/etc/mkinitcpio.conf.d/archiso.conf
+/etc/motd.d/10-ferox-live
+/etc/systemd/journald.conf.d/ferox-live.conf
+/etc/systemd/logind.conf.d/ferox-live.conf
+/etc/systemd/system-generators/systemd-gpt-auto-generator
+/etc/systemd/system/archlinux-keyring-wkd-sync.timer
+/etc/systemd/system/emergency.service.d/ferox-live-shell.conf
+/etc/systemd/system/getty@.service.d/ferox-live-autologin.conf
+/etc/systemd/system/rescue.service.d/ferox-live-shell.conf
+/etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf
+/etc/systemd/system/systemd-firstboot.service
+/usr/share/ferox/live-only.txt
+/usr/share/ferox/live/boot/intel-ucode.img
+/usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook
+/var/lib/ferox/pacman-keyring-ready
+/version
