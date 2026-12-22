@@ -13,7 +13,7 @@ ticket = evidence.Ticket(
 
 @ticket.reference("Admit a set with every mandatory check present.",
                   expected="The eligible set equals the locked set, and the directory has its marker.",
-                  require={"eligibleIsLocked": True, "marker": True, "files": 10, "problems": []}, inputs=(FIXTURE,))
+                  require={"eligibleIsLocked": True, "marker": True, "files": 16, "problems": []}, inputs=(FIXTURE,))
 def complete_set(work):
     with Lab(work) as lab:
         store, output = lab.fill(), lab.stores / "inputs"
