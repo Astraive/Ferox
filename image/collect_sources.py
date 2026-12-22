@@ -34,6 +34,9 @@ PACKAGING = "https://gitlab.archlinux.org/archlinux/packaging/packages"
 ARCH_SOURCES = "https://sources.archlinux.org/sources/packages"
 # Sources whose address in the recipe has stopped working, each with the reason.
 REPLACEMENTS = json.loads((Path(__file__).resolve().parent / "source-replacements.json").read_text(encoding="utf-8"))
+# GNU's main server turns busy clients away and asks them to use its mirrors: the first address picks one,
+# the next two are on GNU's list of mirrors. The recipe's checksums decide whether a file is the right one.
+GNU_MIRRORS = ("https://ftpmirror.gnu.org/", "https://mirrors.kernel.org/gnu/", "https://mirrors.ocf.berkeley.edu/gnu/")
 PART_BYTES = 1900 * 1024 ** 2
 # makepkg's names, strongest first.
 DIGESTS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256",
@@ -139,18 +142,26 @@ def check(path: Path, sums: dict[str, str]) -> str | None:
     return next(iter(sums), None)
 
 
-def fetch_file(source: dict, target: Path, attempts: int = 3) -> None:
+def fetch_file(source: dict, target: Path, attempts: int = 3) -> str:
+    """Download a file and return the address it came from."""
     if urlsplit(source["url"]).scheme not in ("https", "http", "ftp"):
         raise SourceError(f"unsupported address {source['url']}")
     part = target.with_name(target.name + ".part")
     urls = [source["url"]]
-    # GNU's main server turns busy clients away and asks them to use its mirrors.
     if match := re.match(r"(?:https?|ftp)://(?:ftp\.gnu\.org/(?:pub/)?gnu/|gmplib\.org/download/(?=gmp/))", source["url"]):
-        urls.append("https://ftpmirror.gnu.org/" + source["url"][match.end():])
+        urls = [mirror + source["url"][match.end():] for mirror in GNU_MIRRORS] + urls
+        attempts = 2
     turns = itertools.cycle(urls)
-    retry(lambda: run("curl", "--fail", "--silent", "--show-error", "--location", "--globoff", "--connect-timeout", "30",
-                      "--speed-limit", "1000", "--speed-time", "30", "--output", part, "--", next(turns)), attempts * len(urls))
+
+    def download():
+        url = next(turns)
+        run("curl", "--fail", "--silent", "--show-error", "--location", "--globoff", "--connect-timeout", "30",
+            "--speed-limit", "1000", "--speed-time", "30", "--output", part, "--", url)
+        return url
+
+    used = retry(download, attempts * len(urls))
     part.rename(target)
+    return used
 
 
 def new_clone(clone: Path) -> None:
@@ -338,8 +349,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
         target = directory / source["name"]
         if source["kind"] == "file":
             try:
-                fetch_file(source, target)
-                item["from"] = source["url"]
+                item["from"] = fetch_file(source, target)
             except SourceError as error:
                 # A signature is not source code, and it was checked when Arch built the package.
                 if source["name"].endswith((".sig", ".asc", ".sign")):
