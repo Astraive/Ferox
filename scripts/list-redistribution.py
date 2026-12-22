@@ -8,6 +8,7 @@ from pathlib import Path
 import argparse
 import json
 import sys
+import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "image"))
@@ -34,7 +35,7 @@ def main() -> int:
         ledger = make_ledger(lock, lambda package: args.inputs / "packages" / package.filename, reviews,
                              root_inventory(args.root) if args.root else None)
         args.output.write_text(json.dumps(ledger, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    except (Refusal, OSError) as error:
+    except (Refusal, OSError, tarfile.TarError) as error:
         print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
         return 1
     verdicts = ledger["image"]["verdicts"]
