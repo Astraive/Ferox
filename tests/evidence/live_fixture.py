@@ -13,6 +13,7 @@ ROOT = "tests/evidence/fixtures/live-root.json"
 POLICY = "tests/evidence/fixtures/live-session.json"
 INPUTS = (ROOT, POLICY)
 SYSTEM = "usr/lib/systemd/system"
+USER = "usr/lib/systemd/user"
 
 
 @contextmanager
@@ -26,6 +27,12 @@ def session(work: Path, edit: Callable[[dict, dict], object] = lambda files, lin
     with tempfile.TemporaryDirectory(prefix="ferox-live-root-") as directory:
         lay_out(Path(directory), tree["files"], tree["links"])
         yield policy, live_session.units_of(policy, Path(directory))
+
+
+def start_problems(policy: live_session.Policy, units: Units) -> list[dict]:
+    """What the build says about the starts of the system's manager and of the live user's."""
+    return found([*live_session.check_starts(policy.system, units),
+                  *live_session.check_starts(policy.user, live_session.user_units_of(policy, units.root))])
 
 
 def lay_out(root: Path, files: Mapping[str, str], links: Mapping[str, str]) -> None:

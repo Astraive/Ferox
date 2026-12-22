@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "Order the units of the default target, several of which wait for the same ones.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
       },
       "expected": "Return a finite order preserving dependencies.",
       "required": {
@@ -54,11 +54,11 @@
       "role": "contrasting",
       "situation": "Let two services each wait for the other.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "0974039368e3aede1b587499b4e686db19350f39f35ad5b10b301a3244c53c22"
+        "used-root.json": "d32e6585798ba2bf8e8696dfed1bb13f17aefa80c9906060854a056011fd9e5e"
       },
       "expected": "Report the actual cycle rather than waiting indefinitely.",
       "required": {

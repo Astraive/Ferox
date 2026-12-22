@@ -34,12 +34,9 @@
       ".bashrc": {"mode": "644", "sha256": "959bc596166c9758fdd68836581f6b8f1d6fdb947d580bf24dce607998a077b8"}
     }
   },
+  "logins": ["getty@tty1.service", "serial-getty@ttyS0.service"],
   "startup": {
     "defaultTarget": "multi-user.target",
-    "logins": [
-      "getty@tty1.service",
-      "serial-getty@ttyS0.service"
-    ],
     "generated": {
       "getty.target": [
         "serial-getty@ttyS0.service"
@@ -205,7 +202,22 @@
       "run-user-*.mount": "The runtime directory of a user who logged in.",
       "session-*.scope": "One login session.",
       "user-runtime-dir@*.service": "Makes the runtime directory of a user who logged in.",
-      "user@*.service": "The service manager of a user who logged in."
+      "user@*.service": "The service manager of a user who logged in, which starts what userStartup lists."
+    }
+  },
+  "userStartup": {
+    "defaultTarget": "default.target",
+    "generated": {},
+    "targets": ["basic.target", "default.target", "paths.target", "sockets.target", "timers.target"],
+    "starts": {
+      "p11-kit-server.socket": "Local socket for sharing security tokens with programs in containers."
+    },
+    "onDemand": {
+      "p11-kit-server.service": "Shares security tokens through that socket."
+    },
+    "session": {
+      "*.device": "systemd names every device.",
+      "*.slice": "systemd's groups of processes."
     }
   }
 }

@@ -25,6 +25,10 @@ FAILED = "systemctl list-units --failed --plain --no-legend"
 STARTED = ("{ systemctl list-units --all --plain --no-legend --full --state=active,activating,failed; "
            "sudo journalctl -b -o json --output-fields=UNIT _PID=1 JOB_TYPE=start "
            """| sed -n 's/.*"UNIT":"\\([^"]*\\)".*/\\1/p'; } | awk '{ print $1 }' | sort -u""")
+# The same for the service manager of each user who logged in.
+USER_STARTED = ("{ systemctl --user list-units --all --plain --no-legend --full --state=active,activating,failed; "
+                "sudo journalctl -b -o json --output-fields=USER_UNIT JOB_TYPE=start "
+                """| sed -n 's/.*"USER_UNIT":"\\([^"]*\\)".*/\\1/p'; } | awk '{ print $1 }' | sort -u""")
 MARKER = "/etc/ferox-administration-marker"
 # The program of a service is replaced by one that fails at once.
 BROKEN = "[Service]\nExecStart=\nExecStart=/usr/bin/false\nRestart=no\n"
@@ -60,13 +64,18 @@ def ordinary_session(cases):
                              "NetworkManager": cases.ask(vm, "systemctl is-active NetworkManager.service")})
 
         observed = words(cases.ask(vm, STARTED, 120))
-        cases.case("OSB-177/planned-and-observed", "Compare what the guest started with image/live-session.json.",
+        user = words(cases.ask(vm, USER_STARTED, 120))
+        cases.case("OSB-177/planned-and-observed",
+                   "Compare what the guest and the live user's service manager started with image/live-session.json.",
                    expected="Each observed activation maps to an approved path.",
-                   require={"unexpected": [], "loginsObserved": sorted(POLICY.logins)},
-                   observed={"unexpected": live_session.unexpected(POLICY, observed), "started": len(observed),
+                   require={"unexpected": [], "loginsObserved": sorted(POLICY.logins), "userUnexpected": [],
+                            "userPlannedNotObserved": []},
+                   observed={"unexpected": live_session.unexpected(POLICY.system, observed), "started": len(observed),
                              "loginsObserved": sorted(set(observed) & set(POLICY.logins)),
-                             "onDemandObserved": sorted(set(observed) & POLICY.on_demand.keys()),
-                             "plannedNotObserved": sorted(POLICY.starts.keys() - set(observed))},
+                             "onDemandObserved": sorted(set(observed) & POLICY.system.on_demand.keys()),
+                             "plannedNotObserved": sorted(POLICY.system.starts.keys() - set(observed)),
+                             "userStarted": user, "userUnexpected": live_session.unexpected(POLICY.user, user),
+                             "userPlannedNotObserved": sorted(POLICY.user.starts.keys() - set(user))},
                    limits=("A unit whose start condition is not met counts as started, because systemd ran its job.",))
 
         listeners = [line.split()[4] for line in cases.ask(vm, "ss -H -l -t -u -n").splitlines()]
@@ -152,8 +161,14 @@ def injected_unit(cases):
         cases.case("OSB-177/injected-unit", "Start one harmless unit that the policy does not know.",
                    expected="Flag the unexpected consumer even if the shell works.",
                    require={"unexpected": [name], "who": LIVE, "state": "running"},
-                   observed={"unexpected": live_session.unexpected(POLICY, observed), "who": cases.ask(vm, WHO),
+                   observed={"unexpected": live_session.unexpected(POLICY.system, observed), "who": cases.ask(vm, WHO),
                              "state": cases.ask(vm, STATE)})
+        cases.ask(vm, f"systemd-run --user --quiet --wait --unit={name} /usr/bin/true", 120)
+        cases.case("OSB-177/injected-user-unit", "Run one harmless unit of that name in the live user's manager.",
+                   expected="Flag the unexpected consumer even if the shell works.",
+                   require={"unexpected": [name], "who": LIVE},
+                   observed={"unexpected": live_session.unexpected(
+                       POLICY.user, words(cases.ask(vm, USER_STARTED, 120))), "who": cases.ask(vm, WHO)})
 
 
 if __name__ == "__main__":
