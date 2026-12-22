@@ -467,7 +467,8 @@ class SerialVM(SerialChannel):
         if self.initramfs:
             command += ["-initrd", str(self.initramfs)]
         if self.iso:
-            command += ["-drive", f"if=none,id=cd0,media={'disk' if self.usb else 'cdrom'},readonly=on,format=raw,"
+            # QEMU has no read-only USB drives, so writes go to a temporary file there.
+            command += ["-drive", f"if=none,id=cd0,{'snapshot=on' if self.usb else 'media=cdrom,readonly=on'},format=raw,"
                         f"file={_option_path(self.iso)}",
                         *(("-device", "qemu-xhci") if self.usb else ()),
                         "-device", f"{'usb-storage' if self.usb else 'ide-cd'},drive=cd0,bootindex={index}"]

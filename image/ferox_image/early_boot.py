@@ -6,7 +6,6 @@ A file that is only in the packed root comes too late to help with opening it.
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
-import re
 import struct
 
 from . import modules
