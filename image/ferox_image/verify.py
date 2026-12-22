@@ -94,7 +94,7 @@ class Keyring:
         proof = Path(self.home) / "signature"
         proof.write_bytes(signature)
         status = {}
-        for word, *values in self.gpg("--verify", proof, file):
+        for word, *values in self.gpg("--verify", "--", proof, file):
             status.setdefault(word, []).append(values)
         valid = status.get("VALIDSIG", [])
         signer = valid[0][-1] if len(valid) == 1 else None
