@@ -55,7 +55,7 @@ class Keys:
 
     def gpg(self, *arguments: str, data: bytes = b"") -> bytes:
         return subprocess.run(["gpg", "--homedir", self.home, "--batch", "--quiet", "--pinentry-mode", "loopback",
-                               "--passphrase", "", "--faked-system-time", "20260101T000000", *arguments],
+                               "--passphrase", "", "--faked-system-time", "20260101T000000!", *arguments],
                               input=data, check=True, capture_output=True).stdout
 
     def new(self, name: str, certified_by: tuple[str, ...] = (), expires: str = "never") -> str:
