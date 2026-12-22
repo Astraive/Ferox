@@ -341,7 +341,7 @@ def decode_review(data: bytes) -> KernelReview:
         overrides=tuple(read_override(row) for row in rows("overrides", "option value", "consumer exclusion")),
         evidence={row.digest("package", "package"): row.text("result") for row in rows("evidence", "package result")},
         distribution=tuple(Item(row.text("id", NAME), row.digest("identity", "artifact"),
-                                row.value.get("shipped") is True, row.text("license"),
+                                read_flag(row, "shipped"), row.text("license"),
                                 row.names("correspondingSource"), row.text("disposition", choices=DISPOSITIONS),
                                 row.optional_text("review"))
                            for row in rows("distribution", "id identity shipped license disposition",
@@ -351,6 +351,10 @@ def decode_review(data: bytes) -> KernelReview:
     for name in ("facilities", "targets", "distribution"):
         check_unique(found, name, [(row.id, "") for row in getattr(result, name)])
     check_unique(found, "overrides", [(row.option, row.value) for row in result.overrides])
+    for number, item in enumerate(result.distribution):
+        if item.id in item.correspondingSource:
+            found.append(Diagnostic("own-source", pointer("distribution", number, "correspondingSource"),
+                                    "a binary is not its own source", subject=item.id))
     known = {facility.id for facility in result.facilities}
     for number, target in enumerate(result.targets):
         for name in sorted(set(target.needs) - known):
@@ -359,6 +363,13 @@ def decode_review(data: bytes) -> KernelReview:
     if found:
         raise Refusal(found)
     return result
+
+
+def read_flag(row: Fields, key: str) -> bool:
+    value = row.value.get(key, False)
+    if type(value) is not bool:
+        row.wrong("wrong-type", key, "must be true or false")
+    return value is True
 
 
 def read_override(row: Fields) -> Override:
@@ -467,7 +478,11 @@ def trace(review: KernelReview, options: Mapping[str, str], target: str) -> dict
 
 
 def distribution_worksheet(baseline: Baseline, review: KernelReview) -> dict:
-    """Join the baseline's parts to their redistribution entries, and list what a person still has to decide."""
+    """Join the baseline's parts to their redistribution entries, and list what a person still has to decide.
+
+    The source that goes with the kernel is known: it is every other part of the baseline, and the license text. So
+    each part that the kernel's entry does not name is an obligation of its own.
+    """
     items = {item.id: item for item in review.distribution}
     parts = {"kernel-package": baseline.package.digest, "configuration": baseline.configuration.digest,
              "recipe": baseline.recipe.digest, **{source.role: source.digest for source in baseline.sources}}
@@ -477,9 +492,15 @@ def distribution_worksheet(baseline: Baseline, review: KernelReview) -> dict:
              for name, digest in parts.items() if name not in items or items[name].identity != digest]
     if found:
         raise Refusal(found)
-    obligations = []
+    package = items["kernel-package"]
+    if not package.shipped:
+        raise refuse("conflicting-entry", "/distribution", "an image holds the kernel, so its entry must say shipped",
+                     subject=package.id)
+    needed = [name for name in (*parts, "license-text") if name != package.id]
+    obligations = [{"item": package.id, "missing": f"corresponding source {name}", "decision": "human-review"}
+                   for name in needed if name not in package.correspondingSource]
     for item in review.distribution:
-        if item.shipped and item.license.startswith("GPL-") and not item.correspondingSource:
+        if item is not package and item.shipped and item.license.startswith("GPL-") and not item.correspondingSource:
             obligations.append({"item": item.id, "missing": "corresponding source", "decision": "human-review"})
         obligations += [{"item": item.id, "missing": f"source item {name}", "decision": "human-review"}
                         for name in item.correspondingSource if name not in items]

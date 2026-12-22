@@ -22,12 +22,29 @@ def complete_worksheet(work):
     return {"dispositions": {item["id"]: item["disposition"] for item in sheet["items"]}, **sheet}
 
 
+def obligations(work, name: str, edit) -> list[dict]:
+    """The missing answers after a change of the kernel's own entry, which comes first."""
+    data = evidence.changed(work / "review.json", name, lambda value: edit(value["distribution"][0]))
+    return distribution_worksheet(decode_baseline((work / "baseline.json").read_bytes()),
+                                  decode_review(data))["obligations"]
+
+
+def missing(*names: str) -> list[dict]:
+    return [{"item": "kernel-package", "missing": f"corresponding source {name}", "decision": "human-review"}
+            for name in names]
+
+
 @ticket.contrasting("Leave out the kernel's corresponding source.",
-                    expected="Flag the missing obligation for human disposition.",
-                    require={"obligations": [{"item": "kernel-package", "missing": "corresponding source",
-                                              "decision": "human-review"}]}, inputs=INPUTS)
+                    expected="Flag the missing obligation for human disposition, once for each part.",
+                    require={"obligations": missing("configuration", "recipe", "upstream-release", "arch-patch",
+                                                    "license-text")}, inputs=INPUTS)
 def missing_source(work):
-    data = evidence.changed(work / "review.json", "no-source.json",
-                            lambda value: value["distribution"][0].pop("correspondingSource"))
-    return {"obligations": distribution_worksheet(decode_baseline((work / "baseline.json").read_bytes()),
-                                                  decode_review(data))["obligations"]}
+    return {"obligations": obligations(work, "no-source.json", lambda entry: entry.pop("correspondingSource"))}
+
+
+@ticket.contrasting("Leave out only the upstream release.",
+                    expected="The other parts do not hide it: the one missing part is flagged by name.",
+                    require={"obligations": missing("upstream-release")}, inputs=INPUTS)
+def one_missing_source(work):
+    return {"obligations": obligations(work, "no-upstream.json",
+                                       lambda entry: entry["correspondingSource"].remove("upstream-release"))}

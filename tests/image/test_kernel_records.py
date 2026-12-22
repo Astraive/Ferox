@@ -140,6 +140,24 @@ class ReviewTest(RefusalCase):
         self.assertEqual(self.refused(lambda: kernel.explain_overrides({}, {"CONFIG_A": "y"}, (entry,))),
                          [("override-mismatch", "/overrides", "CONFIG_A")])
 
+    def test_the_kernels_entry_cannot_switch_its_checks_off(self):
+        baseline = kernel.decode_baseline((RECORDS / "baseline.json").read_bytes())
+        entry = self.value["distribution"][0]
+        entry["shipped"] = "true"
+        self.assertEqual(self.refused(self.review), [("wrong-type", "/distribution/0/shipped", "kernel-package")])
+        entry["shipped"] = False
+        self.assertEqual(self.refused(lambda: kernel.distribution_worksheet(baseline, self.review())),
+                         [("conflicting-entry", "/distribution", "kernel-package")])
+        entry.update(shipped=True, correspondingSource=["kernel-package"])
+        self.assertEqual(self.refused(self.review),
+                         [("own-source", "/distribution/0/correspondingSource", "kernel-package")])
+
+    def test_a_source_without_an_entry_is_an_obligation(self):
+        baseline = kernel.decode_baseline((RECORDS / "baseline.json").read_bytes())
+        del self.value["distribution"][5]
+        self.assertEqual([row["missing"] for row in kernel.distribution_worksheet(baseline, self.review())["obligations"]],
+                         ["source item license-text"])
+
     def test_a_part_without_an_entry(self):
         baseline = kernel.decode_baseline((RECORDS / "baseline.json").read_bytes())
         self.value["distribution"][1]["identity"] = DIGEST
