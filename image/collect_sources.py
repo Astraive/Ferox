@@ -18,6 +18,7 @@ from urllib.parse import quote, unquote, urlsplit
 import argparse
 import functools
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -141,14 +142,22 @@ def fetch_file(source: dict, target: Path, attempts: int = 3) -> None:
     if urlsplit(source["url"]).scheme not in ("https", "http", "ftp"):
         raise SourceError(f"unsupported address {source['url']}")
     part = target.with_name(target.name + ".part")
+    urls = [source["url"]]
+    # GNU's main server turns busy clients away and asks them to use its mirrors.
+    if match := re.match(r"(?:https?|ftp)://ftp\.gnu\.org/(?:pub/)?gnu/", source["url"]):
+        urls.append("https://ftpmirror.gnu.org/" + source["url"][match.end():])
+    turns = itertools.cycle(urls)
     retry(lambda: run("curl", "--fail", "--silent", "--show-error", "--location", "--globoff", "--connect-timeout", "30",
-                      "--speed-limit", "1000", "--speed-time", "30", "--output", part, "--", source["url"]), attempts)
+                      "--speed-limit", "1000", "--speed-time", "30", "--output", part, "--", next(turns)), attempts * len(urls))
     part.rename(target)
 
 
 def new_clone(clone: Path) -> None:
     shutil.rmtree(clone, ignore_errors=True)
     run("git", "init", "--quiet", "--bare", clone)
+    # No housekeeping in the background, which would still write while the directory is removed.
+    run("git", "-C", clone, "config", "gc.auto", "0")
+    run("git", "-C", clone, "config", "maintenance.auto", "false")
     # As makepkg does: the whole tree as it was committed, without the changes a project asks git to make
     # to its own release archives. The checksums in the recipes are for exactly this.
     (clone / "info").mkdir(exist_ok=True)
@@ -199,7 +208,9 @@ def fetch_hg(source: dict, target: Path, clone: Path, sums: dict[str, str]) -> t
         raise SourceError(f"{source['url']} is not pinned to a tag or revision")
     retry(lambda: (shutil.rmtree(clone, ignore_errors=True),
                    run("hg", "clone", "--quiet", "--noupdate", "--", source["url"], clone, timeout=1200)), 3)
-    run("hg", "--cwd", clone, "archive", "--rev", revision, "--type", "tar", "--prefix", ".", target)
+    with target.open("wb") as stream:  # to standard output, as makepkg does: that decides the names inside
+        subprocess.run(["hg", "--cwd", clone, "archive", "--rev", revision, "--type", "tar", "-"],
+                       stdin=subprocess.DEVNULL, stdout=stream, check=True)
     return run("hg", "--cwd", clone, "log", "--rev", revision, "--template", "{node}"), check(target, sums)
 
 
@@ -298,11 +309,14 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             try:
                 fetch_file(source, target)
                 item["from"] = source["url"]
-            except SourceError:
+            except SourceError as error:
                 # A signature is not source code, and it was checked when Arch built the package.
                 if source["name"].endswith((".sig", ".asc", ".sign")):
                     continue
-                shutil.copyfile(archived(source["name"]), target)
+                try:
+                    shutil.copyfile(archived(source["name"]), target)
+                except SourceError as second:
+                    raise SourceError(f"{error}; {second}") from None
                 item["from"] = ARCH_SOURCES
             item["checkedWith"] = check(target, sums)
         elif source["kind"] == "git":
