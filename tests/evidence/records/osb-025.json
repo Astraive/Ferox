@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-025",
+  "deliverable": "Snapshot validation cases",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_025.py",
+    "revision": "288588a7be358bdc4fa3010ac20537f8bb98fc1e4314b9cdc4f1ddf2e7083c1c"
+  },
+  "cases": [
+    {
+      "id": "alias-with-identity",
+      "role": "reference",
+      "situation": "Read an alias that carries its immutable identity, then move the same snapshot to another address.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "moved.json": "55f28d86e370678fcd701ad403d7d3fc26bfeecc96b1ee59870dbe08f402fb98"
+      },
+      "expected": "The locator stays separate from the identity.",
+      "required": {
+        "alias": "2026-01-02",
+        "identityChanged": false,
+        "locatorChanged": true
+      },
+      "observed": {
+        "alias": "2026-01-02",
+        "identity": "sha256:e504961d313ed7ac16a7a17a6caa98cadf9f465e1747f6c67d735ca0583ba091",
+        "identityChanged": false,
+        "locatorChanged": true,
+        "locators": [
+          "https://mirror.example.invalid/2026/01/02/core.db",
+          "https://mirror.example.invalid/2026/01/02/extra.db"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "alias-without-identity",
+      "role": "contrasting",
+      "situation": "Supply an alias with no fixed revision: once without indexes, once with an index without digest.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "aliasOnly.json": "40564dc94f1070175eba47890934f0a9996b9ea1f0f22de036c15e595d414944",
+        "noDigest.json": "4570256db270c6bf18b463f57a2d06f4c4b92a84d231d56852d27d95dc492fab"
+      },
+      "expected": "Report the missing identity before any lookup.",
+      "required": {
+        "aliasOnly": [
+          {
+            "code": "missing-identity",
+            "path": "/snapshot/indexes",
+            "related": [],
+            "subject": null
+          }
+        ],
+        "noDigest": [
+          {
+            "code": "missing-identity",
+            "path": "/snapshot/indexes/0/digest",
+            "related": [],
+            "subject": "index:core"
+          }
+        ]
+      },
+      "observed": {
+        "aliasOnly": [
+          {
+            "code": "missing-identity",
+            "path": "/snapshot/indexes",
+            "related": [],
+            "subject": null
+          }
+        ],
+        "noDigest": [
+          {
+            "code": "missing-identity",
+            "path": "/snapshot/indexes/0/digest",
+            "related": [],
+            "subject": "index:core"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The addresses are reserved .invalid names. The decoder has no code that could open them.",
+    "The identity fixes bytes. It does not say that the bytes were still available or whom to trust."
+  ]
+}

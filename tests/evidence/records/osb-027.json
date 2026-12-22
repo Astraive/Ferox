@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-027",
+  "deliverable": "Closure diagnostic graph",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_027.py",
+    "revision": "d54778ed8a4fa4ccb52a8328cfdb75e18317013d8450be8da9e82a978acbcaf4"
+  },
+  "cases": [
+    {
+      "id": "diamond",
+      "role": "reference",
+      "situation": "Resolve a diamond of native prerequisites against one snapshot.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {},
+      "expected": "The shared leaf occurs once in the prerequisite set.",
+      "required": {
+        "graph": {
+          "app": [
+            "left",
+            "right"
+          ],
+          "leaf": [],
+          "left": [
+            "leaf"
+          ],
+          "right": [
+            "leaf"
+          ]
+        },
+        "leafCount": 1
+      },
+      "observed": {
+        "graph": {
+          "app": [
+            "left",
+            "right"
+          ],
+          "leaf": [],
+          "left": [
+            "leaf"
+          ],
+          "right": [
+            "leaf"
+          ]
+        },
+        "leafCount": 1,
+        "set": [
+          "image:core/app",
+          "image:core/leaf",
+          "image:core/left",
+          "image:extra/right"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-leaf",
+      "role": "contrasting",
+      "situation": "Remove the shared leaf.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "no-leaf.json": "5ea2d1648fc77f0ce19c8855a0bce7f2856cc24e6531b098eb5aadc4afcd1cb0"
+      },
+      "expected": "Report both requesting packages and the missing identity.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-package",
+            "path": "/packages/4/requires",
+            "related": [
+              "image:core/left",
+              "image:extra/right"
+            ],
+            "subject": "image:leaf"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-package",
+            "path": "/packages/4/requires",
+            "related": [
+              "image:core/left",
+              "image:extra/right"
+            ],
+            "subject": "image:leaf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "References are the names pacman resolved earlier. Version constraints are not evaluated again."
+  ]
+}

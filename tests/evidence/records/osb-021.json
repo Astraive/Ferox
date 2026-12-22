@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-021",
+  "deliverable": "Decoder decision trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_021.py",
+    "revision": "709bcb2a3a6cf1f73897053fcedf997eecd842eac5c9042ee63448c319dfb9bc"
+  },
+  "cases": [
+    {
+      "id": "supported-version",
+      "role": "reference",
+      "situation": "Read a supported version with a valid entry list.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {},
+      "expected": "Route to the declared decoder exactly once.",
+      "required": {
+        "decodersCalled": [
+          1
+        ],
+        "refused": []
+      },
+      "observed": {
+        "decodersCalled": [
+          1
+        ],
+        "packages": [
+          "build:core/keyring",
+          "build:extra/leaf",
+          "build:extra/tool",
+          "image:core/app",
+          "image:core/leaf",
+          "image:core/left",
+          "image:extra/right"
+        ],
+        "refused": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unknown-version",
+      "role": "contrasting",
+      "situation": "Supply an unknown major revision, with package entries that no decoder could read.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "version-2.json": "7a1fc67d2224da3bb6225ece255bae91ddd96570ac0870539f649b8d633b3097"
+      },
+      "expected": "Return the version path and no interpreted packages.",
+      "required": {
+        "decodersCalled": [],
+        "packages": [],
+        "refused": [
+          {
+            "code": "unsupported-schema-version",
+            "path": "/schemaVersion",
+            "related": [],
+            "subject": null
+          }
+        ]
+      },
+      "observed": {
+        "decodersCalled": [],
+        "packages": [],
+        "refused": [
+          {
+            "code": "unsupported-schema-version",
+            "path": "/schemaVersion",
+            "related": [],
+            "subject": null
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Only schema version 1 exists; the unknown version is made up.",
+    "The whole file is parsed as JSON first. No package entry is interpreted before the envelope is accepted."
+  ]
+}

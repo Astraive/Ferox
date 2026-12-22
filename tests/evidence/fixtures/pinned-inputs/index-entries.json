@@ -1,0 +1,11 @@
+{
+  "core": {
+    "archiso-92-1": "%FILENAME%\narchiso-92-1-any.pkg.tar.zst\n\n%NAME%\narchiso\n\n%BASE%\narchiso\n\n%VERSION%\n92-1\n\n%CSIZE%\n700\n\n%SHA256SUM%\n435f378c9110664ada8ab955d060ebd76c8c00169e1a5e551dfd72539b2d919d\n\n%LICENSE%\nMIT\n\n%ARCH%\nany\n\n%DEPENDS%\nshell>=5\n",
+    "archlinux-keyring-20260101-1": "%FILENAME%\narchlinux-keyring-20260101-1-any.pkg.tar.zst\n\n%NAME%\narchlinux-keyring\n\n%BASE%\narchlinux-keyring\n\n%VERSION%\n20260101-1\n\n%CSIZE%\n1700\n\n%SHA256SUM%\n3c507c394b4b9f09f087f4c4fcd014f64c48d2c52cc170c9d0fcb12f68c28dcb\n\n%LICENSE%\nMIT\n\n%ARCH%\nany\n",
+    "bash-5.3-1": "%FILENAME%\nbash-5.3-1-x86_64.pkg.tar.zst\n\n%NAME%\nbash\n\n%BASE%\nbash\n\n%VERSION%\n5.3-1\n\n%CSIZE%\n400\n\n%SHA256SUM%\n5a3382ace1f08689ff1792258d5fa46d44f660beca18ed783b674acf2eed5cd9\n\n%LICENSE%\nMIT\n\n%ARCH%\nx86_64\n\n%DEPENDS%\nlibterm.so=6-64\n\n%PROVIDES%\nshell=5.3\n"
+  },
+  "extra": {
+    "term-libs-1:6.6-2": "%FILENAME%\nterm-libs-1:6.6-2-x86_64.pkg.tar.zst\n\n%NAME%\nterm-libs\n\n%BASE%\nterm\n\n%VERSION%\n1:6.6-2\n\n%CSIZE%\n900\n\n%SHA256SUM%\n563c73f79362a8ed7f55c0b00ac8eefface34276777000ffcc71e0befd5040c9\n\n%LICENSE%\nMIT\n\n%ARCH%\nx86_64\n\n%PROVIDES%\nlibterm.so=6-64\n",
+    "editor-9-1": "%FILENAME%\neditor-9-1-x86_64.pkg.tar.zst\n\n%NAME%\neditor\n\n%BASE%\neditor\n\n%VERSION%\n9-1\n\n%CSIZE%\n600\n\n%SHA256SUM%\n3cbf90bbea520fb585700382f170b304111c93c33327e611500ff8a03a256cc6\n\n%LICENSE%\nMIT\n\n%ARCH%\nx86_64\n\n%DEPENDS%\nshell\nterm-libs\n"
+  }
+}
