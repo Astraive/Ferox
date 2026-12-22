@@ -11,6 +11,7 @@ serial.raw (exact RX bytes), serial.log (the cleaned text that patterns see),
 firmware-debug.log, qemu.log and qemu-command.json.
 """
 
+import base64
 from bisect import bisect_left
 import codecs
 from dataclasses import dataclass
@@ -29,6 +30,7 @@ import uuid
 
 CONSOLE = "ttyS0,115200n8"
 ROOT_PROMPT = r"\[root@ferox [^\]]*\]# "
+LIVE_PROMPT = r"\[live@ferox [^\]]*\]\$ "  # the live session's ordinary user
 
 SEABIOS = ("/usr/share/seabios/bios-256k.bin", "/usr/share/qemu/bios-256k.bin")
 # Builds without Secure Boot support, each with its own empty variable store.
@@ -399,11 +401,12 @@ class SerialVM(SerialChannel):
     The ISO is read-only optical media and boots first. Disks are raw images on virtio
     (/dev/vda, /dev/vdb, ... with serial numbers ferox-disk0, ferox-disk1, ...). The guest has
     no network card unless `network` is true. A guest reboot ends the VM, like a power-off;
-    `exit_reason` tells them apart after wait_exit().
+    `exit_reason` tells them apart after wait_exit(). `credentials` are systemd system credentials,
+    handed over by the machine: they change what one boot starts, and leave the ISO as it is.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
-                 out_dir=".", network=False, snapshot=False):
+                 out_dir=".", network=False, snapshot=False, credentials=None):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
@@ -415,6 +418,7 @@ class SerialVM(SerialChannel):
         self.out_dir = Path(out_dir).resolve()
         self.network = network
         self.snapshot = snapshot  # True: guest writes to the disks are thrown away
+        self.credentials = dict(credentials or {})
         self.identity = {}
         self.exit_reason = None
         self._process = None
@@ -465,6 +469,9 @@ class SerialVM(SerialChannel):
                         "-device", f"virtio-blk-pci,drive=disk{number},serial=ferox-disk{number},"
                         f"bootindex={index}"]
             index += 1
+        for name, value in self.credentials.items():
+            encoded = base64.b64encode(value.encode()).decode()
+            command += ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={encoded}"]
         command += (["-nic", "user,model=virtio-net-pci"] if self.network else ["-nic", "none"])
         return command
 
