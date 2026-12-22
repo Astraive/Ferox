@@ -1,0 +1,96 @@
+name: Check the image toolchain
+'on':
+  pull_request:
+    paths:
+      - image/*.json
+      - image/chroot-build.sh
+      - image/ferox_image/**
+      - image/profile/packages.x86_64
+      - image/profile/pacman.conf
+      - image/profile/profiledef.sh
+      - scripts/acquire-image-inputs.py
+      - scripts/admit-image-inputs.py
+      - scripts/check-image.py
+      - tests/evidence/evidence.py
+      - tests/toolchain/**
+      - .github/workflows/check-toolchain.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-toolchain-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  toolchain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Plan the image
+        run: python3 -B scripts/check-image.py plan
+
+      # The image and input workflows save this cache. Every file in it is verified again below.
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          restore-keys: image-input-store-
+
+      - name: Restore downloaded compilers
+        id: compilers
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/compilers
+          key: compilers-${{ hashFiles('image/inputs.json', 'tests/toolchain/make-root.sh') }}
+
+      - name: Make the pinned build root
+        run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache" "$RUNNER_TEMP/compilers"
+
+      - name: Save downloaded compilers
+        if: steps.compilers.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/compilers
+          key: ${{ steps.compilers.outputs.cache-primary-key }}
+
+      # These read the root and the package files from outside, as scripts/build-iso.sh does with the image tools.
+      - name: Check the build root and its packages
+        run: |
+          python3 -B scripts/check-image.py root --root "$RUNNER_TEMP/root"
+          python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/root.inputs/packages"
+          python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/root.inputs/packages" --target build
+          python3 -B scripts/check-image.py tools --root "$RUNNER_TEMP/root"
+          # The bootstrap system is unpacked by this computer's own tar.
+          sudo python3 -B scripts/check-image.py archivers --mode tar
+
+      - name: This computer is not the base
+        run: |
+          if python3 -B scripts/check-image.py root --root /; then
+            echo "::error::the runner's own system was accepted as the Arch base"; exit 1
+          fi
+
+      - name: Repeat the evidence cases in the build root, without network
+        run: |
+          sudo unshare --net "$RUNNER_TEMP/root/usr/bin/arch-chroot" "$RUNNER_TEMP/root" \
+            /usr/bin/python -B /srv/repository/tests/toolchain/run_cases.py \
+            --receipts /srv/receipts --revision "$(git rev-parse HEAD)"
+
+      - name: Check the receipts' form
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+          for receipt in "$RUNNER_TEMP"/root/srv/receipts/*.json; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done

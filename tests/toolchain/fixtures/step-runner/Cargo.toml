@@ -1,0 +1,9 @@
+[package]
+name = "step-runner"
+version = "0.0.0"
+edition = "2024"
+publish = false
+description = "Test fixture: one step of an image build. Ferox does not use it."
+
+[profile.release]
+strip = true

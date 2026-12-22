@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-060",
+  "deliverable": "Helper dependency inventory",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_060.py",
+    "revision": "9423c0a41948c18400cf836f695ab581ce0e710b03205e9028c89dfe23add6a9"
+  },
+  "cases": [
+    {
+      "id": "pinned-helpers",
+      "role": "reference",
+      "situation": "Trace tar while it makes a zstd archive.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {
+        "tree/file": "434728a410a78f56fc1b5899c3593436e61ab0c731e9072d95e96db290205e53"
+      },
+      "expected": "tar, the shell it starts, its helper zstd and their libraries are listed, each with its package.",
+      "required": {
+        "programs": [
+          "/usr/bin/bash",
+          "/usr/bin/tar",
+          "/usr/bin/zstd"
+        ],
+        "withoutPackage": []
+      },
+      "observed": {
+        "files": [
+          {
+            "digest": "sha256:c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d",
+            "package": "bash 5.3.20-1",
+            "path": "/usr/bin/bash"
+          },
+          {
+            "digest": "sha256:8bd961dfeee3543f158f550566a66e78c713a9ad5b88432bab93b63f2bb9347c",
+            "package": "tar 1.35-5",
+            "path": "/usr/bin/tar"
+          },
+          {
+            "digest": "sha256:14c355711bc37df0fa78d850f1e4bca60abb326fe79fa454394413360de1f88e",
+            "package": "zstd 1.6.0-1",
+            "path": "/usr/bin/zstd"
+          },
+          {
+            "digest": "sha256:2dcb0d5e2c3809af1b4dc9ed311d67d6d6541ace2519b36434797d2f20c14cb5",
+            "package": "glibc 2.44+r95+ga19add984c22-1",
+            "path": "/usr/lib/ld-linux-x86-64.so.2"
+          },
+          {
+            "digest": "sha256:ddab84c6479bd486973ba9f608adfe1cb4d1cebef0e5789f4b580a5b518919e9",
+            "package": "acl 2.4.0-1",
+            "path": "/usr/lib/libacl.so.1.2.2400"
+          },
+          {
+            "digest": "sha256:79e49ff45c40ad03f95b220a70eb80acf61f04b230711f8a94cec2db0dfe7b13",
+            "package": "glibc 2.44+r95+ga19add984c22-1",
+            "path": "/usr/lib/libc.so.6"
+          },
+          {
+            "digest": "sha256:e618cb9c90c2eb3a1dad1cfea5b6c1eebcf2e799ad805976f4ae47bdd61c716a",
+            "package": "libgcc 16.2.1+r23+gd564253eb6c8-1",
+            "path": "/usr/lib/libgcc_s.so.1"
+          },
+          {
+            "digest": "sha256:66f742909edf3acb467891d740017b330c9ec2ec7ed5774c89a377b31adff6c5",
+            "package": "lz4 1:1.11.1-1",
+            "path": "/usr/lib/liblz4.so.1.11.1"
+          },
+          {
+            "digest": "sha256:0aaf6bfb596257d7bc386cb324af1bab8dda193e99647aab7d51bdeda60b2b00",
+            "package": "xz 5.8.5-1",
+            "path": "/usr/lib/liblzma.so.5.8.5"
+          },
+          {
+            "digest": "sha256:7498a0b0f75deb5417e109d1853679f1a6b201e52e03b247c914fec0a36e3a5b",
+            "package": "ncurses 6.6-2",
+            "path": "/usr/lib/libncursesw.so.6.6"
+          },
+          {
+            "digest": "sha256:3ae450a259be093c1e42a691d77f173c77db7c739d366d0b5260e8fc1d457134",
+            "package": "systemd-libs 262.2-1",
+            "path": "/usr/lib/libnss_systemd.so.2"
+          },
+          {
+            "digest": "sha256:c55b53a98e218df23f2f90ca1015974e122be2ee1d5fc93db1cc097440699b65",
+            "package": "readline 8.3.6-1",
+            "path": "/usr/lib/libreadline.so.8.3"
+          },
+          {
+            "digest": "sha256:c2c5f54b3ec754b47e843ca661ada7448d73a33d7fa241f342550f1ed87c7f82",
+            "package": "zlib 1:1.4-1",
+            "path": "/usr/lib/libz.so.1.4"
+          },
+          {
+            "digest": "sha256:a93dbe27817aef15efc5c75599234174a77b1897b1ecd60500cd5f205c54232e",
+            "package": "zstd 1.6.0-1",
+            "path": "/usr/lib/libzstd.so.1.6.0"
+          }
+        ],
+        "fingerprint": "sha256:d0f517f16708705d1c6758c5d1a148157c104343f6a571f0aba58251ed5d634e",
+        "programs": [
+          "/usr/bin/bash",
+          "/usr/bin/tar",
+          "/usr/bin/zstd"
+        ],
+        "withoutPackage": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "replaced-helper",
+      "role": "contrasting",
+      "situation": "Put another zstd first in the search path, and leave tar as it is.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {
+        "bin/zstd": "39e0a9b25c0cd4e4db8cf311e92a47df6ddf50c85765ed6f32a7d5c48a030e85",
+        "tree/file": "434728a410a78f56fc1b5899c3593436e61ab0c731e9072d95e96db290205e53"
+      },
+      "expected": "The fingerprint changes, although tar and its version are the same.",
+      "required": {
+        "sameFingerprint": false,
+        "sameTar": true,
+        "withoutPackage": [
+          "/WORK/bin/zstd"
+        ]
+      },
+      "observed": {
+        "fingerprints": [
+          "sha256:d0f517f16708705d1c6758c5d1a148157c104343f6a571f0aba58251ed5d634e",
+          "sha256:c14867c1a4b21328bafec66238accddfbe260a3fc550efb61c5d1e98ba5911fd"
+        ],
+        "sameFingerprint": false,
+        "sameTar": true,
+        "withoutPackage": [
+          "/WORK/bin/zstd"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "One archive operation. A tool may use other helpers for another one; `check-image.py helpers` lists them for any command.",
+    "Programs and shared libraries are traced. Scripts read by an interpreter and plain data are not."
+  ]
+}
