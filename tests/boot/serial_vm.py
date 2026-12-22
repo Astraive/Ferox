@@ -464,6 +464,7 @@ class SerialVM(SerialChannel):
         index = 0
         if self.kernel:
             command += ["-kernel", str(self.kernel), "-append", self.append]
+            index = 1  # QEMU itself starts the kernel under the first index
         if self.initramfs:
             command += ["-initrd", str(self.initramfs)]
         if self.iso:
