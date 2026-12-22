@@ -162,13 +162,20 @@ def declared_consoles(cases):
                              "mainConsole": active[-1], "consoles": active, "login": login,
                              "capture": live_terminal.capture_stage(CONSOLE).device})
         text = vm.text()
-        cases.case("OSB-179/serial-framing", "Compare the speed and framing of both ends, and decode everything received.",
+        # Before the kernel's first line, the firmware's terminal driver writes, not the system in the image.
+        handover = re.search(r"^\[ +\d+\.\d{6}\]", text, re.MULTILINE)
+        start = handover.start() if handover else len(text)
+        cases.case("OSB-179/serial-framing", "Compare the speed and framing of both ends, and decode everything received "
+                   "from the kernel's first line on.",
                    expected="The captured text decodes without replacement characters.",
                    require={"speed": str(primary.speed), "framing": primary.framing, "capture": CONSOLE,
-                            "replacementCharacters": 0},
-                   observed={"speed": speed, "framing": framing, "capture": CONSOLE,
-                             "replacementCharacters": text.count("\ufffd"), "characters": len(text)},
-                   limits=("QEMU passes bytes on whatever the speed is, so this shows matching settings, not a line's timing.",))
+                            "kernelTextSeen": True, "replacementCharacters": 0},
+                   observed={"speed": speed, "framing": framing, "capture": CONSOLE, "kernelTextSeen": bool(handover),
+                             "replacementCharacters": text[start:].count("\ufffd"), "characters": len(text) - start,
+                             "firmwareReplacementCharacters": text[:start].count("\ufffd")},
+                   limits=("QEMU passes bytes on whatever the speed is, so this shows matching settings, not a line's timing.",
+                           "The boot menu is counted apart and not judged: OVMF sometimes drops the last bytes of the "
+                           "menu's border, seen in 6 of 18 UEFI starts and never after the kernel's first line."))
         command, answer = question()
         serial = re.search(re.escape(answer) + r"(\w+)", cases.ask(vm, command))
         screen = ask_screen(cases, vm)
