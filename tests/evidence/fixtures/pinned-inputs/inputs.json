@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "architecture": "x86_64",
+  "snapshot": {
+    "date": "2026-01-02",
+    "indexes": [
+      {
+        "repository": "core",
+        "url": "https://archive.example.invalid/2026/01/02/core.db",
+        "sha256": "89077a5b368a365ad41d4faf2fef6a41141d8153b4ee168b8b24137f2bfb3b54"
+      },
+      {
+        "repository": "extra",
+        "url": "https://archive.example.invalid/2026/01/02/extra.db",
+        "sha256": "a37c096c83da63c9a41a2a675882d0b7cd50bcf1d614e354e7d4a5444444396c"
+      }
+    ]
+  },
+  "bootstrap": {
+    "release": "2026.01.01",
+    "url": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst",
+    "signatureUrl": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst.sig",
+    "signingKeyFingerprint": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "sha256": "333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954"
+  }
+}
