@@ -1,0 +1,45 @@
+name: Toolchain exploration
+'on':
+  push:
+    branches: [claude/toolchain-try]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  try:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache"
+      - name: Look
+        run: |
+          set +e
+          R="$RUNNER_TEMP/root"
+          python3 -B scripts/check-image.py root --root "$R"
+          python3 -B scripts/check-image.py root --root /
+          time python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/work/cache/packages"
+          time python3 -B scripts/check-image.py packages --target build --cache "$RUNNER_TEMP/work/cache/packages"
+          for t in awk blkid curl gpg python3 sha256sum tar unshare zstd; do echo "$t: $($t --version 2>&1 | head -1)"; done
+          cat >"$RUNNER_TEMP/look.sh" <<'S'
+          cd /srv/repository
+          uname -r; id
+          pacman -Ql gcc | grep -E '/(cc1|collect2|lto1|libgcc.a)$'
+          pacman -Ql rust | grep -E 'librustc_driver|bin/'
+          pacman -Ql aarch64-linux-gnu-gcc | grep bin/
+          gcc -v; gcc -dumpmachine; aarch64-linux-gnu-gcc -dumpmachine; rustc -vV; cargo -V
+          grep -oE '\b(mksquashfs|mkfs\.[a-z0-9]+|xorriso|xorrisofs|mcopy|mmd|bsdtar|tar|pacstrap|pacman|arch-chroot|gpg|openssl|sha512sum|install|sed|awk|find|du|cpio|zstd|syslinux|truncate|date|cp|rm|ln|mv|grep|cat|chown|chmod|touch|tee|mktemp|realpath|setfattr|unshare|mount)\b' /usr/bin/mkarchiso | sort | uniq -c
+          python scripts/check-image.py archivers
+          mkdir /tmp/x; cp -r image /tmp/x/
+          for c in "xorriso -version" "bsdtar -cf /tmp/a.tar.zst --zstd image" "tar -cf /tmp/b.tar.zst --zstd image" "mksquashfs image /tmp/c.sfs -comp zstd -quiet -no-progress" "pacman -V" "mcopy -V" "mkfs.fat --help" "gcc -c -o /tmp/d.o /tmp/d.c" "gcc -o /tmp/d /tmp/d.c"; do
+            [[ -f /tmp/d.c ]] || echo 'int main(void){return 0;}' >/tmp/d.c
+            echo "== $c"; python scripts/check-image.py helpers -- $c | grep -E '"(path|package|fingerprint)"' | paste -sd' \n'
+          done
+          S
+          sudo cp "$RUNNER_TEMP/look.sh" "$R/srv/look.sh"
+          sudo unshare --net "$R/usr/bin/arch-chroot" "$R" /bin/bash /srv/look.sh
+          true
