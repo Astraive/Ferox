@@ -9,6 +9,7 @@ ticket = evidence.Ticket(
     limits=("A sample of a few files on the runner's filesystem. Device nodes, access control lists and times below a "
             "second are not in it.",
             "The options are those of the build, except compression levels."))
+PINS = "image/inputs.json"  # names the snapshot that the archivers come from
 
 
 def table(modes: dict[str, archivers.Mode]) -> dict:
@@ -22,7 +23,7 @@ def table(modes: dict[str, archivers.Mode]) -> dict:
 
 @ticket.reference("Pack and unpack symbolic links, hard links and files of three owners with the modes of the build.",
                   expected="The unpacked copy has the same links, owners and other properties.",
-                  require={"lost": {"tar": {}, "bsdtar": {}, "mksquashfs": {}}, "codes": []}, inputs=())
+                  require={"lost": {"tar": {}, "bsdtar": {}, "mksquashfs": {}}, "codes": []}, inputs=(PINS,))
 def modes_of_the_build(work):
     (work / "sample").mkdir()
     archivers.make_sample(work / "sample")
@@ -39,7 +40,7 @@ def modes_of_the_build(work):
                                                               "usr/bin/helper"]},
                         "mksquashfs -all-root": {"ownership": ["home/user", "home/user/absolute", "home/user/notes",
                                                                "usr/bin/helper"]}},
-                        "codes": ["capability-missing"]}, inputs=())
+                        "codes": ["capability-missing"]}, inputs=(PINS,))
 def modes_that_lose_owners(work):
     tar, squashfs = archivers.BUILD_MODES["tar"], archivers.BUILD_MODES["mksquashfs"]
     return table({"tar --no-same-owner": dataclasses.replace(tar, unpack=(*tar.unpack, "--no-same-owner")),

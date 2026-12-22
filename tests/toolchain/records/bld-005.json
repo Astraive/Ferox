@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_005.py",
-    "revision": "a42a9c58b02d5a66e712fccaffbc595b879217861879e7db78fc982303603a90"
+    "revision": "fad5426b6d466511b428aa0f5b94bf65be1729ad0b1f5c48ce7a65e1b936fa54"
   },
   "cases": [
     {
@@ -70,10 +70,7 @@
         "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
         "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
       },
-      "outputs": {
-        "root/usr/lib/libisoburn.so.1": "1413b280157362de74c969d8e40158149f21ad6f61a6299e2496ee5a0ab723cd",
-        "root/var/lib/pacman/local/libisoburn-1.5.8.2-1/desc": "e2284959ca4bf3e82752461dd730b46a627797eccb00b9f91f04ac27dd2cbbf6"
-      },
+      "outputs": {},
       "expected": "Each is refused before any output, with its own reason.",
       "required": {
         "changed": [

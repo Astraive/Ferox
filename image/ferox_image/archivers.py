@@ -23,7 +23,8 @@ class Mode:
 # How the image build uses its archivers: GNU tar unpacks the bootstrap system, libarchive packs and unpacks the
 # initramfs and pacman's packages, and mksquashfs packs the live system that the installer unpacks.
 BUILD_MODES = {
-    "tar": Mode(("tar", "--create", "--zstd", "--numeric-owner", *XATTRS, "--file={archive}", "--directory={tree}", "."),
+    "tar": Mode(("tar", "--create", "--zstd", "--numeric-owner", *XATTRS, "--file={archive}", "--directory={tree}",
+                 "."),
                 ("tar", "--extract", "--zstd", "--numeric-owner", *XATTRS, "--file={archive}", "--directory={copy}")),
     "bsdtar": Mode(("bsdtar", "--create", "--zstd", "--numeric-owner", "--xattrs", "--file", "{archive}",
                     "--directory", "{tree}", "."),
@@ -45,15 +46,14 @@ def make_sample(tree: Path) -> None:
     (tree / "home/user/notes").write_bytes(b"notes\n")
     (tree / "home/user/absolute").symlink_to("/usr/bin/tool")
     # cap_net_raw=ep, the way the kernel stores it. It is lost first when an archiver skips such attributes.
-    os.setxattr(tree / "usr/bin/helper", "security.capability", bytes.fromhex("0100000200200000000000000000000000000000"))
+    capability = bytes.fromhex("0100000200200000000000000000000000000000")
     for name, owner, mode in (("home/user", 1000, 0o700), ("home/user/notes", 1000, 0o640), ("usr/bin/tool", 0, 0o4755),
                               ("usr/bin/helper", 977, 0o755), ("home/user/absolute", 1000, None)):
         attributes = {"user.sample": b"x"} if name == "home/user/notes" else {}
-        capability = os.getxattr(tree / name, "security.capability") if name == "usr/bin/helper" else None
         os.chown(tree / name, owner, owner + 1 if owner else 0, follow_symlinks=False)
         if mode is not None:
             os.chmod(tree / name, mode)
-        if capability:  # a change of owner removes it
+        if name == "usr/bin/helper":  # after the change of owner, which would remove it
             attributes["security.capability"] = capability
         for key, value in attributes.items():
             os.setxattr(tree / name, key, value)

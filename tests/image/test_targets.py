@@ -135,7 +135,7 @@ class RootTest(unittest.TestCase):
 class ElfTest(unittest.TestCase):
     def test_machines(self):
         def head(size: int, order: int, machine: int) -> bytes:
-            return b"\x7fELF" + bytes((size, order)) + bytes(12) + machine.to_bytes(2, "big" if order == 2 else "little")
+            return b"\x7fELF" + bytes((size, order, *[0] * 12)) + machine.to_bytes(2, "big" if order == 2 else "little")
 
         self.assertEqual([elf_machine(data) for data in (head(2, 1, 62), head(1, 1, 62), head(1, 2, 20),
                                                          head(2, 1, 183), head(2, 1, 999), b"\x7fELF", b"#!/bin/sh")],
