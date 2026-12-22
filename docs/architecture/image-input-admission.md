@@ -80,7 +80,7 @@ A proof holds for one object, one signature and one policy revision. It is not s
 2. Take the indexes, the bootstrap system and pacman's package cache from the input directory, and start both stages without network.
 3. Run `check` before each stage.
 
-One gap has to be closed first: the `prepare` stage upgrades all of the bootstrap system, and packages there that archiso does not need are not in the lock. Either the lock's build list has to cover them, or the stage has to stop upgrading them.
+The `prepare` stage also upgrades packages that came with the bootstrap system. The lock's build list covers all of them, and the build already stops when its build system is not exactly that list, so no other package will be missed offline.
 
 ## Evidence
 
