@@ -4,7 +4,7 @@
 Type = Package
 Operation = Install
 Operation = Upgrade
-Target = *
+Target = glibc
 
 [Action]
 Description = Removing ldconfig's notes...
