@@ -1,0 +1,56 @@
+{
+  "kind": "ferox-kernel-baseline",
+  "schemaVersion": 1,
+  "package": {
+    "key": "image:core/linux",
+    "version": "7.3.8.arch1-1",
+    "filename": "linux-7.3.8.arch1-1-x86_64.pkg.tar.zst",
+    "digest": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121"
+  },
+  "build": {
+    "release": "7.3.8-arch1-1",
+    "version": "7.3.8-arch1-1 (linux@archlinux) #1 SMP PREEMPT_DYNAMIC Sun, 06 Dec 2026 12:15:27 +0000",
+    "compiler": "gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47",
+    "kernel": "sha256:bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c",
+    "vermagic": "7.3.8-arch1-1 SMP preempt mod_unload",
+    "modules": 6574,
+    "moduleOrder": "sha256:4b86bb1eefe84711e1d4ff27b2589f503ee30ec0d9b240f38ad29485fdd3e812",
+    "builtinModules": "sha256:47115c94b218ab5aba1b9140b74795a7de4bc281307ba1306eb7e1473daabe5d"
+  },
+  "recipe": {
+    "locator": "https://gitlab.archlinux.org/archlinux/packaging/packages/linux.git",
+    "revision": "git-sha1:3c3f38b334fefd8672a745012aa86a31d6167a27",
+    "digest": "sha256:6e2c36ce20f93b7f431a97423139a625e3b877eafb7c9deac897b7d61bdb2b62"
+  },
+  "sources": [
+    {
+      "role": "upstream-release",
+      "locator": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz",
+      "digest": "sha256:92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+      "repository": "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git",
+      "revision": "git-sha1:5c986616994475d0e5f56f22dfddd2fadcd2c07b",
+      "key": "647F28654894E3BD457199BE38DBBDC86092693E"
+    },
+    {
+      "role": "arch-patch",
+      "locator": "https://github.com/archlinux/linux/releases/download/v7.3.8-arch1/linux-v7.3.8-arch1.patch.zst",
+      "digest": "sha256:a0ec177eb3a93f03227724b7a509f2aa91f78ed25cbfa24f0758b0b8fc927133",
+      "repository": "https://github.com/archlinux/linux",
+      "revision": "git-sha1:2eb56d2900bf514f44946ccc8dbf5179fce94fee",
+      "key": "83BC8889351B5DEBBB68416EB8AC08600F108CDF"
+    }
+  ],
+  "tree": "sha256:77afacf897b1d84644661a23c89e8627b129e184b9c3898a70bd2fa66d3f6f7f",
+  "configuration": {
+    "digest": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+    "origin": [
+      "carried in the boot image of the locked package (CONFIG_IKCONFIG)",
+      "build/.config in linux-headers sha256:ce4b2badf4a0a22e5b807170e55bf7d1e8a16c2992ad1854e83afcb627d1156d",
+      "config.x86_64 at the recipe revision"
+    ]
+  },
+  "review": {
+    "method": "Package signatures checked by pacman; recipe matched by the package's own build record; sources matched by the recipe's checksums, their signatures and the trees of the named commits.",
+    "procedure": ".github/workflows/check-kernel-records.yml"
+  }
+}

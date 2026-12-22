@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-078",
+  "deliverable": "Series schema fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_078.py",
+    "revision": "e51c1d52d46a20d21fcaf82f0ebbb7a00db67a8915bc734da6b2897d7f8baf7c"
+  },
+  "cases": [
+    {
+      "id": "round-trip",
+      "role": "reference",
+      "situation": "Read an ordered series and write it again.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {
+        "written.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "expected": "Sequence, prerequisites and base identity survive.",
+      "required": {
+        "prerequisites": {
+          "example-early": [
+            "example-timeout"
+          ],
+          "example-timeout": [],
+          "greeting-text": []
+        },
+        "sameBytes": true,
+        "sequence": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ]
+      },
+      "observed": {
+        "base": [
+          "example 1.2",
+          "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3"
+        ],
+        "digests": [
+          "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+          "sha256:c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+          "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8"
+        ],
+        "identity": "sha256:37bac1b937c1204103a0075d41e5e85fdde2b33eceeacb6bff266e9b3b549806",
+        "prerequisites": {
+          "example-early": [
+            "example-timeout"
+          ],
+          "example-timeout": [],
+          "greeting-text": []
+        },
+        "sameBytes": true,
+        "sequence": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "repeated-id",
+      "role": "contrasting",
+      "situation": "Give two entries the same id.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {
+        "repeated.json": "287a5bf95526be2f6591916f8a14eee4903b6106289c88c9a2220dff0b210c99"
+      },
+      "expected": "Report both positions before any application.",
+      "required": {
+        "refused": [
+          {
+            "code": "duplicate-identity",
+            "path": "/patches/2",
+            "related": [
+              "/patches/0"
+            ],
+            "subject": "example-timeout"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "duplicate-identity",
+            "path": "/patches/2",
+            "related": [
+              "/patches/0"
+            ],
+            "subject": "example-timeout"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The patches are made up. Nothing is applied in this case."
+  ]
+}

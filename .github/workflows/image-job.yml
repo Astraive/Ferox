@@ -31,9 +31,8 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -q
-          # archlinux-keyring holds the key that the Arch bootstrap system is checked with.
           sudo apt-get install -y -q --no-install-recommends \
-            archlinux-keyring pacman-package-manager shellcheck \
+            pacman-package-manager shellcheck \
             qemu-system-x86 ovmf seabios \
             btrfs-progs dmsetup dosfstools e2fsprogs fdisk squashfs-tools
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -47,6 +46,8 @@ jobs:
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
           # Real pacman against the profile's hooks; it can only work as root.
           sudo python3 -B -m unittest discover -s tests/image -p test_identity_upgrade.py
+          # What stops a build before it has any input.
+          sudo python3 -B -m unittest discover -s tests/image -p test_build_iso.py
           # The installer's preview and refusals, on loop devices.
           sudo python3 -B -m unittest discover -s tests/installer
 
@@ -72,7 +73,9 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/work/cache
-          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          # An older store has most objects of a new lock.
+          restore-keys: image-input-store-
 
       - name: Build the ISO
         id: build
@@ -89,6 +92,10 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       # Each test runs even when another one failed, as long as there is an image.
+      - name: Build again from a second fresh directory, and stop two builds
+        if: ${{ github.event_name == 'pull_request' && steps.build.outcome == 'success' }}
+        run: tests/image/check_isolation.sh "$RUNNER_TEMP/work/cache" "$RUNNER_TEMP/image" "$RUNNER_TEMP/isolation"
+
       - name: Boot test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -226,8 +233,11 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends makepkg mercurial
           # The build ran as root, and this and the draft need these files.
           sudo chown -R "$USER" "$RUNNER_TEMP/image" "$RUNNER_TEMP/work/cache"
+          # The package files under their own names, checked once more.
+          python3 -B scripts/admit-image-inputs.py admit --store "$RUNNER_TEMP/work/cache" \
+            --output "$RUNNER_TEMP/inputs"
           python3 -B image/collect_sources.py --lock "$RUNNER_TEMP/image/packages.lock.json" \
-            --cache "$RUNNER_TEMP/work/cache/packages" --output "$RUNNER_TEMP/sources" --version "$VERSION"
+            --cache "$RUNNER_TEMP/inputs/packages" --output "$RUNNER_TEMP/sources" --version "$VERSION"
           ls -l "$RUNNER_TEMP/sources"
 
       - name: Upload the source list

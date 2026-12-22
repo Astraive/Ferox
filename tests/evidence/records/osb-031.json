@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-031",
+  "deliverable": "Firmware planning trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_031.py",
+    "revision": "05babf43bc340537e35911e3aa091e064974d6b6c5b8dd9fae0bc1f8205fd004"
+  },
+  "cases": [
+    {
+      "id": "one-included-row",
+      "role": "reference",
+      "situation": "Plan the BIOS row alone.",
+      "inputs": {
+        "tests/evidence/fixtures/image-target/debian-root/var/lib/dpkg/status": "5d2f1d05344dbd89fbf75f2cae8f032b9c458c1d7ab76fd881904aea0cca37a6",
+        "tests/evidence/fixtures/image-target/inputs.lock.json": "16c46e5e42b3f061773d4563d1e24d3ebd0413f36d71e66716158fc610ab220f",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/leaf-2.1-1/desc": "f24a5b25e35e0c03a3e8639304bb15c89e8625e75d0af8e23497961c768378dd",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/leaf-2.2-1/desc": "17b1fb9ff604c09b846e58e336f72abeba47039c80d310d065ad70e3c4212cac",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "tests/evidence/fixtures/image-target/profile/efiboot/loader/entries/01-ferox.conf": "c743681d278a17010a19cd5331dfc8759c5e2b76a85c866c561421147583c528",
+        "tests/evidence/fixtures/image-target/profile/efiboot/loader/loader.conf": "b05f42c267a6246f2d4f53567c10d7ee0d4c04183568c8017b98b1c8a68f0489",
+        "tests/evidence/fixtures/image-target/profile/pacman.conf": "1581eb55b1f1bcfde5828a1b90583388a44a0eef7765bf81dc513f8b4e269e1a",
+        "tests/evidence/fixtures/image-target/profile/profiledef.sh": "eac17c6cd7555426e5f1c2904f61dc12f2054215bd32a38bd6185582383472ed",
+        "tests/evidence/fixtures/image-target/profile/syslinux/syslinux.cfg": "ee5fbefc236e9c77cedf718ed3dd9faaf3d008b31f76a60ff8d425681440df9b",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Only the BIOS loader's package and file are requested.",
+      "required": {
+        "files": [
+          "syslinux/syslinux.cfg"
+        ],
+        "packages": [
+          "image:core/syslinux"
+        ],
+        "refused": []
+      },
+      "observed": {
+        "files": [
+          "syslinux/syslinux.cfg"
+        ],
+        "packages": [
+          "image:core/syslinux"
+        ],
+        "plans": [
+          {
+            "kind": "ferox-image-plan",
+            "lock": "sha256:2b2958584e9da2cc87878ee5b11107c7d02cbe0a1e3ef4ef74c30adff9dabc80",
+            "policy": "sha256:204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+            "rows": [
+              {
+                "architecture": {
+                  "original": "x86_64",
+                  "resolved": "x86_64"
+                },
+                "decision": {
+                  "reason": "The first image starts on BIOS computers from an optical disc or a USB drive.",
+                  "record": "docs/architecture/target-contract/separate-firmware-eligibility-from-firmware-availability.md",
+                  "status": "included"
+                },
+                "files": {
+                  "syslinux/syslinux.cfg": "sha256:ee5fbefc236e9c77cedf718ed3dd9faaf3d008b31f76a60ff8d425681440df9b"
+                },
+                "firmware": "bios",
+                "loader": "syslinux",
+                "packages": {
+                  "image:core/syslinux": {
+                    "digest": "sha256:3465d677b9158b7ec83d5c414cf6f77205cf72a8fbbb758e1a11e03ca888e58b",
+                    "version": "6.04-1"
+                  }
+                },
+                "row": "x86_64-bios"
+              }
+            ]
+          }
+        ],
+        "refused": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "excluded-row",
+      "role": "contrasting",
+      "situation": "Ask for the BIOS row together with UEFI Secure Boot, which is recorded as excluded.",
+      "inputs": {
+        "tests/evidence/fixtures/image-target/debian-root/var/lib/dpkg/status": "5d2f1d05344dbd89fbf75f2cae8f032b9c458c1d7ab76fd881904aea0cca37a6",
+        "tests/evidence/fixtures/image-target/inputs.lock.json": "16c46e5e42b3f061773d4563d1e24d3ebd0413f36d71e66716158fc610ab220f",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/leaf-2.1-1/desc": "f24a5b25e35e0c03a3e8639304bb15c89e8625e75d0af8e23497961c768378dd",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "tests/evidence/fixtures/image-target/native-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/leaf-2.2-1/desc": "17b1fb9ff604c09b846e58e336f72abeba47039c80d310d065ad70e3c4212cac",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "tests/evidence/fixtures/image-target/other-snapshot-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "tests/evidence/fixtures/image-target/profile/efiboot/loader/entries/01-ferox.conf": "c743681d278a17010a19cd5331dfc8759c5e2b76a85c866c561421147583c528",
+        "tests/evidence/fixtures/image-target/profile/efiboot/loader/loader.conf": "b05f42c267a6246f2d4f53567c10d7ee0d4c04183568c8017b98b1c8a68f0489",
+        "tests/evidence/fixtures/image-target/profile/pacman.conf": "1581eb55b1f1bcfde5828a1b90583388a44a0eef7765bf81dc513f8b4e269e1a",
+        "tests/evidence/fixtures/image-target/profile/profiledef.sh": "eac17c6cd7555426e5f1c2904f61dc12f2054215bd32a38bd6185582383472ed",
+        "tests/evidence/fixtures/image-target/profile/syslinux/syslinux.cfg": "ee5fbefc236e9c77cedf718ed3dd9faaf3d008b31f76a60ff8d425681440df9b",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The recorded decision is returned, and there is no plan, also not for the BIOS row.",
+      "required": {
+        "plans": [],
+        "refused": [
+          {
+            "code": "out-of-scope",
+            "path": "/firmware",
+            "related": [
+              "docs/guides/build-and-boot-the-first-image.md"
+            ],
+            "subject": "x86_64-uefi-secure-boot"
+          }
+        ]
+      },
+      "observed": {
+        "files": [],
+        "packages": [],
+        "plans": [],
+        "refused": [
+          {
+            "code": "out-of-scope",
+            "path": "/firmware",
+            "related": [
+              "docs/guides/build-and-boot-the-first-image.md"
+            ],
+            "subject": "x86_64-uefi-secure-boot"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A dry plan. No loader was installed or started.",
+    "The exclusion of Secure Boot is the scope of the first image, not a judgment about later ones."
+  ]
+}

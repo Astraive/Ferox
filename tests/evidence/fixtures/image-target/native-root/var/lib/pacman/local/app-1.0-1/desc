@@ -1,0 +1,11 @@
+%NAME%
+app
+
+%VERSION%
+1.0-1
+
+%BASE%
+app
+
+%ARCH%
+x86_64

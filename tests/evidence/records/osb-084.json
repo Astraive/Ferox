@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-084",
+  "deliverable": "Patch-to-config map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_084.py",
+    "revision": "a2177b9c4ec9a456c5b00962cd12d25a634d9c3ff37f63794de2eb045a9b3433"
+  },
+  "cases": [
+    {
+      "id": "stated-needs",
+      "role": "reference",
+      "situation": "Compare a patch that needs a changed option with one that needs none.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {},
+      "expected": "Each entry states its effective configuration requirements.",
+      "required": {
+        "example-early": {
+          "CONFIG_EXAMPLE_EARLY": {
+            "change": true,
+            "configuration": "n",
+            "needs": "y"
+          }
+        },
+        "example-timeout": "none"
+      },
+      "observed": {
+        "example-early": {
+          "CONFIG_EXAMPLE_EARLY": {
+            "change": true,
+            "configuration": "n",
+            "needs": "y"
+          }
+        },
+        "example-timeout": "none",
+        "greeting-text": "none"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "contradictory-override",
+      "role": "contrasting",
+      "situation": "Declare an override that turns the needed option off.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {},
+      "expected": "Require reconciliation before selecting the series.",
+      "required": {
+        "refused": [
+          {
+            "code": "contradictory-configuration",
+            "path": "/patches/1/configuration/CONFIG_EXAMPLE_EARLY",
+            "related": [
+              "example-early"
+            ],
+            "subject": "CONFIG_EXAMPLE_EARLY"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "contradictory-configuration",
+            "path": "/patches/1/configuration/CONFIG_EXAMPLE_EARLY",
+            "related": [
+              "example-early"
+            ],
+            "subject": "CONFIG_EXAMPLE_EARLY"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The patches and the configuration are made up. Only stated needs are compared; Kconfig does not run here, so an option that Kconfig itself would switch is not found."
+  ]
+}

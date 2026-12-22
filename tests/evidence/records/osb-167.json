@@ -19,7 +19,7 @@
       "situation": "Compare the home that the image's template made with the reviewed one.",
       "inputs": {
         "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5",
-        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+        "image/live-session.json": "1eb0412e4b8ad7167da59d33a210f365af41d557b3a948c9adf7cfb9f33c61ee"
       },
       "outputs": {},
       "expected": "All generated entries have the approved live user ownership.",
@@ -61,7 +61,7 @@
       "situation": "Add a builder's editor preference to the home, still owned by the builder.",
       "inputs": {
         "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5",
-        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+        "image/live-session.json": "1eb0412e4b8ad7167da59d33a210f365af41d557b3a948c9adf7cfb9f33c61ee"
       },
       "outputs": {},
       "expected": "Flag the unapproved personal file in the inventory.",

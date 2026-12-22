@@ -19,7 +19,7 @@
       "situation": "List the identities of the reviewed policy, and compare the file that makes the live user.",
       "inputs": {
         "image/profile/airootfs/usr/lib/sysusers.d/ferox-live.conf": "6504ec6131a2fa1f1b7ad88da9201c4d248047367836875a0b4aded673d98805",
-        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+        "image/live-session.json": "1eb0412e4b8ad7167da59d33a210f365af41d557b3a948c9adf7cfb9f33c61ee"
       },
       "outputs": {},
       "expected": "Interactive and service identities have distinct roles and ownership.",
@@ -163,10 +163,10 @@
       "role": "contrasting",
       "situation": "Give the live user the number of systemd-network.",
       "inputs": {
-        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+        "image/live-session.json": "1eb0412e4b8ad7167da59d33a210f365af41d557b3a948c9adf7cfb9f33c61ee"
       },
       "outputs": {
-        "collision.json": "daeae9c212fd8cfdacb1f448bd9257ad14b27bdead0bb3ce4e984ce412fe12d7"
+        "collision.json": "d6510380c72bbcf920d73bb486a5225c7cd81c9a71cd0687a5443a9107385331"
       },
       "expected": "Report a collision before root assembly.",
       "required": {

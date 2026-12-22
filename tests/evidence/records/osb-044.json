@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-044",
+  "deliverable": "Byte-verification receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_044.py",
+    "revision": "2c34af3d4bdc29a06a32fee947173829357c679531ce7a96c44ad7acee66c69a"
+  },
+  "cases": [
+    {
+      "id": "stored-bytes",
+      "role": "reference",
+      "situation": "Read the stored bytes with the declared algorithm.",
+      "inputs": {
+        "tests/evidence/fixtures/input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "tests/evidence/fixtures/input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "tests/evidence/fixtures/input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed"
+      },
+      "outputs": {
+        "verified.json": "1da35985c72339500c71fe2fff89d88965cc7f3aad14a5196a5ba2f73bd57789"
+      },
+      "expected": "The observed digest beside the locked one.",
+      "required": {
+        "locked": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "observed": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "state": "verified"
+      },
+      "observed": {
+        "locked": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "observed": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "size": 10240,
+        "state": "verified"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-byte",
+      "role": "contrasting",
+      "situation": "Change one byte and keep the length.",
+      "inputs": {
+        "tests/evidence/fixtures/input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "tests/evidence/fixtures/input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "tests/evidence/fixtures/input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed"
+      },
+      "outputs": {
+        "one-byte.json": "75835f059088db21443bfded0f729631d581e4e678da15a63049e4df8eee38c9"
+      },
+      "expected": "A content mismatch, not missing data.",
+      "required": {
+        "findings": [
+          {
+            "code": "content-mismatch",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "sameDigest": false,
+        "size": 10240,
+        "state": "content-mismatch"
+      },
+      "observed": {
+        "findings": [
+          {
+            "code": "content-mismatch",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "locked": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "observed": "sha256:e039cbd0bf5c6b628c975dc02e354daa16e8c7bda6ea80a510f1785ba863b195",
+        "sameDigest": false,
+        "size": 10240,
+        "state": "content-mismatch"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "SHA-256 is the only algorithm that the lock accepts for packages, indexes and artifacts."
+  ]
+}

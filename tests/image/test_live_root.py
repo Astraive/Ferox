@@ -95,7 +95,7 @@ class PolicyTest(unittest.TestCase):
 
     def test_what_a_guest_may_start(self):
         policy = live_session.decode(POLICY)
-        self.assertEqual(live_session.unexpected(policy, [
+        self.assertEqual(live_session.unexpected(policy.system, [
             "getty@tty1.service", "getty@tty3.service", "user@1000.service", "dev-sda.device", "session-4.scope",
             "systemd-coredump@1-2_3.service", "sshd.service", "getty@ttyS1.service"]),
             ["getty@ttyS1.service", "sshd.service"])

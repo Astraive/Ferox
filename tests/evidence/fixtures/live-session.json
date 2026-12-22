@@ -54,11 +54,11 @@
       }
     }
   },
+  "logins": [
+    "getty@tty1.service"
+  ],
   "startup": {
     "defaultTarget": "multi-user.target",
-    "logins": [
-      "getty@tty1.service"
-    ],
     "generated": {},
     "targets": [
       "basic.target",
@@ -84,5 +84,22 @@
     "session": {
       "session-*.scope": "One login session."
     }
+  },
+  "userStartup": {
+    "defaultTarget": "default.target",
+    "generated": {},
+    "targets": [
+      "basic.target",
+      "default.target",
+      "sockets.target",
+      "timers.target"
+    ],
+    "starts": {
+      "agent.socket": "The address of the key agent."
+    },
+    "onDemand": {
+      "agent.service": "The key agent."
+    },
+    "session": {}
   }
 }

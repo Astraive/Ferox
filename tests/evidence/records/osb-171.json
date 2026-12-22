@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "Expand the default target through its dependencies.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
       },
       "expected": "A usable local session is a required endpoint.",
       "required": {
@@ -48,11 +48,11 @@
       "role": "contrasting",
       "situation": "Make a display manager the only unit that starts the login.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "4fb558f31e27ea5b9c757fb394a81dc56d54d20cdfe99da8c278703212ba6a3a"
+        "used-root.json": "1fe2dac2959c4a057b1fa44acf4c981ebe6ac27709646488013e1746fc0b7d49"
       },
       "expected": "Report the mandatory desktop dependency.",
       "required": {

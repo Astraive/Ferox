@@ -1,5 +1,5 @@
 """What systemd would start from a root directory, worked out from its unit files alone."""
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 import configparser
@@ -7,8 +7,6 @@ import re
 
 from .documents import refuse
 
-UNIT_DIRECTORIES = ("etc/systemd/system", "usr/local/lib/systemd/system", "usr/lib/systemd/system")
-BUS_SERVICES = "usr/share/dbus-1/system-services"
 UDEV_RULES = ("etc/udev/rules.d", "usr/lib/udev/rules.d")
 MAX_LINKS = 8
 REQUIRED = ("Requires", "Requisite", "BindsTo")
@@ -18,6 +16,25 @@ TRIGGERS = (".socket", ".timer", ".path", ".automount")
 # systemd makes these itself, so they need no file.
 RUNTIME = (".slice", ".device", ".scope")
 UNIT_FILE = re.compile(r".+\.(?:service|socket|timer|path|target|mount|automount|swap|slice)")
+
+
+@dataclass(frozen=True)
+class Manager:
+    """One of systemd's service managers: where its units and bus services are, and what its units start after."""
+    name: str
+    directories: tuple[str, ...]  # the first one that has a unit wins
+    bus_services: tuple[str, ...]
+    udev_key: str
+    early: str  # the target that a unit with default dependencies requires
+
+
+SYSTEM = Manager("system", ("etc/systemd/system", "usr/local/lib/systemd/system", "usr/lib/systemd/system"),
+                 ("usr/local/share/dbus-1/system-services", "usr/share/dbus-1/system-services"),
+                 "SYSTEMD_WANTS", "sysinit.target")
+# The manager of each user who logged in. Units in a home are not read: the reviewed home has none.
+USER = Manager("user", ("etc/systemd/user", "usr/local/share/systemd/user", "usr/share/systemd/user",
+                        "usr/local/lib/systemd/user", "usr/lib/systemd/user"),
+               ("usr/local/share/dbus-1/services", "usr/share/dbus-1/services"), "SYSTEMD_USER_WANTS", "basic.target")
 
 
 @dataclass
@@ -63,10 +80,11 @@ def template(name: str) -> tuple[str, str]:
 
 
 class Units:
-    """The units of one root. `generated` names what generators add at boot: unit -> units it wants."""
+    """One manager's units in a root. `generated` names what generators add at boot: unit -> units it wants."""
 
-    def __init__(self, root: Path, generated: Mapping[str, Iterable[str]] | None = None):
+    def __init__(self, root: Path, generated: Mapping[str, Iterable[str]] | None = None, manager: Manager = SYSTEM):
         self.root = root
+        self.manager = manager
         self.generated = {name: set(wanted) for name, wanted in (generated or {}).items()}
         self._units: dict[str, Unit] = {}
         self._aliases: dict[str, set[str]] = {}
@@ -79,7 +97,7 @@ class Units:
     def _find(self, name: str) -> tuple[Path, str] | None:
         """The file or link that defines a unit, and the name that it was found under."""
         for candidate in dict.fromkeys((name, template(name)[0])):
-            for directory in UNIT_DIRECTORIES:
+            for directory in self.manager.directories:
                 path = self.root / directory / candidate
                 if path.is_symlink() or path.is_file():
                     return path, candidate
@@ -120,14 +138,14 @@ class Units:
     def _drop_ins(self, name: str) -> list[Path]:
         found: dict[str, Path] = {}
         # In reverse, so that a file in /etc replaces one of the same name in /usr/lib.
-        for directory in reversed(UNIT_DIRECTORIES):
+        for directory in reversed(self.manager.directories):
             for owner in (suffix(name)[1:], *self._names(name)):
                 for path in (self.root / directory / f"{owner}.d").glob("*.conf"):
                     found[path.name] = path
         return [found[key] for key in sorted(found)]
 
     def _linked(self, name: str, kind: str) -> set[str]:
-        return {path.name for directory in UNIT_DIRECTORIES for owner in self._names(name)
+        return {path.name for directory in self.manager.directories for owner in self._names(name)
                 for path in (self.root / directory / f"{owner}.{kind}").glob("*")}
 
     # --- Units ----------------------------------------------------------------
@@ -196,8 +214,9 @@ class Units:
         if not unit.default_dependencies:
             return
         if kind in (".service", ".socket", ".timer", ".path"):
-            unit.required.add("sysinit.target")
-            unit.after |= {"sysinit.target"} | ({"basic.target"} if kind == ".service" else set())
+            if kind == ".service" or self.manager is SYSTEM:
+                unit.required.add(self.manager.early)
+                unit.after |= {self.manager.early} | ({"basic.target"} if kind == ".service" else set())
         if kind == ".timer" and any(key.startswith("OnCalendar") for _, key in unit.settings):
             unit.after |= {"time-set.target", "time-sync.target"}
         if kind in (".mount", ".automount") and unit.name != "-.mount":
@@ -299,42 +318,57 @@ class Units:
 
     # --- Starts that no enabled unit asks for -------------------------------------
 
+    def later(self, unit: Unit) -> set[str]:
+        """The units that another one starts by itself after its own start: when it fires, ends or fails."""
+        names = {name for key in ("OnFailure", "OnSuccess") for name in self._units_in(unit, key)}
+        return names | {name for name in (self.triggered(unit),) if name}
+
     def indirect(self, started: Mapping[str, Edge]) -> dict[str, list[str]]:
         """Units that can start later by themselves, each with what starts it: units, bus names and udev rules."""
         found: dict[str, set[str]] = {}
         programs: dict[str, set[str]] = {}
-        for name in started:
-            unit = self.unit(name)
-            other = self.triggered(unit)
-            if other and self.unit(other).state != "masked":
-                found.setdefault(other, set()).add(name)
-        for path in sorted((self.root / BUS_SERVICES).glob("*.service")):
-            entry = configparser.ConfigParser(interpolation=None, strict=False)
-            entry.read_string(path.read_text(encoding="utf-8"))
-            service = entry["D-BUS Service"]
-            program, name = service["Exec"].split()[0], service.get("SystemdService")
-            if name and self.unit(name).state == "loaded":
-                found.setdefault(self.canonical(name), set()).add(f"bus:{service['Name']}")
-            elif not name and Path(program).name != "false":  # the bus itself starts this program
-                programs.setdefault(f"program:{program}", set()).add(f"bus:{service['Name']}")
+        queue = list(started)
+
+        def add(name: str, source: str) -> None:
+            if self.unit(name).state == "masked":
+                return
+            if name not in found and name not in started:
+                queue.append(name)
+            found.setdefault(name, set()).add(source)
+
+        for directory in self.manager.bus_services:
+            for path in sorted((self.root / directory).glob("*.service")):
+                entry = configparser.ConfigParser(interpolation=None, strict=False)
+                entry.read_string(path.read_text(encoding="utf-8"))
+                service = entry["D-BUS Service"]
+                program, name = service["Exec"].split()[0], service.get("SystemdService")
+                if name and self.unit(name).state == "loaded":
+                    add(self.canonical(name), f"bus:{service['Name']}")
+                elif not name and Path(program).name != "false":  # the bus itself starts this program
+                    programs.setdefault(f"program:{program}", set()).add(f"bus:{service['Name']}")
+        for name, source in self._udev_requests():
+            add(name, source)
+        for name in queue:
+            for other in sorted(self.later(self.unit(name))):
+                add(other, name)
+            if name not in started:  # it brings its own requests along
+                for other in sorted(self.started(name).keys() - started.keys() - found.keys()):
+                    if suffix(other) not in RUNTIME:
+                        add(other, name)
+        return {name: sorted(sources) for name, sources in sorted((found | programs).items())}
+
+    def _udev_requests(self) -> Iterator[tuple[str, str]]:
         for directory in UDEV_RULES:
             for path in sorted((self.root / directory).glob("*.rules")):
                 text = path.read_text(encoding="utf-8")
-                for names in (*re.findall(r'ENV\{SYSTEMD_WANTS\}\s*\+?=\s*"([^"]+)"', text),
-                              *re.findall(r'RUN\+?="[^"]*systemctl [^"]*?(\S+\.service)"', text)):
+                requests = re.findall(rf'ENV\{{{self.manager.udev_key}\}}\s*\+?=\s*"([^"]+)"', text)
+                if self.manager is SYSTEM:
+                    requests += re.findall(r'RUN\+?="[^"]*systemctl [^"]*?(\S+\.service)"', text)
+                for names in requests:
                     for name in names.split():
-                        name = self.canonical(re.sub(r"@.*(?=\.)", "@", name))
-                        if self.unit(name).state != "masked":
-                            found.setdefault(name, set()).add(f"udev:{path.name}")
-        # A triggered unit brings its own requests along.
-        started = set(started)
-        for name in list(found):
-            for other in self.started(name).keys() - started - found.keys():
-                if suffix(other) not in RUNTIME:
-                    found[other] = {name}
-        return {name: sorted(sources) for name, sources in sorted((found | programs).items())}
+                        yield self.canonical(re.sub(r"@.*(?=\.)", "@", name)), f"udev:{path.name}"
 
     def installed(self) -> list[str]:
         """Every unit name that a file or link of the root defines, masked ones and aliases included."""
-        return sorted({path.name for directory in UNIT_DIRECTORIES for path in (self.root / directory).glob("*.*")
+        return sorted({path.name for directory in self.manager.directories for path in (self.root / directory).glob("*.*")
                        if UNIT_FILE.fullmatch(path.name) and (path.is_symlink() or path.is_file())})
