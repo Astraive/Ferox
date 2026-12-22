@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 import struct
 import uuid
+import zlib
 
 from .documents import Diagnostic, Refusal, refuse
 
@@ -71,6 +72,8 @@ def read_catalog(data: bytes) -> list[dict]:
 
 
 def partitions(stream) -> dict:
+    """The partitions a firmware would see. A GPT counts only when it is intact and the MBR announces it: hybrid
+    ISO files often carry one that is meant to be ignored."""
     stream.seek(0)
     first, header = stream.read(512), stream.read(512)
     marked = first[510:512] == b"\x55\xaa"
@@ -80,11 +83,14 @@ def partitions(stream) -> dict:
         if kind and count:
             result.append({"table": "mbr", "number": number + 1, "type": f"{kind:#04x}", "start": start * 512,
                            "bytes": count * 512, "efiSystem": kind == 0xEF})
-    if header[:8] == b"EFI PART":
+    length = int.from_bytes(header[12:16], "little")
+    intact = (header[:8] == b"EFI PART" and 92 <= length <= 512 and int.from_bytes(header[16:20], "little")
+              == zlib.crc32(header[:16] + bytes(4) + header[20:length]))
+    if intact and any(item["type"] == "0xee" for item in result):
         start, count, size = struct.unpack("<QII", header[72:88])
         stream.seek(start * 512)
         table = stream.read(min(count, 256) * size)
-        for number in range(min(count, 256)):
+        for number in range(len(table) // size if size >= 128 else 0):
             row = table[number * size:(number + 1) * size]
             kind = uuid.UUID(bytes_le=row[:16])
             if kind.int:
