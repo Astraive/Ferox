@@ -144,7 +144,7 @@ def fetch_file(source: dict, target: Path, attempts: int = 3) -> None:
     part = target.with_name(target.name + ".part")
     urls = [source["url"]]
     # GNU's main server turns busy clients away and asks them to use its mirrors.
-    if match := re.match(r"(?:https?|ftp)://ftp\.gnu\.org/(?:pub/)?gnu/", source["url"]):
+    if match := re.match(r"(?:https?|ftp)://(?:ftp\.gnu\.org/(?:pub/)?gnu/|gmplib\.org/download/(?=gmp/))", source["url"]):
         urls.append("https://ftpmirror.gnu.org/" + source["url"][match.end():])
     turns = itertools.cycle(urls)
     retry(lambda: run("curl", "--fail", "--silent", "--show-error", "--location", "--globoff", "--connect-timeout", "30",
@@ -298,7 +298,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             check(path, sums)
             continue
         item = {"source": entry}
-        if replacement := REPLACEMENTS.get(source["url"]):
+        if replacement := REPLACEMENTS.get(entry) or REPLACEMENTS.get(source["url"]):
             item["replaced"] = replacement
             if "source" in replacement:
                 source, sums = parse_source(replacement["source"]), {}
@@ -387,7 +387,7 @@ def main() -> int:
         started = time.monotonic()
         try:
             record = collect(*item, args.cache, args.output)
-        except (SourceError, OSError, UnicodeError) as error:
+        except (SourceError, OSError, UnicodeError, subprocess.SubprocessError, tarfile.TarError) as error:
             print(f"FAILED {item[0]}: {error}", flush=True)
             return None
         size = sum(entry["bytes"] for entry in record["files"])
