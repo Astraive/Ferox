@@ -35,7 +35,11 @@ else:
     if option("--method") == "DELETE":
         releases.remove(answer)
     if option("--method") == "PATCH":
-        answer["name"] = option("-f").removeprefix("name=")
+        fields = dict(words[place + 1].split("=", 1) for place, word in enumerate(words) if word == "-f")
+        # Like GitHub, forget the tag of a draft when the change does not repeat it.
+        answer |= {"tag_name": "untagged"} | fields
+        if broken == "published meanwhile":
+            releases[0]["draft"] = False
 state.write_text(json.dumps(releases))
 if option("--jq"):
     subprocess.run(["jq", "--raw-output", option("--jq")], input=json.dumps(answer), text=True, check=True)
@@ -84,7 +88,7 @@ class DraftReleaseTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual([entry["id"] for entry in releases], [2, 900])
         self.assertTrue(releases[1]["draft"])
-        self.assertEqual(releases[1]["name"], f"Ferox {VERSION}")
+        self.assertEqual((releases[1]["name"], releases[1]["tag_name"]), (f"Ferox {VERSION}", f"v{VERSION}"))
         self.assertEqual(sorted(asset["name"] for asset in releases[1]["assets"]), [
             "SHA256SUMS", "SOURCES.json", "build-receipt.json", f"ferox-{VERSION}-x86_64.iso", "ferox-sources-1.tar",
             "licenses.txt", "packages.lock.json", "test-receipts.tar.gz"])
@@ -104,6 +108,11 @@ class DraftReleaseTest(unittest.TestCase):
         result, releases = self.draft([self.release(1, True)], broken="upload")
         self.assertIn("incomplete", result.stderr)
         self.assertEqual([entry["name"] for entry in releases], ["older", f"INCOMPLETE Ferox {VERSION}"])
+
+    def test_an_older_draft_that_was_just_published_stays(self):
+        result, releases = self.draft([self.release(1, True)], broken="published meanwhile")
+        self.assertIn("release 1 is no longer a draft", result.stderr)
+        self.assertEqual([(entry["id"], entry["draft"]) for entry in releases], [(1, False), (900, True)])
 
     def test_a_receipt_for_another_iso_stops_it(self):
         receipt = self.path / "results/3-receipt.json"
