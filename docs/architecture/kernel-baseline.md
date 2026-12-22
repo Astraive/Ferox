@@ -1,8 +1,12 @@
 # Kernel baseline
 
-**Decision for the first image:** use Arch's `linux` package 7.3.8.arch1-1 from the pinned snapshot, unchanged. Ferox adds no patch and no configuration option. This settles the kernel of the prototype for [SYS-001](https://github.com/Astraive/Ferox/issues/59) and follows the route that [OSB-006](base-candidates/choose-how-kernel-inputs-would-enter-a-candidate-build.md) recommended. It is not a hardware support statement, a release or a milestone sign-off.
+**Proposed for the first image:** use Arch's `linux` package 7.3.8.arch1-1 from the pinned snapshot, unchanged. Ferox adds no patch and no configuration option. The prototype is built with this kernel, by the route that [OSB-006](base-candidates/choose-how-kernel-inputs-would-enter-a-candidate-build.md) recommended.
 
-The decision is written as records that a program checks:
+**Basis:** on 23 December 2026 the project owner accepted Arch Linux as the base, with its packages fixed to the snapshot of 15 December 2026; [pull request 296](https://github.com/Astraive/Ferox/pull/296) records that for [FND-001](https://github.com/Astraive/Ferox/issues/5). The kernel source follows from it, because this package is that snapshot's own stock kernel. No decision of the owner about the kernel itself is recorded: which facilities are needed, what is left out and what stays open below is a proposal until the owner accepts it. Then [SYS-001](https://github.com/Astraive/Ferox/issues/59) has its decision.
+
+This is not a hardware support statement, a release or a milestone sign-off.
+
+The proposal is written as records that a program checks:
 
 | File in [image/kernel](../../image/kernel/) | What it holds | Who writes it |
 | --- | --- | --- |
@@ -41,7 +45,7 @@ The four targets are the virtual machines that the [first image](../guides/build
 
 ## What is left out
 
-The configuration differs from upstream's default in 8,381 options. 26 of them serve a facility above. The others are Arch's choices for a general-purpose system, and each falls under one of 16 exclusions, such as sound, graphics, network hardware or laptop functions. An exclusion means that Ferox makes no claim about these options. Most of those drivers are in the package all the same.
+The configuration differs from upstream's default in 8,381 options. 26 of them serve a facility above. The others are Arch's choices for a general-purpose system, and each falls under one of 16 exclusions, such as sound, graphics, network hardware or laptop functions. They go by the directory of the Kconfig file; the options in it were not studied one by one. An exclusion means that Ferox makes no claim about these options. Most of those drivers are in the package all the same.
 
 ```sh
 python3 scripts/kernel-records.py reasons   # every difference with its reason
@@ -49,7 +53,7 @@ python3 scripts/kernel-records.py reasons   # every difference with its reason
 
 The exclusions belong to this one configuration. A local change of an option needs its own entry in `overrides`, with either its consumer or the reason to leave something out.
 
-Still open, with the reasons in `review.json`: which physical computers work, whether the text console on a screen works, whether Ferox will build its own kernel, and which updates an installed system follows. A computer without a row in `targets` is reported as `unverified`, also when a driver for it is in the configuration.
+Still open, with the reasons in `review.json`: whether the owner accepts this kernel, which physical computers work, whether the text console on a screen works, whether Ferox will build its own kernel, and which updates an installed system follows. A computer without a row in `targets` is reported as `unverified`, also when a driver for it is in the configuration.
 
 ## When the unchanged kernel may stand in
 
@@ -74,6 +78,8 @@ This is an engineering record, not legal advice.
 | Configuration and recipe | 0BSD, by the recipe's own license file | Conditional: publish them with the source, so that the build can be followed |
 
 The kernel package has no license text in it, so an image has to carry the GPL's text from elsewhere. The headers package is used only for checking and is not in the image. Firmware packages are separate and have their own licenses. The [draft release](../guides/build-and-boot-the-first-image.md) collects the source of every package, this one included, and puts it beside the ISO. Before the first image is published, a person has to confirm these conditions.
+
+`check` compares this list with the baseline: the entry of the kernel must name every other part and the license text as its source, and each one that is absent is reported by name as a missing answer.
 
 ## Check it, or change the kernel
 

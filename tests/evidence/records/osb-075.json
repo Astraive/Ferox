@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_075.py",
-    "revision": "4741378ff2b147a9e2e98a219787758ce3247928b02e75cf0d650873ec04fcd4"
+    "revision": "308409ad670ef3995f6428c53d1a5b5ef6e59f37d4f84ee10c22eb75c22799c0"
   },
   "cases": [
     {
@@ -19,7 +19,7 @@
       "situation": "Join the kernel, its configuration, sources and license text to their entries.",
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Every included item has its own recorded disposition.",
@@ -115,18 +115,38 @@
       "situation": "Leave out the kernel's corresponding source.",
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {
-        "no-source.json": "13c4f6a6d48583f7348fd34ec7ceea920bcc174792c2aea3ff03ffb1634c8381"
+        "no-source.json": "e737ed7cbdef3c0d26a9885776fda35cd4e0dbc08fd03f9d30a270568d4134ae"
       },
-      "expected": "Flag the missing obligation for human disposition.",
+      "expected": "Flag the missing obligation for human disposition, once for each part.",
       "required": {
         "obligations": [
           {
             "decision": "human-review",
             "item": "kernel-package",
-            "missing": "corresponding source"
+            "missing": "corresponding source configuration"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source recipe"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source upstream-release"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source arch-patch"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source license-text"
           }
         ]
       },
@@ -135,7 +155,59 @@
           {
             "decision": "human-review",
             "item": "kernel-package",
-            "missing": "corresponding source"
+            "missing": "corresponding source configuration"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source recipe"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source upstream-release"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source arch-patch"
+          },
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source license-text"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-missing-source",
+      "role": "contrasting",
+      "situation": "Leave out only the upstream release.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {
+        "no-upstream.json": "7c1ce806fbeb57e2c356289730f58614afafe8f5c52d2ad3ff0cf1ed4a630a05"
+      },
+      "expected": "The other parts do not hide it: the one missing part is flagged by name.",
+      "required": {
+        "obligations": [
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source upstream-release"
+          }
+        ]
+      },
+      "observed": {
+        "obligations": [
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source upstream-release"
           }
         ]
       },
