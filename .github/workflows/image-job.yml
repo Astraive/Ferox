@@ -101,6 +101,30 @@ jobs:
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
 
+      # The build has checked the same root already. This looks at the finished ISO's copy, and keeps the table of units.
+      - name: Inspect the live root
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results/live-root" "$RUNNER_TEMP/iso"
+          sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
+          sudo unsquashfs -quiet -no-progress -d "$RUNNER_TEMP/live-root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
+          sudo umount "$RUNNER_TEMP/iso"
+          sudo python3 -B scripts/check-live-root.py "$RUNNER_TEMP/live-root" \
+            --services "$RUNNER_TEMP/results/live-root/services.json"
+          sudo rm -rf "$RUNNER_TEMP/live-root"
+
+      - name: Live session test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_session_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/session-bios"
+
+      - name: Live session test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_session_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/session-uefi"
+
       - name: Install test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -143,7 +167,7 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("boot-bios", "boot-uefi", "install-bios", "install-uefi"):
+          for name in ("boot-bios", "boot-uefi", "session-bios", "session-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")
