@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_050.py",
-    "revision": "a49cab89d4a3e428bc7e70c592f3ec3638b555fb65abfcbc5f8b1aafaa792795"
+    "revision": "e17f8797a94d505c19f8727bde5b15dfcdae69084565a9b82bdf9d3964fd8939"
   },
   "cases": [
     {
@@ -41,7 +41,7 @@
       "expected": "The eligible set equals the locked set, and the directory has its marker.",
       "required": {
         "eligibleIsLocked": true,
-        "files": 10,
+        "files": 16,
         "marker": true,
         "problems": []
       },
@@ -59,7 +59,7 @@
           "image:extra/radio-firmware"
         ],
         "eligibleIsLocked": true,
-        "files": 10,
+        "files": 16,
         "marker": true,
         "problems": []
       },
