@@ -83,7 +83,8 @@ class TerminalText:
     Escape sequences are dropped: colours, bracketed paste, OSC context marks and the
     size/capability queries systemd sends. The queries are never answered, because a late
     answer would be read as typed input; every sender has its own timeout. CR LF becomes LF,
-    and a lone CR also ends the line, since it moves to column 0.
+    and a lone CR also ends the line, since it moves to column 0. The mark of a byte that could
+    not be decoded is always kept, also from inside a sequence.
     """
 
     def __init__(self):
@@ -99,6 +100,9 @@ class TerminalText:
 
     def _char(self, char, out):
         state = self._state
+        if char == "\ufffd" and state != "text":
+            out.append(char)
+            return
         if state == "string-escape":
             if char == "\\":
                 self._state = "text"

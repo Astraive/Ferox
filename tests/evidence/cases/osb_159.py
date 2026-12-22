@@ -28,14 +28,17 @@ def known_writers(work):
             "problems": live.found(check_writers(policy, found))}
 
 
-@ticket.contrasting("Add a service that has to write below /opt, which has no recorded place.",
+@ticket.contrasting("Add a service that writes below /opt and into a new directory of /var, neither of which has a recorded place.",
                     expected="Report the unresolved path before packing.",
                     require={"problems": [{"code": "unmapped-writer", "at": "/opt/spool", "subject": "log.service",
+                                           "related": []},
+                                          {"code": "unmapped-writer", "at": "/var/queue", "subject": "tmpfiles.d/queue.conf",
                                            "related": []}]}, inputs=(POLICY, *live.INPUTS))
 def unmapped_writer(work):
     policy = decode((work / "live-state.json").read_bytes())
 
     def add(files, _links):
         files[f"{live.SYSTEM}/log.service"] += "ReadWritePaths=/opt/spool\n"
+        files["usr/lib/tmpfiles.d/queue.conf"] = "d /var 0755 - - -\nd /var/queue 0755 - - -\n"
     with live.session(work, add) as (_, units):
         return {"problems": live.found(check_writers(policy, writers(units)))}

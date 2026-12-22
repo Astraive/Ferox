@@ -44,6 +44,9 @@ class TerminalTextTests(unittest.TestCase):
         terminal = TerminalText()
         self.assertEqual("".join(terminal.feed(raw[i:i + 1]) for i in range(len(raw))), whole)
 
+    def test_an_undecodable_byte_is_kept_even_inside_a_sequence(self):
+        self.assertEqual(clean(b"a\xffb\x1b]0;ti\xfftle\x07\x1b[1\xff;2Hc"), "a\ufffdb\ufffd\ufffd\nc")
+
     def test_interrupted_sequence_does_not_swallow_the_following_output(self):
         self.assertEqual(clean(b"\x1b]3008;start=1\r\nnext line"), "\nnext line")
         self.assertEqual(clean(b"\x1b[3\r\nnext line"), "\nnext line")

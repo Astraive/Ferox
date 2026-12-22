@@ -20,8 +20,8 @@
       "inputs": {
         "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
         "image/live-terminal.json": "d7684ec9ec995e604e569b43d2f409d0bc3a058d3ed8c266de4959d2bc122b54",
         "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
       },
@@ -54,8 +54,8 @@
       "inputs": {
         "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
         "image/live-terminal.json": "d7684ec9ec995e604e569b43d2f409d0bc3a058d3ed8c266de4959d2bc122b54",
         "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
       },

@@ -69,7 +69,9 @@ def first_session(cases, vm):
                require={"withoutPlace": []},
                observed={"withoutPlace": unmapped, "files": len(written(cases, vm)),
                          "places": sorted({POLICY.place(path) or "none" for path in written(cases, vm)}),
-                         "history": cases.ask(vm, "echo $HISTFILE")})
+                         "history": cases.ask(vm, "echo $HISTFILE")},
+               limits=("Files in the memory layer over the image. New directories, and files in /run and /tmp, which are "
+                       "file systems of their own, are not in the list.",))
 
     lower = cases.ask(vm, f"sha256sum <{LOWER}/home/live/.bashrc")
     cases.ask(vm, "echo first >~/note && echo second >>~/note && echo '# mine' >>~/.bashrc")

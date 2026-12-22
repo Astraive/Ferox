@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_159.py",
-    "revision": "9f114c6d35c1a151a0f527146e07928643fa0d6edeaa9977b3c76e5c08c274cd"
+    "revision": "579e9553fdf864a55876d80599df33e41facf046f0b8a2ddc6467b6a3d6b596b"
   },
   "cases": [
     {
@@ -18,12 +18,12 @@
       "role": "reference",
       "situation": "Look up shell history, a temporary file and the state of a service.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
-        "image/live-state.json": "fdd34c39e4ecfe42bffae0d7becb3e712e0e70b170fb8a891727f1357b779af4"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
       },
       "outputs": {
-        "used-root.json": "95e3d9089fc690653eb73f85df28c36eaba2b09ec5ba092f5e73ae7a23ca5274"
+        "used-root.json": "4301da33a340f8bff41edb1086baefe3a7f80ecc0c6bb468fd49659db8b3a032"
       },
       "expected": "Each path has a named owner and retention class.",
       "required": {
@@ -65,14 +65,14 @@
     {
       "id": "unmapped-writer",
       "role": "contrasting",
-      "situation": "Add a service that has to write below /opt, which has no recorded place.",
+      "situation": "Add a service that writes below /opt and into a new directory of /var, neither of which has a recorded place.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
-        "image/live-state.json": "fdd34c39e4ecfe42bffae0d7becb3e712e0e70b170fb8a891727f1357b779af4"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
       },
       "outputs": {
-        "used-root.json": "6e31ac56faa915c21620cd889c2889efacb6d23939b4abef54dae9b9c4675677"
+        "used-root.json": "aa564a6a7d70f010a914e2264f2c6cbaa5b2bff1a4c97cea8bf8568ef9a566cd"
       },
       "expected": "Report the unresolved path before packing.",
       "required": {
@@ -82,6 +82,12 @@
             "code": "unmapped-writer",
             "related": [],
             "subject": "log.service"
+          },
+          {
+            "at": "/var/queue",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/queue.conf"
           }
         ]
       },
@@ -92,6 +98,12 @@
             "code": "unmapped-writer",
             "related": [],
             "subject": "log.service"
+          },
+          {
+            "at": "/var/queue",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/queue.conf"
           }
         ]
       },
