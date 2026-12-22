@@ -4,6 +4,7 @@ name: Build and test the Ferox image
     paths:
       - image/**
       - scripts/build-iso.sh
+      - scripts/draft-release.sh
       - tests/**
       - .github/workflows/build-image.yml
       - .github/workflows/image-job.yml

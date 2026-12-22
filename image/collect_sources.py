@@ -6,7 +6,8 @@
 The GPL and similar licenses ask whoever hands out binaries to hand out their source too; a link to Arch is
 not enough. For each package this takes Arch's build recipe at the released version, proves with the binary
 package's own record that it is the recipe the binary was built from, and downloads the sources the recipe
-names, checked against the recipe's checksums. Nothing is built, and no function of a recipe is run.
+names, checked against the recipe's checksums. Nothing is built. No function of a recipe is run; the top level
+of one is, by makepkg, where Arch kept no .SRCINFO, and only after that proof.
 
 Needs curl, git, hg, makepkg, tar and zstd. Not for root: makepkg refuses that.
 
@@ -38,8 +39,8 @@ PART_BYTES = 1900 * 1024 ** 2
 DIGESTS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256",
            "sha224sums": "sha224", "sha1sums": "sha1", "md5sums": "md5"}
 # A recipe that downloads more while it builds would leave the collection incomplete.
-FETCHES = re.compile(r"^\s*(?:cargo (?:fetch|vendor)|go (?:mod|get)|npm |yarn |pnpm |pip |meson subprojects download|"
-                     r"git clone|curl |wget )", re.MULTILINE)
+FETCHES = re.compile(r"^[ \t]*(?:(?:cargo (?:fetch|vendor)|go (?:mod|get)|npm|yarn|pnpm|pip|meson subprojects download|"
+                     r"git clone)\b|(?:curl|wget) +[-\"'$h]).*", re.MULTILINE)
 
 
 class SourceError(Exception):
@@ -223,6 +224,29 @@ def recipe_facts(recipe: Path, scratch: Path) -> dict[str, list[str]]:
                              "--printsrcinfo", timeout=60))
 
 
+def unlisted_submodules(clone: Path, commit: str, names: set[str]) -> list[str]:
+    """Submodules of a project that the recipe has no source for. Their directories are empty in the tar file."""
+    found = [line.partition("\t")[2] for line in run("git", "-C", clone, "ls-tree", "-r", commit).splitlines()
+             if line.startswith("160000 ")]
+    if not found:
+        return []
+    # The recipe may name a source after the submodule's address, its path or its label.
+    try:
+        settings = run("git", "-C", clone, "config", "--blob", f"{commit}:.gitmodules", "--get-regexp", r"\.(path|url)$")
+    except SourceError:  # a submodule without settings, which nobody can fetch by them
+        settings = ""
+    labels: dict[str, dict[str, str]] = {}
+    for line in settings.splitlines():
+        key, _, value = line.partition(" ")
+        label, _, field = key.removeprefix("submodule.").rpartition(".")
+        labels.setdefault(label, {})[field] = value
+    known = {entry.get("path"): {label, entry.get("url", "")} for label, entry in labels.items()}
+    def listed(path):
+        words = {path, *known.get(path, ())}
+        return any(word.rstrip("/").rsplit("/", 1)[-1].removesuffix(".git") in names for word in words)
+    return [path for path in found if not listed(path)]
+
+
 def pinned_by_parent(name: str, clones: dict[str, tuple[Path, str]]) -> str:
     """Find the commit of a source that the recipe leaves to the project that uses it as a submodule."""
     for clone, commit in clones.values():
@@ -269,7 +293,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
     shutil.copytree(recipe, directory / "recipe", ignore=shutil.ignore_patterns(".git"), symlinks=True)
 
     if match := FETCHES.search(pkgbuild.decode()):
-        record["note"] = f"the recipe may download more while it builds: {match[0].strip()}"
+        record["note"] = f"the recipe has a line that downloads: {match[0].strip()}"
 
     @functools.cache
     def arch_archive() -> Path:
@@ -288,6 +312,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
 
     clones: dict[str, tuple[Path, str]] = {}
     entries = [(entry, sums, parse_source(entry)) for entry, sums in sources(recipe_facts(recipe, scratch))]
+    names = {source["name"] for _, _, source in entries}
     # Pinned ones first: they say which commit of a submodule is meant.
     entries.sort(key=lambda item: item[2]["kind"] == "git" and not item[2]["fragment"])
     for entry, sums, source in entries:
@@ -312,6 +337,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             except SourceError as error:
                 # A signature is not source code, and it was checked when Arch built the package.
                 if source["name"].endswith((".sig", ".asc", ".sign")):
+                    record["files"].append(item | {"missing": "a signature that its server no longer has"})
                     continue
                 try:
                     shutil.copyfile(archived(source["name"]), target)
@@ -326,6 +352,8 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             clone = scratch / f"{source['name']}.git"
             item["commit"], item["checkedWith"], item["from"] = fetch_git(source, target, clone, sums, archived)
             clones[source["name"]] = clone, item["commit"]
+            if unlisted := unlisted_submodules(clone, item["commit"], names):
+                item["submodulesNotInRecipe"] = unlisted
             run("zstd", "--quiet", "-T1", "-10", "--rm", target)
             target = target.with_name(target.name + ".zst")
         elif source["kind"] == "hg":
@@ -390,8 +418,11 @@ def main() -> int:
         except (SourceError, OSError, UnicodeError, subprocess.SubprocessError, tarfile.TarError) as error:
             print(f"FAILED {item[0]}: {error}", flush=True)
             return None
-        size = sum(entry["bytes"] for entry in record["files"])
-        others = sum(entry["from"] == ARCH_SOURCES for entry in record["files"])
+        size = sum(entry.get("bytes", 0) for entry in record["files"])
+        others = sum(entry.get("from") == ARCH_SOURCES for entry in record["files"])
+        for entry in record["files"]:
+            if odd := {key: entry[key] for key in ("missing", "submodulesNotInRecipe") if key in entry}:
+                print(f"{record['directory']}: {entry['source']}: {odd}", flush=True)
         print(f"{record['directory']}: {len(record['files'])} files, {size / 2 ** 20:.1f} MiB, "
               f"{time.monotonic() - started:.0f} s{f'; {others} from Arch' if others else ''}{'; NOTE ' + record['note'] if 'note' in record else ''}", flush=True)
         return record
