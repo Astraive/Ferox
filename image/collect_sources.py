@@ -15,7 +15,7 @@ DIR receives SOURCES.json and ferox-VERSION-sources-N.tar, each under GitHub's 2
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 import argparse
 import functools
 import hashlib
@@ -224,27 +224,31 @@ def recipe_facts(recipe: Path, scratch: Path) -> dict[str, list[str]]:
                              "--printsrcinfo", timeout=60))
 
 
-def unlisted_submodules(clone: Path, commit: str, names: set[str]) -> list[str]:
-    """Submodules of a project that the recipe has no source for. Their directories are empty in the tar file."""
-    found = [line.partition("\t")[2] for line in run("git", "-C", clone, "ls-tree", "-r", commit).splitlines()
-             if line.startswith("160000 ")]
-    if not found:
+def unlisted_submodules(clone: Path, commit: str, address: str, names: set[str]) -> list[tuple[str, str, str]]:
+    """Submodules of a project that the recipe has no source for: path, address and commit of each."""
+    pins = {}
+    for line in run("git", "-C", clone, "ls-tree", "-r", commit).splitlines():
+        facts, _, path = line.partition("\t")
+        if facts.startswith("160000 "):
+            pins[path] = facts.split()[2]
+    if not pins:
         return []
-    # The recipe may name a source after the submodule's address, its path or its label.
-    try:
-        settings = run("git", "-C", clone, "config", "--blob", f"{commit}:.gitmodules", "--get-regexp", r"\.(path|url)$")
-    except SourceError:  # a submodule without settings, which nobody can fetch by them
-        settings = ""
-    labels: dict[str, dict[str, str]] = {}
-    for line in settings.splitlines():
-        key, _, value = line.partition(" ")
+    settings: dict[str, dict[str, str]] = {}
+    for line in run("git", "-C", clone, "config", "--blob", f"{commit}:.gitmodules", "--list").splitlines():
+        key, _, value = line.partition("=")
         label, _, field = key.removeprefix("submodule.").rpartition(".")
-        labels.setdefault(label, {})[field] = value
-    known = {entry.get("path"): {label, entry.get("url", "")} for label, entry in labels.items()}
-    def listed(path):
-        words = {path, *known.get(path, ())}
-        return any(word.rstrip("/").rsplit("/", 1)[-1].removesuffix(".git") in names for word in words)
-    return [path for path in found if not listed(path)]
+        settings.setdefault(label, {})[field] = value
+    found = []
+    for path, pin in pins.items():
+        label, entry = next(((label, entry) for label, entry in settings.items() if entry.get("path") == path), (path, {}))
+        # The recipe may name its source after the submodule's address, its path or its label.
+        words = {word.rstrip("/").rsplit("/", 1)[-1].removesuffix(".git") for word in (path, label, entry.get("url", ""))}
+        if not words & names:
+            if "url" not in entry:
+                raise SourceError(f"nothing says where the submodule {path} comes from")
+            url = entry["url"]
+            found.append((path, urljoin(address.rstrip("/") + "/", url) if url.startswith(("./", "../")) else url, pin))
+    return found
 
 
 def pinned_by_parent(name: str, clones: dict[str, tuple[Path, str]]) -> str:
@@ -323,6 +327,8 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             check(path, sums)
             continue
         item = {"source": entry}
+        if "inside" in source:
+            item["submodule"] = source["inside"]
         if replacement := REPLACEMENTS.get(entry) or REPLACEMENTS.get(source["url"]):
             item["replaced"] = replacement
             if "source" in replacement:
@@ -352,8 +358,11 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             clone = scratch / f"{source['name']}.git"
             item["commit"], item["checkedWith"], item["from"] = fetch_git(source, target, clone, sums, archived)
             clones[source["name"]] = clone, item["commit"]
-            if unlisted := unlisted_submodules(clone, item["commit"], names):
-                item["submodulesNotInRecipe"] = unlisted
+            # The build may still use these, so they are collected too; the loop reaches them in turn.
+            for path, address, pin in unlisted_submodules(clone, item["commit"], source["url"], names):
+                entries.append((f"git+{address}#commit={pin}", {}, {
+                    "kind": "git", "name": f"{source['name']}-{path.replace('/', '-')}", "url": address,
+                    "fragment": f"commit={pin}", "inside": f"{source['name']}/{path}"}))
             run("zstd", "--quiet", "-T1", "-10", "--rm", target)
             target = target.with_name(target.name + ".zst")
         elif source["kind"] == "hg":
@@ -421,7 +430,7 @@ def main() -> int:
         size = sum(entry.get("bytes", 0) for entry in record["files"])
         others = sum(entry.get("from") == ARCH_SOURCES for entry in record["files"])
         for entry in record["files"]:
-            if odd := {key: entry[key] for key in ("missing", "submodulesNotInRecipe") if key in entry}:
+            if odd := {key: entry[key] for key in ("missing", "submodule") if key in entry}:
                 print(f"{record['directory']}: {entry['source']}: {odd}", flush=True)
         print(f"{record['directory']}: {len(record['files'])} files, {size / 2 ** 20:.1f} MiB, "
               f"{time.monotonic() - started:.0f} s{f'; {others} from Arch' if others else ''}{'; NOTE ' + record['note'] if 'note' in record else ''}", flush=True)
