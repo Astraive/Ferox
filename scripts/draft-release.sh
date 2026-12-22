@@ -25,7 +25,8 @@ for receipt in "${receipts[@]}"; do
         "$receipt" >/dev/null || die "$receipt is not a Pass for this ISO and revision"
 done
 
-files="$(mktemp -d)"
+# Beside the image, because hard links cannot cross filesystems.
+files="$(mktemp -d -p "$(dirname -- "$image")")"
 trap 'rm -rf -- "$files"' EXIT
 ln -- "$image/$iso" "$image/packages.lock.json" "$image/licenses.txt" "$image/build-receipt.json" \
     "$sources/SOURCES.json" "$sources"/*.tar "$files/"
@@ -54,12 +55,16 @@ done
 wanted="$(cd -- "$files" && stat --format '%s %n' -- * | sort)"
 uploaded="$(gh api "repos/$GITHUB_REPOSITORY/releases/$new" --jq '.assets[] | select(.state == "uploaded") | "\(.size) \(.name)"' | sort)"
 [[ "$uploaded" == "$wanted" ]] || die "the draft is incomplete; it has: $uploaded"
-gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$new" -f name="Ferox $version" --silent
+# The tag is sent again because GitHub drops it from a draft that is changed without it.
+changed="$(gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$new" -f name="Ferox $version" -f tag_name="$tag" \
+    --jq '"\(.draft) \(.tag_name)"')"
+[[ "$changed" == "true $tag" ]] || die "the new draft $new is wrong after its renaming: $changed"
 
 while read -r id _; do
     [[ -n "$id" ]] || continue
     # Look again: someone may have published it in the meantime.
-    [[ "$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft)" == true ]] || die "release $id is no longer a draft"
+    draft="$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft)"
+    [[ "$draft" == true ]] || die "release $id is no longer a draft"
     gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$id" --silent
 done <<<"$found"
 printf 'draft %s of %s:\n%s\n' "$new" "$tag" "$uploaded"
