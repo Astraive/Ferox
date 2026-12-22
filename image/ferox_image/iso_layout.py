@@ -1,0 +1,155 @@
+"""Read how an ISO file can be started, and refuse one that lacks an entry a planned target needs.
+
+A computer reads an optical disc through the El Torito boot catalog, and the same file on a USB drive through its
+partition tables. Each firmware needs its own entry in both.
+"""
+from pathlib import Path
+import os
+import struct
+import uuid
+
+from .documents import Diagnostic, Refusal, refuse
+
+SECTOR = 2048
+PLATFORMS = {0x00: "bios", 0xEF: "uefi"}
+EFI_SYSTEM = uuid.UUID("c12a7328-f81f-11d2-ba4b-00a0c93ec93b")
+# What each firmware needs, by feature name. A missing one is reported by that name.
+REQUIRED = {
+    "bios": ("el-torito-bios", "mbr-boot-code"),
+    "uefi": ("el-torito-uefi", "efi-system-partition"),
+}
+
+
+def inspect(iso: Path) -> dict:
+    """Describe the boot catalog and the partition tables. Only the ISO file itself is read."""
+    with iso.open("rb") as stream:
+        def sector(number: int, count: int = 1) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(count * SECTOR)
+
+        primary, catalog = None, None
+        for number in range(16, 16 + 64):
+            data = sector(number)
+            if data[1:6] != b"CD001" or data[0] == 255:
+                break
+            if data[0] == 1:
+                primary = data
+            elif data[0] == 0 and data[7:39].rstrip(b"\0") == b"EL TORITO SPECIFICATION":
+                catalog = int.from_bytes(data[0x47:0x4B], "little")
+        if primary is None:
+            raise refuse("not-an-iso", "/", "there is no ISO 9660 volume in this file", subject=iso.name)
+        table = partitions(stream)
+        entries = read_catalog(sector(catalog)) if catalog else []
+        files = extents(sector, primary) if entries else {}
+        for entry in entries:
+            start = entry.pop("sector")
+            part = next((item["number"] for item in table["partitions"] if item["start"] == start * SECTOR), None)
+            entry["image"] = files.get(start) or (f"partition {part}" if part else "unnamed sectors")
+    return {"catalog": entries, **table}
+
+
+def read_catalog(data: bytes) -> list[dict]:
+    if data[0] != 1 or data[30:32] != b"\x55\xaa" or sum(struct.unpack("<16H", data[:32])) & 0xFFFF:
+        raise refuse("damaged-catalog", "/catalog", "the boot catalog does not start with a valid entry")
+
+    def entry(offset: int, platform: int) -> dict:
+        bootable, media = data[offset], data[offset + 1] & 0x0F
+        return {"platform": PLATFORMS.get(platform, f"platform-{platform:#04x}"), "bootable": bootable == 0x88,
+                "emulation": media != 0, "loadSectors": int.from_bytes(data[offset + 6:offset + 8], "little"),
+                "sector": int.from_bytes(data[offset + 8:offset + 12], "little")}
+
+    entries = [entry(32, data[1])]
+    offset = 64
+    while offset + 32 <= len(data) and data[offset] in (0x90, 0x91):
+        platform, count = data[offset + 1], int.from_bytes(data[offset + 2:offset + 4], "little")
+        for number in range(1, min(count, (len(data) - offset) // 32 - 1) + 1):
+            entries.append(entry(offset + 32 * number, platform))
+        if data[offset] == 0x91:
+            break
+        offset += 32 * (count + 1)
+    return entries
+
+
+def partitions(stream) -> dict:
+    stream.seek(0)
+    first, header = stream.read(512), stream.read(512)
+    marked = first[510:512] == b"\x55\xaa"
+    result = []
+    for number in range(4 if marked else 0):
+        kind, start, count = struct.unpack("<4xB3xII", first[446 + 16 * number:462 + 16 * number])
+        if kind and count:
+            result.append({"table": "mbr", "number": number + 1, "type": f"{kind:#04x}", "start": start * 512,
+                           "bytes": count * 512, "efiSystem": kind == 0xEF})
+    if header[:8] == b"EFI PART":
+        start, count, size = struct.unpack("<QII", header[72:88])
+        stream.seek(start * 512)
+        table = stream.read(min(count, 256) * size)
+        for number in range(min(count, 256)):
+            row = table[number * size:(number + 1) * size]
+            kind = uuid.UUID(bytes_le=row[:16])
+            if kind.int:
+                begin, end = struct.unpack("<QQ", row[32:48])
+                result.append({"table": "gpt", "number": number + 1, "type": str(kind), "start": begin * 512,
+                               "bytes": (end - begin + 1) * 512, "efiSystem": kind == EFI_SYSTEM})
+    # Boot code is only what the BIOS runs; a table can stand there without any.
+    return {"mbrBootCode": marked and any(first[:440]), "partitions": result}
+
+
+def extents(sector, primary: bytes) -> dict[int, str]:
+    """The files of the volume by the sector they start at, with the names of the plain ISO 9660 tree."""
+    result, waiting, seen = {}, [("", primary[156:190])], set()
+    while waiting:
+        parent, record = waiting.pop()
+        start, length = int.from_bytes(record[2:6], "little"), int.from_bytes(record[10:14], "little")
+        if start in seen:
+            continue
+        seen.add(start)
+        data = sector(start, -(-length // SECTOR))
+        offset = 0
+        while offset < length:
+            size = data[offset]
+            if size == 0:  # records do not cross sectors
+                offset = (offset // SECTOR + 1) * SECTOR
+                continue
+            item = data[offset:offset + size]
+            offset += size
+            name = item[33:33 + item[32]]
+            if name in (b"\0", b"\1"):
+                continue
+            path = f"{parent}/{name.decode('ascii', 'replace').partition(';')[0]}"
+            if item[25] & 2:
+                waiting.append((path, item))
+            else:
+                result[int.from_bytes(item[2:6], "little")] = path
+    return result
+
+
+def representation(layout: dict, firmware: tuple[str, ...]) -> dict[str, object]:
+    """Say how each entry that these firmwares need is present, or refuse with every missing one."""
+    def catalog(platform):
+        return next((entry for entry in layout["catalog"] if entry["platform"] == platform and entry["bootable"]
+                     and not entry["emulation"]), None)
+
+    features = {
+        "el-torito-bios": catalog("bios"),
+        "el-torito-uefi": catalog("uefi"),
+        "mbr-boot-code": "boot code and signature in the first sector" if layout["mbrBootCode"] else None,
+        "efi-system-partition": next((item for item in layout["partitions"] if item["efiSystem"]), None),
+    }
+    needed = [(name, feature) for name in firmware for feature in REQUIRED[name]]
+    missing = [Diagnostic("missing-boot-entry", "/layout", f"{name} cannot start this file without it",
+                          subject=feature) for name, feature in needed if features[feature] is None]
+    if missing:
+        raise Refusal(missing)
+    return {feature: features[feature] for _, feature in needed}
+
+
+def accept(written: Path, output: Path, firmware: tuple[str, ...]) -> dict:
+    """Give a finished ISO its real name only when it has every entry. A reduced one is deleted."""
+    try:
+        result = representation(inspect(written), firmware)
+    except Refusal:
+        written.unlink()
+        raise
+    os.replace(written, output)
+    return result
