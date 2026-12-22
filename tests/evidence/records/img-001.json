@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/img_001.py",
-    "revision": "5c113f54fca26770ad39f426b492792769dc652d4d5970fb70dd878431262e8a"
+    "revision": "b32ef2aae9ce4518060cc777f03f22e77e05ec3063de540cabed402c6555f16a"
   },
   "cases": [
     {
@@ -18,8 +18,8 @@
       "role": "reference",
       "situation": "Expand the approved fixture twice.",
       "inputs": {
-        "pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
-        "pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
       },
       "outputs": {
         "inputs.lock.json": "e58b5971c947f4a1d33d97305eaf8ed8b57b38343e90eca68f01c50db6918749"
@@ -57,8 +57,8 @@
       "role": "reference",
       "situation": "Read the committed lock beside the pinned inputs that the real build uses.",
       "inputs": {
-        "inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15",
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90"
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15",
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937"
       },
       "outputs": {},
       "expected": "The lock names the same snapshot, bootstrap and archiso, and nothing it does not need.",
@@ -74,9 +74,9 @@
         "dispositions": [
           "unreviewed"
         ],
-        "identity": "sha256:150b48a2170bb2d172dbcb0c589a40c8292439661c49b19bd70abbcea3ebf6e0",
+        "identity": "sha256:af19fbe0e9dbded65364ee373ae7c6b75b31190f67508db1bd8e952f727f44c7",
         "packages": {
-          "build": 121,
+          "build": 149,
           "image": 189
         },
         "recipe": "git-sha1:caa01974dfe4d544aaf70ddf1d6a85433d5e7780",
@@ -90,13 +90,14 @@
     {
       "id": "unpinned-inputs",
       "role": "contrasting",
-      "situation": "Leave out the snapshot; let the core index follow a moving address.",
+      "situation": "Leave out the snapshot; let the core index follow a moving address; ask for the latest bootstrap.",
       "inputs": {
-        "pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
-        "pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
       },
       "outputs": {
         "pinned-inputs/missingSnapshot.json": "ab2496674107c6baad7227d300fb4285bebdd6165478485d4f8aae0e66f4124b",
+        "pinned-inputs/movingBootstrap.json": "a1b74bb0209887114af211e73ce0b33a379fb8311e166bb5e456dcf0b733ab23",
         "pinned-inputs/movingSource.json": "a7197f5b892c68fbcf675faba9bbac48e715002176bc0626feca98739c32fbbd"
       },
       "expected": "Each causes a clear failure and no output appears.",
@@ -106,8 +107,13 @@
           "exit": 1,
           "output": false
         },
+        "movingBootstrap": {
+          "error": "ERROR: /bootstrap/version: invalid-value: 'latest' is not well formed (artifact:bootstrap)",
+          "exit": 1,
+          "output": false
+        },
         "movingSource": {
-          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address does not contain 2026/01/02, so its content can move (index:core)",
+          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address has no directory 2026/01/02, so its content can move (index:core)",
           "exit": 1,
           "output": false
         }
@@ -118,8 +124,13 @@
           "exit": 1,
           "output": false
         },
+        "movingBootstrap": {
+          "error": "ERROR: /bootstrap/version: invalid-value: 'latest' is not well formed (artifact:bootstrap)",
+          "exit": 1,
+          "output": false
+        },
         "movingSource": {
-          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address does not contain 2026/01/02, so its content can move (index:core)",
+          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address has no directory 2026/01/02, so its content can move (index:core)",
           "exit": 1,
           "output": false
         }
@@ -131,8 +142,8 @@
       "role": "contrasting",
       "situation": "Pin an index whose editor package is for another architecture.",
       "inputs": {
-        "pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
-        "pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
       },
       "outputs": {
         "pinned-inputs/index-entries.json": "a84fa461b12f894766a1b668f2af94c82552f5b7954baf7f7ecc9d90057497ab"

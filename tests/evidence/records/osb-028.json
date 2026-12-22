@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Compare a comment-only edit with an actual recipe change.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "comment.json": "fc11160e631e7f5608703122ecc7d2055441165cf8f56ef1e73655470d42eccd",
@@ -60,7 +60,7 @@
       "role": "contrasting",
       "situation": "Edit an input byte count without reviewing the new lock.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "byte-count.json": "697bd244d7f3d4cefb9bdf25dcbf14736904e3d0e887ecc651db23794aeb9775"

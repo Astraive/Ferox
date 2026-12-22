@@ -14,9 +14,9 @@ def read(work):
     (work / "copy.txt").write_text("a")
     return {"text": WANTED, "files": sorted(path.name for path in work.iterdir())}
 
-@ticket.contrasting("Read.", expected="It is there.", require={}, inputs=())
-def nothing(work):
-    return {}
+@ticket.contrasting("Read.", expected="It is there.", require={"number": 1}, inputs=())
+def number(work):
+    return {"number": 1}
 """
 
 
@@ -44,6 +44,29 @@ class FrameworkTest(unittest.TestCase):
         case = self.run_case(CASE.replace("WANTED", "'a'"))["cases"][0]
         self.assertEqual((case["verdict"], case["observed"]["files"]), ("Pass", ["LICENSE", "copy.txt"]))
         self.assertEqual((list(case["inputs"]), list(case["outputs"])), (["LICENSE"], ["copy.txt"]))
+
+    def test_inputs_are_recorded_by_their_place_in_the_repository(self):
+        inputs = '("tests/evidence/fixtures/pinned-inputs", "image/inputs.json")'
+        case = self.run_case(CASE.replace("WANTED", "'a'").replace('("LICENSE",)', inputs))["cases"][0]
+        self.assertEqual(case["observed"]["files"], ["copy.txt", "inputs.json", "pinned-inputs"])
+        self.assertEqual(list(case["inputs"]), ["image/inputs.json",
+                                                "tests/evidence/fixtures/pinned-inputs/index-entries.json",
+                                                "tests/evidence/fixtures/pinned-inputs/inputs.json"])
+
+    def test_two_inputs_of_one_name_are_refused(self):
+        inputs = '("tests/evidence/fixtures/pinned-inputs/inputs.json", "image/inputs.json")'
+        with self.assertRaisesRegex(ValueError, "DEMO-001 read has two inputs of one name"):
+            self.run_case(CASE.replace('("LICENSE",)', inputs))
+
+    def test_a_case_has_to_require_something(self):
+        with self.assertRaisesRegex(ValueError, "DEMO-001 number requires nothing"):
+            self.run_case(CASE.replace('{"number": 1}, inputs', "{}, inputs"))
+
+    def test_only_the_exact_value_passes(self):
+        for observed, verdict in (("1", "Pass"), ("True", "Fail"), ("1.0", "Fail"), ("'1'", "Fail")):
+            with self.subTest(observed):
+                text = CASE.replace("WANTED", "'a'").replace('return {"number": 1}', f'return {{"number": {observed}}}')
+                self.assertEqual(self.run_case(text)["cases"][1]["verdict"], verdict)
 
     def test_a_wrong_observation_is_recorded_as_a_failure(self):
         self.assertEqual(self.run_case(CASE.replace("WANTED", "'b'"))["cases"][0]["verdict"], "Fail")

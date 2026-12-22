@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Decode a miniature lock, then the same lock with every object key in reverse order.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "reordered.json": "d2b8814e71d58299c0214d7a46207b8cf057c20badb7d97d191098378af4dbed"
@@ -42,7 +42,7 @@
       "role": "contrasting",
       "situation": "Repeat a package record; remove the architecture; leave a package without a digest.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "duplicate.json": "d66ef32a2f7fc308f0057fb306af62f8c15778499e83b2695ad1f9a16d76014d",
@@ -113,7 +113,7 @@
       "role": "contrasting",
       "situation": "Ask for an architecture that Ferox does not build.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "other-target.json": "41d43cf0bfa757b8527db82340b35e50420fdaef2b4adb213117bfdc60b91205"
