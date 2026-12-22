@@ -36,11 +36,6 @@ jobs:
       - name: Make the pinned build root
         run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache"
 
-      - name: Pin
-        run: |
-          python3 -B scripts/check-image.py tools --root "$RUNNER_TEMP/root" --write
-          cat image/toolchain.json
-
       # These read the root and the package files from outside, as a build can do before it assembles the image.
       - name: Check the build root and its packages
         run: |
@@ -51,10 +46,6 @@ jobs:
           # The bootstrap system is unpacked by this computer's own tar.
           sudo python3 -B scripts/check-image.py archivers --mode tar
 
-      - name: Lib
-        if: always()
-        run: ls -la $RUNNER_TEMP/root/usr/lib/*isoburn* $RUNNER_TEMP/root/usr/lib/libburn* 
-
       - name: This computer is not the base
         run: |
           if python3 -B scripts/check-image.py root --root /; then
@@ -62,7 +53,6 @@ jobs:
           fi
 
       - name: Repeat the evidence cases in the build root, without network
-        if: always()
         run: |
           sudo unshare --net "$RUNNER_TEMP/root/usr/bin/arch-chroot" "$RUNNER_TEMP/root" \
             /usr/bin/python -B /srv/repository/tests/toolchain/run_cases.py \
@@ -76,3 +66,22 @@ jobs:
           for receipt in "$RUNNER_TEMP"/root/srv/receipts/*.json; do
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
+
+      - name: Options of mkarchiso
+        if: always()
+        run: grep -nE -A12 "isohybrid|eltorito|append_partition|appended" "$RUNNER_TEMP/root/usr/bin/mkarchiso" | head -150
+
+  hooked:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends archlinux-keyring
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
+      - run: sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+      - run: python3 -B scripts/check-image.py iso "$RUNNER_TEMP"/image/*.iso
