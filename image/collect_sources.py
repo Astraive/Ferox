@@ -12,10 +12,12 @@ DIR receives SOURCES.json and ferox-VERSION-sources-N.tar, each under GitHub's 2
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 import argparse
+import functools
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,6 +26,8 @@ import tarfile
 import time
 
 PACKAGING = "https://gitlab.archlinux.org/archlinux/packaging/packages"
+# Arch's own copies of the sources it built from, for when a project's server does not answer.
+ARCH_SOURCES = "https://sources.archlinux.org/sources/packages"
 PART_BYTES = 1900 * 1024 ** 2
 # makepkg's names, strongest first.
 DIGESTS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256",
@@ -37,11 +41,14 @@ class SourceError(Exception):
     pass
 
 
-def run(*command, cwd=None, text=True):
-    result = subprocess.run(command, cwd=cwd, stdin=subprocess.DEVNULL, capture_output=True, text=text, check=False)
+def run(*command, timeout=None):
+    try:
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False,
+                                timeout=timeout, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"})
+    except subprocess.TimeoutExpired:
+        raise SourceError(f"{' '.join(map(str, command[:4]))} took over {timeout} s") from None
     if result.returncode:
-        message = result.stderr if text else result.stderr.decode(errors="replace")
-        raise SourceError(f"{' '.join(map(str, command[:4]))} failed: {message.strip()[-400:]}")
+        raise SourceError(f"{' '.join(map(str, command[:4]))} failed: {result.stderr.strip()[-400:]}")
     return result.stdout
 
 
@@ -126,39 +133,74 @@ def check(path: Path, sums: dict[str, str]) -> str | None:
     return next(iter(sums), None)
 
 
-def fetch_file(source: dict, target: Path) -> None:
+def fetch_file(source: dict, target: Path, attempts: int = 3) -> None:
     if urlsplit(source["url"]).scheme not in ("https", "http", "ftp"):
         raise SourceError(f"unsupported address {source['url']}")
     part = target.with_name(target.name + ".part")
     retry(lambda: run("curl", "--fail", "--silent", "--show-error", "--location", "--globoff", "--connect-timeout", "30",
-                      "--speed-limit", "1000", "--speed-time", "60", "--output", part, "--", source["url"]))
+                      "--speed-limit", "1000", "--speed-time", "30", "--output", part, "--", source["url"]), attempts)
     part.rename(target)
 
 
-def fetch_git(source: dict, target: Path, scratch: Path, sums: dict[str, str]) -> tuple[str, str | None]:
-    """Save the tree of one tag or commit as a tar file, made the way makepkg makes it for its checksum."""
+def new_clone(clone: Path) -> None:
+    shutil.rmtree(clone, ignore_errors=True)
+    run("git", "init", "--quiet", "--bare", clone)
+    # As makepkg does: the whole tree as it was committed, without the changes a project asks git to make
+    # to its own release archives. The checksums in the recipes are for exactly this.
+    (clone / "info").mkdir(exist_ok=True)
+    (clone / "info/attributes").write_text("* -export-subst -export-ignore\n")
+
+
+def fetch_git(source: dict, target: Path, clone: Path, sums: dict[str, str], archived) -> tuple[str, str | None, str]:
+    """Save the tree of one tag or commit as a tar file; return its commit, checksum name and origin."""
     kind, _, revision = source["fragment"].partition("=")
     if kind not in ("tag", "commit") or not revision:
         raise SourceError(f"{source['url']} is not pinned to a tag or commit")
-    clone = scratch / "git"
     local = f"refs/tags/{revision}" if kind == "tag" else revision
+    everything = ("+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*")
+    slow = ("-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=30")
 
-    def fetch(attempts, *arguments):
-        shutil.rmtree(clone, ignore_errors=True)
-        run("git", "init", "--quiet", "--bare", clone)
-        retry(lambda: run("git", "-C", clone, "fetch", "--quiet", *arguments), attempts)
-        run("git", "-C", clone, "-c", "core.abbrev=no", "archive", "--format=tar", f"--output={target}", local)
-        return check(target, sums)
+    def one_commit():
+        run("git", *slow, "-C", clone, "fetch", "--quiet", "--depth=1", "--no-tags", "--", source["url"],
+            f"{local}:{local}" if kind == "tag" else local, timeout=240)
+        return source["url"]
 
-    try:
-        checked = fetch(2, "--depth=1", "--no-tags", "--", source["url"], f"{local}:{local}" if kind == "tag" else local)
-    except SourceError:
-        # Not every server hands out a single commit, and some projects have git write a description of
-        # the history into a file. Both need the whole history.
-        checked = fetch(5, "--", source["url"], "+refs/heads/*:refs/remotes/all/*", "+refs/tags/*:refs/tags/*")
-    commit = run("git", "-C", clone, "rev-parse", f"{local}^{{commit}}").strip()
-    shutil.rmtree(clone)
-    return commit, checked
+    def from_arch():
+        run("git", "-C", clone, "fetch", "--quiet", "--", archived(source["name"]).as_uri(), *everything)
+        return ARCH_SOURCES
+
+    def whole_history():
+        # Not every server hands out a single commit.
+        run("git", *slow, "-C", clone, "fetch", "--quiet", "--", source["url"], *everything, timeout=1200)
+        return source["url"]
+
+    problems = []
+    for way in (one_commit, one_commit, from_arch, whole_history):
+        try:
+            new_clone(clone)
+            origin = way()
+            run("git", "-C", clone, "-c", "core.abbrev=no", "archive", "--format=tar", f"--output={target}", local)
+            checked = check(target, sums)
+            return run("git", "-C", clone, "rev-parse", f"{local}^{{commit}}").strip(), checked, origin
+        except SourceError as error:
+            problems.append(f"{way.__name__}: {error}")
+            time.sleep(5)
+    raise SourceError("; ".join(problems))
+
+
+def pinned_by_parent(name: str, clones: dict[str, tuple[Path, str]]) -> str:
+    """Find the commit of a source that the recipe leaves to the project that uses it as a submodule."""
+    for clone, commit in clones.values():
+        for line in run("git", "-C", clone, "ls-tree", "-r", commit).splitlines():
+            mode, _, rest = line.partition(" ")
+            if mode == "160000" and rest.partition("\t")[2].rsplit("/", 1)[-1] == name:
+                return rest.split()[1]
+        if name == "gnulib":
+            listed = run("git", "-C", clone, "ls-tree", "--name-only", commit).splitlines()
+            settings = run("git", "-C", clone, "show", f"{commit}:bootstrap.conf") if "bootstrap.conf" in listed else ""
+            if match := re.search(r"^GNULIB_REVISION=([0-9a-f]{40})$", settings, re.MULTILINE):
+                return match[1]
+    raise SourceError(f"nothing says which commit of {name} is used")
 
 
 def built_from(package_file: Path) -> str:
@@ -191,10 +233,30 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
               "recipe": {"url": url, "commit": run("git", "-C", recipe, "rev-parse", "HEAD").strip()}, "files": []}
     shutil.copytree(recipe, directory / "recipe", ignore=shutil.ignore_patterns(".git"), symlinks=True)
 
-    if FETCHES.search(pkgbuild.decode()):
-        record["note"] = "the recipe seems to download more while it builds"
-    for entry, sums in sources(parse_srcinfo((recipe / ".SRCINFO").read_text(encoding="utf-8"))):
-        source = parse_source(entry)
+    if match := FETCHES.search(pkgbuild.decode()):
+        record["note"] = f"the recipe may download more while it builds: {match[0].strip()}"
+
+    @functools.cache
+    def arch_archive() -> Path:
+        path, unpacked = scratch / "arch.src.tar.gz", scratch / "arch"
+        fetch_file({"url": f"{ARCH_SOURCES}/{quote(f'{base}-{version}')}.src.tar.gz"}, path, attempts=2)
+        with tarfile.open(path) as archive:
+            archive.extractall(unpacked, filter="data")
+        path.unlink()
+        return unpacked / base
+
+    def archived(source_name: str) -> Path:
+        path = arch_archive() / source_name
+        if not path.exists():
+            raise SourceError(f"{source_name} is not in Arch's source archive")
+        return path
+
+    clones: dict[str, tuple[Path, str]] = {}
+    entries = [(entry, sums, parse_source(entry))
+               for entry, sums in sources(parse_srcinfo((recipe / ".SRCINFO").read_text(encoding="utf-8")))]
+    # Pinned ones first: they say which commit of a submodule is meant.
+    entries.sort(key=lambda item: item[2]["kind"] == "git" and not item[2]["fragment"])
+    for entry, sums, source in entries:
         if source["kind"] == "local":
             path = recipe / source["name"]
             if not path.is_file():
@@ -206,15 +268,21 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
         if source["kind"] == "file":
             try:
                 fetch_file(source, target)
+                item["from"] = source["url"]
             except SourceError:
                 # A signature is not source code, and it was checked when Arch built the package.
                 if source["name"].endswith((".sig", ".asc", ".sign")):
                     continue
-                raise
+                shutil.copyfile(archived(source["name"]), target)
+                item["from"] = ARCH_SOURCES
             item["checkedWith"] = check(target, sums)
         elif source["kind"] == "git":
+            if not source["fragment"]:
+                source["fragment"] = "commit=" + pinned_by_parent(source["name"], clones)
             target = target.with_name(f"{source['name']}.git.tar")
-            item["commit"], item["checkedWith"] = fetch_git(source, target, scratch, sums)
+            clone = scratch / f"{source['name']}.git"
+            item["commit"], item["checkedWith"], item["from"] = fetch_git(source, target, clone, sums, archived)
+            clones[source["name"]] = clone, item["commit"]
             run("zstd", "--quiet", "-T1", "-10", "--rm", target)
             target = target.with_name(target.name + ".zst")
         else:
@@ -274,8 +342,9 @@ def main() -> int:
             print(f"FAILED {item[0]}: {error}", flush=True)
             return None
         size = sum(entry["bytes"] for entry in record["files"])
+        others = sum(entry["from"] == ARCH_SOURCES for entry in record["files"])
         print(f"{record['directory']}: {len(record['files'])} files, {size / 2 ** 20:.1f} MiB, "
-              f"{time.monotonic() - started:.0f} s{'; NOTE ' + record['note'] if 'note' in record else ''}", flush=True)
+              f"{time.monotonic() - started:.0f} s{f'; {others} from Arch' if others else ''}{'; NOTE ' + record['note'] if 'note' in record else ''}", flush=True)
         return record
 
     with ThreadPoolExecutor(8) as pool:
