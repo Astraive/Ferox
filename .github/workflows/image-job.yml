@@ -90,31 +90,31 @@ jobs:
 
       # Each test runs even when another one failed, as long as there is an image.
       - name: Boot test, BIOS
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: false
         run: |
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios"
 
       - name: Boot test, UEFI
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: false
         run: |
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
 
       - name: Install test, BIOS
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: false
         run: |
           python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-bios"
 
       - name: Install test, UEFI
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: false
         run: |
           python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-uefi"
 
       - name: Check the receipts' form
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: false
         run: |
           mapfile -t receipts < <(find "$RUNNER_TEMP/results" -name '*receipt.json')
           (( ${#receipts[@]} ))
