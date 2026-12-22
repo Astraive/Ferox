@@ -1,0 +1,70 @@
+{
+  "kind": "ferox-image-inputs",
+  "schemaVersion": 1,
+  "note": "A made-up miniature with the two boot loader packages. No package here is a real file.",
+  "architecture": "x86_64",
+  "snapshot": {
+    "alias": "2026-01-02",
+    "indexes": [
+      {
+        "repository": "core",
+        "locator": "https://archive.example.invalid/2026/01/02/core.db",
+        "digest": "sha256:383d6d96dd0675752a8d1b3e362620223276e692c360b2730c000b65e26bcea4"
+      },
+      {
+        "repository": "extra",
+        "locator": "https://archive.example.invalid/2026/01/02/extra.db",
+        "digest": "sha256:a9c863a1f1ff0fc285965a281305cc952a3d1b790891639e0130a088e2f8bbca"
+      }
+    ]
+  },
+  "recipe": {
+    "revision": "git-sha1:1111111111111111111111111111111111111111",
+    "operations": [
+      {
+        "id": "rename-field",
+        "path": "patches/rename-field.patch",
+        "digest": "sha256:0c1e35f8884e6b58d3df052eace0f4c2706f7c58c9663ac5ab6647b2000dc5dd"
+      },
+      {
+        "id": "use-renamed-field",
+        "path": "patches/use-renamed-field.patch",
+        "digest": "sha256:794611fc6d450b1ecb4477101040e3ebec2cf49abde05b58250801eb71f979b5"
+      }
+    ]
+  },
+  "verification": {
+    "policy": "Required",
+    "keyring": "keyring"
+  },
+  "artifacts": [
+    {
+      "role": "bootstrap",
+      "version": "2026.01.01",
+      "locator": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst",
+      "digest": "sha256:333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
+      "signature": {
+        "locator": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst.sig",
+        "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "redistribution": "unreviewed"
+    }
+  ],
+  "requested": {
+    "build": [
+      "keyring"
+    ],
+    "image": [
+      "app",
+      "syslinux",
+      "systemd"
+    ]
+  },
+  "packages": [
+    {"target": "build", "repository": "core", "name": "keyring", "version": "20260101-1", "architecture": "any", "base": "keyring", "filename": "keyring-20260101-1-any.pkg.tar.zst", "size": 400, "digest": "sha256:189969669e83252d7dfdfe0629f287a2c2108f6ec3747fe46f5415eb3a23176f", "licenses": ["MIT"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "app", "version": "1.0-1", "architecture": "x86_64", "base": "app", "filename": "app-1.0-1-x86_64.pkg.tar.zst", "size": 400, "digest": "sha256:28638723e122fe4ae45f0d68c33737328450466b5cac4b4a0bec04c8157d45f9", "licenses": ["MIT"], "requires": ["leaf"], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "leaf", "version": "2.1-1", "architecture": "x86_64", "base": "leaf", "filename": "leaf-2.1-1-x86_64.pkg.tar.zst", "size": 400, "digest": "sha256:2680807e544348e9d81602a0f085176b3df02347ffcac49009437241d0cd1194", "licenses": ["MIT"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "syslinux", "version": "6.04-1", "architecture": "x86_64", "base": "syslinux", "filename": "syslinux-6.04-1-x86_64.pkg.tar.zst", "size": 400, "digest": "sha256:3465d677b9158b7ec83d5c414cf6f77205cf72a8fbbb758e1a11e03ca888e58b", "licenses": ["MIT"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "systemd", "version": "262-1", "architecture": "x86_64", "base": "systemd", "filename": "systemd-262-1-x86_64.pkg.tar.zst", "size": 400, "digest": "sha256:4329c939d6ddd6a6a7e8995d58bed2443052136fca4095808e3676ef99c6dec2", "licenses": ["MIT"], "requires": ["leaf"], "redistribution": "unreviewed"}
+  ]
+}

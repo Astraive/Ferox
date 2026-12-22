@@ -2,7 +2,7 @@
 
 [image/inputs.lock.json](../../image/inputs.lock.json) names the exact bytes that may enter a Ferox image build. It turns the [input policy](image-input-policy.md) into one file that a program can check. It is a record, not an approval: every redistribution entry says `unreviewed`. The base and snapshot are accepted; the policy's other holds and the F0 decision stay open.
 
-**The build does not take its inputs from this file yet.** It reads [image/inputs.json](../../image/inputs.json) and checks what pacman installs against the same pinned indexes. A test keeps the two files in agreement. The build uses the lock for one check: before it assembles the image, its build system must hold exactly the locked build packages, in the locked versions.
+**The build takes its inputs from this file.** Before it assembles the image, its recipe and its build system must be the locked ones, and the finished image must hold exactly the locked packages. [Image input admission](image-input-admission.md) has the steps. The lock is made from [image/inputs.json](../../image/inputs.json); a test keeps the two files in agreement.
 
 ## What it holds
 
