@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Compare the tools of the pinned build root with image/toolchain.json.",
       "inputs": {
-        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "image/inputs.lock.json": "05e079693c209c0d0de14e19a73e271af864afa81b65b705d9d9015ce842255d",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
         "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
@@ -66,7 +66,7 @@
       "role": "contrasting",
       "situation": "Change one byte of xorriso in a copy of the root; then remove the file.",
       "inputs": {
-        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "image/inputs.lock.json": "05e079693c209c0d0de14e19a73e271af864afa81b65b705d9d9015ce842255d",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
         "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
@@ -125,7 +125,7 @@
       "role": "contrasting",
       "situation": "Keep the tools and ask for aarch64.",
       "inputs": {
-        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "image/inputs.lock.json": "05e079693c209c0d0de14e19a73e271af864afa81b65b705d9d9015ce842255d",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
         "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },

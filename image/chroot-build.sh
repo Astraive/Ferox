@@ -35,13 +35,16 @@ build() {
         return 1
     fi
 
-    # The medium records the times of its files, and mkarchiso makes those files now. xorriso reads its first
-    # commands from this file, and this one gives every file the time of the build's source.
-    install -d home
-    echo "-volume_date all_file_dates =${SOURCE_DATE_EPOCH:?}" >home/.xorrisorc
+    # The medium records the times of its files, and mkarchiso makes those files now. mkarchiso calls this function
+    # in place of the program, which then gives every file the time of the build's source.
+    # shellcheck disable=SC2329
+    xorriso() {
+        [[ "$1" == -no_rc ]] || { echo "mkarchiso calls xorriso in another way than before" >&2; return 1; }
+        command xorriso "$1" -volume_date all_file_dates "=${SOURCE_DATE_EPOCH:?}" "${@:2}"
+    }
+    export -f xorriso
 
-    HOME="$out/home" mkarchiso -v -C "$out/build-pacman.conf" -w "$out/work" -o "$out/out" "$base/profile" 2>&1 \
-        | tee mkarchiso.log
+    mkarchiso -v -C "$out/build-pacman.conf" -w "$out/work" -o "$out/out" "$base/profile" 2>&1 | tee mkarchiso.log
     # pacman reports a failed hook or install script, but still succeeds.
     if grep -q 'command failed to execute correctly' mkarchiso.log; then
         echo "a package hook or script failed; see the output above" >&2
