@@ -20,6 +20,9 @@ It is not the [acceptance gate](acceptance-gates.md) or a release decision.
   inspect the cited evidence and confirm the recorded identities and scope.
   A copied receipt cannot qualify a different target, phase, or rerun.
 
+For checks of repository tools on committed fixtures, start from an
+[evidence record](evidence-records.md). It can write these receipts.
+
 ## Local checks
 
 Use Python 3.11 or later with the [validator dependency](../../../../tests/verification/requirements.txt)

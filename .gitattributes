@@ -7,3 +7,7 @@
 # Preserve the exact synthetic artifact and procedure bytes used by VER-001.
 tests/verification/fixtures/console-result.txt text eol=lf
 tests/verification/test_synthetic_evidence.py text eol=lf
+
+# Evidence records hold digests of these files.
+image/inputs*.json text eol=lf
+tests/evidence/** text=auto eol=lf

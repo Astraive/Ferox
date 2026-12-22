@@ -9,7 +9,14 @@ import re
 import sys
 import tarfile
 
-INPUTS = Path(__file__).resolve().parent / "inputs.json"
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.lock import Lock, decode  # noqa: E402
+
+INPUTS = HERE / "inputs.json"
+INPUT_LOCK = HERE / "inputs.lock.json"
 
 
 class RecordError(Exception):
@@ -95,6 +102,17 @@ def write_lock(args, inputs: dict) -> None:
             environment.append({"name": name, "version": version})
         lock["buildEnvironment"] = environment
     write_json(args.output, lock)
+
+
+def check_environment(root: Path, lock: Lock) -> list[str]:
+    """Compare the packages of the prepared build system with the locked ones. Nothing may be extra or absent."""
+    locked = {package.name: package.version for package in lock.packages if package.target == "build"}
+    present = {}
+    for path in (root / "var/lib/pacman/local").glob("*/desc"):
+        name, version, release = path.parent.name.rsplit("-", 2)
+        present[name] = f"{version}-{release}"
+    return [f"build system: {name} is {present.get(name, 'absent')}, but the input lock has {locked.get(name, 'none')}"
+            for name in sorted(locked.keys() | present.keys()) if locked.get(name) != present.get(name)]
 
 
 def check_root(root: Path) -> list[str]:
@@ -209,6 +227,7 @@ def write_receipt(args, inputs: dict) -> None:
         "verified": [
             "repository indexes match their pinned SHA-256",
             "bootstrap tarball signature by the pinned release key",
+            "the build system had exactly the packages and versions of image/inputs.lock.json",
             "package signatures required by pacman for every package in the image",
             "every package file in the image matches the pinned index",
             "image assembled without network access",
@@ -236,6 +255,8 @@ def main() -> int:
     get.add_argument("key")
     check = commands.add_parser("check-root")
     check.add_argument("root", type=Path)
+    environment = commands.add_parser("check-environment")
+    environment.add_argument("root", type=Path)
     licenses = commands.add_parser("licenses")
     licenses.add_argument("root", type=Path)
     licenses.add_argument("--lock", type=Path, required=True)
@@ -268,11 +289,12 @@ def main() -> int:
         elif args.command == "receipt":
             write_receipt(args, inputs)
         else:
-            problems = check_root(args.root)
+            problems = (check_root(args.root) if args.command == "check-root"
+                        else check_environment(args.root, decode(INPUT_LOCK.read_bytes())))
             for problem in problems:
                 print(f"ERROR: {problem}", file=sys.stderr)
             return 1 if problems else 0
-    except (RecordError, OSError, KeyError, IndexError, ValueError, tarfile.TarError) as error:
+    except (RecordError, Refusal, OSError, KeyError, IndexError, ValueError, tarfile.TarError) as error:
         print(f"ERROR: {type(error).__name__}: {error}", file=sys.stderr)
         return 1
     return 0

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-024",
+  "deliverable": "Paired canonicalization vectors",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_024.py",
+    "revision": "eedbd4d2dcab200b83dd51807c78033c737791d82a86da2da8e8dc4b451c178c"
+  },
+  "cases": [
+    {
+      "id": "permuted-packages",
+      "role": "reference",
+      "situation": "Permute package rows and serialize the same ordered recipe.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "permuted.json": "c32609638d43d5733fd757e3077c4ab2280bfe12e8f0db33a2cab852cb7e1d94"
+      },
+      "expected": "The canonical digest is unchanged.",
+      "required": {
+        "operations": [
+          "rename-field",
+          "use-renamed-field"
+        ],
+        "unchanged": true
+      },
+      "observed": {
+        "after": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+        "before": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+        "operations": [
+          "rename-field",
+          "use-renamed-field"
+        ],
+        "unchanged": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reversed-operations",
+      "role": "contrasting",
+      "situation": "Reverse two declared patch operations.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "reversed.json": "505dd137f38cfb81806e65220abd7a9f1028c9a014c633ea978330e8b226579a"
+      },
+      "expected": "The digest changes because execution order matters.",
+      "required": {
+        "operations": [
+          "use-renamed-field",
+          "rename-field"
+        ],
+        "unchanged": false
+      },
+      "observed": {
+        "after": "sha256:e2a9af130b5ad0397b14bc50283db65f9048b607b97798f1b7c095863694d352",
+        "before": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+        "operations": [
+          "use-renamed-field",
+          "rename-field"
+        ],
+        "unchanged": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The patches are named by digest only. Nothing applies them."
+  ]
+}

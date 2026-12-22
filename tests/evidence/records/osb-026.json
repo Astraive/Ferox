@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-026",
+  "deliverable": "Digest format fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_026.py",
+    "revision": "2188e7b28e6cf143f7fb1ee55a0b3c93635ebe4f0f54638e0b531da31ad5ba90"
+  },
+  "cases": [
+    {
+      "id": "exact-digest",
+      "role": "reference",
+      "situation": "Decode object references under the accepted integrity policy.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "digest.json": "819cfe2f2ab28df8397815ec62fa4ff1e9fbc9c34684145a46bfebb2a754b43b"
+      },
+      "expected": "Retain the algorithm and exact digest in its canonical form.",
+      "required": {
+        "kept": true,
+        "policy": {
+          "artifact": {
+            "sha256": 64
+          },
+          "index": {
+            "sha256": 64
+          },
+          "operation": {
+            "sha256": 64
+          },
+          "package": {
+            "sha256": 64
+          },
+          "recipe": {
+            "git-sha1": 40,
+            "git-sha256": 64
+          }
+        }
+      },
+      "observed": {
+        "digest": "sha256:c44b27339f507e2e4c80dd9aa9d42ef740bc8b619e717f3aa45862de27874289",
+        "kept": true,
+        "object": "image:core/app",
+        "policy": {
+          "artifact": {
+            "sha256": 64
+          },
+          "index": {
+            "sha256": 64
+          },
+          "operation": {
+            "sha256": 64
+          },
+          "package": {
+            "sha256": 64
+          },
+          "recipe": {
+            "git-sha1": 40,
+            "git-sha256": 64
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "malformed-digest",
+      "role": "contrasting",
+      "situation": "Truncate the digest by one character; use another algorithm; use uppercase.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "otherAlgorithm.json": "139856ec779c969a90cfe6702d1d39bcd2693b58b4bd84beacce343c7621ad95",
+        "truncated.json": "2e71a0d47fac0a79e19c6608adf9bd4b15cdf3ae5786c0eaad9298d8b24cbf4c",
+        "uppercase.json": "b453acb7a819a7df74b43915732a54526e54c4d35c0921d67e9d134da262f8ba"
+      },
+      "expected": "Report the affected object rather than accepting a short prefix.",
+      "required": {
+        "otherAlgorithm": [
+          {
+            "code": "unsupported-digest-algorithm",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "truncated": [
+          {
+            "code": "wrong-digest-length",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "uppercase": [
+          {
+            "code": "invalid-digest",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ]
+      },
+      "observed": {
+        "otherAlgorithm": [
+          {
+            "code": "unsupported-digest-algorithm",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "truncated": [
+          {
+            "code": "wrong-digest-length",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "uppercase": [
+          {
+            "code": "invalid-digest",
+            "path": "/packages/3/digest",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks how digests are written. Comparing them with file content is OSB-044."
+  ]
+}

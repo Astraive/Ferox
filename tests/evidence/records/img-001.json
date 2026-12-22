@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "IMG-001",
+  "deliverable": "Locked manifest of the approved image inputs",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/img_001.py",
+    "revision": "b32ef2aae9ce4518060cc777f03f22e77e05ec3063de540cabed402c6555f16a"
+  },
+  "cases": [
+    {
+      "id": "approved-inputs",
+      "role": "reference",
+      "situation": "Expand the approved fixture twice.",
+      "inputs": {
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+      },
+      "outputs": {
+        "inputs.lock.json": "e58b5971c947f4a1d33d97305eaf8ed8b57b38343e90eca68f01c50db6918749"
+      },
+      "expected": "Both runs give the same concrete input set; each input has provenance and a disposition.",
+      "required": {
+        "dispositions": [
+          "unreviewed"
+        ],
+        "sameBytes": true,
+        "withoutProvenance": []
+      },
+      "observed": {
+        "dispositions": [
+          "unreviewed"
+        ],
+        "identity": "sha256:817dd20c96c11609863ba3d221acae3324c037f4f157cd7dcd23a3db33fec8a9",
+        "packages": {
+          "build:core/archiso": "sha256:435f378c9110664ada8ab955d060ebd76c8c00169e1a5e551dfd72539b2d919d",
+          "build:core/archlinux-keyring": "sha256:3c507c394b4b9f09f087f4c4fcd014f64c48d2c52cc170c9d0fcb12f68c28dcb",
+          "build:core/bash": "sha256:5a3382ace1f08689ff1792258d5fa46d44f660beca18ed783b674acf2eed5cd9",
+          "build:extra/term-libs": "sha256:563c73f79362a8ed7f55c0b00ac8eefface34276777000ffcc71e0befd5040c9",
+          "image:core/bash": "sha256:5a3382ace1f08689ff1792258d5fa46d44f660beca18ed783b674acf2eed5cd9",
+          "image:extra/editor": "sha256:3cbf90bbea520fb585700382f170b304111c93c33327e611500ff8a03a256cc6",
+          "image:extra/term-libs": "sha256:563c73f79362a8ed7f55c0b00ac8eefface34276777000ffcc71e0befd5040c9"
+        },
+        "recipe": "git-sha1:1111111111111111111111111111111111111111",
+        "sameBytes": true,
+        "withoutProvenance": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "committed-lock",
+      "role": "reference",
+      "situation": "Read the committed lock beside the pinned inputs that the real build uses.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15",
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937"
+      },
+      "outputs": {},
+      "expected": "The lock names the same snapshot, bootstrap and archiso, and nothing it does not need.",
+      "required": {
+        "architecture": "x86_64",
+        "sameArchiso": true,
+        "sameBootstrap": true,
+        "sameSnapshot": true,
+        "unneeded": []
+      },
+      "observed": {
+        "architecture": "x86_64",
+        "dispositions": [
+          "unreviewed"
+        ],
+        "identity": "sha256:af19fbe0e9dbded65364ee373ae7c6b75b31190f67508db1bd8e952f727f44c7",
+        "packages": {
+          "build": 149,
+          "image": 189
+        },
+        "recipe": "git-sha1:caa01974dfe4d544aaf70ddf1d6a85433d5e7780",
+        "sameArchiso": true,
+        "sameBootstrap": true,
+        "sameSnapshot": true,
+        "unneeded": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unpinned-inputs",
+      "role": "contrasting",
+      "situation": "Leave out the snapshot; let the core index follow a moving address; ask for the latest bootstrap.",
+      "inputs": {
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+      },
+      "outputs": {
+        "pinned-inputs/missingSnapshot.json": "ab2496674107c6baad7227d300fb4285bebdd6165478485d4f8aae0e66f4124b",
+        "pinned-inputs/movingBootstrap.json": "a1b74bb0209887114af211e73ce0b33a379fb8311e166bb5e456dcf0b733ab23",
+        "pinned-inputs/movingSource.json": "a7197f5b892c68fbcf675faba9bbac48e715002176bc0626feca98739c32fbbd"
+      },
+      "expected": "Each causes a clear failure and no output appears.",
+      "required": {
+        "missingSnapshot": {
+          "error": "ERROR: /snapshot: missing-identity: there is no fixed identity to use",
+          "exit": 1,
+          "output": false
+        },
+        "movingBootstrap": {
+          "error": "ERROR: /bootstrap/version: invalid-value: 'latest' is not well formed (artifact:bootstrap)",
+          "exit": 1,
+          "output": false
+        },
+        "movingSource": {
+          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address has no directory 2026/01/02, so its content can move (index:core)",
+          "exit": 1,
+          "output": false
+        }
+      },
+      "observed": {
+        "missingSnapshot": {
+          "error": "ERROR: /snapshot: missing-identity: there is no fixed identity to use",
+          "exit": 1,
+          "output": false
+        },
+        "movingBootstrap": {
+          "error": "ERROR: /bootstrap/version: invalid-value: 'latest' is not well formed (artifact:bootstrap)",
+          "exit": 1,
+          "output": false
+        },
+        "movingSource": {
+          "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address has no directory 2026/01/02, so its content can move (index:core)",
+          "exit": 1,
+          "output": false
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "inconsistent-architecture",
+      "role": "contrasting",
+      "situation": "Pin an index whose editor package is for another architecture.",
+      "inputs": {
+        "tests/evidence/fixtures/pinned-inputs/index-entries.json": "ef7d1117372983e921aa01db199ddbd8156c02c27cc327f9783cc5c9f412049a",
+        "tests/evidence/fixtures/pinned-inputs/inputs.json": "f9526a97516cc6330b45252ca575eb36902c1446dbe2bffc8f4d8036888bd7f2"
+      },
+      "outputs": {
+        "pinned-inputs/index-entries.json": "a84fa461b12f894766a1b668f2af94c82552f5b7954baf7f7ecc9d90057497ab"
+      },
+      "expected": "The conflicting value is named, and there is no lock.",
+      "required": {
+        "refused": [
+          {
+            "code": "conflicting-architecture",
+            "path": "/packages/6/architecture",
+            "related": [],
+            "subject": "image:extra/editor"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "conflicting-architecture",
+            "path": "/packages/6/architecture",
+            "related": [],
+            "subject": "image:extra/editor"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The fixture snapshot is made up. pacman's resolution is given as a list here; the workflow check-image-lock.yml repeats the real one with pacman and the pinned Arch indexes.",
+    "Provenance is what the pinned index says about a package. The build checks package bytes and signatures.",
+    "Every redistribution disposition is unreviewed. No review is claimed."
+  ]
+}

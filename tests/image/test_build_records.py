@@ -62,6 +62,36 @@ class LockTest(ScratchTest):
             self.lock("nano 1-1\n")
 
 
+class EnvironmentTest(ScratchTest):
+    """The build system must be what the lock's build list says, no more and no less."""
+
+    def setUp(self):
+        super().setUp()
+        self.input_lock = build_records.decode(build_records.INPUT_LOCK.read_bytes())
+        self.build = [package for package in self.input_lock.packages if package.target == "build"]
+        for package in self.build:
+            self.install(package.name, package.version)
+
+    def install(self, name: str, version: str) -> Path:
+        return self.write(f"var/lib/pacman/local/{name}-{version}/desc")
+
+    def problems(self) -> list[str]:
+        return build_records.check_environment(self.scratch, self.input_lock)
+
+    def test_the_locked_build_system(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_extra_absent_and_other_packages_are_named(self):
+        package = next(package for package in self.build if package.name == "libpcap")
+        path = self.scratch / f"var/lib/pacman/local/{package.name}-{package.version}"
+        path.rename(path.with_name("libpcap-9.9-1"))
+        self.install("lib-extra", "1:2.0+r3-1.1")
+        next(self.scratch.glob("var/lib/pacman/local/procps-ng-*/desc")).unlink()
+        self.assertEqual([problem.split(", ")[0] for problem in self.problems()], [
+            "build system: lib-extra is 1:2.0+r3-1.1", "build system: libpcap is 9.9-1",
+            "build system: procps-ng is absent"])
+
+
 class RootTest(ScratchTest):
     def setUp(self):
         super().setUp()

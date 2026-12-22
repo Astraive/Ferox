@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-023",
+  "deliverable": "Duplicate-key diagnostic",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_023.py",
+    "revision": "b345f9714cfd738063038d28a9ae0643346ed926ae5f504085269b2185b7515d"
+  },
+  "cases": [
+    {
+      "id": "equal-names",
+      "role": "reference",
+      "situation": "Load equal names from two distinct approved roots.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {},
+      "expected": "Retain two distinct keys and origins.",
+      "required": {
+        "distinctDigests": 2,
+        "keys": [
+          "build:extra/leaf",
+          "image:core/leaf"
+        ],
+        "repositories": [
+          "extra",
+          "core"
+        ]
+      },
+      "observed": {
+        "distinctDigests": 2,
+        "keys": [
+          "build:extra/leaf",
+          "image:core/leaf"
+        ],
+        "repositories": [
+          "extra",
+          "core"
+        ],
+        "versions": [
+          "2-1",
+          "2:010.04-1.2"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "repeated-key",
+      "role": "contrasting",
+      "situation": "Repeat one key with a conflicting digest.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "repeated.json": "55cf9a6d0d4322fe9ba4ef92a72cd1ef0579ed5bcc4980974fb6646e88312e26"
+      },
+      "expected": "Identify both records without last-write-wins behavior.",
+      "required": {
+        "accepted": false,
+        "refused": [
+          {
+            "code": "duplicate-identity",
+            "path": "/packages/7",
+            "related": [
+              "/packages/4"
+            ],
+            "subject": "image:core/leaf"
+          }
+        ]
+      },
+      "observed": {
+        "accepted": false,
+        "refused": [
+          {
+            "code": "duplicate-identity",
+            "path": "/packages/7",
+            "related": [
+              "/packages/4"
+            ],
+            "subject": "image:core/leaf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The two roots are the build system and the image, which also take the package from different repositories. Within one root the same name from a second repository is refused as conflicting-name, because pacman can install only one package of a name."
+  ]
+}
