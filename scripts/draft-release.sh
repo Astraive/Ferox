@@ -15,9 +15,9 @@ revision="$(git rev-parse HEAD)"
 die() { printf 'draft-release: %s\n' "$*" >&2; exit 1; }
 
 (cd -- "$image" && sha256sum --check --quiet SHA256SUMS) || die "the image files changed after the build"
-# Four virtual machine tests, of which the two installations also restore a snapshot.
+# Boot and installation, each with both firmwares, two restored snapshots, and ten early boot cases.
 mapfile -t receipts < <(find "$results" -name '*receipt.json' | sort)
-((${#receipts[@]} == 6)) || die "expected 6 test receipts, found ${#receipts[@]}"
+((${#receipts[@]} == 16)) || die "expected 16 test receipts, found ${#receipts[@]}"
 digest="$(sha256sum -- "$image/$iso" | cut -d' ' -f1)"
 for receipt in "${receipts[@]}"; do
     jq --exit-status --arg digest "$digest" --arg revision "$revision" \
