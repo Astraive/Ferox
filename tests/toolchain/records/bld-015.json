@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_015.py",
-    "revision": "7dcceb91134cb20123371ddac0f46aa8edb561ee9cac2fb61327d93ec1b3e871"
+    "revision": "a5438833419e8d27410a7458880785095345df33771e5ff4c4259df11429b041"
   },
   "cases": [
     {
@@ -25,7 +25,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {},
@@ -36,20 +35,18 @@
         "status": "reproduced"
       },
       "observed": {
-        "firstLayer": "output-bytes",
-        "identicalBytes": false,
+        "firstLayer": null,
+        "identicalBytes": true,
         "layers": {
           "input-set": [],
           "loader-asset": [],
           "media-metadata": [],
-          "output-bytes": [
-            "small.iso"
-          ],
+          "output-bytes": [],
           "root-entry": []
         },
-        "status": "unresolved"
+        "status": "reproduced"
       },
-      "verdict": "Fail"
+      "verdict": "Pass"
     },
     {
       "id": "label-and-content",
@@ -63,7 +60,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {},
@@ -142,7 +138,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {},

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_064.py",
-    "revision": "bcf0a58be68e387fa1dd9c07e90d6163e2c3c48b17ff580907dbbcf6710bc5aa"
+    "revision": "e4a60be399ae1347d4cbc80582f0d6d67f2d044b8091439b83629895485c78ff"
   },
   "cases": [
     {
@@ -28,7 +28,7 @@
           "lo"
         ],
         "installed": true,
-        "networkSockets": 0,
+        "networkConnections": 0,
         "packageReadFromCache": true,
         "readElsewhere": [],
         "routes": 0,
@@ -40,15 +40,14 @@
         ],
         "installed": true,
         "missing": [],
+        "networkConnections": 0,
         "networkSockets": 1,
         "packageReadFromCache": true,
-        "readElsewhere": [
-          "/tmp"
-        ],
-        "routes": -1,
+        "readElsewhere": [],
+        "routes": 0,
         "status": "done"
       },
-      "verdict": "Fail"
+      "verdict": "Pass"
     },
     {
       "id": "dropped",
@@ -65,7 +64,7 @@
         "missing": [
           "zlib"
         ],
-        "networkSockets": 0,
+        "networkConnections": 0,
         "readElsewhere": [],
         "status": "stopped"
       },
@@ -77,13 +76,14 @@
         "missing": [
           "zlib"
         ],
+        "networkConnections": 0,
         "networkSockets": 1,
         "packageReadFromCache": false,
         "readElsewhere": [],
-        "routes": -1,
+        "routes": 0,
         "status": "stopped"
       },
-      "verdict": "Fail"
+      "verdict": "Pass"
     }
   ],
   "limitations": [

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_063.py",
-    "revision": "c81aaac62dc2ae3a34f5c294fd7dc4757a1f1dbd456a41760569d8f543bd34b5"
+    "revision": "d69403d23adbe737e7ea42ca51ca6b6049dc219a24b73b3a2d373ff120cc1af8"
   },
   "cases": [
     {
@@ -25,7 +25,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {},
@@ -43,7 +42,6 @@
         "refused": [],
         "unpacked": [
           "profile/etc/hostname",
-          "profile/usr/bin/again",
           "profile/usr/bin/tool"
         ]
       },
@@ -60,7 +58,6 @@
         "refused": [],
         "unpacked": [
           "profile/etc/hostname",
-          "profile/usr/bin/again",
           "profile/usr/bin/tool"
         ]
       },
@@ -78,7 +75,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {},

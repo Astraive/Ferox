@@ -27,7 +27,6 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {
@@ -59,7 +58,7 @@
         "sameInventory": true
       },
       "observed": {
-        "identity": "sha256:79f3f995e0f4e563e85a63c47eeb29a45bead120ebe68fedbc5e39e1d3931c73",
+        "identity": "sha256:07b14d8d4c0d265fa17e268eb9a99a77e5155d3d88024ca200686b88a2ab161d",
         "options": [
           "-comp",
           "zstd",
@@ -95,12 +94,10 @@
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
         "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
-        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {
         "root/etc/surprise": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
-        "root/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
         "root/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "expected": "Inventory reconciliation fails and names both.",

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/img_005.py",
-    "revision": "1fceb91fb51b9409edd83afdbc90b5592c81e4de785b6b3cf2880621e43212f2"
+    "revision": "2cb72610dc562dde9126fb49f1def096cbb08990f419f8205ae033ae6c2c724e"
   },
   "cases": [
     {
@@ -21,8 +21,6 @@
         "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
-        "result/build-receipt.json": "7464e668a51ef321ecd9305ca2554022108b284d5ca571105cddfafe2159778d",
-        "result/contents.json.gz": "654f7f729b2b23733cf93c260838ba1e971f1a0ed19b4e2b337fe9a7a4aa3d63",
         "result/ferox-small.iso": "874a9e25acea415e2a71acb868a305d25768f21d1501ed92e315d1b06622610a",
         "result/packages.lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
       },
@@ -59,8 +57,6 @@
       },
       "outputs": {
         "other-lock.json": "b38496e0b1923ac13b94558fba419448d516e717ee8bbf0de60a64f5f4ef4e5d",
-        "result/build-receipt.json": "7464e668a51ef321ecd9305ca2554022108b284d5ca571105cddfafe2159778d",
-        "result/contents.json.gz": "654f7f729b2b23733cf93c260838ba1e971f1a0ed19b4e2b337fe9a7a4aa3d63",
         "result/ferox-small.iso": "874a9e25acea415e2a71acb868a305d25768f21d1501ed92e315d1b06622610a",
         "result/packages.lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
       },

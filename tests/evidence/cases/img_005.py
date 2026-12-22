@@ -34,6 +34,12 @@ def result(work):
     return directory, lock
 
 
+def clear(directory) -> None:
+    """Compressed bytes depend on the computer's zlib, so neither they nor their digest belong in the record."""
+    for name in ("contents.json.gz", candidate.RECEIPT):
+        (directory / name).unlink()
+
+
 @ticket.reference("Check a result against its receipt and the lock it was made from.",
                   expected="The file is verified, and the locked input record is identified.",
                   require={"problems": [], "lockNamed": True, "architecture": "x86_64", "firmware": ["bios", "uefi"], "claims": []},
@@ -42,6 +48,7 @@ def whole_result(work):
     directory, lock = result(work)
     found = {}
     problems = evidence.refusals(lambda: found.update(candidate.verify(directory, lock)))
+    clear(directory)
     return {"problems": problems, "lockNamed": found["inputs"]["lock"]["identity"] == lock.identity, "status": found["status"],
             "architecture": found["architecture"], "firmware": found["firmware"],
             "claims": [name for name in candidate.CLAIMS if name in found]}
@@ -68,5 +75,5 @@ def altered_results(work):
     seen["otherLock"] = codes(decode(other))
     receipt.write_text(json.dumps(json.loads(text) | {"released": True}))
     seen["claim"] = codes()
-    receipt.write_text(text)
+    clear(directory)
     return seen
