@@ -10,8 +10,9 @@ from pathlib import Path
 import json
 import os
 import shutil
+import tarfile
 
-from .acquire import Object, Store, objects_of
+from .acquire import Object, Store, everything_below, objects_of
 from .documents import Diagnostic, Refusal, parse_json, pointer, refuse, sha256
 from .lock import Lock, dependents
 from .resolve import read_indexes
@@ -19,6 +20,7 @@ from .verify import (
     Keyring, Proof, keyring_package, package_signature, policy_revision, reconcile_archive, verify, wrong_bytes)
 
 MARKER = "admission.json"
+UNREADABLE = (tarfile.TarError, EOFError, LookupError, ValueError)  # what a malformed archive or index raises
 DIRECTORIES = {"index": "index", "artifact": "artifacts", "signature": "artifacts", "package": "packages"}
 
 
@@ -86,8 +88,11 @@ def admit(lock: Lock, store: Store, tell: Callable[[str], None] = lambda message
     entries: dict[str, dict] = {}
     indexes = [objects[f"index:{index.repository}"] for index in lock.snapshot.indexes]
     if all([check(item) for item in indexes]):
-        entries = read_indexes(lock.snapshot, {item.users[0].partition(":")[2]: store.path(item).read_bytes()
-                                               for item in indexes})
+        try:
+            entries = read_indexes(lock.snapshot, {item.users[0].partition(":")[2]: store.path(item).read_bytes()
+                                                   for item in indexes})
+        except UNREADABLE as error:
+            findings.append(Diagnostic("unreadable-catalog", "/snapshot/indexes", f"{type(error).__name__}: {error}"))
     signatures = {package.key: package_signature(entries.get(package.repository, {}).get(package.name))
                   for package in lock.packages}
     for artifact in lock.artifacts:
@@ -103,7 +108,11 @@ def admit(lock: Lock, store: Store, tell: Callable[[str], None] = lambda message
             for item in pending:
                 if check(item, signatures[item.users[0]], keyring) and item.kind == "package":
                     for user in item.users:
-                        findings.extend(reconcile_archive(lock, user, store.path(item)))
+                        try:
+                            findings.extend(reconcile_archive(lock, user, store.path(item)))
+                        except UNREADABLE as error:
+                            findings.append(Diagnostic("unreadable-archive", item.path, f"{item.filename}: "
+                                                       f"{type(error).__name__}: {error}", subject=user))
     else:
         for item in pending:
             check(item, signatures[item.users[0]])
@@ -132,18 +141,25 @@ def publish(admission: Admission, store: Store, output: Path) -> None:
     if output.exists():
         raise refuse("existing-output", "/", f"{output} exists; an old set must not pass for a new one")
     part = output.with_name(output.name + ".part")
-    if part.exists():
+    try:
+        part.mkdir(parents=True)
+    except FileExistsError as error:
+        raise refuse("existing-output", "/", f"{part} exists; delete it if it is from a stopped run") from error
+    try:
+        for item in objects_of(admission.lock):
+            target = part / place(item)
+            target.parent.mkdir(exist_ok=True)
+            try:
+                os.link(store.path(item), target)
+            except OSError:  # another file system
+                shutil.copyfile(store.path(item), target)
+        (part / MARKER).write_text(json.dumps(admission.report(), ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8")
+        check(admission.lock, part)
+        os.replace(part, output)
+    except BaseException:
         shutil.rmtree(part)
-    for item in objects_of(admission.lock):
-        target = part / place(item)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            os.link(store.path(item), target)
-        except OSError:  # another file system
-            shutil.copyfile(store.path(item), target)
-    (part / MARKER).write_text(json.dumps(admission.report(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    check(admission.lock, part)
-    os.replace(part, output)
+        raise
 
 
 def check(lock: Lock, directory: Path) -> int:
@@ -173,9 +189,12 @@ def check(lock: Lock, directory: Path) -> int:
             found.append(Diagnostic("invalid-input", item.path, f"{place(item)}: {failure.detail}",
                                     subject=item.users[0], related=item.users[1:]))
     expected = {MARKER, *map(place, objects)}
-    present = {path.relative_to(directory).as_posix() for path in directory.rglob("*") if not path.is_dir()}
-    found += [Diagnostic("unexpected-file", pointer(name), "the lock does not name it")
-              for name in sorted(present - expected)]
+    for path in sorted(everything_below(directory)):
+        name = path.relative_to(directory).as_posix()
+        if path.is_symlink():  # its target is outside of what is checked here, and can change afterwards
+            found.append(Diagnostic("unexpected-link", pointer(name), "an input directory holds no symbolic links"))
+        elif not path.is_dir() and name not in expected:
+            found.append(Diagnostic("unexpected-file", pointer(name), "the lock does not name it"))
     found += signature_problems(lock, directory, objects, proofs) if not found else []
     if found:
         raise Refusal(found)
