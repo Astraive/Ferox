@@ -1,44 +1,33 @@
 #!/usr/bin/env bash
 # Make the pinned Arch build root the way scripts/build-iso.sh does, and add the pinned compilers.
 #
-#   sudo tests/toolchain/make-root.sh ROOT CACHE
+#   sudo tests/toolchain/make-root.sh ROOT STORE COMPILERS
 #
-# ROOT must not exist. CACHE is the cache directory of build-iso.sh and may be empty. Needs curl, jq, tar and zstd.
+# ROOT must not exist; ROOT.inputs gets the admitted inputs. STORE is the cache of build-iso.sh, and COMPILERS keeps
+# the compiler packages. Both may be empty. Needs gpg, python3, tar and zstd.
 set -euo pipefail
 umask 022
 
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 root="${1:?needs a directory for the root}"
-cache="${2:?needs a cache directory}"
-inputs="$repo/image/inputs.json"
-[[ ! -e "$root" ]] || { echo "$root already exists" >&2; exit 1; }
-mkdir -p -- "$root" "$cache"/{index,bootstrap,packages,compilers}
-cache="$(cd -- "$cache" && pwd -P)"
+store="${2:?needs a directory for the store}"
+compilers="${3:?needs a directory for the compilers}"
+[[ ! -e "$root" && ! -e "$root.inputs" ]] || { echo "$root or its inputs already exist" >&2; exit 1; }
+mkdir -p -- "$root" "$compilers"
+root="$(cd -- "$root" && pwd -P)"
+compilers="$(cd -- "$compilers" && pwd -P)"
 
-# fetch URL SHA256 FILE: the digest is checked for a file from the cache as well.
-fetch() {
-    [[ -f "$3" ]] || curl --fail --silent --show-error --location --proto '=https' --retry 5 --retry-all-errors \
-        --output "$3" -- "$1"
-    sha256sum --check --quiet <<<"$2  $3"
-}
-
-url="$(jq -r .bootstrap.url "$inputs")"
-fetch "$url" "$(jq -r .bootstrap.sha256 "$inputs")" "$cache/bootstrap/${url##*/}"
-tar --extract --zstd --file "$cache/bootstrap/${url##*/}" --directory "$root" --strip-components 1 --numeric-owner \
+python3 -I -B "$repo/scripts/acquire-image-inputs.py" --store "$store"
+python3 -I -B "$repo/scripts/admit-image-inputs.py" admit --store "$store" --output "$root.inputs"
+tar --extract --zstd --file "$root.inputs"/artifacts/*.tar.zst --directory "$root" --strip-components 1 --numeric-owner \
     --xattrs --xattrs-include='*.*'
-
-mkdir -p "$root/srv/ferox/index"
-while IFS=$'\t' read -r repository url sha256; do
-    fetch "$url" "$sha256" "$cache/index/$repository-$sha256.db"
-    cp -- "$cache/index/$repository-$sha256.db" "$root/srv/ferox/index/$repository.db"
-done < <(jq -r '.snapshot.indexes[] | [.repository, .url, .sha256] | @tsv' "$inputs")
-cp -R -- "$repo/image/profile" "$repo/image/chroot-build.sh" "$root/srv/ferox/"
-mkdir "$root/srv/repository" "$root/srv/compilers"
+mkdir -p "$root/srv"/{ferox,repository,compilers}
+cp -R -- "$root.inputs/index" "$repo/image/profile" "$repo/image/chroot-build.sh" "$root/srv/ferox/"
 
 # arch-chroot is part of the bootstrap system and expects a mount point.
 mount --bind "$root" "$root"
-mount --bind "$cache/packages" "$root/var/cache/pacman/pkg"
-mount --bind "$cache/compilers" "$root/srv/compilers"
+mount --bind -o ro "$root.inputs/packages" "$root/var/cache/pacman/pkg"
+mount --bind "$compilers" "$root/srv/compilers"
 mount --bind -o ro "$repo" "$root/srv/repository"
 in_root() { "$root/usr/bin/arch-chroot" "$root" "$@"; }
 in_root /bin/bash /srv/ferox/chroot-build.sh prepare

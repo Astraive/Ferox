@@ -99,7 +99,7 @@ class ImageListTest(unittest.TestCase):
         lock = build_records.decode(build_records.INPUT_LOCK.read_bytes())
         lines = [f"{package.name} {package.version}\n" for package in lock.packages if package.target == "image"]
         build_records.check_image_list("".join(lines), lock)
-        with self.assertRaisesRegex(build_records.RecordError, f"extra is 1-1, not there, {lines[0].split()[0]} is abs"):
+        with self.assertRaisesRegex(build_records.RecordError, f"{lines[0].split()[0]} is absent, not .+, extra is 1-1, not absent"):
             build_records.check_image_list("".join(sorted([*lines[1:], "extra 1-1\n"])), lock)
 
 

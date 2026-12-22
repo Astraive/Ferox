@@ -19,7 +19,7 @@ class EarlyStopTest(unittest.TestCase):
     def setUp(self):
         self.directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
         for name in ("image", "scripts"):
-            shutil.copytree(ROOT / name, self.directory / "repository" / name)
+            shutil.copytree(ROOT / name, self.directory / "repository" / name, symlinks=True)
 
     def change(self, path: str, old: str, new: str) -> None:
         file = self.directory / "repository" / path

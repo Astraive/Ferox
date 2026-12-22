@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_047.py",
-    "revision": "68c6c01059264ad02d6d5d6db8fefaa4e0d9e28de83dc604a24ffec8df8aeceb"
+    "revision": "af830d4e361c620e0891db3b220621b13f3bb1552904bdbe5cb21a15a83479a3"
   },
   "cases": [
     {
@@ -127,6 +127,6 @@
     }
   ],
   "limitations": [
-    "build-iso.sh does not call the check yet. It has to run right before the build reads the directory; what changes after the check is not seen."
+    "The check runs right before each stage of build-iso.sh, which mounts the packages read-only; what changes after the check is not seen."
   ]
 }

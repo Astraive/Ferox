@@ -94,7 +94,7 @@ def check_image_list(installed: str, lock: Lock) -> None:
     locked = {package.name: package.version for package in lock.packages if package.target == "image"}
     if wrong := sorted(name for name in present.keys() | locked.keys() if present.get(name) != locked.get(name)):
         raise RecordError("the image is not the locked one: " + ", ".join(
-            f"{name} is {present.get(name, 'absent')}, not {locked.get(name, 'there')}" for name in wrong))
+            f"{name} is {present.get(name, 'absent')}, not {locked.get(name, 'absent')}" for name in wrong))
 
 
 def write_lock(args, inputs: dict) -> None:
