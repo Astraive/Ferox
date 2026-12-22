@@ -8,6 +8,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import unittest.mock
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs as root
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,7 +17,7 @@ sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/evidence")]
 from ferox_image.acquire import Policy, Sources, Store, acquire, objects_of  # noqa: E402
 from ferox_image.admit import admit, check, publish  # noqa: E402
 from ferox_image.archives import information, inventory  # noqa: E402
-from ferox_image.documents import Refusal, parse_json  # noqa: E402
+from ferox_image.documents import Refusal, parse_json, sha256  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 from ferox_image.verify import Keyring  # noqa: E402
 from make_input_mirror import Keys, package  # noqa: E402
@@ -119,10 +120,14 @@ class DirectoryTest(unittest.TestCase):
     def publish(self):
         publish(admit(self.lock, self.store), self.store, self.output)
 
-    def test_an_old_directory_stays_and_a_leftover_goes(self):
-        (self.directory / "inputs.part/packages").mkdir(parents=True)
-        (self.directory / "inputs.part/packages/leftover").write_text("from a stopped run")
+    def test_what_was_there_before_stays(self):
+        (self.directory / "inputs.part").mkdir()
+        (self.directory / "inputs.part/file").write_text("nobody knows whose")
+        self.assertEqual(self.codes(self.publish), ["existing-output"])
+        (self.directory / "inputs.part/file").unlink()
+        (self.directory / "inputs.part").rmdir()
         self.publish()
+        self.assertFalse((self.directory / "inputs.part").exists())
         self.assertEqual(check(self.lock, self.output), 10)
         self.assertEqual(self.codes(self.publish), ["existing-output"])
 
@@ -135,7 +140,19 @@ class DirectoryTest(unittest.TestCase):
             signature.unlink()
             shutil.copy(FIXTURE / "stranger/bootstrap.tar.sig", signature)
 
-        cases = (("an extra file", lambda: (self.output / "packages/extra").write_text("x"), ["unexpected-file"]),
+        def link_to_a_directory():
+            (self.directory / "elsewhere").mkdir(exist_ok=True)
+            (self.output / "packages/sub").symlink_to(self.directory / "elsewhere")
+
+        def link_in_place_of_a_file():
+            file = self.output / "index/core.db"
+            shutil.copy(file, self.directory / "core.db")
+            file.unlink()
+            file.symlink_to(self.directory / "core.db")
+
+        cases = (("a link to a directory", link_to_a_directory, ["unexpected-link"]),
+                 ("a link in place of a file", link_in_place_of_a_file, ["unexpected-link"]),
+                 ("an extra file", lambda: (self.output / "packages/extra").write_text("x"), ["unexpected-file"]),
                  ("a missing file", (self.output / "index/core.db").unlink, ["invalid-input"]),
                  ("another signature", replaced_signature, ["unbound-proof"]),
                  ("no signature", signature.unlink, ["unbound-proof"]),
@@ -165,6 +182,30 @@ class DirectoryTest(unittest.TestCase):
         self.assertEqual({item.code for item in admission.findings},
                          {"content-mismatch", "missing-verification-material"})
         self.assertEqual(admission.proofs["artifact:bootstrap"].state, "verified")
+
+    def test_malformed_archives_have_a_code(self):
+        """The lock can pin the digest of something that is no archive."""
+        paths = {user: self.store.path(item) for item in objects_of(self.lock) for user in item.users}
+        for user, code in (("index:core", "unreadable-catalog"), ("image:core/app", "unreadable-archive"),
+                           ("build:core/archlinux-keyring", "unreadable-archive")):
+            with self.subTest(user):
+                value = parse_json(self.data)
+                bad = b"no archive" * 100
+                for row in (*value["packages"], *value["snapshot"]["indexes"]):
+                    name = f"{row['target']}:{row['repository']}/{row['name']}" if "name" in row else \
+                        f"index:{row['repository']}"
+                    if name == user:
+                        row["digest"] = sha256(bad)
+                store = Store(self.directory / user.replace("/", "-"))
+                for name, path in paths.items():
+                    shutil.copyfile(path, store.objects / path.name)
+                (store.objects / sha256(bad).partition(":")[2]).write_bytes(bad)
+                with unittest.mock.patch("ferox_image.verify.Keyring.check", return_value=(None, "good", "signer")):
+                    try:
+                        codes = {item.code for item in admit(decode(json.dumps(value).encode()), store).findings}
+                    except Refusal as refusal:
+                        codes = {item.code for item in refusal.diagnostics}
+                self.assertIn(code, codes)
 
     def test_the_command(self):
         def run(*arguments):

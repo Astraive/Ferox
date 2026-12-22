@@ -9,6 +9,7 @@ from pathlib import Path
 import base64
 import shutil
 import subprocess
+import tarfile
 import tempfile
 
 from .acquire import Object, file_digest
@@ -57,7 +58,10 @@ class Keyring:
     """A throwaway GnuPG home, filled the way pacman-key does it. Use it in a "with" block."""
 
     def __init__(self, package: Path):
-        files = {name.removeprefix(KEYRINGS): data for name, data in contents(package, KEYRINGS).items()}
+        try:
+            files = {name.removeprefix(KEYRINGS): data for name, data in contents(package, KEYRINGS).items()}
+        except (tarfile.TarError, EOFError) as error:
+            raise refuse("unreadable-archive", "/verification/keyring", f"{type(error).__name__}: {error}") from error
         self.keys = b"".join(data for name, data in files.items() if name.endswith(".gpg"))
         self.trusted, self.revoked = (
             [line.partition(b":")[0].decode() for name, data in files.items() if name.endswith(suffix)

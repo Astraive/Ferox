@@ -46,7 +46,7 @@ python3 scripts/admit-image-inputs.py admit --store DIR --output NEW [--report F
 python3 scripts/admit-image-inputs.py check NEW     # right before the build reads it
 ```
 
-`admit` checks every object of the lock again and then makes the input directory: `index/`, `artifacts/` and `packages/` with the files under their own names, and `admission.json`. The marker names the lock and the proof of each file. The directory gets its name last. If anything fails or the run stops, there is no directory. `check` compares all files, proofs and signatures once more and refuses files that the lock does not name. On one file system the directory and the store share the files, so a build that writes to them also changes the store; both notice it at the next check.
+`admit` checks every object of the lock again and then makes the input directory: `index/`, `artifacts/` and `packages/` with the files under their own names, and `admission.json`. The marker names the lock and the proof of each file. The directory gets its name last. If anything fails or the run stops, there is no directory. `check` compares all files, proofs and signatures once more and refuses files that the lock does not name, and every symbolic link. An unfinished `NEW.part` that an earlier run left is not deleted for you. On one file system the directory and the store share the files, so a build that writes to them also changes the store; both notice it at the next check.
 
 | Class | What verifies it |
 | --- | --- |
