@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "IMG-003/reviewed-root",
     "source": {
-      "revision": "d2a5b6396e5e401b5cc9e372f5282ce5cf6c75b1"
+      "revision": "0e21d50a73df254424c3927fc7a00e7501372000"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "c0840dd5a7921d2b097946806ed764a861a9d307e3143790c8f96089bd2dc84b"
+      "sha256": "8fe5a904506759a146a63e3e5a0f4937641343456e90435efdab2e10fc5d4c65"
     },
     "target": {
       "id": "live-root-files",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "scripts/check-live-root.py",
-      "revision": "6f8bbf3a22b3ab1181b04da7a94f3956d6a4f2aa1fbe27729685efc36b4947d1"
+      "revision": "ce806c8b9048bf56fec41baf486a4dc62953f0cf33a40b687c68a8d46238e657"
     },
     "observation": {
-      "capturedAt": "2026-12-22T20:11:50Z",
+      "capturedAt": "2026-12-22T22:56:41Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51157650535, attempt 1, job log",
-      "result": "189 packages, 48346 files; units: 109 enabled, 255 installed, 3 masked, 52 on demand. Differences from the reviewed accounts, home, services, packages and files: 0.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51190971126, attempt 1, job log",
+      "result": "189 packages, 48346 files; system units: 109 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand. Differences from the reviewed accounts, home, services, packages and files: 0.",
       "limitations": [
         "The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."
       ]
