@@ -24,7 +24,12 @@ def table(modes: dict[str, archivers.Mode]) -> dict:
                   expected="The unpacked copy has the same links, owners and other properties.",
                   require={"lost": {"tar": {}, "bsdtar": {}, "mksquashfs": {}}, "codes": []}, inputs=())
 def modes_of_the_build(work):
-    return {**table(archivers.BUILD_MODES), "properties": list(archivers.PROPERTIES)}
+    (work / "sample").mkdir()
+    archivers.make_sample(work / "sample")
+    declared = archivers.inventory(work / "sample")
+    return {**table(archivers.BUILD_MODES), "properties": list(archivers.PROPERTIES),
+            "declared": {path: {name: values[name] for name in ("ownership", "mode", "symbolicLinks", "hardLinks")}
+                         for path, values in declared.items()}}
 
 
 @ticket.contrasting("Unpack with tar --no-same-owner; pack with mksquashfs -all-root.",

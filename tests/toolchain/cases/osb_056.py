@@ -42,8 +42,8 @@ def build_and_check(work, root: Path, *options: str) -> dict:
     refused = evidence.refusals(lambda: reports.append(linkage.check(program, root, builder=Path("/"))))
     program.unlink()
     return {"report": reports[0] if reports else None, "refused": refused,
-            "inTargetRoot": [path for path in (reports[0]["runtime"].values() if reports else ())
-                             if (root / path[1:]).is_file()]}
+            "outsideTargetRoot": [path for path in (reports[0]["runtime"].values() if reports else ())
+                                  if not (root / path[1:]).is_file()]}
 
 
 def discard(root: Path) -> None:
@@ -53,7 +53,10 @@ def discard(root: Path) -> None:
 
 @ticket.reference("Build a program that uses zlib against a root with the locked glibc and zlib.",
                   expected="The loader and every library are files of the target root.",
-                  require={"refused": [], "report": {"machine": "x86_64", "runtime": {}}, "inTargetRoot": []},
+                  require={"refused": [], "outsideTargetRoot": [], "report": {"machine": "x86_64", "runtime": {
+                      "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+                      "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+                      "libc.so.6": "/usr/lib/libc.so.6", "libz.so.1": "/usr/lib/libz.so.1.4"}}},
                   inputs=INPUTS)
 def everything_in_the_target(work):
     root, packages = make_target_root(work, "filesystem", "glibc", "linux-api-headers", "zlib")

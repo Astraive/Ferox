@@ -69,8 +69,7 @@ def check(program: Path, root: Path, installed_as: str = "/usr/bin/program", bui
     while waiting:
         path, user = waiting.pop(0)
         dynamic = read_dynamic(path)
-        if dynamic.interpreter and dynamic.interpreter not in seen:
-            seen.add(dynamic.interpreter)
+        if dynamic.interpreter and path == program:  # libc names one as well, for its own use
             if real := locate(root, dynamic.interpreter):
                 found[dynamic.interpreter] = f"/{real.relative_to(root)}"
             else:

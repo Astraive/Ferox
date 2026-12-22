@@ -31,8 +31,9 @@ def named(result: dict, name: str) -> dict:
 
 
 @ticket.reference("Trace tar while it makes a zstd archive.",
-                  expected="tar, its helper zstd and their libraries are listed, each with its package.",
-                  require={"withoutPackage": [], "programs": ["/usr/bin/tar", "/usr/bin/zstd"]}, inputs=())
+                  expected="tar, the shell it starts, its helper zstd and their libraries are listed, each with its "
+                           "package.",
+                  require={"withoutPackage": [], "programs": ["/usr/bin/bash", "/usr/bin/tar", "/usr/bin/zstd"]}, inputs=())
 def pinned_helpers(work):
     result = pack(work, "")
     return {**result, "withoutPackage": [item["path"] for item in result["files"] if not item["package"]],

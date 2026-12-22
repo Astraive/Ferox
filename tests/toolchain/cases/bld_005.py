@@ -32,11 +32,12 @@ def compare(work, root: Path, tool: str | None = None, architecture: str = "x86_
 
 
 def copy_of_xorriso(work) -> Path:
-    """A root that holds nothing but the package record and the file of one pinned tool."""
+    """A root that holds nothing but the package record and the files of one pinned tool."""
+    tool, = (item for item in toolchain.decode((work / "toolchain.json").read_bytes()).tools if item.name == "xorriso")
     record, = Path("/var/lib/pacman/local").glob("libisoburn-*/desc")
-    for path in (record, Path("/usr/bin/xorriso")):
+    for path in (record, *(Path("/") / name for name in tool.files)):
         copy = work / "root" / path.relative_to("/")
-        copy.parent.mkdir(parents=True)
+        copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_bytes(path.read_bytes())
     return work / "root"
 
