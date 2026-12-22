@@ -183,6 +183,7 @@ if ! whole build; then
 fi
 
 step "Checking the result"
+echo "used: $(du --summarize --block-size=M "$inputs" "$root" "$result"/{work,out,unpacked} | awk '{ n = split($2, part, "/"); printf "%s %s, ", part[n], $1 }')"
 airootfs="$result/work/x86_64/airootfs"
 [[ -f "$result/out/$iso" ]] || die "mkarchiso did not produce $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
