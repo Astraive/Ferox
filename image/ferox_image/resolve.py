@@ -17,7 +17,10 @@ BUILD_PACKAGES = ("archiso", KEYRING)  # what the prepare stage installs
 
 
 def pinned_snapshot(inputs: dict) -> Snapshot:
-    """Check the snapshot in image/inputs.json before anything is opened or looked up with it."""
+    """Check the snapshot in image/inputs.json before anything is opened or looked up with it.
+
+    Diagnostics use the lock's field names: alias for date, locator for url, digest for sha256.
+    """
     found: list[Diagnostic] = []
     value = inputs.get("snapshot", MISSING)
     if value is MISSING:

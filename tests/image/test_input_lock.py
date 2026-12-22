@@ -109,8 +109,9 @@ class RefusalTest(unittest.TestCase):
                                               ("wrong-digest-length", "/packages/3/digest")])
 
     def test_json_that_readers_disagree_on(self):
-        for text, code in ((b'{"kind": 1, "kind": 2}', "duplicate-key"), (b"{", "invalid-json"), (b"NaN", "invalid-json"),
-                           (b"\xff", "invalid-json"), (b"[]", "wrong-type")):
+        for text, code in ((b'{"kind": 1, "kind": 2}', "duplicate-key"), (b"{", "invalid-json"),
+                           (b"NaN", "invalid-json"), (b"\xff", "invalid-json"), (b'"\\ud800"', "invalid-json"),
+                           (b"[]", "wrong-type")):
             with self.subTest(text), self.assertRaises(Refusal) as caught:
                 decode(text)
             self.assertEqual(caught.exception.diagnostics[0].code, code)

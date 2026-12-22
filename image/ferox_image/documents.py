@@ -50,7 +50,9 @@ def parse_json(data: bytes) -> object:
         raise refuse("invalid-json", "/", f"{name} is not JSON")
 
     try:
-        return json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=constant)
+        value = json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=constant)
+        canonical_bytes(value)  # half of a surrogate pair can be escaped in JSON, but not written as UTF-8
+        return value
     except (UnicodeError, json.JSONDecodeError, RecursionError) as error:
         raise refuse("invalid-json", "/", str(error)) from error
 
