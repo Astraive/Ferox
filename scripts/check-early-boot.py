@@ -4,6 +4,7 @@
   plan --packages DIR            before the image is assembled: the kernel package, its configuration and the profile
   image --root ROOT --initramfs FILE --payload FILE
                                  the finished initramfs and packed root, against the root they were made from
+  transition BEFORE AFTER        what a new kernel package changes in the early modules and their firmware
   compare FIRST SECOND           every entry in which two initramfs files differ
 
 Each command prints JSON, or one line per reason and exit status 1. `image` needs root to read the whole ROOT.
@@ -89,8 +90,7 @@ def plan(packages: Path) -> dict:
         raise refuse("unreviewed-payload", "/payload", f"the profile packs {'/'.join(inputs.configured_payload())}")
     places = early_boot.Places(inputs.options, frozenset(module.path for module in early.modules),
                                frozenset(tree.files.values()))
-    return {"kernel": package.digest, "release": tree.release, "modulesInPackage": len(tree.files),
-            "builtin": len(tree.builtin),
+    return {"kernel": package.digest, "index": modules.index(tree),
             "archive": initramfs.check_encoding(encoding[0], inputs.options),
             "payload": early_boot.check_payload(*inputs.policy.payload, inputs.options),
             "payloadMatrix": early_boot.payload_matrix(inputs.options),
@@ -100,6 +100,14 @@ def plan(packages: Path) -> dict:
                          if "firmware" in module.info},
             "transports": [early_boot.controller_graph(item, tree) for item in inputs.policy.transports],
             **shared_checks(inputs, places)}
+
+
+def transition(before: Path, after: Path) -> dict:
+    """For the review of another kernel. Neither package has to be the locked one."""
+    required = Inputs().required
+    trees = [modules.select_tree(*modules.package_files(path)) for path in (before, after)]
+    return {"releases": [tree.release for tree in trees],
+            **modules.transition(*(modules.closure(tree, required) for tree in trees))}
 
 
 def early_firmware(inputs: Inputs, archive: initramfs.Archive, root: Path, owners: dict[str, str]) -> list[dict]:
@@ -218,13 +226,21 @@ def main() -> int:
     finished = commands.add_parser("image")
     for name in ("root", "initramfs", "payload"):
         finished.add_argument(f"--{name}", type=Path, required=True)
-    two = commands.add_parser("compare")
-    two.add_argument("first", type=Path)
-    two.add_argument("second", type=Path)
+    for command, names in (("transition", ("before", "after")), ("compare", ("first", "second"))):
+        two = commands.add_parser(command)
+        for name in names:
+            two.add_argument(name, type=Path)
     args = parser.parse_args()
     try:
-        result = (plan(args.packages) if args.command == "plan" else compare(args.first, args.second)
-                  if args.command == "compare" else image(args.root, args.initramfs, args.payload))
+        match args.command:
+            case "plan":
+                result = plan(args.packages)
+            case "image":
+                result = image(args.root, args.initramfs, args.payload)
+            case "transition":
+                result = transition(args.before, args.after)
+            case "compare":
+                result = compare(args.first, args.second)
     except Refusal as refusal:
         for diagnostic in refusal.diagnostics:
             print(f"ERROR: {diagnostic}", file=sys.stderr)

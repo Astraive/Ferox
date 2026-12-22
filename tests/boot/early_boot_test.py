@@ -27,13 +27,14 @@ sys.path[:0] = [str(HERE), str(ROOT / "image")]
 from boot_test import repository_state  # noqa: E402
 from ferox_image import initramfs  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
-from serial_vm import SerialTimeout, SerialVM, sha256  # noqa: E402
+from serial_vm import SerialTimeout, SerialVM, VMUnavailable, sha256  # noqa: E402
 
 CHECK = ROOT / "scripts/check-early-boot.py"
 PROCEDURE = ("tests/boot/early_boot_test.py", "tests/boot/serial_vm.py", "tests/image/remake_initramfs.sh",
              "scripts/check-early-boot.py", "image/early-boot.json", "image/ferox_image/early_boot.py",
              "image/ferox_image/initramfs.py", "image/ferox_image/modules.py")
 EARLY_PROMPT = r"\[rootfs [^\]]*\]# "
+FIRST_LINE = r"\[ +0\.000000\]\S*(?: *T\d+\])? Linux version ([^\n]+)\n"
 PANIC = r"Kernel panic - not syncing[^\n]*"
 FILES = {"id": "live-initramfs-files", "modality": "synthetic",
          "configuration": "The initramfs of the ISO, read and made again on the build machine"}
@@ -237,14 +238,14 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
         result = None
         try:
             result = attempt()
-        except SerialTimeout as error:
+        except (SerialTimeout, VMUnavailable) as error:
             result = str(error), ". ".join(seen) or "Nothing was seen"
         cases.run(f"OSB-130/{name}", target(name, guest, devices), limits, lambda: result)
 
     with_archive = f", initramfs-linux.img sha256 {digests['ferox.initramfs']}"
 
     def early_marker(guest: SerialVM, seen: list[str]) -> str | None:
-        first = guest.expect(r"\[ +0\.000000\] Linux version ([^\n]+)\n", wait)
+        first = guest.expect(FIRST_LINE, wait)
         seen.append(f"First kernel message on the serial port: Linux version {first[1]}")
         guest.expect(r"^:: running early hook \[udev\]", wait)
         answer = guest.challenge(EARLY_PROMPT, wait)
@@ -265,7 +266,7 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
         return None if listed.splitlines() == expected else f"other files are running: {listed}"
 
     def no_initramfs(guest: SerialVM, seen: list[str]) -> str | None:
-        guest.expect(r"\[ +0\.000000\] Linux version [^\n]+\n", wait)
+        guest.expect(FIRST_LINE, wait)
         end = guest.expect(PANIC, wait)
         guest.settle(quiet=2, limit=10)
         early = re.search(rf"^:: running|{EARLY_PROMPT}", guest.text(), re.MULTILINE)
@@ -289,7 +290,7 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
     observe("no-initramfs", machine("no-initramfs", ""), ", no initramfs", no_initramfs)
     observe("usb-drive", machine("usb-drive", f"archisobasedir=ferox archisosearchuuid={label} break=postmount",
                                  initramfs=archive, iso=cases.iso, usb=True),
-            f"{with_archive}, the ISO as a read-only USB drive on qemu-xhci", usb_drive)
+            f"{with_archive}, the ISO as a USB drive on qemu-xhci, writes discarded", usb_drive)
 
 
 def main() -> int:

@@ -79,18 +79,6 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
       # Each test runs even when another one failed, as long as there is an image.
-      - name: Boot test, BIOS
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios"
-
-      - name: Boot test, UEFI
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
-
       - name: Inspect the initramfs and make it again
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |

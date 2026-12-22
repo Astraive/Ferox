@@ -2,11 +2,14 @@
 from dataclasses import replace
 from pathlib import Path
 import gzip
+import io
 import json
 import lzma
 import re
+import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
@@ -137,6 +140,27 @@ class LookupTest(RefusalCase):
 
 
 class CommandTest(unittest.TestCase):
+    def test_transition(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for name in fixture.INPUTS:
+                shutil.copy(ROOT / name, work)
+            lab = fixture.open_lab(work)
+            paths = []
+            for name in ("before", "after"):
+                with tarfile.open(work / f"{name}.tar", "w") as archive:
+                    for path, data in lab.files.items():
+                        member = tarfile.TarInfo(path)
+                        member.size = len(data)
+                        archive.addfile(member, io.BytesIO(data))
+                paths.append(work / f"{name}.pkg.tar.zst")
+                paths[-1].write_bytes(fixture.zstd((work / f"{name}.tar").read_bytes()))
+                lab.files[f"{lab.base}kernel/fs/isofs/isofs.ko.zst"] = fixture.zstd(fixture.module({"firmware": ["new.bin"]}))
+            run = subprocess.run([sys.executable, "-B", CHECK, "transition", *paths], capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(run.stdout), {
+            "releases": ["7.3.8-arch1-1"] * 2, "added": [], "removed": [], "changed": ["isofs"],
+            "dependencies": {"isofs": {"before": ["cdrom"], "after": []}}, "firmwareAdded": ["new.bin"], "firmwareRemoved": []})
+
     def test_compare(self):
         with tempfile.TemporaryDirectory() as directory:
             paths = [Path(directory) / name for name in ("first", "second")]
