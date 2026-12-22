@@ -1,0 +1,10 @@
+{
+  "kind": "ferox-kernel-patch-series",
+  "schemaVersion": 1,
+  "base": {
+    "label": "linux 7.3.8.arch1",
+    "tree": "sha256:77afacf897b1d84644661a23c89e8627b129e184b9c3898a70bd2fa66d3f6f7f"
+  },
+  "review": "docs/architecture/kernel-patches.md#the-current-series",
+  "patches": []
+}

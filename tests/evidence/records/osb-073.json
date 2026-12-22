@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-073",
+  "deliverable": "Configuration rationale table",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_073.py",
+    "revision": "103a73c75d43afa430b35d790b73d9d2d57e0337d666a18485efcf819c00d14c"
+  },
+  "cases": [
+    {
+      "id": "reviewed-configuration",
+      "role": "reference",
+      "situation": "Compare the reviewed configuration with the upstream default.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {
+        "reasons.tsv": "622430bd7aa48821937c6633622fc29c8d610e4fa557c7470df0c9d6a87d13f9"
+      },
+      "expected": "Every difference names a consumer or an intentional exclusion.",
+      "required": {
+        "asInConfiguration": true,
+        "differences": 8381,
+        "withoutReason": 0
+      },
+      "observed": {
+        "asInConfiguration": true,
+        "consumers": {
+          "CONFIG_ATA_PIIX": [
+            "optical-drive-pc"
+          ],
+          "CONFIG_BLK_DEV_LOOP": [
+            "live-root"
+          ],
+          "CONFIG_BLK_DEV_SR": [
+            "optical-drive-pc",
+            "optical-drive-q35"
+          ],
+          "CONFIG_BTRFS_FS": [
+            "installed-root"
+          ],
+          "CONFIG_BTRFS_FS_POSIX_ACL": [
+            "installed-root"
+          ],
+          "CONFIG_CDROM": [
+            "optical-drive-pc",
+            "optical-drive-q35"
+          ],
+          "CONFIG_DRM_SIMPLEDRM": [
+            "screen-console"
+          ],
+          "CONFIG_EFIVAR_FS": [
+            "uefi-start"
+          ],
+          "CONFIG_FAT_DEFAULT_IOCHARSET": [
+            "efi-system-partition"
+          ],
+          "CONFIG_FAT_FS": [
+            "efi-system-partition"
+          ],
+          "CONFIG_FRAMEBUFFER_CONSOLE": [
+            "screen-console"
+          ],
+          "CONFIG_IKCONFIG": [
+            "boot-image"
+          ],
+          "CONFIG_IKCONFIG_PROC": [
+            "boot-image"
+          ],
+          "CONFIG_ISO9660_FS": [
+            "live-root"
+          ],
+          "CONFIG_KERNEL_ZSTD": [
+            "boot-image"
+          ],
+          "CONFIG_MODULE_COMPRESS": [
+            "module-loading"
+          ],
+          "CONFIG_MODULE_COMPRESS_ALL": [
+            "module-loading"
+          ],
+          "CONFIG_MODULE_COMPRESS_ZSTD": [
+            "module-loading"
+          ],
+          "CONFIG_MODULE_DECOMPRESS": [
+            "module-loading"
+          ],
+          "CONFIG_OVERLAY_FS": [
+            "live-root"
+          ],
+          "CONFIG_SQUASHFS": [
+            "live-root"
+          ],
+          "CONFIG_SQUASHFS_XATTR": [
+            "live-root"
+          ],
+          "CONFIG_SQUASHFS_ZSTD": [
+            "live-root"
+          ],
+          "CONFIG_SYSFB": [
+            "screen-console"
+          ],
+          "CONFIG_SYSFB_SIMPLEFB": [
+            "screen-console"
+          ],
+          "CONFIG_VFAT_FS": [
+            "efi-system-partition"
+          ]
+        },
+        "differences": 8381,
+        "exclusions": {
+          "Being a host of virtual machines, and guests of Hyper-V, Xen or VirtualBox. Not a target.": 124,
+          "Cameras, TV cards, memory sticks, FireWire and drivers that upstream has not finished. No target has them.": 669,
+          "Chipset, power, firmware, error-reporting, TPM and IOMMU support for physical computers and servers. No claim is made for any of it.": 353,
+          "General kernel services, scheduling, tracing and tool versions, as Arch sets them for a general-purpose system. No Ferox feature relies on the difference.": 145,
+          "Graphics hardware, accelerators and backlights. The first targets are headless, and there is no desktop.": 227,
+          "I/O schedulers, limits, disk encryption hooks and old partition tables. The first targets use GPT and the defaults.": 24,
+          "Keyboards, USB, card readers, laptop functions, extra serial ports, clocks and sensors of physical computers. Physical computers are not verified; the serial console of the first targets is a plain 8250 port.": 1784,
+          "Low-level buses, pins, regulators, sensors and industrial or embedded devices. No target has them.": 1403,
+          "Memory management, library, cipher and key options that other options pull in or Arch adds. What a facility needs comes with that facility's own option.": 278,
+          "Network protocols and network hardware. The first targets have no network card. The image ships NetworkManager and Wi-Fi firmware, but no network device is verified.": 1727,
+          "Other filesystems, network filesystems and extra features of filesystems. The first targets use only ISO 9660, SquashFS, OverlayFS, tmpfs, FAT and Btrfs.": 265,
+          "Other storage controllers, RAID, device mapper, flash and network block devices. The first targets have one optical drive and virtio disks.": 405,
+          "Processor features, limits, and support for running as a guest of other hypervisors or as a host. The first targets run on KVM with two processors and need none of it.": 113,
+          "Security modules and hardening, as Arch sets them. Ferox has no policy that uses them yet, and claims no protection from them.": 64,
+          "Sound. The image has no sound programs.": 762,
+          "Virtio devices that the first targets do not have, such as the balloon, input and memory devices.": 12
+        },
+        "withoutReason": 0
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unexplained-override",
+      "role": "contrasting",
+      "situation": "Turn on one Btrfs debug option without a reason.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {
+        "proposed.config": "3cf0aac28a2ad0a69a17430e2df7d59eb64d2e3778921a8ea04160b05a48f772"
+      },
+      "expected": "Keep the baseline under review with a focused difference.",
+      "required": {
+        "refused": [
+          {
+            "code": "unexplained-difference",
+            "path": "/overrides",
+            "related": [],
+            "subject": "CONFIG_BTRFS_DEBUG"
+          }
+        ],
+        "stillTheReviewedKernel": false,
+        "withAnEntry": [
+          [
+            "CONFIG_BTRFS_DEBUG",
+            "n",
+            "y",
+            "consumer",
+            [
+              "installed-root"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unexplained-difference",
+            "path": "/overrides",
+            "related": [],
+            "subject": "CONFIG_BTRFS_DEBUG"
+          }
+        ],
+        "stillTheReviewedKernel": false,
+        "withAnEntry": [
+          [
+            "CONFIG_BTRFS_DEBUG",
+            "n",
+            "y",
+            "consumer",
+            [
+              "installed-root"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Upstream's default is x86_64_defconfig of the same source tree, made by the workflow check-kernel-records.yml with the tools of the pinned snapshot.",
+    "Most exclusions cover a directory of the kernel source with one reason. They say that Ferox makes no claim about those options, not that each was studied.",
+    "Ferox has no local override; the one in the contrasting case is made up."
+  ]
+}
