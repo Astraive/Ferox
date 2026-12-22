@@ -27,13 +27,14 @@ jobs:
   inputs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      STORE: ${{ github.workspace }}/../image-inputs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+
+      - name: Name the store
+        run: echo "STORE=$RUNNER_TEMP/image-inputs" >>"$GITHUB_ENV"
 
       # Every object is compared with the lock again, wherever it comes from.
       - name: Restore the store
