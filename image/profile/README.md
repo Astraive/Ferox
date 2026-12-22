@@ -7,7 +7,8 @@ builds it from the inputs pinned in [`inputs.json`](../inputs.json); running `mk
 ## Where it comes from
 
 The layout, boot menu files and several drop-ins are adapted from the `baseline` and `releng` profiles of archiso v92
-(commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`), GPL-3.0-or-later.
+(commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`). Those files stay under archiso's license, GPL-3.0-or-later, and not
+under the MIT license of the rest of this repository.
 
 ## What differs from Arch's own medium
 
