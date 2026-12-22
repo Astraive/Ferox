@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-064",
+  "deliverable": "Offline assembly trace",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_064.py",
+    "revision": "bcf0a58be68e387fa1dd9c07e90d6163e2c3c48b17ff580907dbbcf6710bc5aa"
+  },
+  "cases": [
+    {
+      "id": "preloaded",
+      "role": "reference",
+      "situation": "Install one locked package into an empty root, with its file in the cache and no route to a network.",
+      "inputs": {
+        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
+      },
+      "outputs": {},
+      "expected": "Every read is accounted for locally.",
+      "required": {
+        "devices": [
+          "lo"
+        ],
+        "installed": true,
+        "networkSockets": 0,
+        "packageReadFromCache": true,
+        "readElsewhere": [],
+        "routes": 0,
+        "status": "done"
+      },
+      "observed": {
+        "devices": [
+          "lo"
+        ],
+        "installed": true,
+        "missing": [],
+        "networkSockets": 1,
+        "packageReadFromCache": true,
+        "readElsewhere": [
+          "/tmp"
+        ],
+        "routes": -1,
+        "status": "done"
+      },
+      "verdict": "Fail"
+    },
+    {
+      "id": "dropped",
+      "role": "contrasting",
+      "situation": "Take the package file out of the cache.",
+      "inputs": {
+        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
+      },
+      "outputs": {},
+      "expected": "Return a local miss without switching to online resolution.",
+      "required": {
+        "installed": false,
+        "missing": [
+          "zlib"
+        ],
+        "networkSockets": 0,
+        "readElsewhere": [],
+        "status": "stopped"
+      },
+      "observed": {
+        "devices": [
+          "lo"
+        ],
+        "installed": false,
+        "missing": [
+          "zlib"
+        ],
+        "networkSockets": 1,
+        "packageReadFromCache": false,
+        "readElsewhere": [],
+        "routes": -1,
+        "status": "stopped"
+      },
+      "verdict": "Fail"
+    }
+  ],
+  "limitations": [
+    "One small package, installed by the pinned pacman as the image build does it, in a chroot whose only network device is down. The image workflow assembles the whole image twice without a network, and once without zlib."
+  ]
+}

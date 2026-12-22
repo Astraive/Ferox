@@ -146,7 +146,7 @@ def reconcile(planned: Mapping[str, dict], packed: Mapping[str, dict]) -> list[D
 
 def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapping[str, dict], epoch: int) -> dict:
     """Everything that a comparison or a reviewer needs to know about a finished ISO, after checking it against its plan."""
-    files = iso_layout.files(iso)
+    files, times = iso_layout.files(iso)
     roles = check_layout(layout, files, iso)
     medium = volume(iso)
     identity = check_search(iso, files, medium)
@@ -175,7 +175,7 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
         "root": {"identity": inventory.identity(packed), "packing": root, "paths": packed},
         "loader": loader,
         "media": {"identity": identity, "volume": medium, "diskSignature": start[440:444].hex(), **structure,
-                  "files": {name: {**files[name], "role": roles[name]} for name in files},
+                  "files": {name: {**files[name], "role": roles[name]} for name in files}, "times": times,
                   "records": {name: digest_of(iso, files[name]) for name, role in roles.items() if role == "record"}},
         "blocks": {"bytes": BLOCK, "digests": blocks},
     }
@@ -228,7 +228,7 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
         "root-entry": inventory.differences(first["root"]["paths"], second["root"]["paths"]),
         "loader-asset": plain(first["loader"], second["loader"]),
         "media-metadata": plain(first["root"]["packing"], second["root"]["packing"])
-        + [row for part in ("volume", "files", "records") for row in plain(first["media"][part], second["media"][part])]
+        + [row for part in ("volume", "times", "files", "records") for row in plain(first["media"][part], second["media"][part])]
         + plain({key: first["media"][key] for key in ("identity", "diskSignature", "catalog", "partitions", "mbrBootCode")},
                 {key: second["media"][key] for key in ("identity", "diskSignature", "catalog", "partitions", "mbrBootCode")}),
         "output-bytes": [],

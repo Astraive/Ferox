@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/bld_014.py",
-    "revision": "ecfd1d1c126c097fdae4b71cf3d298c67582f60634f0b9bf40cda51a953b208d"
+    "revision": "a731f3f72270b6560b972739385bfa505989a9a2d6989ed814c4a843d54b790d"
   },
   "cases": [
     {
@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Offer a receipt whose image, commit, target and procedure are the candidate's.",
       "inputs": {
-        "tests/boot/observed/live-root-receipts.json": "99225449d5a057ccf92229c804062a5d9422ea65c7dc3517e1fd04cd8f682c24"
+        "tests/evidence/fixtures/image-receipt.json": "f6ca5a4bf81ec83a0dcc867a2cd7ee385bfd2b554578cfa37b900c4e888dbbc4"
       },
       "outputs": {},
       "expected": "Only the exact, complete receipt is eligible as input to evidence review.",
@@ -42,7 +42,7 @@
       "role": "contrasting",
       "situation": "Offer copies with the same file name but an older digest, without a target, with an older procedure, about a fixture, and without limits.",
       "inputs": {
-        "tests/boot/observed/live-root-receipts.json": "99225449d5a057ccf92229c804062a5d9422ea65c7dc3517e1fd04cd8f682c24"
+        "tests/evidence/fixtures/image-receipt.json": "f6ca5a4bf81ec83a0dcc867a2cd7ee385bfd2b554578cfa37b900c4e888dbbc4"
       },
       "outputs": {},
       "expected": "Each is rejected for its own reason, also when the description is unchanged.",
@@ -95,6 +95,6 @@
     }
   ],
   "limitations": [
-    "A committed receipt of a real virtual machine test, and changed copies of it. Eligible means that a reviewer may look at it; it is no acceptance. scripts/draft-release.sh uses the same check for a release."
+    "A copy of a receipt that the image workflow made for a real image, and changed copies of it. Eligible means that a reviewer may look at it; it is no acceptance. scripts/draft-release.sh uses the same check for a release."
   ]
 }

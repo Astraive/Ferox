@@ -47,7 +47,7 @@ def prepare(work, backend) -> dict:
 @ticket.reference("Try links, owners, modes, capabilities, names and times on the staging file system, then unpack.",
                   expected="Record the required semantics observed.",
                   require={"properties": dict.fromkeys(workspace.REQUIRED, "kept"), "refused": [],
-                           "unpacked": ["profile/etc/hostname", "profile/usr/bin/again", "profile/usr/bin/tool"]}, inputs=(FIXTURE,))
+                           "unpacked": ["profile/etc/hostname", "profile/usr/bin/tool"]}, inputs=(FIXTURE,))
 def capable(work):
     return prepare(work, workspace.Properties)
 

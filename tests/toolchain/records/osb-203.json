@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-203",
+  "deliverable": "Timestamp origin sample",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_203.py",
+    "revision": "2a813aa1701bfb1d7b1c06c7934ccadc9e8801b03e1d491ee7f6706d4defbac0"
+  },
+  "cases": [
+    {
+      "id": "two-clocks",
+      "role": "reference",
+      "situation": "Make a file and pack a root under two guest clocks that are four years apart.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15",
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "checkout-0/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-0/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-0/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-1/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-1/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-1/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-0/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "root-0/generated": "9307e8f359c74f94ea686c811d0522018cce01ba7c6a425f8eef26357e0d87d4",
+        "root-0/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-0/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-1/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "root-1/generated": "9307e8f359c74f94ea686c811d0522018cce01ba7c6a425f8eef26357e0d87d4",
+        "root-1/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-1/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "expected": "Generated file times are identical and traceable.",
+      "required": {
+        "clocksSeen": [
+          1800000000,
+          1930000000
+        ],
+        "packedAt": 1767312000,
+        "samePackedBytes": true,
+        "sourceOfTheRealBuild": [
+          "2026-12-15",
+          "1797292800"
+        ],
+        "times": [
+          1767312000
+        ]
+      },
+      "observed": {
+        "clocksSeen": [
+          1800000000,
+          1930000000
+        ],
+        "packedAt": 1767312000,
+        "samePackedBytes": true,
+        "sourceOfTheRealBuild": [
+          "2026-12-15",
+          "1797292800"
+        ],
+        "times": [
+          1767312000
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-time-source",
+      "role": "contrasting",
+      "situation": "Remove the snapshot's date, and start a stage without a time.",
+      "inputs": {
+        "image/build-environment.json": "b26edc6e0625c06006003e6c476ed018f55d7a5213997be78e8954ee053bd422",
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {},
+      "expected": "Stop rather than falling back to the builder clock.",
+      "required": {
+        "emptyDate": [
+          [
+            "missing-time-source",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ],
+        "stageWithoutTime": [
+          [
+            "missing-setting",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ],
+        "withoutDate": [
+          [
+            "missing-time-source",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ]
+      },
+      "observed": {
+        "emptyDate": [
+          [
+            "missing-time-source",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ],
+        "stageWithoutTime": [
+          [
+            "missing-setting",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ],
+        "withoutDate": [
+          [
+            "missing-time-source",
+            "SOURCE_DATE_EPOCH"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Two clocks, both later than the snapshot. A clock that is behind it is refused before a build starts, because mksquashfs replaces only later times."
+  ]
+}

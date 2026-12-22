@@ -7,9 +7,9 @@ from ferox_image.candidate import Candidate, eligible
 
 ticket = evidence.Ticket(
     "BLD-014", "Receipt eligibility check",
-    limits=("A committed receipt of a real virtual machine test, and changed copies of it. Eligible means that a reviewer "
+    limits=("A copy of a receipt that the image workflow made for a real image, and changed copies of it. Eligible means that a reviewer "
             "may look at it; it is no acceptance. scripts/draft-release.sh uses the same check for a release.",))
-RECEIPTS = "tests/boot/observed/live-root-receipts.json"
+RECEIPT = "tests/evidence/fixtures/image-receipt.json"
 
 
 def current(receipt) -> Candidate:
@@ -19,9 +19,9 @@ def current(receipt) -> Candidate:
 
 @ticket.reference("Offer a receipt whose image, commit, target and procedure are the candidate's.",
                   expected="Only the exact, complete receipt is eligible as input to evidence review.",
-                  require={"eligible": ["exact"], "problems": []}, inputs=(RECEIPTS,))
+                  require={"eligible": ["exact"], "problems": []}, inputs=(RECEIPT,))
 def exact_receipt(work):
-    receipt = json.loads((work / "live-root-receipts.json").read_bytes())[0]
+    receipt = json.loads((work / "image-receipt.json").read_bytes())
     good, found = eligible(current(receipt), [("exact", receipt)])
     return {"eligible": good, "problems": [str(item) for item in found], "class": receipt["target"]["modality"]}
 
@@ -31,9 +31,9 @@ def exact_receipt(work):
                     expected="Each is rejected for its own reason, also when the description is unchanged.",
                     require={"eligible": [], "problems": {
                         "older-image": ["other-image"], "no-target": ["incomplete-target"] * 3, "older-procedure": ["other-procedure"],
-                        "fixture": ["not-an-image"], "no-limits": ["missing-scope"]}}, inputs=(RECEIPTS,))
+                        "fixture": ["not-an-image"], "no-limits": ["missing-scope"]}}, inputs=(RECEIPT,))
 def other_receipts(work):
-    receipt = json.loads((work / "live-root-receipts.json").read_bytes())[0]
+    receipt = json.loads((work / "image-receipt.json").read_bytes())
     copies = {name: copy.deepcopy(receipt) for name in ("older-image", "no-target", "older-procedure", "fixture", "no-limits")}
     copies["older-image"]["subject"]["sha256"] = "0" * 64
     copies["no-target"]["target"] = None

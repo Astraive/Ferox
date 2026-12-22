@@ -39,13 +39,14 @@ def assemble(work, name: str, drop: bool) -> dict:
     result = {
         "installed": (root / "var/lib/pacman/local" / f"{name}-{package.version}/desc").is_file(),
         "status": "done" if run.returncode == 0 else "stopped",
-        "readElsewhere": sorted({path for path in reads if not path.startswith((*LOCAL, here)) and path != "/"}),
+        "readElsewhere": sorted({path for path in reads if not f"{path}/".startswith((*LOCAL, here)) and path != "/"}),
         "packageReadFromCache": any(path == str(cache / package.filename) for path in reads),
-        "networkSockets": len(re.findall(r"socket\(AF_INET6?,", text)),
+        "networkConnections": len(re.findall(r"connect\(\d+, \{sa_family=AF_INET6?,", text)),
+        "networkSockets": len(re.findall(r"socket\(AF_INET6?,", text)),  # curl opens one to ask whether IPv6 exists
         "missing": sorted({line.split("'")[1].partition("-")[0] for line in run.stderr.splitlines()
                            if line.startswith("error: failed retrieving file")}),
         "devices": sorted(line.split(":")[0].strip() for line in open("/proc/net/dev", encoding="ascii").readlines()[2:]),
-        "routes": len(open("/proc/net/route", encoding="ascii").readlines()) - 1}
+        "routes": len(open("/proc/net/route", encoding="ascii").readlines()[1:])}
     for path in (cache, root):
         shutil.rmtree(path)
     for path in (config, trace):
@@ -55,7 +56,7 @@ def assemble(work, name: str, drop: bool) -> dict:
 
 @ticket.reference("Install one locked package into an empty root, with its file in the cache and no route to a network.",
                   expected="Every read is accounted for locally.",
-                  require={"status": "done", "installed": True, "readElsewhere": [], "packageReadFromCache": True, "networkSockets": 0,
+                  require={"status": "done", "installed": True, "readElsewhere": [], "packageReadFromCache": True, "networkConnections": 0,
                            "devices": ["lo"], "routes": 0}, inputs=(LOCK, PROFILE))
 def preloaded(work):
     return assemble(work, "zlib", drop=False)
@@ -63,7 +64,7 @@ def preloaded(work):
 
 @ticket.contrasting("Take the package file out of the cache.",
                     expected="Return a local miss without switching to online resolution.",
-                    require={"status": "stopped", "installed": False, "missing": ["zlib"], "networkSockets": 0, "readElsewhere": []},
+                    require={"status": "stopped", "installed": False, "missing": ["zlib"], "networkConnections": 0, "readElsewhere": []},
                     inputs=(LOCK, PROFILE))
 def dropped(work):
     return assemble(work, "zlib", drop=True)
