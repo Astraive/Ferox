@@ -78,7 +78,8 @@ def language(cases, vm):
     vm.send("LANG=xx_XX.UTF-8 bash -l\r")
     command, answer = question()
     vm.expect(LIVE_PROMPT, 30 * cases.slow)
-    observed = {"explanation": cases.ask(vm, "locale 2>&1 >/dev/null | head -n1"), "answer": cases.ask(vm, command).startswith(answer),
+    observed = {"explanation": cases.ask(vm, "locale 2>&1 >/dev/null | head -n1"),
+                "answer": cases.ask(vm, command).startswith(answer),
                 "text": cases.ask(vm, f"echo '{SAMPLE}'"), "language": cases.ask(vm, "echo $LANG"),
                 "diagnostic": cases.ask(vm, "ls /none")}
     vm.send("exit\r")
