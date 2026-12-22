@@ -81,7 +81,24 @@ def lock_packages(installed: str, indexes: dict[str, dict], cache: Path) -> list
     return sorted(locked, key=lambda package: package["name"])
 
 
+def check_recipe(lock: Lock) -> list[str]:
+    """The files that run as the lock's operations must be the ones it was made for."""
+    return [f"{operation.path} is not the one that the input lock names for {operation.id}"
+            for operation in lock.recipe.operations
+            if operation.digest != f"sha256:{sha256(HERE.parent / operation.path)}"]
+
+
+def check_image_list(installed: str, lock: Lock) -> None:
+    """The image must hold every locked package of its list, and nothing else."""
+    present = dict(line.split() for line in installed.splitlines())
+    locked = {package.name: package.version for package in lock.packages if package.target == "image"}
+    if wrong := sorted(name for name in present.keys() | locked.keys() if present.get(name) != locked.get(name)):
+        raise RecordError("the image is not the locked one: " + ", ".join(
+            f"{name} is {present.get(name, 'absent')}, not {locked.get(name, 'there')}" for name in wrong))
+
+
 def write_lock(args, inputs: dict) -> None:
+    check_image_list(args.image_list.read_text(), decode(INPUT_LOCK.read_bytes()))
     indexes = {}
     # pacman takes a package from the first repository that has it, so earlier ones win.
     for entry in reversed(inputs["snapshot"]["indexes"]):
@@ -202,8 +219,7 @@ def write_licenses(args) -> None:
 def write_receipt(args, inputs: dict) -> None:
     lock = json.loads(args.lock.read_text())
     versions = {package["name"]: package["version"] for package in lock["packages"]}
-    if args.archiso_sha256 != inputs["archiso"]["sha256"]:
-        raise RecordError("the archiso package is not the pinned one")
+    admission, plan = json.loads(args.admission.read_text()), json.loads(args.plan.read_text())
     write_json(args.output, {
         "schemaVersion": 1,
         "kind": "ferox-image-build",
@@ -217,20 +233,25 @@ def write_receipt(args, inputs: dict) -> None:
         "inputs": {
             "snapshot": inputs["snapshot"],
             "archiso": inputs["archiso"],
-            "bootstrap": {**inputs["bootstrap"], "sha256": args.bootstrap_sha256,
-                          "digestPinned": inputs["bootstrap"]["sha256"] is not None,
-                          "signature": "verified"},
+            "bootstrap": inputs["bootstrap"],
+            "lock": {"identity": admission["lock"], "policy": admission["policy"],
+                     "admissionSha256": sha256(args.admission), "admitted": len(admission["inputs"])},
         },
+        "targets": [row["row"] for row in plan["rows"]],
+        "tools": json.loads(args.tools.read_text()),
         "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
         "kernel": versions["linux"],
         "microcode": versions["intel-ucode"],
         "verified": [
-            "repository indexes match their pinned SHA-256",
-            "bootstrap tarball signature by the pinned release key",
+            "every boot mode of the profile is an approved row of image/targets.json",
+            "every index, package and the bootstrap system had the digest of image/inputs.lock.json before each stage",
+            "the bootstrap system is signed by the pinned release key, and every package by a packager of the locked "
+            "keyring; pacman checked the packages again",
+            "no package holds a program for another processor outside the paths that image/targets.json declares",
             "the build system had exactly the packages and versions of image/inputs.lock.json",
-            "package signatures required by pacman for every package in the image",
-            "every package file in the image matches the pinned index",
-            "image assembled without network access",
+            "the build system's tools are those of image/toolchain.json",
+            "the image has exactly the packages of image/inputs.lock.json",
+            "image prepared and assembled without network access",
             "Intel microcode is in the initramfs",
             "live root checks passed",
         ],
@@ -255,6 +276,7 @@ def main() -> int:
     get.add_argument("key")
     check = commands.add_parser("check-root")
     check.add_argument("root", type=Path)
+    commands.add_parser("check-recipe")
     environment = commands.add_parser("check-environment")
     environment.add_argument("root", type=Path)
     licenses = commands.add_parser("licenses")
@@ -272,8 +294,8 @@ def main() -> int:
     receipt.add_argument("--lock", type=Path, required=True)
     receipt.add_argument("--label", required=True)
     receipt.add_argument("--epoch", type=int, required=True)
-    receipt.add_argument("--bootstrap-sha256", required=True)
-    receipt.add_argument("--archiso-sha256", required=True)
+    for name in ("--admission", "--plan", "--tools"):
+        receipt.add_argument(name, type=Path, required=True)
     receipt.add_argument("--revision", default="")
     receipt.add_argument("--modified", choices=("yes", "no"), required=True)
     receipt.add_argument("--output", type=Path, required=True)
@@ -289,8 +311,12 @@ def main() -> int:
         elif args.command == "receipt":
             write_receipt(args, inputs)
         else:
-            problems = (check_root(args.root) if args.command == "check-root"
-                        else check_environment(args.root, decode(INPUT_LOCK.read_bytes())))
+            if args.command == "check-root":
+                problems = check_root(args.root)
+            else:
+                locked = decode(INPUT_LOCK.read_bytes())
+                problems = (check_recipe(locked) if args.command == "check-recipe"
+                            else check_environment(args.root, locked))
             for problem in problems:
                 print(f"ERROR: {problem}", file=sys.stderr)
             return 1 if problems else 0
