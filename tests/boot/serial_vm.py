@@ -400,10 +400,14 @@ class SerialVM(SerialChannel):
     (/dev/vda, /dev/vdb, ... with serial numbers ferox-disk0, ferox-disk1, ...). The guest has
     no network card unless `network` is true. A guest reboot ends the VM, like a power-off;
     `exit_reason` tells them apart after wait_exit().
+
+    With `kernel`, QEMU loads that file, `initramfs` and the command line `append` itself, and no boot
+    loader runs. That tests the first programs, never the way a firmware starts the ISO. `usb` attaches
+    the ISO as a USB drive instead of an optical disc.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
-                 out_dir=".", network=False, snapshot=False):
+                 out_dir=".", network=False, snapshot=False, kernel=None, initramfs=None, append="", usb=False):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
@@ -415,6 +419,10 @@ class SerialVM(SerialChannel):
         self.out_dir = Path(out_dir).resolve()
         self.network = network
         self.snapshot = snapshot  # True: guest writes to the disks are thrown away
+        self.kernel = kernel
+        self.initramfs = initramfs
+        self.append = append
+        self.usb = usb
         self.identity = {}
         self.exit_reason = None
         self._process = None
@@ -454,10 +462,15 @@ class SerialVM(SerialChannel):
             *self._firmware_options(),
         ]
         index = 0
+        if self.kernel:
+            command += ["-kernel", str(self.kernel), "-append", self.append]
+        if self.initramfs:
+            command += ["-initrd", str(self.initramfs)]
         if self.iso:
-            command += ["-drive", "if=none,id=cd0,media=cdrom,readonly=on,format=raw,"
+            command += ["-drive", f"if=none,id=cd0,media={'disk' if self.usb else 'cdrom'},readonly=on,format=raw,"
                         f"file={_option_path(self.iso)}",
-                        "-device", f"ide-cd,drive=cd0,bootindex={index}"]
+                        *(("-device", "qemu-xhci") if self.usb else ()),
+                        "-device", f"{'usb-storage' if self.usb else 'ide-cd'},drive=cd0,bootindex={index}"]
             index += 1
         for number, disk in enumerate(self.disks):
             snapshot = ",snapshot=on" if self.snapshot else ""

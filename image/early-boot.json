@@ -1,0 +1,79 @@
+{
+  "kind": "ferox-early-boot",
+  "schemaVersion": 1,
+  "archive": "zstd",
+  "payload": {"format": "squashfs", "compression": "zstd"},
+  "stages": [
+    {"id": "kernel", "does": "The boot loader starts the kernel, which unpacks itself and finds the machine's buses.",
+     "needs": ["processor", "boot-image", "uefi-start"]},
+    {"id": "console", "does": "The kernel shows its first messages.", "needs": ["serial-console"]},
+    {"id": "archive", "does": "The kernel unpacks the initramfs and starts /init.", "needs": ["initramfs"], "opens": "initramfs"},
+    {"id": "init", "does": "/init mounts /dev, /proc and /sys and starts udev.", "needs": ["systemd-base"]},
+    {"id": "drivers", "does": "/init and udev load modules.", "needs": ["module-loading"]},
+    {"id": "medium", "does": "The controller and the drive of the boot medium appear.", "needs": ["optical-drive-pc", "optical-drive-q35"]},
+    {"id": "medium-file-system", "does": "archiso finds the ISO by its UUID and mounts it.", "needs": ["CONFIG_ISO9660_FS"]},
+    {"id": "volatile-storage", "does": "archiso makes the memory file system that takes every change.", "needs": ["temporary-storage"]},
+    {"id": "root", "does": "archiso mounts the packed root with the writable layer on top.",
+     "needs": ["CONFIG_BLK_DEV_LOOP", "CONFIG_SQUASHFS", "CONFIG_SQUASHFS_ZSTD", "CONFIG_SQUASHFS_XATTR", "CONFIG_OVERLAY_FS"], "opens": "root"}
+  ],
+  "consoles": [
+    {"device": "ttyS0", "needs": "serial-console", "use": "The declared console of the virtual machine rows."},
+    {"device": "tty0", "needs": "screen-console", "use": "What a person sees on a screen. No row tests it."}
+  ],
+  "volatile": {
+    "backing": ["CONFIG_TMPFS"],
+    "layer": ["CONFIG_OVERLAY_FS"],
+    "persistent": ["cow_device", "cow_label", "cow_persistent"]
+  },
+  "transports": [
+    {"id": "optical-pc", "status": "required", "targets": ["x86_64-qemu-bios-kvm-optical"], "path": [
+      {"device": "IDE controller of QEMU's pc machine (Intel PIIX3)", "alias": "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80", "driver": "ata_piix"},
+      {"device": "Optical drive", "alias": "scsi:t-0x05", "driver": "sr_mod"},
+      {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]},
+    {"id": "optical-q35", "status": "required", "targets": ["x86_64-qemu-uefi-kvm-optical"], "path": [
+      {"device": "SATA controller of QEMU's q35 machine (Intel ICH9, AHCI)", "alias": "pci:v00008086d00002922sv00001AF4sd00001100bc01sc06i01", "driver": "ahci"},
+      {"device": "Optical drive", "alias": "scsi:t-0x05", "driver": "sr_mod"},
+      {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]},
+    {"id": "usb-drive", "status": "proposed", "targets": [], "path": [
+      {"device": "USB 3 controller (xHCI)", "alias": "pci:v00001B36d0000000Dsv00001AF4sd00001100bc0Csc03i30", "driver": "xhci_pci"},
+      {"device": "USB drive", "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip50in00", "driver": "usb_storage"},
+      {"device": "Fast USB drive (UAS)", "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip62in00", "driver": "uas"},
+      {"device": "Disk", "alias": "scsi:t-0x00", "driver": "sd_mod"},
+      {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]}
+  ],
+  "unusedModules": [
+    {"module": "dm_snapshot", "reason": "archiso's own hook always adds it, for a root image of another kind. Nothing here uses it."}
+  ],
+  "firmware": {
+    "early": [
+      {"name": "kernel/x86/microcode/GenuineIntel.bin", "consumer": "the kernel's microcode loader", "package": "intel-ucode", "source": "usr/lib/firmware/intel-ucode"}
+    ],
+    "late": [
+      {"package": "linux-firmware-atheros", "reason": "Wi-Fi and Bluetooth of the running system."},
+      {"package": "linux-firmware-broadcom", "reason": "Ethernet and Wi-Fi of the running system."},
+      {"package": "linux-firmware-intel", "reason": "Wi-Fi, graphics, Bluetooth and sound of the running system."},
+      {"package": "linux-firmware-mediatek", "reason": "Wi-Fi and Bluetooth of the running system."},
+      {"package": "linux-firmware-realtek", "reason": "Ethernet, Wi-Fi and Bluetooth of the running system."},
+      {"package": "wireless-regdb", "reason": "Radio rules, read when Wi-Fi starts."},
+      {"package": "intel-ucode", "reason": "The files that the early microcode is made of. The kernel can also load them later."}
+    ]
+  },
+  "entry": "init",
+  "directories": ["dev", "etc", "hooks", "proc", "run", "sys", "sysroot", "tmp", "usr", "usr/bin", "usr/lib", "usr/local", "usr/local/bin", "usr/local/lib", "usr/local/sbin", "var"],
+  "contents": [
+    {"paths": ["init", "init_functions"], "source": "usr/lib/initcpio/", "consumer": "The first program and its functions."},
+    {"paths": ["hooks/udev", "hooks/archiso"], "source": "usr/lib/initcpio/", "consumer": "/init runs them: device events, then the live root."},
+    {"paths": ["config"], "generated": true, "consumer": "/init reads which hooks and modules to start."},
+    {"paths": ["usr/bin/busybox"], "source": "usr/lib/initcpio/busybox", "consumer": "The shell and small tools of /init, the hooks and the emergency shell."},
+    {"paths": ["usr/bin/kmod"], "consumer": "/init and udev load modules with it."},
+    {"paths": ["usr/bin/blkid", "usr/bin/mount", "usr/bin/umount", "usr/bin/switch_root"], "consumer": "/init and the archiso hook find and mount the root, and hand over to it."},
+    {"paths": ["usr/bin/losetup", "usr/bin/lsblk", "usr/bin/blockdev"], "consumer": "The archiso hook finds the medium and attaches the packed root."},
+    {"paths": ["usr/bin/dmsetup", "usr/bin/openssl"], "consumer": "Options of the archiso hook that Ferox does not use: a snapshot root and a signature check."},
+    {"paths": ["usr/bin/udevadm", "usr/bin/systemd-tmpfiles", "usr/lib/udev/ata_id", "usr/lib/udev/scsi_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/hwdb.bin", "usr/lib/udev/rules.d/*.rules"], "consumer": "The udev hook names devices and loads their drivers."},
+    {"paths": ["etc/ld.so.cache", "etc/ld.so.conf"], "generated": true, "consumer": "The loader of every program looks for libraries here."},
+    {"paths": ["usr/lib/modules/*/modules.*"], "generated": true, "consumer": "modprobe and udev look for modules here."},
+    {"paths": ["usr/lib/os-release"], "source": "usr/share/ferox/os-release", "consumer": "Names the system to systemd's programs."},
+    {"paths": ["usr/lib/libgcc_s.so.1"], "consumer": "glibc opens it when a thread is cancelled."},
+    {"paths": ["etc/fstab", "VERSION", "buildconfig", "early_cpio"], "generated": true, "consumer": "mkinitcpio's own marks. Only its tools read them."}
+  ]
+}

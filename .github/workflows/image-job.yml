@@ -34,7 +34,7 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             pacman-package-manager shellcheck \
             qemu-system-x86 ovmf seabios \
-            btrfs-progs dmsetup dosfstools e2fsprogs fdisk squashfs-tools
+            btrfs-progs cpio dmsetup dosfstools e2fsprogs fdisk squashfs-tools
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
@@ -78,5 +78,114 @@ jobs:
           path: ${{ runner.temp }}/work/cache
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
-      - name: Probe
-        run: sudo bash tests/image/probe.sh "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/probe"
+      # Each test runs even when another one failed, as long as there is an image.
+      - name: Boot test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios"
+
+      - name: Boot test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
+
+      - name: Inspect the initramfs and make it again
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          sudo --preserve-env=GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
+            python3 -B tests/boot/early_boot_test.py files --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --work "$RUNNER_TEMP/early-boot" --out "$RUNNER_TEMP/results/early-boot-files"
+          sudo rm -rf "$RUNNER_TEMP/early-boot/root" "$RUNNER_TEMP/early-boot/remade"
+
+      - name: Start the kernel and the initramfs directly
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/early_boot_test.py vm --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --work "$RUNNER_TEMP/early-boot" --accel "${{ steps.accelerator.outputs.accel }}" \
+            --out "$RUNNER_TEMP/results/early-boot-vm"
+
+      - name: Check the receipts' form
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mapfile -t receipts < <(find "$RUNNER_TEMP/results" -name '*receipt.json')
+          (( ${#receipts[@]} ))
+          for receipt in "${receipts[@]}"; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done
+
+      - name: Write the summary
+        if: always()
+        env:
+          ACCEL: ${{ steps.accelerator.outputs.accel }}
+          BUILD: ${{ steps.build.outcome }}
+        run: |
+          python3 -I -B - "$RUNNER_TEMP" >>"$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          temp = Path(sys.argv[1])
+          def cell(text):
+              return " ".join(str(text).split()).replace("|", "\\|")
+          print("### Ferox image (prototype)\n\n| Check | Verdict | Result |\n| --- | --- | --- |")
+          detail = ""
+          receipt = temp / "image/build-receipt.json"
+          if receipt.is_file():
+              build = json.loads(receipt.read_text())
+              detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
+                        f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
+          print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
+          for name in ("boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "install-bios", "install-uefi"):
+              found = sorted((temp / "results" / name).glob("*receipt.json"))
+              if not found:
+                  print(f"| {name} | no receipt | |")
+              for path in found:
+                  seen = json.loads(path.read_text()).get("observation", {})
+                  label = name if path.name == "receipt.json" else f"{name}, {path.stem.removesuffix('-receipt')}"
+                  print(f"| {label} | {cell(seen.get('verdict', '?'))} | {cell(seen.get('result', ''))} |")
+          print(f"\nAccelerator: {os.environ['ACCEL'] or 'not chosen'}. The ISO is kept only in a draft release, on request.")
+          PY
+
+      - name: Upload receipts and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-evidence
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/results
+            ${{ runner.temp }}/image
+            !${{ runner.temp }}/image/*.iso
+            !${{ runner.temp }}/results/**/*.img
+            !${{ runner.temp }}/results/**/*.fd
+
+      # The licenses of many packages ask for their source code beside the ISO.
+      - name: Collect the source code
+        id: sources
+        if: ${{ inputs.sources || inputs.draft-release }}
+        run: |
+          sudo apt-get install -y -q --no-install-recommends makepkg mercurial
+          # The build ran as root, and this and the draft need these files.
+          sudo chown -R "$USER" "$RUNNER_TEMP/image" "$RUNNER_TEMP/work/cache"
+          # The package files under their own names, checked once more.
+          python3 -B scripts/admit-image-inputs.py admit --store "$RUNNER_TEMP/work/cache" \
+            --output "$RUNNER_TEMP/inputs"
+          python3 -B image/collect_sources.py --lock "$RUNNER_TEMP/image/packages.lock.json" \
+            --cache "$RUNNER_TEMP/inputs/packages" --output "$RUNNER_TEMP/sources" --version "$VERSION"
+          ls -l "$RUNNER_TEMP/sources"
+
+      - name: Upload the source list
+        if: ${{ !cancelled() && steps.sources.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: source-list
+          path: ${{ runner.temp }}/sources/SOURCES.json
+
+      # Reached only when every step before it passed, so the draft holds the very ISO that was tested.
+      - name: Make the draft release
+        if: ${{ inputs.draft-release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/draft-release.sh "$VERSION" "$RUNNER_TEMP/image" "$RUNNER_TEMP/sources" "$RUNNER_TEMP/results"

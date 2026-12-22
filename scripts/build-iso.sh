@@ -123,6 +123,8 @@ tool admit-image-inputs admit --store "$cache" --output "$inputs" 2>"$run/admiss
 for target in build image; do
     tool check-image packages --target "$target" --cache "$inputs/packages"
 done
+tool check-early-boot plan --packages "$inputs/packages" >"$run/early-boot-plan.json"
+echo "the kernel and its early modules can open the medium and the root"
 
 step "Preparing the build system"
 bootstrap="$(records get bootstrap.url)"
@@ -149,6 +151,9 @@ result="$root/srv/ferox"
 [[ -f "$result/out/$iso" ]] || die "mkarchiso did not produce $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
 records check-root "$result/work/x86_64/airootfs"
+tool check-early-boot image --root "$result/work/x86_64/airootfs" --payload "$result/work/iso/ferox/x86_64/airootfs.sfs" \
+    --initramfs "$result/work/iso/ferox/boot/x86_64/initramfs-linux.img" >"$run/early-boot.json"
+echo "the initramfs has all that the start needs, and nothing without a reason"
 publish="$run/publish"
 mkdir "$publish"
 mv -- "$result/out/$iso" "$publish/"

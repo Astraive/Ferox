@@ -1,3 +1,4 @@
+/etc/initcpio/install/ferox-live
 /etc/mkinitcpio.conf.d/archiso.conf
 /etc/motd.d/10-ferox-live
 /etc/systemd/journald.conf.d/ferox-live.conf
