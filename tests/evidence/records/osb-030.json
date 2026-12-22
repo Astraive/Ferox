@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Offer a package of time zone data for any architecture and a native x86_64 program.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "tool-1-1-x86_64.pkg.tar": "c4a694d5706b4d42e74fb1b14aee0b6902d397463cbb1f005b22bd8735f943b6",
@@ -52,7 +52,7 @@
       "role": "contrasting",
       "situation": "Put an aarch64 program into a package for any architecture; then an x86_64 one.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "zones-1-1-any.pkg.tar": "e09080a1f92c22fea3f5f3e1d9d3d6bb505c4cc094bae6a62198def0ab77e566"

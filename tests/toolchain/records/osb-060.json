@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Trace tar while it makes a zstd archive.",
       "inputs": {
-        "inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
       },
       "outputs": {
         "tree/file": "434728a410a78f56fc1b5899c3593436e61ab0c731e9072d95e96db290205e53"
@@ -120,7 +120,7 @@
       "role": "contrasting",
       "situation": "Put another zstd first in the search path, and leave tar as it is.",
       "inputs": {
-        "inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
       },
       "outputs": {
         "bin/zstd": "39e0a9b25c0cd4e4db8cf311e92a47df6ddf50c85765ed6f32a7d5c48a030e85",
