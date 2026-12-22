@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import tempfile
 
+from .acquire import file_digest
 from .assets import elf_machine, interpreter
 from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, refuse, sha256
 from .lock import NAME, RELATIVE_PATH, VERSION, Fields
@@ -129,14 +130,30 @@ def host_tools(names: Iterable[str]) -> dict[str, dict]:
 
 # Compilers
 
+# The pinned tools that take part when one of the compilers runs. rustc lets gcc link its programs.
+TAKES_PART = {"gcc": ("gcc", "binutils"), "rustc": ("rustc", "cargo", "gcc", "binutils")}
+
+
+def environment(root: Path, **more: str) -> dict[str, str]:
+    """All that a compiler gets to see. Variables of the caller can name other programs, options and headers."""
+    return {"PATH": str(root / "usr/bin"), "LC_ALL": "C.UTF-8", **more}
+
+
+def installation(executable: Path, kind: str) -> Path | None:
+    """The root that a compiler runs from, when it is at its usual place there."""
+    place = ("usr", "bin", kind)
+    return Path(*executable.parts[:-3]) if executable.parts[-3:] == place else None
+
+
 def probe_compiler(path: Path) -> dict[str, str]:
     """Ask a compiler what it is, without compiling anything."""
     def ask(*arguments):
-        return subprocess.run([path, *arguments], check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
+        return subprocess.run([real, *arguments], check=True, text=True, stdout=subprocess.PIPE,
+                              env=environment(Path("/"))).stdout.strip()
 
     real = Path(os.path.realpath(path))
     data = real.read_bytes()
-    if "rustc" in path.name:
+    if "rustc" in real.name:
         facts = dict(line.split(": ", 1) for line in ask("--version", "--verbose").splitlines() if ": " in line)
         version, target = facts["release"], facts["host"]  # rustc builds for its host unless told otherwise
     else:
@@ -146,19 +163,28 @@ def probe_compiler(path: Path) -> dict[str, str]:
 
 
 def approve_compiler(toolchain: Toolchain, kind: str, path: Path, architecture: str) -> dict[str, str]:
-    """Accept a compiler only when it makes programs for the target and is one of the pinned files.
+    """Accept a compiler only when it makes programs for the target and is the pinned one, with all that it uses.
 
-    The host is the processor the compiler runs on. It is reported, and says nothing about the target.
+    The program itself can be a small starter, so every pinned file of every tool that takes part is compared, in the
+    root that the compiler runs from. The host is the processor it runs on, which says nothing about the target.
     """
     found = probe_compiler(path)
     problems = []
     if architecture != toolchain.architecture or found["target"] != toolchain.triples[kind]:
         problems.append(Diagnostic("wrong-compiler-target", "/target", f"it makes programs for {found['target']}, and "
                                    f"the approved target is {toolchain.triples[kind]}", subject=found["executable"]))
-    pinned = {digest for tool in toolchain.tools if tool.name == kind for digest in tool.files.values()}
-    if found["digest"] not in pinned:
-        problems.append(Diagnostic("unapproved-compiler", "/tools", f"{found['digest']} is not the pinned {kind}",
+    root = installation(Path(found["executable"]), kind)
+    pinned = {tool.name: tool.files for tool in toolchain.tools}
+    if root is None:
+        problems.append(Diagnostic("unapproved-compiler", "/tools", f"it is not usr/bin/{kind} of a build root",
                                    subject=found["executable"]))
+    else:
+        other = tuple(sorted(name for tool in TAKES_PART[kind] for name, digest in pinned.get(tool, {tool: ""}).items()
+                             if (file := locate(root, name)) is None or not file.is_file()
+                             or file_digest(file) != digest))
+        if other:
+            problems.append(Diagnostic("unapproved-compiler", "/tools", f"{len(other)} files are not the pinned ones",
+                                       subject=found["executable"], related=other))
     if problems:
         raise Refusal(problems)
     return found
@@ -168,20 +194,30 @@ def compile_c(toolchain: Toolchain, compiler: Path, architecture: str, sources: 
               *options: str) -> dict[str, str]:
     """Check the compiler first, so that an unapproved one never gets a source file."""
     found = approve_compiler(toolchain, "gcc", compiler, architecture)
-    subprocess.run([compiler, "-o", output, *options, *sources], check=True)
+    subprocess.run([found["executable"], "-o", output, *options, *sources], check=True,
+                   env=environment(installation(Path(found["executable"]), "gcc")))
     return found
 
 
 def build_rust(toolchain: Toolchain, compiler: Path, architecture: str, crate: Path, output: Path) -> dict:
-    """Build one crate offline from its committed Cargo.lock with the pinned compiler, and identify the result."""
+    """Build one crate offline from its committed Cargo.lock with the pinned compiler, and identify the result.
+
+    Cargo is the one beside the compiler. It starts in an empty directory and with empty wrappers and options, so that
+    no configuration file above the crate can add any.
+    """
     found = approve_compiler(toolchain, "rustc", compiler, architecture)
+    root = installation(Path(found["executable"]), "rustc")
+    crate = crate.absolute()
     with tempfile.TemporaryDirectory(prefix="ferox-cargo-") as directory:
         lock = crate / "Cargo.lock"
         before = sha256(lock.read_bytes())
-        subprocess.run([compiler.with_name("cargo"), "build", "--quiet", "--release", "--locked", "--offline",
+        linker = f"CARGO_TARGET_{found['target'].upper().replace('-', '_')}_LINKER"
+        subprocess.run([root / "usr/bin/cargo", "build", "--quiet", "--release", "--locked", "--offline",
                         "--target", found["target"], "--target-dir", directory,
-                        "--manifest-path", crate / "Cargo.toml"], check=True,
-                       env={**os.environ, "RUSTC": str(compiler), "CARGO_HOME": f"{directory}/home"})
+                        "--manifest-path", crate / "Cargo.toml"], check=True, cwd=directory,
+                       env=environment(root, RUSTC=found["executable"], CARGO_HOME=f"{directory}/home",
+                                       RUSTC_WRAPPER="", RUSTC_WORKSPACE_WRAPPER="", RUSTFLAGS="",
+                                       **{linker: str(root / "usr/bin/gcc")}))
         made, = (path for path in Path(directory, found["target"], "release").iterdir()
                  if path.is_file() and os.access(path, os.X_OK))
         shutil.copyfile(made, output)

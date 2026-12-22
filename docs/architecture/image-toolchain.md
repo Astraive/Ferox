@@ -22,7 +22,7 @@ python3 scripts/check-image.py helpers -- COMMAND             # every program an
 
 A missing tool, a changed tool, another snapshot and another target are refused under separate codes: `missing-tool`, `changed-tool`, `changed-snapshot` and `mismatched-target`. The check reads the root from outside and starts none of its programs.
 
-A compiler is asked for its target and compared with its pin before it gets a source file. Where a compiler runs and what it makes programs for are reported as two facts.
+A compiler is asked for its target and compared with its pins before it gets a source file. The program `rustc` is only a small starter, so all pinned files of every tool that takes part are compared, in the root that the compiler runs from: rustc, cargo, gcc and binutils for Rust, gcc and binutils for C. Cargo is the one of that root. The compilers see a small fixed environment, so a wrapper, an option or another linker named in the caller's environment has no effect. Where a compiler runs and what it makes programs for are reported as two facts.
 
 ## Repeat the cases
 
