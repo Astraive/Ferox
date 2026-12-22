@@ -42,6 +42,7 @@ def read_index(path: Path, repository: str) -> dict[str, dict]:
             fields = dict(block.split("\n", 1) for block in text.strip().split("\n\n") if "\n" in block)
             packages[fields["%NAME%"]] = {
                 "name": fields["%NAME%"],
+                "base": fields.get("%BASE%", fields["%NAME%"]),
                 "version": fields["%VERSION%"],
                 "repository": repository,
                 "architecture": fields["%ARCH%"],
@@ -142,6 +143,44 @@ def check_root(root: Path) -> list[str]:
     return problems
 
 
+def license_table(root: Path, packages: list[dict]) -> tuple[str, list[str]]:
+    """List each package's license and where its text is in the image, and name packages without one."""
+    lines, problems = [], []
+    texts = root / "usr/share/licenses/spdx"
+
+    def common_text(name: str) -> str | None:
+        """Older recipes still use names from before SPDX."""
+        name = {"GPL": "GPL-2.0-or-later", "GPL2": "GPL-2.0-only", "GPL3": "GPL-3.0-only", "LGPL": "LGPL-2.1-or-later",
+                "LGPL2.1": "LGPL-2.1-only", "LGPL3": "LGPL-3.0-only"}.get(name, name)
+        found = sorted(texts.rglob(f"{name}.txt"))
+        return str(found[0].relative_to(root)) if found else None
+
+    for package in packages:
+        listing = root / "var/lib/pacman/local" / f"{package['name']}-{package['version']}" / "files"
+        own = [line for line in listing.read_text(encoding="utf-8").splitlines()
+               if line.startswith("usr/share/licenses/") and not line.endswith("/")]
+        declared = " AND ".join(package["licenseMetadata"])
+        common = [name for name in re.findall(r"[A-Za-z0-9][A-Za-z0-9.+-]*", declared)
+                  if name not in ("AND", "OR", "WITH")]
+        found = [path for path in map(common_text, common) if path]
+        if not own and len(found) < len(common):
+            problems.append(f"{package['name']} ({declared}) has no license text in the image")
+        folders = sorted({str(Path(path).parent) for path in own})
+        lines.append(f"{package['name']} {package['version']}\n  license: {declared}\n  text: "
+                     + ", ".join(f"/{path}" for path in (folders or found) or [])
+                     + ("" if own or len(found) == len(common) else "; the rest is with the source code"))
+    return "\n".join(lines) + "\n", problems
+
+
+def write_licenses(args) -> None:
+    table, problems = license_table(args.root, json.loads(args.lock.read_text())["packages"])
+    args.output.write_text(
+        "Packages in this Ferox image, their licenses as Arch Linux records them, and where the license texts\n"
+        "are in the running or installed system.\n\n" + table, encoding="utf-8")
+    for problem in problems:
+        print(f"::warning::{problem}")
+
+
 def write_receipt(args, inputs: dict) -> None:
     lock = json.loads(args.lock.read_text())
     versions = {package["name"]: package["version"] for package in lock["packages"]}
@@ -197,6 +236,10 @@ def main() -> int:
     get.add_argument("key")
     check = commands.add_parser("check-root")
     check.add_argument("root", type=Path)
+    licenses = commands.add_parser("licenses")
+    licenses.add_argument("root", type=Path)
+    licenses.add_argument("--lock", type=Path, required=True)
+    licenses.add_argument("--output", type=Path, required=True)
     lock = commands.add_parser("lock")
     lock.add_argument("--indexes", type=Path, required=True)
     lock.add_argument("--cache", type=Path, required=True)
@@ -220,6 +263,8 @@ def main() -> int:
             print(lookup(inputs, args.key))
         elif args.command == "lock":
             write_lock(args, inputs)
+        elif args.command == "licenses":
+            write_licenses(args)
         elif args.command == "receipt":
             write_receipt(args, inputs)
         else:
