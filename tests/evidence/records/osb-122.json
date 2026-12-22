@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-122",
+  "deliverable": "Early executable dependency tree",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_122.py",
+    "revision": "f04b8a6ad1d0b41a5b13d78af5ce0587ad24da63c1b8c071be0a89eab75d09c7"
+  },
+  "cases": [
+    {
+      "id": "complete-archive",
+      "role": "reference",
+      "situation": "Read every program and script of the archive.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Its interpreter and dependency chain resolve within the archive.",
+      "required": {
+        "entries": [
+          "hooks/archiso",
+          "hooks/udev",
+          "init",
+          "usr/bin/busybox",
+          "usr/bin/kmod",
+          "usr/bin/mount",
+          "usr/bin/udevadm"
+        ],
+        "init": {
+          "interpreter": [
+            "/usr/bin/ash"
+          ],
+          "runtime": {
+            "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "/usr/lib/libc.so.6"
+          }
+        }
+      },
+      "observed": {
+        "entries": [
+          "hooks/archiso",
+          "hooks/udev",
+          "init",
+          "usr/bin/busybox",
+          "usr/bin/kmod",
+          "usr/bin/mount",
+          "usr/bin/udevadm"
+        ],
+        "init": {
+          "interpreter": [
+            "/usr/bin/ash"
+          ],
+          "runtime": {
+            "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "/usr/lib/libc.so.6"
+          }
+        },
+        "tree": {
+          "hooks/archiso": {
+            "interpreter": [
+              "/usr/bin/ash"
+            ],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          },
+          "hooks/udev": {
+            "interpreter": [
+              "/usr/bin/ash"
+            ],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          },
+          "init": {
+            "interpreter": [
+              "/usr/bin/ash"
+            ],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          },
+          "usr/bin/busybox": {
+            "interpreter": [],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          },
+          "usr/bin/kmod": {
+            "interpreter": [],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6",
+              "libzstd.so.1": "/usr/lib/libzstd.so.1.6.0"
+            }
+          },
+          "usr/bin/mount": {
+            "interpreter": [],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          },
+          "usr/bin/udevadm": {
+            "interpreter": [],
+            "runtime": {
+              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+              "libc.so.6": "/usr/lib/libc.so.6"
+            }
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-interpreter",
+      "role": "contrasting",
+      "situation": "Leave out the interpreter of one hook. The computer that checks has it.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the failing entry point without resolving against the builder.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-interpreter",
+            "path": "/hooks~1udev",
+            "related": [
+              "/usr/bin/env"
+            ],
+            "subject": "hooks/udev"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-interpreter",
+            "path": "/hooks~1udev",
+            "related": [
+              "/usr/bin/env"
+            ],
+            "subject": "hooks/udev"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-library",
+      "role": "contrasting",
+      "situation": "Leave out a library that one program needs.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the failing entry point without resolving against the builder.",
+      "required": {
+        "refused": [
+          {
+            "code": "unresolved-library",
+            "path": "/usr~1bin~1kmod",
+            "related": [
+              "libzstd.so.1",
+              "/usr/bin/kmod"
+            ],
+            "subject": "usr/bin/kmod"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unresolved-library",
+            "path": "/usr~1bin~1kmod",
+            "related": [
+              "libzstd.so.1",
+              "/usr/bin/kmod"
+            ],
+            "subject": "usr/bin/kmod"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The programs were read, not started."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "note": "Made-up modules, programs and firmware for the early boot cases. The module names and aliases are those of the reviewed kernel; the contents are not.",
+  "release": "7.3.8-arch1-1",
+  "modules": {
+    "kernel/drivers/ata/ata_piix.ko.zst": {"alias": ["pci:v00008086d00007010sv*sd*bc*sc*i*"]},
+    "kernel/drivers/block/loop.ko.zst": {"alias": ["devname:loop-control"]},
+    "kernel/drivers/cdrom/cdrom.ko.zst": {},
+    "kernel/drivers/md/dm-bufio.ko.zst": {},
+    "kernel/drivers/md/dm-mod.ko.zst": {"alias": ["devname:mapper/control"]},
+    "kernel/drivers/md/dm-snapshot.ko.zst": {"depends": ["dm-mod,dm-bufio"]},
+    "kernel/drivers/scsi/sr_mod.ko.zst": {"depends": ["cdrom"], "alias": ["scsi:t-0x04*", "scsi:t-0x05*"]},
+    "kernel/drivers/usb/storage/uas.ko.zst": {"depends": ["usb-storage"], "alias": ["usb:v*p*d*dc*dsc*dp*ic08isc06ip62in*"]},
+    "kernel/drivers/usb/storage/usb-storage.ko.zst": {"alias": ["usb:v*p*d*dc*dsc*dp*ic08isc06ip50in*"]},
+    "kernel/fs/isofs/isofs.ko.zst": {"depends": ["cdrom"], "alias": ["fs-iso9660"]},
+    "kernel/fs/overlayfs/overlay.ko.zst": {"alias": ["fs-overlay"]},
+    "kernel/fs/squashfs/squashfs.ko.zst": {"alias": ["fs-squashfs"]},
+    "kernel/example/example-wifi.ko.zst": {"firmware": ["example/wifi-2.bin"]},
+    "kernel/example/example-disk.ko.zst": {"depends": ["example-bus"], "firmware": ["example/disk-2.bin"], "softdep": ["pre: example-tune post: example-led"]},
+    "kernel/example/example-bus.ko.zst": {},
+    "kernel/example/example-tune.ko.zst": {}
+  },
+  "builtin": {
+    "kernel/drivers/ata/ahci.ko": ["pci:v*d*sv*sd*bc01sc06i01*"],
+    "kernel/drivers/scsi/sd_mod.ko": ["scsi:t-0x00*"],
+    "kernel/drivers/usb/host/xhci-pci.ko": ["pci:v*d*sv*sd*bc0Csc03i30*"],
+    "kernel/drivers/virtio/virtio_blk.ko": ["virtio:d00000002v*"]
+  },
+  "firmware": {
+    "usr/lib/firmware/example/disk-2.bin": "disk firmware, revision 2",
+    "usr/lib/firmware/example/wifi-2.bin": "wireless firmware, revision 2",
+    "kernel/x86/microcode/GenuineIntel.bin": "processor microcode"
+  },
+  "scripts": {
+    "init": {"source": "usr/lib/initcpio/init", "text": "#!/usr/bin/ash\n. /init_functions\n"},
+    "init_functions": {"source": "usr/lib/initcpio/init_functions", "text": "msg() { echo \"$@\"; }\n"},
+    "hooks/udev": {"source": "usr/lib/initcpio/hooks/udev", "text": "#!/usr/bin/ash\nrun_hook() { udevadm trigger; }\n"},
+    "hooks/archiso": {"source": "usr/lib/initcpio/hooks/archiso", "text": "#!/usr/bin/ash\nrun_hook() { mount_handler=archiso; }\n"}
+  },
+  "generated": {"config": "HOOKS=\"udev archiso\"\n", "etc/ld.so.conf": "", "etc/fstab": ""},
+  "programs": {
+    "usr/bin/busybox": {"source": "usr/lib/initcpio/busybox", "needs": ["libc.so.6"]},
+    "usr/bin/kmod": {"needs": ["libzstd.so.1", "libc.so.6"]},
+    "usr/bin/mount": {"needs": ["libc.so.6"]},
+    "usr/bin/udevadm": {"needs": ["libc.so.6"]},
+    "usr/lib/ld-linux-x86-64.so.2": {"library": true, "needs": []},
+    "usr/lib/libc.so.6": {"library": true, "needs": ["ld-linux-x86-64.so.2"]},
+    "usr/lib/libzstd.so.1.6.0": {"library": true, "needs": ["libc.so.6"]}
+  },
+  "links": {
+    "bin": "usr/bin", "lib": "usr/lib", "lib64": "usr/lib", "sbin": "usr/bin", "usr/lib64": "lib", "usr/sbin": "bin",
+    "usr/bin/ash": "busybox", "usr/bin/modprobe": "kmod", "usr/lib/libzstd.so.1": "libzstd.so.1.6.0", "var/run": "../run"
+  }
+}

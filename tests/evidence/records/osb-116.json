@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-116",
+  "deliverable": "Module ordering rationale",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_116.py",
+    "revision": "dd82870673a2f701a7397ac5e0aeeb06b03782fb75f4bce7946d99e946f0c87a"
+  },
+  "cases": [
+    {
+      "id": "companions-apart",
+      "role": "reference",
+      "situation": "Resolve a driver that needs one module and names two companions.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Keep mandatory and optional dependencies separate.",
+      "required": {
+        "closure": [
+          "example_bus",
+          "example_disk"
+        ],
+        "mandatory": [
+          "example-bus"
+        ],
+        "tune": {
+          "order": "pre",
+          "present": true
+        }
+      },
+      "observed": {
+        "closure": [
+          "example_bus",
+          "example_disk"
+        ],
+        "mandatory": [
+          "example-bus"
+        ],
+        "row": {
+          "mandatory": [
+            "example-bus"
+          ],
+          "optional": {
+            "example_led": {
+              "effect": "example_disk works without what example_led adds",
+              "order": "post",
+              "present": false
+            },
+            "example_tune": {
+              "order": "pre",
+              "present": true
+            }
+          }
+        },
+        "tune": {
+          "order": "pre",
+          "present": true
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-companions",
+      "role": "contrasting",
+      "situation": "Leave the first companion out as well.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Document reduced functionality without inventing a missing hard dependency.",
+      "required": {
+        "closure": [
+          "example_bus",
+          "example_disk"
+        ],
+        "optional": {
+          "example_led": {
+            "effect": "example_disk works without what example_led adds",
+            "order": "post",
+            "present": false
+          },
+          "example_tune": {
+            "effect": "example_disk works without what example_tune adds",
+            "order": "pre",
+            "present": false
+          }
+        },
+        "refused": []
+      },
+      "observed": {
+        "closure": [
+          "example_bus",
+          "example_disk"
+        ],
+        "optional": {
+          "example_led": {
+            "effect": "example_disk works without what example_led adds",
+            "order": "post",
+            "present": false
+          },
+          "example_tune": {
+            "effect": "example_disk works without what example_tune adds",
+            "order": "pre",
+            "present": false
+          }
+        },
+        "refused": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "No early module of the reviewed kernel names a companion."
+  ]
+}
