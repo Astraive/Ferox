@@ -1,0 +1,87 @@
+name: Check the image inputs
+'on':
+  pull_request:
+    paths:
+      - image/inputs.lock.json
+      - image/ferox_image/**
+      - scripts/acquire-image-inputs.py
+      - .github/workflows/check-image-inputs.yml
+  # Runs on main keep the store in the cache, so that pull requests do not download it from Arch again.
+  push:
+    branches: [main]
+    paths:
+      - image/inputs.lock.json
+      - .github/workflows/check-image-inputs.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-image-inputs-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  inputs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Name the store
+        run: echo "STORE=$RUNNER_TEMP/image-inputs" >>"$GITHUB_ENV"
+
+      # Every object is compared with the lock again, wherever it comes from.
+      - name: Restore the store
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE }}
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+
+      - name: Acquire every object of the real lock
+        run: |
+          python3 -B scripts/acquire-image-inputs.py --store "$STORE" --report "$RUNNER_TEMP/first.json"
+          jq '{lock, snapshot, state, objects: (.plan.objects | length), selections: (.plan.selections | length),
+               attempts: ([.observations[].attempts[] | {source: (.source | sub("^https://(?<host>[^/]+).*"; "\(.host)")),
+                                                         outcome}] | group_by(.) | map(.[0] + {count: length}))}' \
+            "$RUNNER_TEMP/first.json"
+          echo "::group::Providers that the lock names although the snapshot has others"
+          jq -r '.plan.selections[] | "\(.consumer) needs \(.need): \(.provider), not \(.notUsed | join(", "))"' \
+            "$RUNNER_TEMP/first.json"
+          echo "::endgroup::"
+
+      - name: Save the store
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STORE }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Repeat it without any network interface
+        run: |
+          sudo unshare --net python3 -B scripts/acquire-image-inputs.py --store "$STORE" --offline \
+            --report "$RUNNER_TEMP/second.json"
+          # The same plan; only where the bytes came from may differ.
+          cmp <(jq -S 'del(.observations)' "$RUNNER_TEMP/first.json") <(jq -S 'del(.observations)' "$RUNNER_TEMP/second.json")
+
+      - name: Take two objects away; both must be named with everything that needs them
+        run: |
+          mkdir "$RUNNER_TEMP/away"
+          for key in image:core/zlib image:core/linux-firmware-whence; do
+            digest="$(jq -r --arg key "$key" '.packages[] | select("\(.target):\(.repository)/\(.name)" == $key).digest' \
+              image/inputs.lock.json)"
+            sudo mv -- "$STORE/objects/${digest#sha256:}" "$RUNNER_TEMP/away/"
+          done
+          if sudo python3 -B scripts/acquire-image-inputs.py --store "$STORE" --offline \
+            --report "$RUNNER_TEMP/third.json" 2>/dev/null; then exit 1; fi
+          sudo mv -- "$RUNNER_TEMP"/away/* "$STORE/objects/"
+          jq -r '.unresolved[] | "\(.code) \(.subject), needed by \(.related | length): \(.related | join(" "))"' \
+            "$RUNNER_TEMP/third.json"
+          jq -e '[.unresolved[] | [.code, (.related | length > 0)]] | length == 2 and all(. == ["unavailable-object", true])' \
+            "$RUNNER_TEMP/third.json"
