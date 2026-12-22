@@ -100,7 +100,11 @@ jobs:
       - name: Make the records again and compare
         run: |
           python3 -B scripts/kernel-records.py observe --inputs "$RUNNER_TEMP/kernel" --output "$RUNNER_TEMP/records"
-          if ! diff --recursive --brief image/kernel "$RUNNER_TEMP/records" | grep -v '^Only in image/kernel: '; then
+          same=1
+          for file in "$RUNNER_TEMP"/records/*; do
+            cmp "$file" "image/kernel/${file##*/}" || same=0
+          done
+          if ((same)); then
             python3 -B scripts/kernel-records.py check
             exit 0
           fi

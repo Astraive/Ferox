@@ -222,7 +222,7 @@ def option_definitions(source: Path) -> dict[str, str]:
     for path in sorted(source.rglob("Kconfig*")):
         name = path.relative_to(source).as_posix()
         if path.is_file() and (not name.startswith("arch/") or name.startswith("arch/x86/") or name == "arch/Kconfig") \
-                and not name.startswith(("scripts/", "Documentation/")):
+                and not name.startswith(("scripts/kconfig/", "Documentation/")):
             for option in re.findall(r"^\s*(?:menu)?config\s+(\w+)", path.read_text(encoding="utf-8"), re.MULTILINE):
                 found.setdefault(f"CONFIG_{option}", name)
     return found
