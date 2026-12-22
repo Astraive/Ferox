@@ -222,10 +222,10 @@ def closure(tree: Tree, required: Iterable[str], vermagic: str | None = None) ->
                                     subject=name, related=(*chain, name)))
             return
         module = tree.module(name)
-        if vermagic is not None and module.info.get("vermagic") != (vermagic,):
-            found.append(Diagnostic("foreign-module", pointer(module.path), "was built for another kernel: "
-                                    + ", ".join(module.info.get("vermagic", ("no version",))), subject=name,
-                                    related=(vermagic,)))
+        built_for = " ".join(module.info.get("vermagic", ("no version",))).strip()
+        if vermagic is not None and built_for != vermagic:
+            found.append(Diagnostic("foreign-module", pointer(module.path), f"was built for another kernel: {built_for}",
+                                    subject=name, related=(vermagic, built_for)))
         for item in module.depends:
             visit(canonical(item), (*chain, name))
         order.setdefault(name, module)
