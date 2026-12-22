@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-167",
+  "deliverable": "Home template manifest",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_167.py",
+    "revision": "8189d29033fe6272dc0e283afa8b40f66d6e4ad165da90576f14b1957bc6fe1f"
+  },
+  "cases": [
+    {
+      "id": "neutral-template",
+      "role": "reference",
+      "situation": "Compare the home that the image's template made with the reviewed one.",
+      "inputs": {
+        "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5",
+        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+      },
+      "outputs": {},
+      "expected": "All generated entries have the approved live user ownership.",
+      "required": {
+        "entries": [
+          ".",
+          ".bash_logout",
+          ".bash_profile",
+          ".bashrc"
+        ],
+        "owners": [
+          [
+            1000,
+            1000
+          ]
+        ],
+        "problems": []
+      },
+      "observed": {
+        "entries": [
+          ".",
+          ".bash_logout",
+          ".bash_profile",
+          ".bashrc"
+        ],
+        "owners": [
+          [
+            1000,
+            1000
+          ]
+        ],
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "builder-preference",
+      "role": "contrasting",
+      "situation": "Add a builder's editor preference to the home, still owned by the builder.",
+      "inputs": {
+        "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5",
+        "image/live-session.json": "c5db81d0fcf61461d5ef261b0e88e55fff84460f8466dc7033576bdd4e2484f6"
+      },
+      "outputs": {},
+      "expected": "Flag the unapproved personal file in the inventory.",
+      "required": {
+        "problems": [
+          {
+            "at": "/home/live",
+            "code": "unapproved-home-file",
+            "related": [],
+            "subject": ".nanorc"
+          },
+          {
+            "at": "/home/live",
+            "code": "wrong-owner",
+            "related": [],
+            "subject": ".nanorc"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/home/live",
+            "code": "unapproved-home-file",
+            "related": [],
+            "subject": ".nanorc"
+          },
+          {
+            "at": "/home/live",
+            "code": "wrong-owner",
+            "related": [],
+            "subject": ".nanorc"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The inventory was read from /home/live of a built image. The build reads it again from each new root."
+  ]
+}

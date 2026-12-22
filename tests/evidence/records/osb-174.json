@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-174",
+  "deliverable": "Indirect activation map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_174.py",
+    "revision": "3061772d590e304071ed4f50d94849843006540c98d77e199f99ecc3a7a1e7d5"
+  },
+  "cases": [
+    {
+      "id": "activation-map",
+      "role": "reference",
+      "situation": "List what can start later without being enabled itself.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+      },
+      "expected": "Every indirectly started unit has a recorded purpose.",
+      "required": {
+        "map": {
+          "cleanup.service": [
+            "cleanup.timer"
+          ],
+          "clock.service": [
+            "bus:org.example.Clock"
+          ],
+          "log.service": [
+            "log.socket"
+          ]
+        },
+        "problems": [],
+        "withoutPurpose": []
+      },
+      "observed": {
+        "map": {
+          "cleanup.service": [
+            "cleanup.timer"
+          ],
+          "clock.service": [
+            "bus:org.example.Clock"
+          ],
+          "log.service": [
+            "log.socket"
+          ]
+        },
+        "problems": [],
+        "purposes": {
+          "cleanup.service": "Removes old files.",
+          "clock.service": "Changes the clock on request.",
+          "log.service": "The log."
+        },
+        "withoutPurpose": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "dormant-timer",
+      "role": "contrasting",
+      "situation": "Add a timer that would start an optional background service a day later.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "1f682a634c2c0e1b3716bd180142a4d9aed277c98e245f131b2ad2a0cc26ace1"
+      },
+      "expected": "Report the unexpected activation route.",
+      "required": {
+        "problems": [
+          {
+            "at": "/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The map of the real image is in tests/boot/observed/services.json."
+  ]
+}
