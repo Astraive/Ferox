@@ -54,7 +54,9 @@ jobs:
           python3 -B scripts/lock-image-inputs.py write --indexes "$RUNNER_TEMP/indexes" \
             --recipe-revision "$revision" --output "$RUNNER_TEMP/inputs.lock.json"
           python3 -B scripts/lock-image-inputs.py show "$RUNNER_TEMP/inputs.lock.json"
-          if ! python3 -B scripts/lock-image-inputs.py compare image/inputs.lock.json "$RUNNER_TEMP/inputs.lock.json"; then
+          python3 -B scripts/lock-image-inputs.py compare image/inputs.lock.json "$RUNNER_TEMP/inputs.lock.json" || true
+          # Everything but the note has to be equal, also the addresses, which the identity leaves out.
+          if ! cmp <(jq -S 'del(.note)' image/inputs.lock.json) <(jq -S . "$RUNNER_TEMP/inputs.lock.json"); then
             echo "::error::image/inputs.lock.json is not what the pinned inputs resolve to; the right one is in this log"
             echo "::group::inputs.lock.json"
             cat "$RUNNER_TEMP/inputs.lock.json"
