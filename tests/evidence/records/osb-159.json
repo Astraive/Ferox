@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-159",
+  "deliverable": "Runtime write policy",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_159.py",
+    "revision": "9f114c6d35c1a151a0f527146e07928643fa0d6edeaa9977b3c76e5c08c274cd"
+  },
+  "cases": [
+    {
+      "id": "known-writers",
+      "role": "reference",
+      "situation": "Look up shell history, a temporary file and the state of a service.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
+        "image/live-state.json": "fdd34c39e4ecfe42bffae0d7becb3e712e0e70b170fb8a891727f1357b779af4"
+      },
+      "outputs": {
+        "used-root.json": "95e3d9089fc690653eb73f85df28c36eaba2b09ec5ba092f5e73ae7a23ca5274"
+      },
+      "expected": "Each path has a named owner and retention class.",
+      "required": {
+        "places": {
+          "/home/live/.bash_history": [
+            "live",
+            "power-off"
+          ],
+          "/tmp/work": [
+            "whoever writes",
+            "power-off"
+          ],
+          "/var/lib/clock": [
+            "the services",
+            "power-off"
+          ]
+        },
+        "problems": []
+      },
+      "observed": {
+        "places": {
+          "/home/live/.bash_history": [
+            "live",
+            "power-off"
+          ],
+          "/tmp/work": [
+            "whoever writes",
+            "power-off"
+          ],
+          "/var/lib/clock": [
+            "the services",
+            "power-off"
+          ]
+        },
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unmapped-writer",
+      "role": "contrasting",
+      "situation": "Add a service that has to write below /opt, which has no recorded place.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5",
+        "image/live-state.json": "fdd34c39e4ecfe42bffae0d7becb3e712e0e70b170fb8a891727f1357b779af4"
+      },
+      "outputs": {
+        "used-root.json": "6e31ac56faa915c21620cd889c2889efacb6d23939b4abef54dae9b9c4675677"
+      },
+      "expected": "Report the unresolved path before packing.",
+      "required": {
+        "problems": [
+          {
+            "at": "/opt/spool",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/opt/spool",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The writers come from a made-up unit tree. The files that a running guest wrote are in the receipts in tests/boot/observed."
+  ]
+}
