@@ -63,17 +63,18 @@
   "contents": [
     {"paths": ["init", "init_functions"], "source": "usr/lib/initcpio/", "consumer": "The first program and its functions."},
     {"paths": ["hooks/udev", "hooks/archiso"], "source": "usr/lib/initcpio/", "consumer": "/init runs them: device events, then the live root."},
-    {"paths": ["config"], "generated": true, "consumer": "/init reads which hooks and modules to start."},
+    {"paths": ["config"], "generated": "made by mkinitcpio", "consumer": "/init reads which hooks and modules to start."},
     {"paths": ["usr/bin/busybox"], "source": "usr/lib/initcpio/busybox", "consumer": "The shell and small tools of /init, the hooks and the emergency shell."},
     {"paths": ["usr/bin/kmod"], "consumer": "/init and udev load modules with it."},
     {"paths": ["usr/bin/blkid", "usr/bin/mount", "usr/bin/umount", "usr/bin/switch_root"], "consumer": "/init and the archiso hook find and mount the root, and hand over to it."},
     {"paths": ["usr/bin/losetup", "usr/bin/lsblk", "usr/bin/blockdev"], "consumer": "The archiso hook finds the medium and attaches the packed root."},
     {"paths": ["usr/bin/dmsetup", "usr/bin/openssl"], "consumer": "Options of the archiso hook that Ferox does not use: a snapshot root and a signature check."},
-    {"paths": ["usr/bin/udevadm", "usr/bin/systemd-tmpfiles", "usr/lib/udev/ata_id", "usr/lib/udev/scsi_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/hwdb.bin", "usr/lib/udev/rules.d/*.rules"], "consumer": "The udev hook names devices and loads their drivers."},
-    {"paths": ["etc/ld.so.cache", "etc/ld.so.conf"], "generated": true, "consumer": "The loader of every program looks for libraries here."},
-    {"paths": ["usr/lib/modules/*/modules.*"], "generated": true, "consumer": "modprobe and udev look for modules here."},
+    {"paths": ["usr/bin/udevadm", "usr/bin/systemd-tmpfiles", "usr/lib/udev/ata_id", "usr/lib/udev/scsi_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/rules.d/*.rules"], "consumer": "The udev hook names devices and loads their drivers."},
+    {"paths": ["usr/lib/udev/hwdb.bin"], "source": "usr/lib/udev/hwdb.bin", "generated": "made by systemd-hwdb from the root's device lists", "consumer": "udev looks up properties of devices here."},
+    {"paths": ["etc/ld.so.cache", "etc/ld.so.conf"], "generated": "made by mkinitcpio", "consumer": "The loader of every program looks for libraries here."},
+    {"paths": ["usr/lib/modules/*/modules.*"], "generated": "made by mkinitcpio", "consumer": "modprobe and udev look for modules here."},
     {"paths": ["usr/lib/os-release"], "source": "usr/share/ferox/os-release", "consumer": "Names the system to systemd's programs."},
     {"paths": ["usr/lib/libgcc_s.so.1"], "consumer": "glibc opens it when a thread is cancelled."},
-    {"paths": ["etc/fstab", "VERSION", "buildconfig", "early_cpio"], "generated": true, "consumer": "mkinitcpio's own marks. Only its tools read them."}
+    {"paths": ["etc/fstab", "VERSION", "buildconfig", "early_cpio"], "generated": "made by mkinitcpio", "consumer": "mkinitcpio's own marks. Only its tools read them."}
   ]
 }

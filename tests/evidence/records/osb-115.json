@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-115",
+  "deliverable": "Module encoding map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_115.py",
+    "revision": "4da5d987ce06edf950a9a5694f8b7beedf5599a6a4aefce4035755b5fb7ef0ed"
+  },
+  "cases": [
+    {
+      "id": "zstd-modules",
+      "role": "reference",
+      "situation": "Compare the zstd modules with the reviewed configuration.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Preserve the stored and unpacked identities separately.",
+      "required": {
+        "encodings": [
+          "zstd"
+        ],
+        "readable": [
+          "none",
+          "zstd"
+        ],
+        "storedIsUnpacked": false,
+        "unpackedMatches": true
+      },
+      "observed": {
+        "encodings": [
+          "zstd"
+        ],
+        "modules": {
+          "ata_piix": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/ata/ata_piix.ko.zst",
+            "stored": "sha256:1432562664d3e07f71cbc1d16dc712d386795d35259cfee36a458e3b3add52b1",
+            "unpacked": "sha256:e6077dffdeb32b86b70610b729e764a117359dcca11218fc9ca84d4e0b4bbb71"
+          },
+          "cdrom": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/cdrom/cdrom.ko.zst",
+            "stored": "sha256:50364936e4160efe1d763d28523d755c90486b708a553e94a46d92da56f8e1b1",
+            "unpacked": "sha256:4e3401a4879d0840d985e0099f13ba940b26f43896b35387ee53b7fb5c12ae47"
+          },
+          "dm_bufio": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/md/dm-bufio.ko.zst",
+            "stored": "sha256:1c3e2b4c4245ee9409ec7bc751430d1e9d7570693573763a11f78aef7aa68170",
+            "unpacked": "sha256:4de95db654fbe9b68e898cac2c579c02329aa6a2a401193f53244f35812e1d09"
+          },
+          "dm_mod": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/md/dm-mod.ko.zst",
+            "stored": "sha256:a3e334c44a44a43747fcdb5e0ae1d33859470e12e4fd46fd0c8ed1e5f2d4c83e",
+            "unpacked": "sha256:835973e7450ec7a0231cf4e77cd933554f3f81ccf41d1d7a2bcd9617c19ba92a"
+          },
+          "dm_snapshot": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/md/dm-snapshot.ko.zst",
+            "stored": "sha256:2e3a3efec8b17524efc5cd9a3708f670810302c0b331240e3a745c70488475ff",
+            "unpacked": "sha256:d0f069886f5053afeeadfc50bc2a3a1ef17d450ce1b7461093d8c27b1e48ca3b"
+          },
+          "isofs": {
+            "encoding": "zstd",
+            "path": "kernel/fs/isofs/isofs.ko.zst",
+            "stored": "sha256:b53b5b04e089c13b3a4628af4803c62c62abb467694b571852843a655055a5aa",
+            "unpacked": "sha256:f70ec09e6e45ee00a0c3c7c2a3675635c8c4ad71bddfd4962bf05ed312072a25"
+          },
+          "loop": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/block/loop.ko.zst",
+            "stored": "sha256:87c0c4683633d45466fa852615f8ec9d2677026d826715f0578dcf5b736a2017",
+            "unpacked": "sha256:bcfb10b52b7b5d209c49cd8c8d83ba2b5fe185495fdaa98589ba94a65ad5af6d"
+          },
+          "overlay": {
+            "encoding": "zstd",
+            "path": "kernel/fs/overlayfs/overlay.ko.zst",
+            "stored": "sha256:bc6e0f62807e1ae387d778e2792bc3eb49423991072b406e5d60cdbc7f1f68cd",
+            "unpacked": "sha256:5f72a2843dc52d21f0b64c97f9fdc2c8a8aea9a2910659a40136a56782405524"
+          },
+          "squashfs": {
+            "encoding": "zstd",
+            "path": "kernel/fs/squashfs/squashfs.ko.zst",
+            "stored": "sha256:0619f78ecfd08bc1ea8a33ef835fb41ba76ab2c04b62e15526fee714294f2b04",
+            "unpacked": "sha256:2f79f38f3d27cfdb69800c775b66b5dabce435766b55529ba3c90991f4193dd3"
+          },
+          "sr_mod": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/scsi/sr_mod.ko.zst",
+            "stored": "sha256:43ba22fec8ee01060155eec37b3c66c05729f61e2045bdb28ab7c431bfa0b603",
+            "unpacked": "sha256:18c82ba9d065da5502ae4440a2c1db95f9b9152c8b01f4bb13aa1763e3558e4b"
+          },
+          "uas": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/uas.ko.zst",
+            "stored": "sha256:9e66c7a32ee15f7f73965aa6095cc0b08dd94f2b0c03824e5f66b450f19dda63",
+            "unpacked": "sha256:d881128fd7abe99545242796f8cc93e998f202f5d711cd090416d06bd89a0a03"
+          },
+          "usb_storage": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "stored": "sha256:43b18b9aa2324cee1446749cccef93444c6f679e91cdedb578bc26643d87dab2",
+            "unpacked": "sha256:a9294e3b94927215c4da9967afbb59ae1439b865d627718de5f5e63dd1fb54d7"
+          }
+        },
+        "readable": [
+          "none",
+          "zstd"
+        ],
+        "storedIsUnpacked": false,
+        "unpackedMatches": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-decoder",
+      "role": "contrasting",
+      "situation": "Build the kernel without its module decompressor.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the unreadable module before assembly.",
+      "required": {
+        "readable": [
+          "none"
+        ],
+        "refused": [
+          {
+            "code": "unreadable-module",
+            "path": "/kernel~1drivers~1cdrom~1cdrom.ko.zst",
+            "related": [],
+            "subject": "cdrom"
+          }
+        ]
+      },
+      "observed": {
+        "readable": [
+          "none"
+        ],
+        "refused": [
+          {
+            "code": "unreadable-module",
+            "path": "/kernel~1drivers~1cdrom~1cdrom.ko.zst",
+            "related": [],
+            "subject": "cdrom"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The loader is taken to read only what the kernel unpacks itself. kmod may read more with its libraries."
+  ]
+}

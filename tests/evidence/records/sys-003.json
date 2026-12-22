@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "SYS-003",
+  "deliverable": "Kernel, module and firmware inventory",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/sys_003.py",
+    "revision": "85cdd89976817376e3a6a06e9bda7c90aa927e89261efe9466dbea826a6bbe47"
+  },
+  "cases": [
+    {
+      "id": "matching-tree",
+      "role": "reference",
+      "situation": "Take the early modules of a matching tree, and sort the firmware.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Only approved, matching modules are admitted, and optional firmware is kept apart.",
+      "required": {
+        "earlyFirmware": [],
+        "onlyInRoot": [
+          "example_bus",
+          "example_disk",
+          "example_tune",
+          "example_wifi"
+        ],
+        "release": "7.3.8-arch1-1"
+      },
+      "observed": {
+        "early": [
+          "loop",
+          "cdrom",
+          "isofs",
+          "overlay",
+          "squashfs",
+          "ata_piix",
+          "sr_mod",
+          "usb_storage",
+          "uas",
+          "dm_mod",
+          "dm_bufio",
+          "dm_snapshot"
+        ],
+        "earlyFirmware": [],
+        "onlyInRoot": [
+          "example_bus",
+          "example_disk",
+          "example_tune",
+          "example_wifi"
+        ],
+        "release": "7.3.8-arch1-1"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "module-of-another-kernel",
+      "role": "contrasting",
+      "situation": "Put a module of another kernel in place of the disc reader's.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "It fails early.",
+      "required": {
+        "refused": [
+          {
+            "code": "foreign-module",
+            "path": "/kernel~1drivers~1scsi~1sr_mod.ko.zst",
+            "related": [
+              "7.3.8-arch1-1 SMP preempt mod_unload",
+              "7.3.9-arch1-1 SMP preempt mod_unload"
+            ],
+            "subject": "sr_mod"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "foreign-module",
+            "path": "/kernel~1drivers~1scsi~1sr_mod.ko.zst",
+            "related": [
+              "7.3.8-arch1-1 SMP preempt mod_unload",
+              "7.3.9-arch1-1 SMP preempt mod_unload"
+            ],
+            "subject": "sr_mod"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "tree-of-another-build",
+      "role": "contrasting",
+      "situation": "Replace the whole module directory with one of another build and the same name.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "It fails early.",
+      "required": {
+        "refused": [
+          {
+            "code": "foreign-tree",
+            "path": "/usr/lib/modules",
+            "related": [
+              "7.3.8-arch1-1"
+            ],
+            "subject": "7.3.8-arch1-1"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "foreign-tree",
+            "path": "/usr/lib/modules",
+            "related": [
+              "7.3.8-arch1-1"
+            ],
+            "subject": "7.3.8-arch1-1"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-dependency",
+      "role": "contrasting",
+      "situation": "Remove cdrom, which the disc reader needs at run time.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "It fails early.",
+      "required": {
+        "codes": [
+          "missing-dependency",
+          "missing-support"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "missing-dependency",
+          "missing-support"
+        ],
+        "refused": [
+          {
+            "code": "missing-dependency",
+            "path": "/cdrom",
+            "related": [
+              "isofs",
+              "cdrom"
+            ],
+            "subject": "cdrom"
+          },
+          {
+            "code": "missing-dependency",
+            "path": "/cdrom",
+            "related": [
+              "sr_mod",
+              "cdrom"
+            ],
+            "subject": "cdrom"
+          },
+          {
+            "code": "missing-support",
+            "path": "/cdrom",
+            "related": [
+              "cdrom"
+            ],
+            "subject": "cdrom"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "optional-firmware",
+      "role": "contrasting",
+      "situation": "Let an early driver declare firmware that is only listed as optional.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Optional firmware does not enter the baseline unnoticed.",
+      "required": {
+        "codes": [
+          "misclassified-firmware"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "misclassified-firmware"
+        ],
+        "refused": [
+          {
+            "code": "misclassified-firmware",
+            "path": "/example~1wifi-2.bin",
+            "related": [
+              "example_wifi"
+            ],
+            "subject": "example/wifi-2.bin"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "No claim about a physical device follows from it."
+  ]
+}

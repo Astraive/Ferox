@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-114",
+  "deliverable": "Built-in resolution cases",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_114.py",
+    "revision": "6e78a4d1721ad9150c4095a2736c1fca56d4d7f298358f0daa7d0686725c7947"
+  },
+  "cases": [
+    {
+      "id": "built-in-driver",
+      "role": "reference",
+      "situation": "Look up the AHCI driver in the built-in list, with no module file at all.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Recognize the documented built-in capability.",
+      "required": {
+        "ahci": "built in",
+        "aliases": [
+          "pci:v*d*sv*sd*bc01sc06i01*"
+        ],
+        "moduleFiles": 0
+      },
+      "observed": {
+        "ahci": "built in",
+        "aliases": [
+          "pci:v*d*sv*sd*bc01sc06i01*"
+        ],
+        "moduleFiles": 0
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-from-both",
+      "role": "contrasting",
+      "situation": "Look up a driver that is in neither inventory.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report missing support rather than interpreting emptiness as success.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-support",
+            "path": "/ata_piix",
+            "related": [],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-support",
+            "path": "/ata_piix",
+            "related": [],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

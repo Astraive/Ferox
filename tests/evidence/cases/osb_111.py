@@ -26,19 +26,10 @@ def start_sequence(work):
 @ticket.contrasting("Leave the module that opens the packed root only inside that root.",
                     expected="Show the concrete unsatisfied cycle.",
                     require={"refused": [{"code": "unsatisfied-cycle", "path": "/stages/root", "subject": "CONFIG_SQUASHFS",
-                                          "related": ["root", "kernel/fs/squashfs/squashfs.ko.zst", "root", "root", "root"]}]},
+                                          "related": ["stage root", "kernel/fs/squashfs/squashfs.ko.zst", "place root",
+                                                      "stage root"]}]},
                     inputs=INPUTS)
 def reader_inside_what_it_opens(work):
     lab = open_lab(work)
     places = lab.places(item.path for item in lab.early.modules if item.name != "squashfs")
     return {"refused": evidence.refusals(lambda: early_boot.sequence(lab.policy, lab.review, TARGET, places))}
-
-
-@ticket.contrasting("Compress the initramfs with a decoder that is itself a module in it.",
-                    expected="Show the concrete unsatisfied cycle.",
-                    require={"stage": "/stages/archive", "code": "missing-capability"}, inputs=INPUTS)
-def decoder_inside_the_archive(work):
-    lab = open_lab(work)
-    refused = evidence.refusals(lambda: early_boot.sequence(
-        lab.policy, lab.review, TARGET, lab.places(options=lab.options | {"CONFIG_RD_ZSTD": "m"})))
-    return {"stage": refused[0]["path"], "code": refused[0]["code"], "refused": refused}

@@ -300,7 +300,7 @@ class Rule:
     paths: tuple[str, ...]
     consumer: str
     source: str | None = None  # another place in the root; with a slash at the end, the directory of it
-    generated: bool = False
+    generated: str | None = None  # by what, for a file that no package holds
 
 
 def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[str, tuple[str, str]], root: Path,
@@ -320,10 +320,13 @@ def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[st
             libraries.setdefault(locate_name(members, f"usr/lib/{library}"), set()).add(f"{name} opens it when needed")
     parents = {parent.as_posix() for name in members for parent in Path(name).parents}
 
-    def origin(name: str, member: Member, source: str | None) -> str | None:
+    def origin(name: str, member: Member, source: str | None, generated: str | None = None) -> str | None:
+        if generated and not source:
+            return generated
         place = source + name if source and source.endswith("/") else source or name
-        same = place in packages and (root / place).read_bytes() == member.content
-        return f"{packages[place]}, /{place}" if same else None
+        owner = generated or packages.get(place)
+        same = owner and (root / place).is_file() and (root / place).read_bytes() == member.content
+        return f"{owner}, /{place}" if same else None
 
     def explain(name: str, member: Member) -> tuple[str | None, str | None]:
         if member.kind == "link":
@@ -337,7 +340,7 @@ def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[st
             return known[name]
         for rule in rules:
             if any(fnmatchcase(name, pattern) for pattern in rule.paths):
-                return "made by mkinitcpio" if rule.generated else origin(name, member, rule.source), rule.consumer
+                return origin(name, member, rule.source, rule.generated), rule.consumer
         return origin(name, member, None), "; ".join(sorted(libraries.get(name, ()))) or None
 
     rows, found = [], []

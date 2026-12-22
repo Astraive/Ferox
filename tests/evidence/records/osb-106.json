@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_106.py",
-    "revision": "e1ce3f0207cb88ede882688764be140551de7bebe8e0f4cd91de36de19fc3ff5"
+    "revision": "9e000540b35ee631b29927e16bd52f24064fd29d54b2d2e0aabd5370d7cede6f"
   },
   "cases": [
     {
@@ -80,11 +80,11 @@
             "code": "unsatisfied-cycle",
             "path": "/stages/medium-file-system",
             "related": [
-              "medium-file-system",
+              "stage medium-file-system",
               "kernel/fs/isofs/isofs.ko.zst",
-              "root",
-              "root",
-              "medium-file-system"
+              "place root",
+              "stage root",
+              "stage medium-file-system"
             ],
             "subject": "CONFIG_ISO9660_FS"
           }
@@ -96,11 +96,11 @@
             "code": "unsatisfied-cycle",
             "path": "/stages/medium-file-system",
             "related": [
-              "medium-file-system",
+              "stage medium-file-system",
               "kernel/fs/isofs/isofs.ko.zst",
-              "root",
-              "root",
-              "medium-file-system"
+              "place root",
+              "stage root",
+              "stage medium-file-system"
             ],
             "subject": "CONFIG_ISO9660_FS"
           }

@@ -24,7 +24,8 @@ def reader_in_initramfs(work):
                     expected="Flag the circular bootstrap dependency.",
                     require={"refused": [{"code": "unsatisfied-cycle", "path": "/stages/medium-file-system",
                                           "subject": "CONFIG_ISO9660_FS",
-                                          "related": ["medium-file-system", READER, "root", "root", "medium-file-system"]}]},
+                                          "related": ["stage medium-file-system", READER, "place root", "stage root",
+                                                      "stage medium-file-system"]}]},
                     inputs=INPUTS)
 def reader_in_the_payload(work):
     lab = open_lab(work)
