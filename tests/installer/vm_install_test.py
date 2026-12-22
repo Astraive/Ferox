@@ -28,6 +28,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOT_TESTS = ROOT / "tests" / "boot"
+PROCEDURE = "install-boot-restore-over-serial"
 sys.path.insert(0, str(BOOT_TESTS))
 
 from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
@@ -324,7 +325,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
                              f"firmware {args.firmware} [{firmware}], {args.memory} MiB, 2 vCPU, no network card, "
                              f"blank {TARGET_BYTES // GIB} GiB raw virtio target, 64 MiB random sentinel disk",
         },
-        "procedure": {"id": "install-boot-restore-over-serial", "revision": procedure_revision()},
+        "procedure": {"id": PROCEDURE, "revision": procedure_revision()},
         "observation": observation,
     }
 

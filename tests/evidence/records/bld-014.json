@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-014",
+  "deliverable": "Receipt eligibility check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/bld_014.py",
+    "revision": "ecfd1d1c126c097fdae4b71cf3d298c67582f60634f0b9bf40cda51a953b208d"
+  },
+  "cases": [
+    {
+      "id": "exact-receipt",
+      "role": "reference",
+      "situation": "Offer a receipt whose image, commit, target and procedure are the candidate's.",
+      "inputs": {
+        "tests/boot/observed/live-root-receipts.json": "99225449d5a057ccf92229c804062a5d9422ea65c7dc3517e1fd04cd8f682c24"
+      },
+      "outputs": {},
+      "expected": "Only the exact, complete receipt is eligible as input to evidence review.",
+      "required": {
+        "eligible": [
+          "exact"
+        ],
+        "problems": []
+      },
+      "observed": {
+        "class": "synthetic",
+        "eligible": [
+          "exact"
+        ],
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-receipts",
+      "role": "contrasting",
+      "situation": "Offer copies with the same file name but an older digest, without a target, with an older procedure, about a fixture, and without limits.",
+      "inputs": {
+        "tests/boot/observed/live-root-receipts.json": "99225449d5a057ccf92229c804062a5d9422ea65c7dc3517e1fd04cd8f682c24"
+      },
+      "outputs": {},
+      "expected": "Each is rejected for its own reason, also when the description is unchanged.",
+      "required": {
+        "eligible": [],
+        "problems": {
+          "fixture": [
+            "not-an-image"
+          ],
+          "no-limits": [
+            "missing-scope"
+          ],
+          "no-target": [
+            "incomplete-target",
+            "incomplete-target",
+            "incomplete-target"
+          ],
+          "older-image": [
+            "other-image"
+          ],
+          "older-procedure": [
+            "other-procedure"
+          ]
+        }
+      },
+      "observed": {
+        "eligible": [],
+        "problems": {
+          "fixture": [
+            "not-an-image"
+          ],
+          "no-limits": [
+            "missing-scope"
+          ],
+          "no-target": [
+            "incomplete-target",
+            "incomplete-target",
+            "incomplete-target"
+          ],
+          "older-image": [
+            "other-image"
+          ],
+          "older-procedure": [
+            "other-procedure"
+          ]
+        },
+        "sameName": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A committed receipt of a real virtual machine test, and changed copies of it. Eligible means that a reviewer may look at it; it is no acceptance. scripts/draft-release.sh uses the same check for a release."
+  ]
+}

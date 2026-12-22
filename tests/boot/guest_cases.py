@@ -101,7 +101,7 @@ class Cases:
                                  f"accelerator {identity.get('accelerator', 'not started')}, "
                                  f"firmware {self.args.firmware} [{firmware}], {self.args.memory} MiB, 2 vCPU, "
                                  f"no network card, serial {CONSOLE}"},
-            "procedure": {"id": self.procedure.name, "revision": self._procedure_revision()},
+            "procedure": {"id": self.procedure.name, "revision": procedure_revision(self.procedure)},
             "observation": observation,
         }
         self.receipts.append(receipt)
@@ -109,11 +109,13 @@ class Cases:
         # Also in the log, where a reviewer can read it without the artifact.
         print("RECEIPT " + json.dumps(receipt, ensure_ascii=False), flush=True)
 
-    def _procedure_revision(self):
-        digest = hashlib.sha256()
-        for path in (self.procedure, HERE / "guest_cases.py", HERE / "serial_vm.py"):
-            digest.update(path.read_bytes())
-        return digest.hexdigest()
+
+
+def procedure_revision(procedure):
+    digest = hashlib.sha256()
+    for path in (procedure, HERE / "guest_cases.py", HERE / "serial_vm.py"):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
 
 
 def evidence_pointer():

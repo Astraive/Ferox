@@ -28,5 +28,8 @@
     "var/lib/pacman/local/*": "pacman's record of the installed packages",
     "var/lib/systemd/catalog/database": "message catalog",
     "version": "written by mkarchiso"
+  },
+  "changed": {
+    "etc/passwd": "accounts, checked against live-session.json"
   }
 }

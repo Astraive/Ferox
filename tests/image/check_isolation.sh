@@ -3,8 +3,9 @@
 #
 #   tests/image/check_isolation.sh STORE IMAGE WORK
 #
-# STORE is the cache of a build that made IMAGE. WORK must not exist. Runs scripts/build-iso.sh with sudo, three times
-# and without network: once to the end, once without one input, and once with a command that fails.
+# STORE is the cache of a build that made IMAGE. WORK must not exist. Runs scripts/build-iso.sh with sudo and without
+# network: to the end with another user's settings; without one input; with a command that fails; without a boot
+# loader's entry; and killed while it assembles the image, then continued.
 set -euo pipefail
 
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -14,12 +15,14 @@ mkdir -- "$work"
 host_packages() { { dpkg-query --show; stat --format '%Y %s' /var/lib/dpkg/status; find /var/lib/pacman || true; } 2>/dev/null | sha256sum; }
 
 # build NAME REPOSITORY: a fresh work directory with nothing but the acquired inputs in it.
+settings=() options=()
 build() {
-    mkdir -- "$work/$1"
-    sudo cp --archive --link -- "$store" "$work/$1/cache"
+    mkdir --parents -- "$work/$1"
+    [[ -d "$work/$1/cache" ]] || sudo cp --archive --link -- "$store" "$work/$1/cache"
     [[ ! -v without ]] || sudo rm -- "$work/$1/cache/objects/$without"
     # shellcheck disable=SC2024  # the log belongs to the caller
-    sudo unshare --net "$2/scripts/build-iso.sh" --offline --work "$work/$1" --output "$work/$1-output" >"$work/$1/log" 2>&1
+    sudo unshare --net env "${settings[@]}" "$2/scripts/build-iso.sh" --offline "${options[@]}" --work "$work/$1" \
+        --output "$work/$1-output" >>"$work/$1/log" 2>&1
 }
 
 stopped() {
@@ -30,9 +33,16 @@ stopped() {
 
 before="$(host_packages)"
 
+# Another user's preferences must not reach the image. SOURCE_DATE_EPOCH would change every time in it.
+settings=(HOME=/nonexistent LANG=tr_TR.UTF-8 LC_ALL=tr_TR.UTF-8 TZ=Asia/Tokyo TAR_OPTIONS=--mode=0777 SOURCE_DATE_EPOCH=1)
+umask 077
 build again "$repo" || { tail -n 30 "$work/again/log"; exit 1; }
-"$repo/scripts/image-contents.py" verify "$work/again-output"
-"$repo/scripts/image-contents.py" compare "$image" "$work/again-output" || echo "NOT REPRODUCED"
+umask 022
+settings=()
+sudo chmod -R a+rX "$work/again-output"
+python3 -B "$repo/scripts/image-contents.py" verify "$work/again-output"
+python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output" || different=1
+echo "two fresh directories and two users: the same image"
 sudo rm -r -- "$work/again" "$work/again-output"
 
 without="$(jq -r '.packages[] | select(.target == "image" and .name == "zlib").digest | sub("^sha256:"; "")' \
@@ -49,5 +59,26 @@ if build failing-command "$work/repository"; then echo "built with a command tha
 stopped failing-command
 grep -q '==> Building the image' "$work/failing-command/log"
 
+cp --recursive -- "$repo" "$work/without-entry"
+rm -- "$work/without-entry/image/profile/syslinux/syslinux.cfg"
+if build missing-loader-entry "$work/without-entry"; then echo "built without the BIOS loader's entry" >&2; exit 1; fi
+stopped missing-loader-entry
+
+# Killed while mkarchiso runs, the build has no chance to clean up. Its next run goes on after the prepared build system.
+options=(--resume)
+(sleep 5; until grep -qs 'Installing packages to' "$work/resumed/log"; do sleep 1; done
+    sudo pkill --signal KILL --full "$work/resume[d]") &
+if build resumed "$repo"; then echo "the build was not stopped" >&2; exit 1; fi
+wait
+[[ ! -e "$work/resumed-output" ]] || { echo "a stopped build left a result" >&2; exit 1; }
+build resumed "$repo" || { tail -n 30 "$work/resumed/log"; exit 1; }
+grep 'going on after: inputs, prepare; not reused: build; next: build' "$work/resumed/log"
+[[ "$(grep -c '^==> Preparing the build system' "$work/resumed/log")" == 1 ]]
+if python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/resumed-output"; then
+    echo "a continued build passed as a clean one" >&2; exit 1
+fi
+echo "a stopped build went on after its last whole stage, and does not count as a clean build"
+
 [[ "$(host_packages)" == "$before" ]] || { echo "a build changed the packages of this computer" >&2; exit 1; }
 echo "the packages of this computer are unchanged"
+[[ ! -v different ]] || { echo "the second build made another image; see above" >&2; exit 1; }
