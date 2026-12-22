@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-128",
+  "deliverable": "Archive read-back receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_128.py",
+    "revision": "20dd1210d1894f5aef23eb68d9db4ad86278f32c0348ce4c2a35520ed7a546bf"
+  },
+  "cases": [
+    {
+      "id": "complete-archive",
+      "role": "reference",
+      "situation": "Read the finished archive and compare it with the entries it was made of.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Match file types, content digests, links and execution bits.",
+      "required": {
+        "differences": [],
+        "executable": 10,
+        "kinds": {
+          "directory": 34,
+          "file": 30,
+          "link": 10
+        }
+      },
+      "observed": {
+        "differences": [],
+        "entries": {
+          "bin": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "usr/bin"
+          },
+          "config": {
+            "digest": "sha256:fc133c639bc96fdad6217f6b283b0db39aa48b35d9a665f815163c83f3c809be",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 21
+          },
+          "dev": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "etc": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "etc/fstab": {
+            "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 0
+          },
+          "etc/ld.so.conf": {
+            "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 0
+          },
+          "hooks": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "hooks/archiso": {
+            "digest": "sha256:83a266a3f325bff6df22115f47b431da1352119e15a36c682963ef100ae906cb",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 53
+          },
+          "hooks/udev": {
+            "digest": "sha256:588e1aff3b5ea270ff527e22c139d8ff470bc09bd7ec7dada6c6482615239402",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 47
+          },
+          "init": {
+            "digest": "sha256:ad6c90e93d98d01e3e4445f01aa22d375caf4e4f828f179282155e0764654a91",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 33
+          },
+          "init_functions": {
+            "digest": "sha256:1818a586194fb2e0d3373d691e8d2a2a0b578872c7e8d804d119e2f68770813b",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 21
+          },
+          "kernel": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "kernel/x86": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "kernel/x86/microcode": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "kernel/x86/microcode/GenuineIntel.bin": {
+            "digest": "sha256:fe26617bd010f0f4ccfc026ed135ce53c256553a2bcaca7b47568fe5aa196d8d",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 19
+          },
+          "lib": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "usr/lib"
+          },
+          "lib64": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "usr/lib"
+          },
+          "proc": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "run": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "sbin": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "usr/bin"
+          },
+          "sys": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "sysroot": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "tmp": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/bin": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/bin/ash": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/busybox": {
+            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 336
+          },
+          "usr/bin/kmod": {
+            "digest": "sha256:6353c86454a1941f5035fac772008c93d861f1faaaecbaaab6c1e3117e8d4ae8",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 368
+          },
+          "usr/bin/modprobe": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "kmod"
+          },
+          "usr/bin/mount": {
+            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 336
+          },
+          "usr/bin/udevadm": {
+            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 336
+          },
+          "usr/lib": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/ld-linux-x86-64.so.2": {
+            "digest": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 256
+          },
+          "usr/lib/libc.so.6": {
+            "digest": "sha256:662294946a05b3ad38b6724d0922dffef1046877dcfde3a30c026329a3903e7d",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 296
+          },
+          "usr/lib/libzstd.so.1": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "libzstd.so.1.6.0"
+          },
+          "usr/lib/libzstd.so.1.6.0": {
+            "digest": "sha256:64c83e7f653b1249183a8f5b34e50311bdc124e6418e2daa25490c24a7db4d62",
+            "kind": "file",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 280
+          },
+          "usr/lib/modules": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/ata": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/ata/ata_piix.ko.zst": {
+            "digest": "sha256:1432562664d3e07f71cbc1d16dc712d386795d35259cfee36a458e3b3add52b1",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 391
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/block": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/block/loop.ko.zst": {
+            "digest": "sha256:87c0c4683633d45466fa852615f8ec9d2677026d826715f0578dcf5b736a2017",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 371
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom/cdrom.ko.zst": {
+            "digest": "sha256:50364936e4160efe1d763d28523d755c90486b708a553e94a46d92da56f8e1b1",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 345
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-bufio.ko.zst": {
+            "digest": "sha256:1c3e2b4c4245ee9409ec7bc751430d1e9d7570693573763a11f78aef7aa68170",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 348
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-mod.ko.zst": {
+            "digest": "sha256:a3e334c44a44a43747fcdb5e0ae1d33859470e12e4fd46fd0c8ed1e5f2d4c83e",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 375
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-snapshot.ko.zst": {
+            "digest": "sha256:2e3a3efec8b17524efc5cd9a3708f670810302c0b331240e3a745c70488475ff",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 375
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst": {
+            "digest": "sha256:43ba22fec8ee01060155eec37b3c66c05729f61e2045bdb28ab7c431bfa0b603",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 398
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/uas.ko.zst": {
+            "digest": "sha256:9e66c7a32ee15f7f73965aa6095cc0b08dd94f2b0c03824e5f66b450f19dda63",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 406
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/usb-storage.ko.zst": {
+            "digest": "sha256:43b18b9aa2324cee1446749cccef93444c6f679e91cdedb578bc26643d87dab2",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 394
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/isofs": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/isofs/isofs.ko.zst": {
+            "digest": "sha256:b53b5b04e089c13b3a4628af4803c62c62abb467694b571852843a655055a5aa",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 376
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/overlayfs": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/overlayfs/overlay.ko.zst": {
+            "digest": "sha256:bc6e0f62807e1ae387d778e2792bc3eb49423991072b406e5d60cdbc7f1f68cd",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 364
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs/squashfs.ko.zst": {
+            "digest": "sha256:0619f78ecfd08bc1ea8a33ef835fb41ba76ab2c04b62e15526fee714294f2b04",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 366
+          },
+          "usr/lib/modules/7.3.8-arch1-1/modules.alias.bin": {
+            "digest": "sha256:3ab00db8a125d43e9db4c04978c67d94fe6c4bbfbc61d9aedeb5f8b6cbed56de",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 1132
+          },
+          "usr/lib/modules/7.3.8-arch1-1/modules.dep.bin": {
+            "digest": "sha256:3df9cefb3723e78c5926f1ef7bb43b2db6de03b13077dae76dd2791cad88fcb5",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 1324
+          },
+          "usr/lib/modules/7.3.8-arch1-1/modules.symbols.bin": {
+            "digest": "sha256:87b6e280f77dbc7f4d6708f6d83aa23dac73185bc345bd7c98e5f619fc78ec37",
+            "kind": "file",
+            "mode": "0644",
+            "mtime": 0,
+            "owner": "0:0",
+            "size": 12
+          },
+          "usr/lib64": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "lib"
+          },
+          "usr/local": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/local/bin": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/local/lib": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/local/sbin": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "usr/sbin": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "bin"
+          },
+          "var": {
+            "kind": "directory",
+            "mode": "0755",
+            "mtime": 0,
+            "owner": "0:0"
+          },
+          "var/run": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "../run"
+          }
+        },
+        "executable": 10,
+        "kinds": {
+          "directory": 34,
+          "file": 30,
+          "link": 10
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "truncated-copy",
+      "role": "contrasting",
+      "situation": "Cut a copy in the middle of its last entry.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Reject the incomplete archive rather than counting readable entries.",
+      "required": {
+        "codes": [
+          "incomplete-archive"
+        ],
+        "readable": 73
+      },
+      "observed": {
+        "codes": [
+          "incomplete-archive"
+        ],
+        "readable": 73,
+        "refused": [
+          {
+            "code": "incomplete-archive",
+            "path": "/73",
+            "related": [],
+            "subject": "var"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-end-mark",
+      "role": "contrasting",
+      "situation": "Leave out only the end mark.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Reject the incomplete archive rather than counting readable entries.",
+      "required": {
+        "codes": [
+          "incomplete-archive"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "incomplete-archive"
+        ],
+        "refused": [
+          {
+            "code": "incomplete-archive",
+            "path": "/74",
+            "related": [],
+            "subject": "var/run"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "A test helper packed this archive. The receipts OSB-128 in tests/image/observed read the one that mkinitcpio packed with bsdtar."
+  ]
+}

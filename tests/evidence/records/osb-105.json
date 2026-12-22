@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-105",
+  "deliverable": "Controller readiness graph",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_105.py",
+    "revision": "7c88ded5d656d68fc3d52d0186b6b3843c920f97c8916d8944696b3b836334a2"
+  },
+  "cases": [
+    {
+      "id": "agreed-controllers",
+      "role": "reference",
+      "situation": "Trace each virtual controller to the medium's file system.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Identify each required built-in feature or supplied early module.",
+      "required": {
+        "providers": {
+          "optical-pc": {
+            "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "optical-q35": {
+            "ahci": "built in",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "usb-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "uas": "kernel/drivers/usb/storage/uas.ko.zst",
+            "usb_storage": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci": "built in"
+          }
+        }
+      },
+      "observed": {
+        "graphs": [
+          {
+            "path": [
+              {
+                "alias": "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80",
+                "device": "IDE controller of QEMU's pc machine (Intel PIIX3)",
+                "driver": "ata_piix",
+                "needs": [],
+                "provider": "kernel/drivers/ata/ata_piix.ko.zst"
+              },
+              {
+                "alias": "scsi:t-0x05",
+                "device": "Optical drive",
+                "driver": "sr_mod",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/drivers/scsi/sr_mod.ko.zst"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "required",
+            "transport": "optical-pc"
+          },
+          {
+            "path": [
+              {
+                "alias": "pci:v00008086d00002922sv00001AF4sd00001100bc01sc06i01",
+                "device": "SATA controller of QEMU's q35 machine (Intel ICH9, AHCI)",
+                "driver": "ahci",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "scsi:t-0x05",
+                "device": "Optical drive",
+                "driver": "sr_mod",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/drivers/scsi/sr_mod.ko.zst"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "required",
+            "transport": "optical-q35"
+          },
+          {
+            "path": [
+              {
+                "alias": "pci:v00001B36d0000000Dsv00001AF4sd00001100bc0Csc03i30",
+                "device": "USB 3 controller (xHCI)",
+                "driver": "xhci_pci",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip50in00",
+                "device": "USB drive",
+                "driver": "usb_storage",
+                "needs": [],
+                "provider": "kernel/drivers/usb/storage/usb-storage.ko.zst"
+              },
+              {
+                "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip62in00",
+                "device": "Fast USB drive (UAS)",
+                "driver": "uas",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/uas.ko.zst"
+              },
+              {
+                "alias": "scsi:t-0x00",
+                "device": "Disk",
+                "driver": "sd_mod",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "proposed",
+            "transport": "usb-drive"
+          }
+        ],
+        "providers": {
+          "optical-pc": {
+            "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "optical-q35": {
+            "ahci": "built in",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "usb-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "uas": "kernel/drivers/usb/storage/uas.ko.zst",
+            "usb_storage": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci": "built in"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-controller-driver",
+      "role": "contrasting",
+      "situation": "Leave the IDE controller's driver out.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the missing capability before media probing.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-capability",
+            "path": "/transports/optical-pc",
+            "related": [
+              "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80"
+            ],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-capability",
+            "path": "/transports/optical-pc",
+            "related": [
+              "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80"
+            ],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "That a driver takes a device's identifier does not show that a physical device works."
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-121",
+  "deliverable": "Initial archive bill of materials",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_121.py",
+    "revision": "3051ae422cddfb162ac9b88b76ea47f3f12bf905be1f7fda3cbf823c021cf3e7"
+  },
+  "cases": [
+    {
+      "id": "reviewed-contents",
+      "role": "reference",
+      "situation": "Derive the list from the early actions in image/early-boot.json.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Each file has an origin and first consumer.",
+      "required": {
+        "libzstd": [
+          "example-programs 1-1, /usr/lib/libzstd.so.1.6.0",
+          "library of usr/bin/kmod"
+        ],
+        "sr_mod": [
+          "linux 7.3.8.arch1-1",
+          "stage medium"
+        ],
+        "withoutConsumer": [],
+        "withoutOrigin": []
+      },
+      "observed": {
+        "contents": {
+          "bin": [
+            "made by mkinitcpio",
+            "another name of usr/bin"
+          ],
+          "config": [
+            "made by mkinitcpio",
+            "/init reads which hooks and modules to start."
+          ],
+          "dev": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "etc": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "etc/fstab": [
+            "made by mkinitcpio",
+            "mkinitcpio's own marks. Only its tools read them."
+          ],
+          "etc/ld.so.conf": [
+            "made by mkinitcpio",
+            "The loader of every program looks for libraries here."
+          ],
+          "hooks": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "hooks/archiso": [
+            "mkinitcpio 42.2-1, /usr/lib/initcpio/hooks/archiso",
+            "/init runs them: device events, then the live root."
+          ],
+          "hooks/udev": [
+            "mkinitcpio 42.2-1, /usr/lib/initcpio/hooks/udev",
+            "/init runs them: device events, then the live root."
+          ],
+          "init": [
+            "mkinitcpio 42.2-1, /usr/lib/initcpio/init",
+            "The first program and its functions."
+          ],
+          "init_functions": [
+            "mkinitcpio 42.2-1, /usr/lib/initcpio/init_functions",
+            "The first program and its functions."
+          ],
+          "kernel": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "kernel/x86": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "kernel/x86/microcode": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "kernel/x86/microcode/GenuineIntel.bin": [
+            "intel-ucode",
+            "the kernel's microcode loader"
+          ],
+          "lib": [
+            "made by mkinitcpio",
+            "another name of usr/lib"
+          ],
+          "lib64": [
+            "made by mkinitcpio",
+            "another name of usr/lib"
+          ],
+          "proc": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "run": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "sbin": [
+            "made by mkinitcpio",
+            "another name of usr/bin"
+          ],
+          "sys": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "sysroot": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "tmp": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/bin": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/bin/ash": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/busybox": [
+            "example-programs 1-1, /usr/lib/initcpio/busybox",
+            "The shell and small tools of /init, the hooks and the emergency shell."
+          ],
+          "usr/bin/kmod": [
+            "example-programs 1-1, /usr/bin/kmod",
+            "/init and udev load modules with it."
+          ],
+          "usr/bin/modprobe": [
+            "made by mkinitcpio",
+            "another name of usr/bin/kmod"
+          ],
+          "usr/bin/mount": [
+            "example-programs 1-1, /usr/bin/mount",
+            "/init and the archiso hook find and mount the root, and hand over to it."
+          ],
+          "usr/bin/udevadm": [
+            "example-programs 1-1, /usr/bin/udevadm",
+            "The udev hook names devices and loads their drivers."
+          ],
+          "usr/lib": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/lib/ld-linux-x86-64.so.2": [
+            "example-programs 1-1, /usr/lib/ld-linux-x86-64.so.2",
+            "library of hooks/archiso; library of hooks/udev; library of init; library of usr/bin/busybox; library of usr/bin/kmod; library of usr/bin/mount; library of usr/bin/udevadm"
+          ],
+          "usr/lib/libc.so.6": [
+            "example-programs 1-1, /usr/lib/libc.so.6",
+            "library of hooks/archiso; library of hooks/udev; library of init; library of usr/bin/busybox; library of usr/bin/kmod; library of usr/bin/mount; library of usr/bin/udevadm"
+          ],
+          "usr/lib/libzstd.so.1": [
+            "made by mkinitcpio",
+            "another name of usr/lib/libzstd.so.1.6.0"
+          ],
+          "usr/lib/libzstd.so.1.6.0": [
+            "example-programs 1-1, /usr/lib/libzstd.so.1.6.0",
+            "library of usr/bin/kmod"
+          ],
+          "usr/lib/modules": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/ata": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/ata/ata_piix.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage medium"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/block": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/block/loop.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage root"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom/cdrom.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage medium"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-bufio.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "needed by dm_snapshot"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-mod.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "needed by dm_snapshot"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-snapshot.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "unused: archiso's own hook always adds it, for a root image of another kind. Nothing here uses it."
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage medium"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/uas.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "transport usb-drive: Fast USB drive (UAS)"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/usb-storage.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "transport usb-drive: USB drive"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/isofs": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/isofs/isofs.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage medium-file-system"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/overlayfs": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/overlayfs/overlay.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage root"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs": [
+            "made by mkinitcpio",
+            "holds the entries below it"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs/squashfs.ko.zst": [
+            "linux 7.3.8.arch1-1",
+            "stage root"
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/modules.alias.bin": [
+            "made by mkinitcpio",
+            "modprobe and udev look for modules here."
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/modules.dep.bin": [
+            "made by mkinitcpio",
+            "modprobe and udev look for modules here."
+          ],
+          "usr/lib/modules/7.3.8-arch1-1/modules.symbols.bin": [
+            "made by mkinitcpio",
+            "modprobe and udev look for modules here."
+          ],
+          "usr/lib64": [
+            "made by mkinitcpio",
+            "another name of usr/lib"
+          ],
+          "usr/local": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/local/bin": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/local/lib": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/local/sbin": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "usr/sbin": [
+            "made by mkinitcpio",
+            "another name of usr/bin"
+          ],
+          "var": [
+            "made by mkinitcpio",
+            "a place that /init needs"
+          ],
+          "var/run": [
+            "made by mkinitcpio",
+            "another name of run"
+          ]
+        },
+        "libzstd": [
+          "example-programs 1-1, /usr/lib/libzstd.so.1.6.0",
+          "library of usr/bin/kmod"
+        ],
+        "sr_mod": [
+          "linux 7.3.8.arch1-1",
+          "stage medium"
+        ],
+        "withoutConsumer": [],
+        "withoutOrigin": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unrelated-program",
+      "role": "contrasting",
+      "situation": "Add a full version control program that no early action uses.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Identify the unowned addition before packing.",
+      "required": {
+        "refused": [
+          {
+            "code": "unowned-member",
+            "path": "/usr~1bin~1git",
+            "related": [],
+            "subject": "usr/bin/git"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unowned-member",
+            "path": "/usr~1bin~1git",
+            "related": [],
+            "subject": "usr/bin/git"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The list of the real initramfs is in the log of the image workflow, as CONTENT lines."
+  ]
+}

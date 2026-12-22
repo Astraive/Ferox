@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-126",
+  "deliverable": "Initial program preflight",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_126.py",
+    "revision": "2e146a194c5f61c255daba0064e59db3ca1d22146a442ac0e6fa41804c0ee082"
+  },
+  "cases": [
+    {
+      "id": "reviewed-entry",
+      "role": "reference",
+      "situation": "Inspect /init and the chain below it.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "The entry has executable metadata and a complete interpreter chain.",
+      "required": {
+        "interpreter": [
+          "/usr/bin/ash"
+        ],
+        "kind": "file",
+        "mode": "0755",
+        "shell": "busybox"
+      },
+      "observed": {
+        "digest": "sha256:ad6c90e93d98d01e3e4445f01aa22d375caf4e4f828f179282155e0764654a91",
+        "entry": "init",
+        "interpreter": [
+          "/usr/bin/ash"
+        ],
+        "kind": "file",
+        "mode": "0755",
+        "mtime": 0,
+        "owner": "0:0",
+        "runtime": {
+          "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+          "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "/usr/lib/libc.so.6"
+        },
+        "shell": "busybox",
+        "size": 33
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "not-executable",
+      "role": "contrasting",
+      "situation": "Remove the executable bit.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report an unusable entry point before guest launch.",
+      "required": {
+        "refused": [
+          {
+            "code": "unusable-entry",
+            "path": "/init",
+            "related": [],
+            "subject": "init"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unusable-entry",
+            "path": "/init",
+            "related": [],
+            "subject": "init"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The program was not started here."
+  ]
+}

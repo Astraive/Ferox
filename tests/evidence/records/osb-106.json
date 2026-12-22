@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-106",
+  "deliverable": "Media reader dependency trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_106.py",
+    "revision": "9e000540b35ee631b29927e16bd52f24064fd29d54b2d2e0aabd5370d7cede6f"
+  },
+  "cases": [
+    {
+      "id": "reader-in-initramfs",
+      "role": "reference",
+      "situation": "Look where the ISO 9660 reader and its dependency are.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "All prerequisites are available before candidate discovery.",
+      "required": {
+        "needs": [
+          "cdrom"
+        ],
+        "openedBy": "archive",
+        "reader": {
+          "place": "initramfs",
+          "provider": "kernel/fs/isofs/isofs.ko.zst"
+        },
+        "usedBy": "medium-file-system"
+      },
+      "observed": {
+        "needs": [
+          "cdrom"
+        ],
+        "openedBy": "archive",
+        "reader": {
+          "place": "initramfs",
+          "provider": "kernel/fs/isofs/isofs.ko.zst"
+        },
+        "stages": [
+          "kernel",
+          "console",
+          "archive",
+          "init",
+          "drivers",
+          "medium",
+          "medium-file-system",
+          "volatile-storage",
+          "root"
+        ],
+        "usedBy": "medium-file-system"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reader-in-the-payload",
+      "role": "contrasting",
+      "situation": "Leave the reader only in the packed root, which lies on the medium.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Flag the circular bootstrap dependency.",
+      "required": {
+        "refused": [
+          {
+            "code": "unsatisfied-cycle",
+            "path": "/stages/medium-file-system",
+            "related": [
+              "stage medium-file-system",
+              "kernel/fs/isofs/isofs.ko.zst",
+              "place root",
+              "stage root",
+              "stage medium-file-system"
+            ],
+            "subject": "CONFIG_ISO9660_FS"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unsatisfied-cycle",
+            "path": "/stages/medium-file-system",
+            "related": [
+              "stage medium-file-system",
+              "kernel/fs/isofs/isofs.ko.zst",
+              "place root",
+              "stage root",
+              "stage medium-file-system"
+            ],
+            "subject": "CONFIG_ISO9660_FS"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

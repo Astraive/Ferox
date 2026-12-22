@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-109",
+  "deliverable": "Volatile backend check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_109.py",
+    "revision": "2e4482709307c9d436f2784e16a69e1955b26ba9d874086c3153eec735e30503"
+  },
+  "cases": [
+    {
+      "id": "memory-layer",
+      "role": "reference",
+      "situation": "Resolve the memory file system and the writable layer in the reviewed configuration.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "All required facilities are present before writes begin.",
+      "required": {
+        "parts": {
+          "CONFIG_OVERLAY_FS": {
+            "place": "initramfs",
+            "provider": "kernel/fs/overlayfs/overlay.ko.zst",
+            "role": "layer"
+          },
+          "CONFIG_TMPFS": {
+            "place": "kernel",
+            "provider": "built in",
+            "role": "backing"
+          }
+        },
+        "persistentStore": null
+      },
+      "observed": {
+        "parts": {
+          "CONFIG_OVERLAY_FS": {
+            "place": "initramfs",
+            "provider": "kernel/fs/overlayfs/overlay.ko.zst",
+            "role": "layer"
+          },
+          "CONFIG_TMPFS": {
+            "place": "kernel",
+            "provider": "built in",
+            "role": "backing"
+          }
+        },
+        "persistentStore": null
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-tmpfs",
+      "role": "contrasting",
+      "situation": "Build the kernel without tmpfs.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Stop before choosing any persistent fallback.",
+      "required": {
+        "backend": null,
+        "refused": [
+          {
+            "code": "missing-temporary-storage",
+            "path": "/volatile/backing",
+            "related": [
+              "x86_64-qemu-bios-kvm-optical"
+            ],
+            "subject": "CONFIG_TMPFS"
+          }
+        ]
+      },
+      "observed": {
+        "backend": null,
+        "refused": [
+          {
+            "code": "missing-temporary-storage",
+            "path": "/volatile/backing",
+            "related": [
+              "x86_64-qemu-bios-kvm-optical"
+            ],
+            "subject": "CONFIG_TMPFS"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "persistent-entry",
+      "role": "contrasting",
+      "situation": "Let a boot entry name a disk for the changes.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "The entry is refused.",
+      "required": {
+        "refused": [
+          {
+            "code": "persistent-store",
+            "path": "/volatile/persistent",
+            "related": [],
+            "subject": "cow_label=STORE"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "persistent-store",
+            "path": "/volatile/persistent",
+            "related": [],
+            "subject": "cow_label=STORE"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

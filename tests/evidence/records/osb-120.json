@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-120",
+  "deliverable": "Kernel transition inventory",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_120.py",
+    "revision": "cb63aa13009f6aaaac7a59711955e751d4d868b6c3755aa940a113f551f9cc03"
+  },
+  "cases": [
+    {
+      "id": "second-release",
+      "role": "reference",
+      "situation": "Resolve the early modules of a second release, and compare them with the first.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Record the changed modules and firmware dependencies.",
+      "required": {
+        "sameModuleList": false,
+        "transition": {
+          "added": [
+            "cdrom_core"
+          ],
+          "changed": [
+            "cdrom",
+            "example_disk"
+          ],
+          "dependencies": {
+            "cdrom": {
+              "after": [
+                "cdrom-core"
+              ],
+              "before": []
+            },
+            "example_disk": {
+              "after": [],
+              "before": [
+                "example-bus"
+              ]
+            }
+          },
+          "firmwareAdded": [
+            "example/disk-3.bin"
+          ],
+          "firmwareRemoved": [
+            "example/disk-2.bin"
+          ],
+          "removed": [
+            "example_bus"
+          ]
+        }
+      },
+      "observed": {
+        "releases": [
+          "7.3.8-arch1-1",
+          "7.3.9-arch1-1"
+        ],
+        "sameModuleList": false,
+        "transition": {
+          "added": [
+            "cdrom_core"
+          ],
+          "changed": [
+            "cdrom",
+            "example_disk"
+          ],
+          "dependencies": {
+            "cdrom": {
+              "after": [
+                "cdrom-core"
+              ],
+              "before": []
+            },
+            "example_disk": {
+              "after": [],
+              "before": [
+                "example-bus"
+              ]
+            }
+          },
+          "firmwareAdded": [
+            "example/disk-3.bin"
+          ],
+          "firmwareRemoved": [
+            "example/disk-2.bin"
+          ],
+          "removed": [
+            "example_bus"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reused-lookup",
+      "role": "contrasting",
+      "situation": "Reuse the first build's lookup files unchanged.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Flag inconsistent release ownership before packing.",
+      "required": {
+        "codes": [
+          "foreign-tree",
+          "missing-lookup",
+          "stale-lookup"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "foreign-tree",
+          "missing-lookup",
+          "stale-lookup"
+        ],
+        "refused": [
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_bus"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_disk"
+          },
+          {
+            "code": "missing-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "cdrom_core"
+          },
+          {
+            "code": "foreign-tree",
+            "path": "/usr/lib/modules",
+            "related": [
+              "7.3.9-arch1-1"
+            ],
+            "subject": "7.3.8-arch1-1"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "Both kernels are fixtures. No other real kernel was approved or tried."
+  ]
+}
