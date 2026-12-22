@@ -30,6 +30,15 @@
     "version": "written by mkarchiso"
   },
   "changed": {
-    "etc/passwd": "accounts, checked against live-session.json"
+    "boot/intel-ucode.img": "mkarchiso empties /boot; the installer's copy is in /usr/share/ferox/live",
+    "dev": "empty mount point; the start mounts a file system there",
+    "etc/group": "groups added by systemd-sysusers",
+    "etc/gshadow": "groups added by systemd-sysusers",
+    "etc/passwd": "accounts, checked against live-session.json",
+    "etc/shadow": "accounts, checked against live-session.json",
+    "etc/shells": "shells added by the bash package",
+    "run": "empty mount point; the start mounts a file system there",
+    "usr/lib/os-release": "Ferox's own, put back by the profile's pacman hook",
+    "var/log/journal": "given to the journal's group by systemd-tmpfiles"
   }
 }
