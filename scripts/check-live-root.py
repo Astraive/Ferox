@@ -28,9 +28,12 @@ PROCEDURE = ("scripts/check-live-root.py", "image/ferox_image/live_session.py", 
              "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/root-files.json")
 
 
+def procedure_revision() -> str:
+    return hashlib.sha256(b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()
+
+
 def receipt(iso: Path, summary: str, problems: list[str]) -> dict:
     revision, dirty = repository_state()
-    procedure = hashlib.sha256(b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()
     limits = ["The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."]
     if dirty:
         limits.append("The checkout had local changes on top of the source revision.")
@@ -46,7 +49,7 @@ def receipt(iso: Path, summary: str, problems: list[str]) -> dict:
         "subject": {"kind": "image", "identity": iso.name, "sha256": sha256(iso)},
         "target": {"id": "live-root-files", "modality": "synthetic",
                    "configuration": "The image's root file system, unpacked and read on the build machine"},
-        "procedure": {"id": PROCEDURE[0], "revision": procedure}, "observation": observation}
+        "procedure": {"id": PROCEDURE[0], "revision": procedure_revision()}, "observation": observation}
 
 
 def main() -> int:

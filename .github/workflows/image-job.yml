@@ -177,6 +177,7 @@ jobs:
           for receipt in "${receipts[@]}"; do
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
+          python3 -B scripts/check-evidence.py "$RUNNER_TEMP/image" "${receipts[@]}"
 
       - name: Write the summary
         if: always()

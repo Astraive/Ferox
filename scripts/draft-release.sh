@@ -18,11 +18,11 @@ die() { printf 'draft-release: %s\n' "$*" >&2; exit 1; }
 # From the virtual machine tests on both firmwares and the look at the live root.
 mapfile -t receipts < <(find "$results" -name '*receipt.json' | sort)
 ((${#receipts[@]} == 77)) || die "expected 77 test receipts, found ${#receipts[@]}"
-digest="$(sha256sum -- "$image/$iso" | cut -d' ' -f1)"
+[[ "$(jq --raw-output .source.revision "$image/build-receipt.json")" == "$revision" ]] || die "the image is from another commit"
+python3 -I -B scripts/image-contents.py verify "$image" || die "the image is not the one of its receipt"
+python3 -I -B scripts/check-evidence.py "$image" "${receipts[@]}" || die "a receipt is not about this ISO and revision"
 for receipt in "${receipts[@]}"; do
-    jq --exit-status --arg digest "$digest" --arg revision "$revision" \
-        '.source.revision == $revision and .observation.verdict == "Pass" and .subject.kind == "image" and .subject.sha256 == $digest' \
-        "$receipt" >/dev/null || die "$receipt is not a Pass for this ISO and revision"
+    jq --exit-status '.observation.verdict == "Pass"' "$receipt" >/dev/null || die "$receipt is not a Pass"
 done
 
 # Beside the image, because hard links cannot cross filesystems.

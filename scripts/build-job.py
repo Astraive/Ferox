@@ -13,12 +13,13 @@ from pathlib import Path
 import argparse
 import os
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "image"))
 
 from ferox_image import environment, staging, workspace  # noqa: E402
-from ferox_image.documents import Refusal, parse_json  # noqa: E402
+from ferox_image.documents import Refusal, parse_json, refuse  # noqa: E402
 from ferox_image.live_session import decode as read_session  # noqa: E402
 from ferox_image.lock import decode as read_lock  # noqa: E402
 
@@ -42,6 +43,9 @@ def show_environment(args) -> None:
 
 def preflight(args) -> None:
     lock = read_lock((ROOT / "image/inputs.lock.json").read_bytes())
+    if time.time() < int(epoch()):
+        raise refuse("clock-behind", "/", "this computer's clock is earlier than the snapshot; files made now would keep "
+                     "their own times", subject="clock")
     areas = workspace.lay_out(ROOT, args.work, args.output)
     for name, path in areas.items():
         print(f"{name}: {path}")
