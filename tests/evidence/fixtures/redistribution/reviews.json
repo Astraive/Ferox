@@ -1,0 +1,95 @@
+{
+  "kind": "ferox-redistribution-reviews",
+  "schemaVersion": 1,
+  "note": "Made-up decisions about made-up packages. No real component was reviewed.",
+  "reviews": [
+    {
+      "id": "made-up-review-app",
+      "component": "image:core/app",
+      "digest": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+      "decision": "approved",
+      "reviewer": "nobody; this is a fixture",
+      "source": {
+        "locator": "https://upstream.example.invalid/app-2.0.tar",
+        "digest": "sha256:cd5f081cb6b3bb921d645cb83eddb2b9a9de5c951ae77acea69a2d3477c5a2f4"
+      },
+      "notices": [
+        {
+          "path": "usr/share/licenses/app/LICENSE",
+          "digest": "sha256:ee17096312ff295245574d824ce5fd7fe54703feb09b7d2d65866e30d173d57e"
+        }
+      ]
+    },
+    {
+      "id": "made-up-review-leaf",
+      "component": "image:core/leaf",
+      "digest": "sha256:d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+      "decision": "approved",
+      "reviewer": "nobody; this is a fixture",
+      "source": {
+        "locator": "https://upstream.example.invalid/leaf-1.tar",
+        "digest": "sha256:2114a13cf2cd2a47721a6931e35b9037179e95f67cfe0a28b0193cd5aae19374"
+      },
+      "notices": [
+        {
+          "path": "usr/share/licenses/leaf/LICENSE",
+          "digest": "sha256:17ff7dc51411778f4ae8a94be1fff068615a851b2bdec3e924d47e84b7d64696"
+        }
+      ]
+    },
+    {
+      "id": "made-up-review-view-basic",
+      "component": "image:core/view-basic",
+      "digest": "sha256:02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+      "decision": "approved",
+      "reviewer": "nobody; this is a fixture",
+      "source": {
+        "locator": "https://upstream.example.invalid/view-basic-1.1.tar",
+        "digest": "sha256:ce76f39f216329cdddde9eddc543bde075d280b03ae889682d6a061fb5dc71f9"
+      },
+      "notices": [
+        {
+          "path": "usr/share/licenses/view-basic/LICENSE",
+          "digest": "sha256:ccd74de07270789e0a371e98ba06cbbb86e444bf38309e945e08b12ce311fc80"
+        }
+      ]
+    },
+    {
+      "id": "made-up-review-radio-firmware",
+      "component": "image:extra/radio-firmware",
+      "digest": "sha256:74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+      "decision": "approved",
+      "reviewer": "nobody; this is a fixture",
+      "source": {
+        "locator": "https://upstream.example.invalid/radio-firmware-3.tar",
+        "digest": "sha256:be6a83833e86a496506cd62b5170297e1afc037b09a3841c1c865714d730a37b"
+      },
+      "notices": [
+        {
+          "path": "usr/share/licenses/radio-firmware/NOTICE",
+          "digest": "sha256:c2f2215b8dd7c2497d41dab6fa9b7ba56ecf220f6a07cba002be81e6804fbf44"
+        }
+      ],
+      "embedded": [
+        {
+          "path": "usr/lib/firmware/radio/a.bin",
+          "digest": "sha256:383fb5a7d953d578cf765d38a26c3332ca51348bc528828caa4642e65334a93b",
+          "decision": "approved",
+          "source": {
+            "locator": "https://upstream.example.invalid/a.bin.tar",
+            "digest": "sha256:9b0ca73ced838f5fd342f14554bc029bc4364183205c29235446ee0773a0c4f0"
+          }
+        },
+        {
+          "path": "usr/lib/firmware/radio/b.bin",
+          "digest": "sha256:6cbdda21c2fade9f0c405858e7a14ef3ba7da098dc65a2bea87fc72edd837e03",
+          "decision": "approved",
+          "source": {
+            "locator": "https://upstream.example.invalid/b.bin.tar",
+            "digest": "sha256:c8b8c037d86b7699a6818de5a6c080cf4cda22eba375d1a6fe63bda2a2e3e445"
+          }
+        }
+      ]
+    }
+  ]
+}
