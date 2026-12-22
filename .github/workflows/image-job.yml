@@ -109,7 +109,8 @@ jobs:
           sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
           sudo unsquashfs -quiet -no-progress -d "$RUNNER_TEMP/live-root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
           sudo umount "$RUNNER_TEMP/iso"
-          sudo python3 -B scripts/check-live-root.py "$RUNNER_TEMP/live-root" \
+          sudo --preserve-env=GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
+            python3 -B scripts/check-live-root.py "$RUNNER_TEMP/live-root" \
             --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" --out "$RUNNER_TEMP/results/live-root"
           sudo rm -rf "$RUNNER_TEMP/live-root"
 
