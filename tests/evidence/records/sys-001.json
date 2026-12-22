@@ -21,7 +21,7 @@
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "05e079693c209c0d0de14e19a73e271af864afa81b65b705d9d9015ce842255d",
+        "image/inputs.lock.json": "4d598798dc0d0c9bdc40d64c7fea8d8aa787df632e0609eeabfa6d8c4ac012a2",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -384,7 +384,7 @@
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "05e079693c209c0d0de14e19a73e271af864afa81b65b705d9d9015ce842255d",
+        "image/inputs.lock.json": "4d598798dc0d0c9bdc40d64c7fea8d8aa787df632e0609eeabfa6d8c4ac012a2",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
