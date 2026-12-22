@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 
+from .acquire import everything_below
 from .documents import Diagnostic, Refusal, canonical_bytes, pointer, refuse, sha256
 from .kernel import Baseline, Override, bound_configuration, envelope, locked_kernel, option_values
 from .lock import MISSING, NAME, RELATIVE_PATH, Fields, Lock, check_unique
@@ -163,16 +164,19 @@ def map_configuration(series: Series, options: Mapping[str, str], overrides: tup
 
 
 def tree_digest(directory: Path) -> str:
-    """Identify a source tree by the paths, kinds and bytes of its files. Times and owners do not count."""
+    """Identify a source tree by the paths, kinds and bytes of its files. Times and owners do not count.
+
+    A directory that cannot be read is an error.
+    """
     rows = []
-    for parent, directories, files in os.walk(directory):
-        for name in (*files, *(name for name in directories if (Path(parent) / name).is_symlink())):
-            path = Path(parent) / name
-            if path.is_symlink():
-                kind, data = "link", os.fsencode(os.readlink(path))
-            else:
-                kind, data = "executable" if path.stat().st_mode & 0o100 else "file", path.read_bytes()
-            rows.append([path.relative_to(directory).as_posix(), kind, sha256(data)])
+    for path in everything_below(directory):
+        if path.is_symlink():
+            kind, data = "link", os.fsencode(os.readlink(path))
+        elif path.is_dir():
+            continue
+        else:
+            kind, data = "executable" if path.stat().st_mode & 0o100 else "file", path.read_bytes()
+        rows.append([path.relative_to(directory).as_posix(), kind, sha256(data)])
     return sha256(canonical_bytes(sorted(rows)))
 
 

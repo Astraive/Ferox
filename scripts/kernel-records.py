@@ -247,6 +247,9 @@ def main() -> int:
         for diagnostic in refusal.diagnostics:
             print(f"ERROR: {diagnostic}", file=sys.stderr)
         return 1
+    except (OSError, LookupError, ValueError, struct.error, subprocess.CalledProcessError) as error:
+        print(f"ERROR: {type(error).__name__}: {error}", file=sys.stderr)
+        return 1
     return 0
 
 
