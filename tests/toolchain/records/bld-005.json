@@ -18,9 +18,9 @@
       "role": "reference",
       "situation": "Compare the tools of the pinned build root with image/toolchain.json.",
       "inputs": {
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
-        "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
       },
       "outputs": {},
       "expected": "Every tool is the pinned one.",
@@ -66,9 +66,9 @@
       "role": "contrasting",
       "situation": "Change one byte of xorriso in a copy of the root; then remove the file.",
       "inputs": {
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
-        "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
       },
       "outputs": {},
       "expected": "Each is refused before any output, with its own reason.",
@@ -125,9 +125,9 @@
       "role": "contrasting",
       "situation": "Keep the tools and ask for aarch64.",
       "inputs": {
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
-        "toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
       },
       "outputs": {},
       "expected": "The target is refused for a reason of its own, and the list of targets stays the same.",

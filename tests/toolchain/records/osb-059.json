@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Write a small dual-boot ISO with xorriso, the writer of the image build.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "esp.img": "3813f2773afdf307091ea1f1c17495838990ca154bf6eb8043942ee3d211fbdf",
@@ -78,7 +78,7 @@
       "role": "contrasting",
       "situation": "Write the same tree with bsdtar, which knows a single boot image and no partition table.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "esp.img": "3813f2773afdf307091ea1f1c17495838990ca154bf6eb8043942ee3d211fbdf",

@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Resolve the UEFI row on a computer that has its firmware set.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "lab/usr/share/OVMF/OVMF_CODE_4M.fd": "a65647f64852fb9f563a08859de33d116f9ee405cdf35392f0a8014226ab6437",
@@ -62,7 +62,7 @@
       "role": "contrasting",
       "situation": "Take away one file of the set and leave the policy as it is.",
       "inputs": {
-        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {
         "lab/usr/share/OVMF/OVMF_CODE_4M.fd": "a65647f64852fb9f563a08859de33d116f9ee405cdf35392f0a8014226ab6437"

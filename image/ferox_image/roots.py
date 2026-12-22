@@ -51,7 +51,7 @@ def read_desc(path: Path) -> Installed:
 def bind(policy: Policy, lock: Lock, target: str, root: Path) -> dict:
     """Name the package namespace that a root belongs to, after checking it against the base and the lock.
 
-    Packages the lock does not know are listed: the build system also holds what came with the bootstrap.
+    Packages the lock does not know are listed: a root may hold compilers beside the locked build system.
     """
     found = read_root(root, policy.base.inventory)
     check_format(policy, found)

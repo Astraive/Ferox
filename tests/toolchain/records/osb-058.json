@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Pack and unpack symbolic links, hard links and files of three owners with the modes of the build.",
       "inputs": {
-        "inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
       },
       "outputs": {
         "sample/home/user/notes": "444e0fffbd825e9610ff5b199485707a0c895339ae80c15cc8a8aee41b106fda",
@@ -121,7 +121,7 @@
       "role": "contrasting",
       "situation": "Unpack with tar --no-same-owner; pack with mksquashfs -all-root.",
       "inputs": {
-        "inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
       },
       "outputs": {},
       "expected": "Ownership is flagged as a capability that these modes do not have.",
