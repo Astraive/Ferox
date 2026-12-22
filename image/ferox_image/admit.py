@@ -14,7 +14,7 @@ import tarfile
 
 from .acquire import Object, Store, everything_below, objects_of
 from .documents import Diagnostic, Refusal, parse_json, pointer, refuse, sha256
-from .lock import Lock, dependents
+from .lock import Lock, Package, dependents
 from .resolve import read_indexes
 from .verify import (
     Keyring, Proof, keyring_package, package_signature, policy_revision, reconcile_archive, verify, wrong_bytes)
@@ -153,6 +153,9 @@ def publish(admission: Admission, store: Store, output: Path) -> None:
                 os.link(store.path(item), target)
             except OSError:  # another file system
                 shutil.copyfile(store.path(item), target)
+        for package, signature in signatures(admission.lock, part).items():
+            if signature:  # check() refuses the directory without one
+                (part / f"packages/{package.filename}.sig").write_bytes(signature)
         (part / MARKER).write_text(json.dumps(admission.report(), ensure_ascii=False, indent=2) + "\n",
                                    encoding="utf-8")
         check(admission.lock, part)
@@ -188,7 +191,7 @@ def check(lock: Lock, directory: Path) -> int:
         if failure := wrong_bytes(lock, item, file):
             found.append(Diagnostic("invalid-input", item.path, f"{place(item)}: {failure.detail}",
                                     subject=item.users[0], related=item.users[1:]))
-    expected = {MARKER, *map(place, objects)}
+    expected = {MARKER, *map(place, objects), *(f"packages/{package.filename}.sig" for package in lock.packages)}
     for path in sorted(everything_below(directory)):
         name = path.relative_to(directory).as_posix()
         if path.is_symlink():  # its target is outside of what is checked here, and can change afterwards
@@ -201,13 +204,23 @@ def check(lock: Lock, directory: Path) -> int:
     return len(expected) - 1
 
 
+def signatures(lock: Lock, directory: Path) -> dict[Package, bytes | None]:
+    """The signature of each package, from the pinned index of an input directory.
+
+    It is also a file beside the package, because pacman uses a package from its cache only with that file.
+    """
+    entries = read_indexes(lock.snapshot, {item.users[0].partition(":")[2]: (directory / place(item)).read_bytes()
+                                           for item in objects_of(lock) if item.kind == "index"})
+    return {package: package_signature(entries[package.repository].get(package.name)) for package in lock.packages}
+
+
 def signature_problems(lock: Lock, directory: Path, objects: tuple[Object, ...],
                        proofs: Mapping[str, Proof]) -> list[Diagnostic]:
-    """Each proof must be about the signature that is here: in the pinned index, or beside the artifact."""
-    entries = read_indexes(lock.snapshot, {item.users[0].partition(":")[2]: (directory / place(item)).read_bytes()
-                                           for item in objects if item.kind == "index"})
-    present = {package.key: package_signature(entries[package.repository].get(package.name))
-               for package in lock.packages}
+    """Each proof must be about the signature that is here, in the file beside the object and in the pinned index."""
+    present = {}
+    for package, signature in signatures(lock, directory).items():
+        file = directory / f"packages/{package.filename}.sig"
+        present[package.key] = signature if file.is_file() and file.read_bytes() == signature else None
     paths = {package.key: pointer("packages", number) for number, package in enumerate(lock.packages)}
     for item in objects:
         if item.kind == "signature":

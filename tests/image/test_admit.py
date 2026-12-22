@@ -128,7 +128,7 @@ class DirectoryTest(unittest.TestCase):
         (self.directory / "inputs.part").rmdir()
         self.publish()
         self.assertFalse((self.directory / "inputs.part").exists())
-        self.assertEqual(check(self.lock, self.output), 10)
+        self.assertEqual(check(self.lock, self.output), 16)
         self.assertEqual(self.codes(self.publish), ["existing-output"])
 
     def test_what_a_check_refuses(self):
@@ -156,6 +156,8 @@ class DirectoryTest(unittest.TestCase):
                  ("a missing file", (self.output / "index/core.db").unlink, ["invalid-input"]),
                  ("another signature", replaced_signature, ["unbound-proof"]),
                  ("no signature", signature.unlink, ["unbound-proof"]),
+                 ("another signature of a package",
+                  lambda: next(self.output.glob("packages/app-*.sig")).write_bytes(b"x"), ["unbound-proof"]),
                  ("no JSON", lambda: (self.output / "admission.json").write_text("{"), ["invalid-json"]),
                  ("an empty marker", lambda: (self.output / "admission.json").write_text("{}"), ["unreadable-marker"]))
         for name, damage, codes in cases:
