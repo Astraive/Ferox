@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-083",
+  "deliverable": "Patch provenance ledger",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_083.py",
+    "revision": "f646455371cdaf4f3a549ce6fa436a6eea41cd2fbb43a0b05f70432426bc9bda"
+  },
+  "cases": [
+    {
+      "id": "complete-ledger",
+      "role": "reference",
+      "situation": "Join each patch to the provenance its author supplied.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {},
+      "expected": "Keep the source reference and review decision per edit.",
+      "required": {
+        "decisions": {
+          "example-early": "example-license-review/example-early",
+          "example-timeout": "example-license-review/example-timeout",
+          "greeting-text": "example-license-review/greeting-text"
+        },
+        "eligible": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ]
+      },
+      "observed": {
+        "decisions": {
+          "example-early": "example-license-review/example-early",
+          "example-timeout": "example-license-review/example-timeout",
+          "greeting-text": "example-license-review/greeting-text"
+        },
+        "eligible": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ],
+        "ledger": {
+          "example-early": {
+            "author": "Example Author",
+            "distribution": "example-license-review/example-early",
+            "license": "GPL-2.0-only",
+            "source": "https://upstream.example.invalid/changes/example-early"
+          },
+          "example-timeout": {
+            "author": "Example Author",
+            "distribution": "example-license-review/example-timeout",
+            "license": "GPL-2.0-only",
+            "source": "https://upstream.example.invalid/changes/example-timeout"
+          },
+          "greeting-text": {
+            "author": "Example Author",
+            "distribution": "example-license-review/greeting-text",
+            "license": "GPL-2.0-only",
+            "source": "https://upstream.example.invalid/changes/greeting-text"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-source",
+      "role": "contrasting",
+      "situation": "Drop the source reference of one patch.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {
+        "no-source.json": "0d084253123ce11a1f29c74f1d22cd4fdf4e60511eb7f70444c7338d24aff674"
+      },
+      "expected": "Exclude that edit from candidate eligibility.",
+      "required": {
+        "eligible": [
+          "example-timeout",
+          "example-early"
+        ],
+        "missing": {
+          "greeting-text": [
+            "/provenance/source"
+          ]
+        },
+        "wholeSeries": [
+          "patch-not-admitted"
+        ]
+      },
+      "observed": {
+        "eligible": [
+          "example-timeout",
+          "example-early"
+        ],
+        "missing": {
+          "greeting-text": [
+            "/provenance/source"
+          ]
+        },
+        "wholeSeries": [
+          "patch-not-admitted"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The patches, authors, addresses and decisions are made up. Ferox has no kernel patch.",
+    "The program checks that each reference is there. It does not follow it."
+  ]
+}
