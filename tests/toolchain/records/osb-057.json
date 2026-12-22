@@ -21,7 +21,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
       },
       "outputs": {
         "elsewhere/helper": "374883f3247fc5dd8c5b5c553b91662e7b92d1ef2554dc2d45b98d6a09ee7d50",
@@ -63,7 +63,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
       },
       "outputs": {
         "bin/rustc": "17d29056c89bbc2551f23ac3258f8c442a9673fdd1094834c837a5d34b158e6c"

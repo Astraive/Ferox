@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Probe the pinned gcc for the target x86_64 and compile an empty program with it.",
       "inputs": {
-        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
       },
       "outputs": {
         "sample.c": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
@@ -46,7 +46,7 @@
       "role": "contrasting",
       "situation": "Use a gcc that runs on the same computer, but makes programs for aarch64.",
       "inputs": {
-        "image/toolchain.json": "8ecbd0d98a7ce88e9b3fd6bb6a319d7aa475d8fa3dd4818c098ae4344d5bbab4"
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
       },
       "outputs": {
         "sample.c": "2ad75d95660563887d8d3f1d0ae1dcf18c2379cbd83a5c72f5ab276351ee6949"
