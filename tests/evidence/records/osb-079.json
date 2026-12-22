@@ -18,8 +18,8 @@
       "role": "reference",
       "situation": "Resolve the stock kernel with its reviewed empty series.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2"
       },
       "outputs": {},
       "expected": "Emit a traceable no-change decision.",
@@ -44,8 +44,8 @@
       "role": "contrasting",
       "situation": "Remove the declaration, its list or its review.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2"
       },
       "outputs": {
         "no-list.json": "f3a74597c8b294fb778a48171e8fd3258f604ced609ef90aa7f124316fc11341",

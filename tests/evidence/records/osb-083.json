@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Join each patch to the provenance its author supplied.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {},
       "expected": "Keep the source reference and review decision per edit.",
@@ -73,7 +73,7 @@
       "role": "contrasting",
       "situation": "Drop the source reference of one patch.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {
         "no-source.json": "0d084253123ce11a1f29c74f1d22cd4fdf4e60511eb7f70444c7338d24aff674"

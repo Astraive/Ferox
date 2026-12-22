@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Read two dependent patches in their declared order.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {},
       "expected": "Resolve the earlier prerequisite by stable ID.",
@@ -53,7 +53,7 @@
       "role": "contrasting",
       "situation": "Swap the two patches and keep the dependency.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {
         "reversed.json": "370a012e25081a50da1ca41cc701ef5fa603edfe6864fe77ca7e647269b732fb"
