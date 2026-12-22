@@ -49,6 +49,10 @@ class Ticket:
 
     def _case(self, role: str, situation: str, *, expected: str, require: dict, inputs: tuple[str, ...]):
         def add(run):
+            if not require:
+                raise ValueError(f"{self.id} {run.__name__} requires nothing, so it would always pass")
+            if len({Path(name).name for name in inputs}) < len(inputs):
+                raise ValueError(f"{self.id} {run.__name__} has two inputs of one name, and only one would be there")
             self.cases.append(Case(run.__name__.replace("_", "-"), role, situation, expected, require, inputs, run))
             return run
         return add
@@ -85,14 +89,19 @@ def observe(case: Case) -> dict:
             else:
                 shutil.copyfile(source, work / source.name)
         before = digests(work)
+        # The repository path of each input: a case sees only the last part of the names in its list.
+        places = {Path(name).name: Path(name).parent for name in case.inputs}
+        inputs = {(places[path.split("/")[0]] / path).as_posix(): digest for path, digest in before.items()}
         # Through JSON, so that a fresh observation compares equal to a recorded one.
         observed = json.loads(canonical_bytes(case.run(work)))
         after = digests(work)
     require = json.loads(canonical_bytes(case.require))
-    met = all(key in observed and observed[key] == value for key, value in require.items())
+    # As text, because in Python true equals 1, and 1 equals 1.0.
+    met = all(key in observed and canonical_bytes(observed[key]) == canonical_bytes(value)
+              for key, value in require.items())
     return {
         "id": case.id, "role": case.role, "situation": case.situation,
-        "inputs": before, "outputs": {name: digest for name, digest in after.items() if before.get(name) != digest},
+        "inputs": inputs, "outputs": {name: digest for name, digest in after.items() if before.get(name) != digest},
         "expected": case.expected, "required": require, "observed": observed, "verdict": "Pass" if met else "Fail",
     }
 

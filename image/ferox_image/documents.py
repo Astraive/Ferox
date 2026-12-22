@@ -37,7 +37,7 @@ def pointer(*parts: str | int) -> str:
 
 
 def parse_json(data: bytes) -> object:
-    """Read UTF-8 JSON. Repeated keys and NaN are refused, because a reader would silently pick a value."""
+    """Read UTF-8 JSON. Repeated keys, NaN and endless numbers are refused; readers would silently pick a value."""
     def unique(pairs):
         value = {}
         for key, item in pairs:
@@ -53,7 +53,7 @@ def parse_json(data: bytes) -> object:
         value = json.loads(data.decode("utf-8"), object_pairs_hook=unique, parse_constant=constant)
         canonical_bytes(value)  # half of a surrogate pair can be escaped in JSON, but not written as UTF-8
         return value
-    except (UnicodeError, json.JSONDecodeError, RecursionError) as error:
+    except (ValueError, RecursionError) as error:  # also bad UTF-8, 1e999 and numbers of thousands of digits
         raise refuse("invalid-json", "/", str(error)) from error
 
 

@@ -119,6 +119,7 @@ def write_day(root: Path, day: str, repositories: dict[str, list[dict]], only: l
 
 def make_lock(day: str, contents: dict[str, bytes], bootstrap: bytes, release_key: str) -> bytes:
     inputs = {
+        "schemaVersion": 1,
         "architecture": "x86_64",
         "snapshot": {"date": day.removeprefix("repos/").replace("/", "-"), "indexes": [
             {"repository": repository, "url": f"{ORIGIN}/{day}/{repository}/os/x86_64/{repository}.db",
