@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-110",
+  "deliverable": "Initial archive capability fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_110.py",
+    "revision": "a99ceb515f9eef4916f2b7e54b36388c146d676cec3cf004f67964c93afef128"
+  },
+  "cases": [
+    {
+      "id": "zstd-archive",
+      "role": "reference",
+      "situation": "Compare a cpio archive with zstd compression with the reviewed configuration.",
+      "inputs": {
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+      },
+      "outputs": {},
+      "expected": "Record the supported input representation.",
+      "required": {
+        "chosen": {
+          "compression": "zstd",
+          "framing": "newc",
+          "option": "CONFIG_RD_ZSTD"
+        },
+        "firstPart": {
+          "compression": "none",
+          "framing": "newc",
+          "option": "CONFIG_BLK_DEV_INITRD"
+        }
+      },
+      "observed": {
+        "chosen": {
+          "compression": "zstd",
+          "framing": "newc",
+          "option": "CONFIG_RD_ZSTD"
+        },
+        "decoders": {
+          "bzip2": "y",
+          "gzip": "y",
+          "lz4": "y",
+          "lzma": "y",
+          "lzo": "y",
+          "xz": "y",
+          "zstd": "y"
+        },
+        "firstPart": {
+          "compression": "none",
+          "framing": "newc",
+          "option": "CONFIG_BLK_DEV_INITRD"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "later-userspace-only",
+      "role": "contrasting",
+      "situation": "Use the frame format of the lz4 program, which libarchive reads and the kernel does not.",
+      "inputs": {
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+      },
+      "outputs": {},
+      "expected": "Fail the archive compatibility check before assembly.",
+      "required": {
+        "refused": [
+          {
+            "code": "unknown-encoding",
+            "path": "/encoding",
+            "related": [],
+            "subject": null
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unknown-encoding",
+            "path": "/encoding",
+            "related": [],
+            "subject": null
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "decoder-not-built",
+      "role": "contrasting",
+      "situation": "Keep zstd, but build the kernel without its decoder.",
+      "inputs": {
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+      },
+      "outputs": {},
+      "expected": "Fail the archive compatibility check before assembly.",
+      "required": {
+        "refused": [
+          {
+            "code": "unsupported-encoding",
+            "path": "/encoding",
+            "related": [],
+            "subject": "CONFIG_RD_ZSTD"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unsupported-encoding",
+            "path": "/encoding",
+            "related": [],
+            "subject": "CONFIG_RD_ZSTD"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Only the first bytes of an archive decide which decoder is used, so only those are here."
+  ]
+}
