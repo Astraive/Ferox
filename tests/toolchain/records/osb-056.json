@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-056",
+  "deliverable": "Linkage provenance report",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_056.py",
+    "revision": "293b8c6c258e286672f099c53a941432f1432f7d0f513abf34d3ce4fcf7528d1"
+  },
+  "cases": [
+    {
+      "id": "everything-in-the-target",
+      "role": "reference",
+      "situation": "Build a program that uses zlib against a root with the locked glibc and zlib.",
+      "inputs": {
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "version.c": "cea2b3de54b6b7ced6115ba56cfb4e89c657a6e641742b36a99eb08d2a2d4ba6"
+      },
+      "expected": "The loader and every library are files of the target root.",
+      "required": {
+        "outsideTargetRoot": [],
+        "refused": [],
+        "report": {
+          "machine": "x86_64",
+          "runtime": {
+            "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "/usr/lib/libc.so.6",
+            "libz.so.1": "/usr/lib/libz.so.1.4"
+          }
+        }
+      },
+      "observed": {
+        "outsideTargetRoot": [],
+        "packages": {
+          "filesystem": "sha256:6b6c3fee7432204840d3b6afc9bc1a68c28f591a47fb220071715c40cca956df",
+          "glibc": "sha256:be03bd0d30cc6acd155a542bb4f8cf42f095903598ebacf683b0af939df5743e",
+          "linux-api-headers": "sha256:a5a6f5fc8922ef454c54e65e321906183e6606acaadaf416896dcbc44f2194ed",
+          "zlib": "sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c"
+        },
+        "refused": [],
+        "report": {
+          "machine": "x86_64",
+          "runtime": {
+            "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "/usr/lib/libc.so.6",
+            "libz.so.1": "/usr/lib/libz.so.1.4"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "library-only-on-the-builder",
+      "role": "contrasting",
+      "situation": "Leave zlib out of the target root and let the linker take the copy of the build system.",
+      "inputs": {
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "version.c": "cea2b3de54b6b7ced6115ba56cfb4e89c657a6e641742b36a99eb08d2a2d4ba6"
+      },
+      "expected": "The library is reported as unresolved. The copy of the build system does not count.",
+      "required": {
+        "builderHasIt": true,
+        "refused": [
+          {
+            "code": "unresolved-library",
+            "path": "/needed",
+            "related": [
+              "/usr/bin/program"
+            ],
+            "subject": "libz.so.1"
+          }
+        ],
+        "report": null
+      },
+      "observed": {
+        "builderHasIt": true,
+        "outsideTargetRoot": [],
+        "packages": {
+          "filesystem": "sha256:6b6c3fee7432204840d3b6afc9bc1a68c28f591a47fb220071715c40cca956df",
+          "glibc": "sha256:be03bd0d30cc6acd155a542bb4f8cf42f095903598ebacf683b0af939df5743e",
+          "linux-api-headers": "sha256:a5a6f5fc8922ef454c54e65e321906183e6606acaadaf416896dcbc44f2194ed"
+        },
+        "refused": [
+          {
+            "code": "unresolved-library",
+            "path": "/needed",
+            "related": [
+              "/usr/bin/program"
+            ],
+            "subject": "libz.so.1"
+          }
+        ],
+        "report": null
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "One small C program. Nothing compiled this way is in an image.",
+    "Only libraries that a program names are followed, not those it opens while it runs.",
+    "The target root is made of a few locked image packages, unpacked without their install scripts."
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "ferox-image-targets",
+  "schemaVersion": 1,
+  "architectures": [
+    {
+      "name": "x86_64",
+      "aliases": [
+        {"name": "amd64", "reason": "Debian, Ubuntu and OCI images use this name for the same 64-bit Intel and AMD instruction set."}
+      ]
+    }
+  ],
+  "base": {"name": "arch", "packageFormat": "pacman", "inventory": "var/lib/pacman/local"},
+  "rows": [
+    {
+      "id": "x86_64-bios",
+      "architecture": "x86_64",
+      "firmware": "bios",
+      "loader": "syslinux",
+      "decision": {
+        "status": "included",
+        "reason": "The first image starts on BIOS computers from an optical disc or a USB drive.",
+        "record": "docs/architecture/target-contract/separate-firmware-eligibility-from-firmware-availability.md"
+      },
+      "packages": ["syslinux"],
+      "files": ["syslinux/syslinux.cfg"],
+      "fixtures": [
+        {"image": "usr/share/seabios/bios-256k.bin"},
+        {"image": "usr/share/qemu/bios-256k.bin"}
+      ]
+    },
+    {
+      "id": "x86_64-uefi",
+      "architecture": "x86_64",
+      "firmware": "uefi",
+      "loader": "systemd-boot",
+      "decision": {
+        "status": "included",
+        "reason": "The first image starts on 64-bit UEFI computers with Secure Boot off. BIOS evidence does not cover this loader.",
+        "record": "docs/architecture/target-contract/separate-firmware-eligibility-from-firmware-availability.md"
+      },
+      "packages": ["systemd"],
+      "files": ["efiboot/loader/entries/01-ferox.conf", "efiboot/loader/loader.conf"],
+      "fixtures": [
+        {"code": "usr/share/OVMF/OVMF_CODE_4M.fd", "variables": "usr/share/OVMF/OVMF_VARS_4M.fd"},
+        {"code": "usr/share/edk2/x64/OVMF_CODE.4m.fd", "variables": "usr/share/edk2/x64/OVMF_VARS.4m.fd"}
+      ]
+    },
+    {
+      "id": "x86_64-uefi-secure-boot",
+      "architecture": "x86_64",
+      "firmware": "uefi-secure-boot",
+      "loader": "systemd-boot",
+      "decision": {
+        "status": "excluded",
+        "reason": "The first image has no signed loader or kernel, so Secure Boot must be off.",
+        "record": "docs/guides/build-and-boot-the-first-image.md"
+      },
+      "packages": [],
+      "files": [],
+      "fixtures": []
+    }
+  ],
+  "foreignCode": [
+    {"path": "usr/lib/grub/i386-efi/", "reason": "GRUB modules for 32-bit UEFI. They come with the grub package; no row uses them."},
+    {"path": "usr/lib/grub/i386-pc/", "reason": "GRUB runs in 32-bit mode on BIOS computers. The installer puts these modules on the disk."},
+    {"path": "usr/lib/syslinux/bios/", "reason": "Syslinux runs in 32-bit mode on BIOS computers. The live medium starts with it."},
+    {"path": "usr/lib/syslinux/efi32/", "reason": "Syslinux modules for 32-bit UEFI. They come with the syslinux package; no row uses them."}
+  ]
+}

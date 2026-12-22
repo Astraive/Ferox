@@ -1,6 +1,6 @@
 # Build, boot and install the first Ferox image
 
-This describes a **prototype**. It is not a release, a supported system or a passed milestone gate. The input decision ([FND-001](https://github.com/Astraive/Ferox/issues/5)) and the F0 and F1 gates are still open, and no physical computer has been tested.
+This describes a **prototype**. It is not a release, a supported system or a passed milestone gate. The base and package snapshot are [accepted](../architecture/image-input-policy.md), but the F0 and F1 gates are still open, and no physical computer has been tested.
 
 ## What is in it
 
@@ -10,13 +10,13 @@ The live session logs in as the ordinary user `live`, on local consoles only, an
 
 ## Build it
 
-On an x86_64 Linux computer that can reach archive.archlinux.org. It needs curl, gpg, python3, tar, zstd and Arch's keyring (`archlinux-keyring` on Ubuntu and Arch); the script names what is missing.
+On an x86_64 Linux computer that can reach archive.archlinux.org. It needs gpg, python3 (3.11 or newer), tar and zstd; the script names what is missing.
 
 ```sh
 sudo scripts/build-iso.sh --output build
 ```
 
-The script takes its inputs from [image/inputs.json](../../image/inputs.json): the Arch package snapshot of 2026-12-15, archiso 92-1 and a signed Arch bootstrap system. It stops if a digest or signature does not match and never uses a newer package or another mirror. The output directory gets the ISO, its checksum, a list of every package with its digest, the package licenses, and a build receipt.
+The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory gets the ISO, its checksum, a list of every package with its digest, the package licenses, and a build receipt.
 
 Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
 

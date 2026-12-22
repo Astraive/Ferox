@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-005",
+  "deliverable": "Pinned build tools and the outcomes of a comparison",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_005.py",
+    "revision": "fad5426b6d466511b428aa0f5b94bf65be1729ad0b1f5c48ce7a65e1b936fa54"
+  },
+  "cases": [
+    {
+      "id": "known-tools",
+      "role": "reference",
+      "situation": "Compare the tools of the pinned build root with image/toolchain.json.",
+      "inputs": {
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {},
+      "expected": "Every tool is the pinned one.",
+      "required": {
+        "refused": [],
+        "targets": [
+          "x86_64"
+        ]
+      },
+      "observed": {
+        "refused": [],
+        "targets": [
+          "x86_64"
+        ],
+        "tools": {
+          "awk": "gawk 5.4.1-1",
+          "bash": "bash 5.3.20-1",
+          "binutils": "binutils 2.47-4",
+          "bsdtar": "libarchive 3.8.11-2",
+          "cargo": "rust 1:1.100.1-1",
+          "coreutils": "coreutils 9.12-3",
+          "find": "findutils 4.11.0-1",
+          "gcc": "gcc 16.2.1+r23+gd564253eb6c8-1",
+          "gpg": "gnupg 2.4.9-4",
+          "libburn": "libburn 1.5.8-1",
+          "libisofs": "libisofs 1.5.8.2-2",
+          "mkarchiso": "archiso 92-1",
+          "mkfs.fat": "dosfstools 4.2-5",
+          "mksquashfs": "squashfs-tools 4.7.5-1",
+          "mtools": "mtools 1:4.0.50-1",
+          "pacman": "pacman 7.1.0.r9.g54d9411-4",
+          "pacstrap": "arch-install-scripts 32-1",
+          "rustc": "rust 1:1.100.1-1",
+          "sed": "sed 4.10-2",
+          "xorriso": "libisoburn 1.5.8.2-1",
+          "zstd": "zstd 1.6.0-1"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-tool",
+      "role": "contrasting",
+      "situation": "Change one byte of xorriso in a copy of the root; then remove the file.",
+      "inputs": {
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {},
+      "expected": "Each is refused before any output, with its own reason.",
+      "required": {
+        "changed": [
+          {
+            "code": "changed-tool",
+            "path": "/tools",
+            "related": [
+              "usr/bin/xorriso"
+            ],
+            "subject": "xorriso"
+          }
+        ],
+        "missing": [
+          {
+            "code": "missing-tool",
+            "path": "/tools",
+            "related": [
+              "usr/bin/xorriso"
+            ],
+            "subject": "xorriso"
+          }
+        ],
+        "unchanged": []
+      },
+      "observed": {
+        "changed": [
+          {
+            "code": "changed-tool",
+            "path": "/tools",
+            "related": [
+              "usr/bin/xorriso"
+            ],
+            "subject": "xorriso"
+          }
+        ],
+        "missing": [
+          {
+            "code": "missing-tool",
+            "path": "/tools",
+            "related": [
+              "usr/bin/xorriso"
+            ],
+            "subject": "xorriso"
+          }
+        ],
+        "unchanged": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-target",
+      "role": "contrasting",
+      "situation": "Keep the tools and ask for aarch64.",
+      "inputs": {
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {},
+      "expected": "The target is refused for a reason of its own, and the list of targets stays the same.",
+      "required": {
+        "refused": [
+          {
+            "code": "mismatched-target",
+            "path": "/target/architecture",
+            "related": [],
+            "subject": "aarch64"
+          }
+        ],
+        "targets": [
+          "x86_64"
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "mismatched-target",
+            "path": "/target/architecture",
+            "related": [],
+            "subject": "aarch64"
+          }
+        ],
+        "targets": [
+          "x86_64"
+        ],
+        "tools": {
+          "awk": "gawk 5.4.1-1",
+          "bash": "bash 5.3.20-1",
+          "binutils": "binutils 2.47-4",
+          "bsdtar": "libarchive 3.8.11-2",
+          "cargo": "rust 1:1.100.1-1",
+          "coreutils": "coreutils 9.12-3",
+          "find": "findutils 4.11.0-1",
+          "gcc": "gcc 16.2.1+r23+gd564253eb6c8-1",
+          "gpg": "gnupg 2.4.9-4",
+          "libburn": "libburn 1.5.8-1",
+          "libisofs": "libisofs 1.5.8.2-2",
+          "mkarchiso": "archiso 92-1",
+          "mkfs.fat": "dosfstools 4.2-5",
+          "mksquashfs": "squashfs-tools 4.7.5-1",
+          "mtools": "mtools 1:4.0.50-1",
+          "pacman": "pacman 7.1.0.r9.g54d9411-4",
+          "pacstrap": "arch-install-scripts 32-1",
+          "rustc": "rust 1:1.100.1-1",
+          "sed": "sed 4.10-2",
+          "xorriso": "libisoburn 1.5.8.2-1",
+          "zstd": "zstd 1.6.0-1"
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The listed tools are pinned file by file. Every other file of the build root is covered only by the package versions and the signatures that pacman checked.",
+    "The tools of the computer that starts the build are recorded, not pinned.",
+    "Matching tools say nothing about the image they make, or about support for a computer."
+  ]
+}

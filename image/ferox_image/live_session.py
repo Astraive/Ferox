@@ -5,10 +5,11 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 import hashlib
 import re
+import shlex
 
 from .documents import Diagnostic, Refusal, parse_json, pointer
 from .lock import Fields
-from .units import RUNTIME, Units, suffix
+from .units import RUNTIME, SYSTEM, USER, Units, suffix
 
 ROLES = ("interactive", "administration", "service")
 NOBODY = 65534
@@ -32,16 +33,23 @@ class Identity:
 
 
 @dataclass(frozen=True)
-class Policy:
-    identities: tuple[Identity, ...]
-    home: Mapping[str, object]
+class Startup:
+    """What one service manager may start, each unit with its reason."""
     default_target: str
-    logins: tuple[str, ...]
     generated: Mapping[str, tuple[str, ...]]
     targets: frozenset[str]
     starts: Mapping[str, str]
     on_demand: Mapping[str, str]
     session: Mapping[str, str]
+
+
+@dataclass(frozen=True)
+class Policy:
+    identities: tuple[Identity, ...]
+    home: Mapping[str, object]
+    logins: tuple[str, ...]
+    system: Startup
+    user: Startup  # the manager of each user who logs in
 
     @property
     def live_user(self) -> Identity:
@@ -51,29 +59,30 @@ class Policy:
 def decode(data: bytes) -> Policy:
     """Read the policy. Identities that share a name or a number are refused here, before any root exists."""
     found: list[Diagnostic] = []
-    top = Fields(found, parse_json(data), (), "schemaVersion kind identities home startup")
+    top = Fields(found, parse_json(data), (), "schemaVersion kind identities home logins startup userStartup")
     if top.value.get("schemaVersion") != 1:
         top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
     identities = tuple(_identity(found, value, ("identities", number))
                        for number, value in enumerate(top.items("identities")))
     found += collisions(identities)
     home = Fields(found, top.value.get("home"), ("home",), "path mode template files")
-    startup = Fields(found, top.value.get("startup"), ("startup",),
-                     "defaultTarget logins generated targets starts onDemand session")
+    logins = top.strings("logins")
+    system, user = (_startup(found, top.value.get(key), key) for key in ("startup", "userStartup"))
+    if found:
+        raise Refusal(found)
+    return Policy(identities, home.value, logins, system, user)
+
+
+def _startup(found: list[Diagnostic], value: object, key: str) -> Startup:
+    fields = Fields(found, value, (key,), "defaultTarget generated targets starts onDemand session")
     for part in ("starts", "onDemand", "session"):
-        for unit, reason in _object(startup, part).items():
+        for unit, reason in _object(fields, part).items():
             if not isinstance(reason, str) or not reason.strip():
-                found.append(Diagnostic("missing-reason", pointer("startup", part, unit),
+                found.append(Diagnostic("missing-reason", pointer(key, part, unit),
                                         "say why this unit may start", subject=unit))
-    if found:
-        raise Refusal(found)
-    policy = Policy(identities, home.value, startup.text("defaultTarget"), startup.strings("logins"),
-                    {unit: tuple(wanted) for unit, wanted in _object(startup, "generated").items()},
-                    frozenset(startup.strings("targets")), startup.value["starts"], startup.value["onDemand"],
-                    startup.value["session"])
-    if found:
-        raise Refusal(found)
-    return policy
+    return Startup(fields.text("defaultTarget"),
+                   {unit: tuple(wanted) for unit, wanted in _object(fields, "generated").items()},
+                   frozenset(fields.strings("targets")), *(_object(fields, part) for part in ("starts", "onDemand", "session")))
 
 
 def _object(fields: Fields, key: str) -> dict:
@@ -184,14 +193,18 @@ def check_home(policy: Policy, inventory: Mapping[str, dict]) -> list[Diagnostic
 
 
 def units_of(policy: Policy, root: Path) -> Units:
-    return Units(root, policy.generated)
+    return Units(root, policy.system.generated)
+
+
+def user_units_of(policy: Policy, root: Path) -> Units:
+    return Units(root, policy.user.generated, USER)
 
 
 def check_logins(policy: Policy, units: Units) -> list[Diagnostic]:
     """Each local login must be reached from the default target with local means only."""
     started, found = units.started("default.target"), []
     target = units.canonical("default.target")
-    if target != policy.default_target:
+    if target != policy.system.default_target:
         found.append(Diagnostic("default-target", "/default.target", f"leads to {target}", subject=target))
     missing = {name: edge for name, edge in started.items() if units.unit(name).state == "missing"}
     for login in policy.logins:
@@ -199,6 +212,10 @@ def check_logins(policy: Policy, units: Units) -> list[Diagnostic]:
             found.append(Diagnostic("login-not-started", f"/{target}", "the default target does not start this login",
                                     subject=login))
             continue
+        user = login_user(units, login)
+        if user != policy.live_user.name:
+            found.append(Diagnostic("login-identity", f"/{login}", f"logs in {user or 'nobody'}, not the live user",
+                                    subject=login))
         source = started[login].source
         while source:
             if source in DESKTOP:
@@ -228,6 +245,17 @@ def check_logins(policy: Policy, units: Units) -> list[Diagnostic]:
     return found
 
 
+def login_user(units: Units, login: str) -> str:
+    """The account that agetty logs in without a question."""
+    command = shlex.split(units.unit(login).last("Service", "ExecStart"))
+    for number, word in enumerate(command):
+        if word in ("-a", "--autologin"):
+            return "".join(command[number + 1:number + 2])
+        if word.startswith("--autologin="):
+            return word.split("=", 1)[1]
+    return ""
+
+
 def affected(units: Units, name: str, started: Iterable[str]) -> tuple[str, ...]:
     return tuple(sorted(other for other in started if other != name and name in units.needed(other)))
 
@@ -238,23 +266,27 @@ def absent_options(units: Units) -> list[str]:
                   if edge.kind == "wants" and units.unit(name).state == "missing")
 
 
-def check_starts(policy: Policy, units: Units) -> list[Diagnostic]:
+def check_starts(startup: Startup, units: Units) -> list[Diagnostic]:
     """Every start, direct or by a trigger, must have a reviewed reason, and none may listen to the network."""
     started, found = units.started("default.target"), []
-    approved = policy.targets | policy.starts.keys()
+    indirect = units.indirect(started)
+    top = "" if units.manager is SYSTEM else f"/{units.manager.name}"
+    approved = startup.targets | startup.starts.keys()
     for name, edge in started.items():
         if suffix(name) not in RUNTIME and name not in approved and units.unit(name).state != "missing":
-            found.append(Diagnostic("unapproved-start", f"/{edge.source}", "starts at boot without a reviewed reason",
+            found.append(Diagnostic("unapproved-start", f"{top}/{edge.source}", "starts without a reviewed reason",
                                     subject=name))
+    for name in (*started, *(name for name in indirect if name not in started)):
         for address in remote_addresses(units, name):
-            found.append(Diagnostic("remote-listener", f"/{name}", f"listens to the network at {address}", subject=name))
-    for name, sources in units.indirect(started).items():
-        if name not in approved and name not in policy.on_demand:
-            found.append(Diagnostic("unapproved-trigger", f"/{sources[0]}", "can be started without a reviewed reason",
+            found.append(Diagnostic("remote-listener", f"{top}/{name}", f"listens to the network at {address}",
+                                    subject=name))
+    for name, sources in indirect.items():
+        if name not in approved and name not in startup.on_demand:
+            found.append(Diagnostic("unapproved-trigger", f"{top}/{sources[0]}", "can be started without a reviewed reason",
                                     subject=name, related=tuple(sources)))
-    gone = approved - started.keys()
-    found += [Diagnostic("reviewed-but-absent", "/startup", "is in the policy, but does not start", subject=name)
-              for name in sorted(gone)]
+    for names, present, does in ((approved, started, "start"), (startup.on_demand.keys(), indirect, "start on demand")):
+        found += [Diagnostic("reviewed-but-absent", f"{top}/startup", f"is in the policy, but does not {does}", subject=name)
+                  for name in sorted(names - present.keys())]
     return found
 
 
@@ -269,11 +301,12 @@ def remote_addresses(units: Units, name: str) -> list[str]:
 def check(policy: Policy, root: Path) -> list[Diagnostic]:
     units, home = units_of(policy, root), root / policy.live_user.home.lstrip("/")
     return [*check_accounts(policy, root), *check_home(policy, home_inventory(home) if home.is_dir() else {}),
-            *check_logins(policy, units), *check_starts(policy, units)]
+            *check_logins(policy, units), *check_starts(policy.system, units),
+            *check_starts(policy.user, user_units_of(policy, root))]
 
 
-def service_states(policy: Policy, units: Units) -> dict[str, dict]:
-    """The table behind the review: what starts at boot, what can start later, and what is only installed."""
+def service_states(startup: Startup, units: Units) -> dict[str, dict]:
+    """The table behind the review: what starts by itself, what can start later, and what is only installed."""
     started = units.started("default.target")
     indirect = units.indirect(started)
     rows = {}
@@ -281,11 +314,11 @@ def service_states(policy: Policy, units: Units) -> dict[str, dict]:
         if suffix(name) in RUNTIME:
             continue
         unit = units.unit(name)
-        reason = policy.starts.get(name) or ("a point in the start" if name in policy.targets else "")
+        reason = startup.starts.get(name) or ("a point in the start" if name in startup.targets else "")
         rows[name] = {"state": "enabled", "by": f"{edge.source} {edge.kind}".strip(), "reason": reason,
                       "needs": sorted(unit.required), "triggers": units.triggered(unit) or ""}
     for name, sources in indirect.items():
-        rows.setdefault(name, {"state": "on demand", "by": ", ".join(sources), "reason": policy.on_demand.get(name, "")})
+        rows.setdefault(name, {"state": "on demand", "by": ", ".join(sources), "reason": startup.on_demand.get(name, "")})
     for name in units.installed():
         name = units.canonical(name)
         rows.setdefault(name, {"state": "masked" if units.unit(name).state == "masked" else "installed"})
@@ -295,9 +328,9 @@ def service_states(policy: Policy, units: Units) -> dict[str, dict]:
 # --- A running guest --------------------------------------------------------------
 
 
-def unexpected(policy: Policy, observed: Iterable[str]) -> list[str]:
+def unexpected(startup: Startup, observed: Iterable[str]) -> list[str]:
     """Units that a guest started and that the policy does not explain."""
-    known = policy.targets | policy.starts.keys() | policy.on_demand.keys()
-    templates = [name.replace("@.", "@*.") for name in policy.on_demand if "@." in name]
+    known = startup.targets | startup.starts.keys() | startup.on_demand.keys()
+    templates = [name.replace("@.", "@*.") for name in startup.on_demand if "@." in name]
     return sorted(name for name in set(observed) if name not in known
-                  and not any(fnmatchcase(name, pattern) for pattern in (*templates, *policy.session)))
+                  and not any(fnmatchcase(name, pattern) for pattern in (*templates, *startup.session)))

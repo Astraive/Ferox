@@ -5,7 +5,7 @@
     sudo python3 -B scripts/check-live-root.py root [--iso ISO --out DIR]
 
 Needs root, because some directories of the image are private. It changes nothing in the root. DIR receives
-services.json, the table of enabled, on-demand and installed units, and receipt.json, tied to the ISO.
+services.json, a table of enabled, on-demand and installed units for each service manager, and receipt.json, tied to the ISO.
 """
 from collections import Counter
 from datetime import UTC, datetime
@@ -59,10 +59,12 @@ def main() -> int:
         parser.error("--iso and --out belong together")
     policy = live_session.decode((ROOT / "image/live-session.json").read_bytes())
     problems = list(map(str, root_files.review(ROOT / "image", args.root)))
-    table = live_session.service_states(policy, live_session.units_of(policy, args.root))
-    states = Counter(row["state"] for row in table.values())
-    summary = (f"{len(root_files.installed_packages(args.root))} packages, {len(root_files.files(args.root))} files; units: "
-               + ", ".join(f"{count} {state}" for state, count in sorted(states.items())))
+    table = {"system": live_session.service_states(policy.system, live_session.units_of(policy, args.root)),
+             "user": live_session.service_states(policy.user, live_session.user_units_of(policy, args.root))}
+    summary = f"{len(root_files.installed_packages(args.root))} packages, {len(root_files.files(args.root))} files"
+    for manager, rows in table.items():
+        states = Counter(row["state"] for row in rows.values())
+        summary += f"; {manager} units: " + ", ".join(f"{count} {state}" for state, count in sorted(states.items()))
     print(summary)
     for problem in problems:
         print(f"ERROR: {problem}", file=sys.stderr)

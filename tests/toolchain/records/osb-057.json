@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-057",
+  "deliverable": "Rust toolchain manifest",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_057.py",
+    "revision": "a573196715718b33a1b48686f5d7d9278d3b28c432d583bffb5b4406e623f2b2"
+  },
+  "cases": [
+    {
+      "id": "pinned-compiler",
+      "role": "reference",
+      "situation": "Build the smallest helper twice, in two directories, with the pinned compiler and without network.",
+      "inputs": {
+        "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "elsewhere/helper": "33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f",
+        "step-ran": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "step-runner-helper": "33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f"
+      },
+      "expected": "Compiler, target, dependency lock and binary are identified, and both builds are equal.",
+      "required": {
+        "helperRan": true,
+        "refused": [],
+        "sameBinary": true
+      },
+      "observed": {
+        "build": {
+          "binary": {
+            "digest": "sha256:33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f",
+            "machine": "x86_64"
+          },
+          "compiler": {
+            "digest": "sha256:47b6a400c16d590bdbafbcca8a541abe4eb722e32a98301a4cffbe99a955dfa2",
+            "executable": "/usr/bin/rustc",
+            "host": "x86_64",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "1.100.1"
+          },
+          "dependencyLock": "sha256:f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d"
+        },
+        "helperRan": true,
+        "refused": [],
+        "sameBinary": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-compiler",
+      "role": "contrasting",
+      "situation": "Replace the compiler by one that reports the same version, but is not the pinned file.",
+      "inputs": {
+        "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "bin/rustc": "17d29056c89bbc2551f23ac3258f8c442a9673fdd1094834c837a5d34b158e6c"
+      },
+      "expected": "It is refused, so there is no helper and no step runs.",
+      "required": {
+        "build": null,
+        "codes": [
+          "unapproved-compiler"
+        ],
+        "helperRan": false,
+        "sameVersion": true
+      },
+      "observed": {
+        "build": null,
+        "codes": [
+          "unapproved-compiler"
+        ],
+        "helperRan": false,
+        "sameVersion": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-compiler-library",
+      "role": "contrasting",
+      "situation": "Keep the pinned rustc program, which is only a small starter, and change one byte of the compiler library that it loads.",
+      "inputs": {
+        "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {},
+      "expected": "It is refused and the library is named, so there is no helper and no step runs.",
+      "required": {
+        "build": null,
+        "helperRan": false,
+        "refused": [
+          [
+            "unapproved-compiler",
+            [
+              "usr/lib/librustc_driver-50aae87d32cf0b58.so"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "build": null,
+        "helperRan": false,
+        "refused": [
+          [
+            "unapproved-compiler",
+            [
+              "usr/lib/librustc_driver-50aae87d32cf0b58.so"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-programs-nearby",
+      "role": "contrasting",
+      "situation": "Reach the pinned compiler through a link with another cargo beside it, and name a compiler wrapper, options and another linker in the environment.",
+      "inputs": {
+        "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
+        "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
+        "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
+        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+      },
+      "outputs": {
+        "step-ran": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "step-runner-helper": "33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f"
+      },
+      "expected": "None of them has any effect: the helper is the one of the reference case.",
+      "required": {
+        "othersRan": [],
+        "refused": [],
+        "sameBinary": true
+      },
+      "observed": {
+        "build": {
+          "binary": {
+            "digest": "sha256:33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f",
+            "machine": "x86_64"
+          },
+          "compiler": {
+            "digest": "sha256:47b6a400c16d590bdbafbcca8a541abe4eb722e32a98301a4cffbe99a955dfa2",
+            "executable": "/usr/bin/rustc",
+            "host": "x86_64",
+            "target": "x86_64-unknown-linux-gnu",
+            "version": "1.100.1"
+          },
+          "dependencyLock": "sha256:f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d"
+        },
+        "helperRan": true,
+        "othersRan": [],
+        "refused": [],
+        "sameBinary": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Ferox builds its image with Bash and Python. This crate is a test fixture, and no Rust helper is part of a build.",
+    "The compiler is the snapshot's own rust package. rustup and its toolchain files are not used.",
+    "The crate has no dependencies, so its lock names only itself.",
+    "Every pinned file of rustc, cargo, gcc and binutils is compared. Other files of their packages, such as the Rust standard library, are covered by the package versions and pacman's checks."
+  ]
+}

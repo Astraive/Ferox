@@ -1,0 +1,5 @@
+config EXAMPLE
+	bool "Example device"
+	default y
+	help
+	  A made-up device for the tests of the patch series.

@@ -6,7 +6,15 @@ This is the access decision for the first live image ([OSB-165](https://github.c
 
 The local consoles log in an ordinary user named `live`. Administration is a separate step that the person takes by typing `sudo`. No account has a password, and there is no remote login.
 
-Two files hold the reviewed details, each with a reason for every entry: [live-session.json](../../image/live-session.json) (identities, home, services) and [root-files.json](../../image/root-files.json) (files that no package ships). A build stops when the finished root differs from them.
+Two files hold the reviewed details: [live-session.json](../../image/live-session.json) (identities, home, and a reason for every start) and [root-files.json](../../image/root-files.json) (files made during the build, with a reason each). A build stops when the finished root differs from them.
+
+Every file of the root must have one of three origins:
+
+- a package of the input lock has a file of that name; its content is not compared here,
+- it is in [the profile](../../image/profile/README.md), and the copy in the root is the same byte for byte, or
+- `root-files.json` lists it with a reason.
+
+A file of the profile needs no written reason. Such a file, like the `sudo` rule, is approved by the review of the change that adds it.
 
 | Considered | Why not |
 | --- | --- |
@@ -41,7 +49,7 @@ live
 
 If the start itself fails, the rescue shell opens as root on the local console, also without a password.
 
-A login flow is refused when it needs a unit that is absent, a desktop, or a network connection. In a virtual machine, the login and `sudo` still work when `systemd-logind` and `systemd-userdbd`, the two account services of systemd, both fail.
+A login flow is refused when it logs in another account than `live`, or when it needs a unit that is absent, a desktop, or a network connection. In a virtual machine, the login and `sudo` still work when `systemd-logind` and `systemd-userdbd`, the two account services of systemd, both fail.
 
 ## Identities and the home
 
@@ -53,22 +61,23 @@ The installer removes the user, its home and its `sudo` rule from the disk that 
 
 ## What starts
 
-The default target is `multi-user.target`, a text login. The policy sorts units into three groups:
+The default target is `multi-user.target`, a text login. The automatic login also starts a second service manager, for the user `live`, which starts units of its own. The policy lists what the system's manager may start in `startup`, and what the user's may start in `userStartup`. Both sort units into three groups:
 
 - **Enabled** units start at each boot. Each has a reason in `starts`.
-- **On demand** units start when a socket, a timer, the message bus or a device asks. Each has a reason in `onDemand`.
+- **On demand** units start when a socket, a timer, the message bus or a device asks, or when another unit fails or ends (`OnFailure=`, `OnSuccess=`). Each has a reason in `onDemand`.
 - **Installed** units are only files. Nothing starts them unless a person does.
 
-The [table of the built image](../../tests/boot/observed/services.json) gives the group, the origin and the requirements of each unit. [units.py](../../image/ferox_image/units.py) works it out from the unit files, without starting anything.
+The [table of the built image](../../tests/boot/observed/services.json) gives the group, the origin and the requirements of each unit, for both managers. [units.py](../../image/ferox_image/units.py) works it out from the unit files, without starting anything.
 
 A build stops when
 
 - the default target does not lead to both logins, or a login needs a desktop, waits for a connection, or requires a unit that is absent;
 - units wait for each other in a loop;
-- a unit starts, or could be triggered, without a reviewed reason; or
+- a unit of either manager starts, or could be triggered, without a reviewed reason;
+- the policy names a unit that no longer starts; or
 - a socket listens on a network address.
 
-The generators of systemd run only at boot. The policy names what they add, such as the serial login. The virtual machine test compares the units that a guest really started with the policy.
+The generators of systemd run only at boot. The policy names what they add, such as the serial login. The virtual machine test compares the units that both managers of a guest really started with the policy.
 
 ## When an optional service fails
 
@@ -88,4 +97,4 @@ The records use made-up unit trees. [tests/boot/observed](../../tests/boot/obser
 
 ## Limits
 
-Seen only in QEMU with KVM, on BIOS and UEFI, without a network card. Physical computers, Wi-Fi, a TPM and other architectures are not covered. The review reads what systemd's own files and links say; it does not judge what each program does.
+Seen only in QEMU with KVM, on BIOS and UEFI, without a network card. Physical computers, Wi-Fi, a TPM and other architectures are not covered. The review reads what systemd's own files and links say; it does not judge what each program does. Units that systemd or a program asks for by name, such as those for shutting down, for sleep or for Ctrl-Alt-Del, are only listed as installed.

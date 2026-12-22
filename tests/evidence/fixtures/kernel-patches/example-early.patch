@@ -1,0 +1,25 @@
+diff --git a/drivers/example/Kconfig b/drivers/example/Kconfig
+index e9b9b1d..7741bdc 100644
+--- a/drivers/example/Kconfig
++++ b/drivers/example/Kconfig
+@@ -3,3 +3,7 @@ config EXAMPLE
+ 	default y
+ 	help
+ 	  A made-up device for the tests of the patch series.
++
++config EXAMPLE_EARLY
++	bool "Start the example device early"
++	depends on EXAMPLE
+diff --git a/drivers/example/example.c b/drivers/example/example.c
+index b7b3c80..ad7cdcb 100644
+--- a/drivers/example/example.c
++++ b/drivers/example/example.c
+@@ -3,5 +3,8 @@
+ 
+ int example_start(void)
+ {
++#ifdef CONFIG_EXAMPLE_EARLY
++	return 0;
++#endif
+ 	return EXAMPLE_TIMEOUT;
+ }

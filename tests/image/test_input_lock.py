@@ -98,6 +98,12 @@ class RefusalTest(unittest.TestCase):
                                          "/requested/image"),
             "keyring outside the lock": (lambda lock: lock["verification"].update(keyring="other"), "missing-package",
                                          "/verification/keyring"),
+            "no bootstrap system": (lambda lock: lock.update(artifacts=[]), "missing-field", "/artifacts"),
+            "no operations": (lambda lock: lock["recipe"].update(operations=[]), "missing-field", "/recipe/operations"),
+            "no such date": (lambda lock: (lock["snapshot"].update(alias="2026-99-99"),
+                                           [index.update(locator=index["locator"].replace("2026/01/02", "2026/99/99"))
+                                            for index in lock["snapshot"]["indexes"]]),
+                             "invalid-value", "/snapshot/alias"),
             "moving index": (lambda lock: lock["snapshot"]["indexes"][1].update(locator="https://a.invalid/extra.db"),
                              "moving-locator", "/snapshot/indexes/1/locator"),
             "index with the date in a query": (
