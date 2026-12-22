@@ -1,0 +1,10 @@
+Package: leaf
+Status: install ok installed
+Architecture: amd64
+Version: 2.1-1
+Description: made-up package with the name and version of the locked one
+
+Package: gone
+Status: deinstall ok config-files
+Architecture: amd64
+Version: 1-1

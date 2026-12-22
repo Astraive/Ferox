@@ -1,0 +1,71 @@
+{
+  "kind": "ferox-image-inputs",
+  "schemaVersion": 1,
+  "architecture": "x86_64",
+  "snapshot": {
+    "alias": "2026-01-02",
+    "indexes": [
+      {
+        "repository": "core",
+        "locator": "https://archive.example.invalid/repos/2026/01/02/core/os/x86_64/core.db",
+        "digest": "sha256:799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6"
+      },
+      {
+        "repository": "extra",
+        "locator": "https://archive.example.invalid/repos/2026/01/02/extra/os/x86_64/extra.db",
+        "digest": "sha256:a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e"
+      }
+    ]
+  },
+  "recipe": {
+    "revision": "git-sha1:1111111111111111111111111111111111111111",
+    "operations": [
+      {
+        "id": "prepare",
+        "path": "image/chroot-build.sh",
+        "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "id": "build",
+        "path": "image/chroot-build.sh",
+        "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      }
+    ]
+  },
+  "verification": {
+    "policy": "Required DatabaseOptional",
+    "keyring": "archlinux-keyring"
+  },
+  "artifacts": [
+    {
+      "role": "bootstrap",
+      "version": "2026.01.01",
+      "locator": "https://archive.example.invalid/iso/2026.01.01/bootstrap.tar",
+      "digest": "sha256:dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+      "signature": {
+        "locator": "https://archive.example.invalid/iso/2026.01.01/bootstrap.tar.sig",
+        "key": "80D590F32AD485150C14CEC1D6B7DBD0B38805D2"
+      },
+      "redistribution": "unreviewed"
+    }
+  ],
+  "requested": {
+    "build": [
+      "archlinux-keyring",
+      "tool"
+    ],
+    "image": [
+      "app",
+      "radio-firmware"
+    ]
+  },
+  "packages": [
+    {"target": "build", "repository": "core", "name": "archlinux-keyring", "version": "20260101-1", "architecture": "any", "base": "archlinux-keyring", "filename": "archlinux-keyring-20260101-1-any.pkg.tar", "size": 10240, "digest": "sha256:019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0", "licenses": ["GPL-3.0-or-later"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "build", "repository": "core", "name": "leaf", "version": "1-1", "architecture": "x86_64", "base": "leaf", "filename": "leaf-1-1-x86_64.pkg.tar", "size": 10240, "digest": "sha256:d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478", "licenses": ["MIT"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "build", "repository": "extra", "name": "tool", "version": "0.9-2", "architecture": "x86_64", "base": "tool", "filename": "tool-0.9-2-x86_64.pkg.tar", "size": 10240, "digest": "sha256:4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f", "licenses": ["MIT"], "requires": ["leaf"], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "app", "version": "2.0-1", "architecture": "x86_64", "base": "app", "filename": "app-2.0-1-x86_64.pkg.tar", "size": 10240, "digest": "sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c", "licenses": ["MIT"], "requires": ["leaf", "view-basic"], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "leaf", "version": "1-1", "architecture": "x86_64", "base": "leaf", "filename": "leaf-1-1-x86_64.pkg.tar", "size": 10240, "digest": "sha256:d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478", "licenses": ["MIT"], "requires": [], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "core", "name": "view-basic", "version": "1.1-2", "architecture": "x86_64", "base": "view-basic", "filename": "view-basic-1.1-2-x86_64.pkg.tar", "size": 10240, "digest": "sha256:02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4", "licenses": ["MIT"], "requires": ["leaf"], "redistribution": "unreviewed"},
+    {"target": "image", "repository": "extra", "name": "radio-firmware", "version": "3-1", "architecture": "any", "base": "radio-firmware", "filename": "radio-firmware-3-1-any.pkg.tar", "size": 10240, "digest": "sha256:74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c", "licenses": ["LicenseRef-radio"], "requires": [], "redistribution": "unreviewed"}
+  ]
+}

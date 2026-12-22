@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-081",
+  "deliverable": "Pre-application identity check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_081.py",
+    "revision": "f09203c9be195383bbba72af1f8232532419a21404d3e7b7e8b24e03c892a04a"
+  },
+  "cases": [
+    {
+      "id": "reviewed-tree",
+      "role": "reference",
+      "situation": "Compare the reviewed digest with the pristine tree.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+        "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+        "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf",
+        "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+        "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+        "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+        "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+      },
+      "outputs": {},
+      "expected": "The base identity matches before the first edit.",
+      "required": {
+        "matches": true,
+        "workTree": false
+      },
+      "observed": {
+        "matches": true,
+        "pristine": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+        "reviewed": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+        "workTree": false
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "replaced-tree",
+      "role": "contrasting",
+      "situation": "Use another tree with the same version label.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+        "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+        "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf",
+        "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+        "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+        "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+        "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+      },
+      "outputs": {
+        "kernel-source/drivers/example/example.c": "75e73b451733ea38c032d437349a131e8d6fd68f7f74f6c870ff4d4c1dba2b2d"
+      },
+      "expected": "Hold application for rebase review.",
+      "required": {
+        "codes": [
+          "rebase-review-required"
+        ],
+        "sameLabel": true,
+        "treeUnchanged": true,
+        "workTree": false
+      },
+      "observed": {
+        "codes": [
+          "rebase-review-required"
+        ],
+        "label": "example 1.2",
+        "refused": [
+          {
+            "code": "rebase-review-required",
+            "path": "/base/tree",
+            "related": [
+              "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+              "sha256:8c013dbdec73cc562ba0bd76c688689748747f7403d68fc44c4328a8a30f43f0"
+            ],
+            "subject": "example 1.2"
+          }
+        ],
+        "sameLabel": true,
+        "treeUnchanged": true,
+        "workTree": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The source tree and patches are made up and small. The digest of the real kernel tree is in image/kernel/baseline.json; the workflow check-kernel-records.yml made it with the same function."
+  ]
+}

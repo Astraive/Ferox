@@ -1,0 +1,75 @@
+{
+  "kind": "ferox-kernel-patch-series",
+  "schemaVersion": 1,
+  "base": {
+    "label": "example 1.2",
+    "tree": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3"
+  },
+  "review": "example-decision/series",
+  "patches": [
+    {
+      "id": "example-timeout",
+      "path": "example-timeout.patch",
+      "digest": "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+      "requires": [],
+      "configuration": {},
+      "admission": {
+        "requirement": "The example boot disk needs 20 seconds to answer.",
+        "upstream": "accepted, https://upstream.example.invalid/changes/example-timeout",
+        "owner": "example-maintainer",
+        "retireWhen": "The base has the change.",
+        "review": "example-decision/example-timeout"
+      },
+      "provenance": {
+        "author": "Example Author",
+        "source": "https://upstream.example.invalid/changes/example-timeout",
+        "license": "GPL-2.0-only",
+        "distribution": "example-license-review/example-timeout"
+      }
+    },
+    {
+      "id": "example-early",
+      "path": "example-early.patch",
+      "digest": "sha256:c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+      "requires": [
+        "example-timeout"
+      ],
+      "configuration": {
+        "CONFIG_EXAMPLE_EARLY": "y"
+      },
+      "admission": {
+        "requirement": "The example root is on the example device.",
+        "upstream": "under review, https://upstream.example.invalid/changes/example-early",
+        "owner": "example-maintainer",
+        "retireWhen": "Upstream starts the device early, or rejects the change.",
+        "review": "example-decision/example-early"
+      },
+      "provenance": {
+        "author": "Example Author",
+        "source": "https://upstream.example.invalid/changes/example-early",
+        "license": "GPL-2.0-only",
+        "distribution": "example-license-review/example-early"
+      }
+    },
+    {
+      "id": "greeting-text",
+      "path": "greeting-text.patch",
+      "digest": "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+      "requires": [],
+      "configuration": {},
+      "admission": {
+        "requirement": "The example boot test looks for this text.",
+        "upstream": "not sent: the text is only for this example, https://upstream.example.invalid/changes/greeting-text",
+        "owner": "example-maintainer",
+        "retireWhen": "The boot test no longer reads the text.",
+        "review": "example-decision/greeting-text"
+      },
+      "provenance": {
+        "author": "Example Author",
+        "source": "https://upstream.example.invalid/changes/greeting-text",
+        "license": "GPL-2.0-only",
+        "distribution": "example-license-review/greeting-text"
+      }
+    }
+  ]
+}

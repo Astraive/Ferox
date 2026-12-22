@@ -1,0 +1,8 @@
+diff --git a/init/greeting.c b/init/greeting.c
+index 8b2d643..fd1e2a6 100644
+--- a/init/greeting.c
++++ b/init/greeting.c
+@@ -1,2 +1,2 @@
+ /* A made-up file. It is never compiled. */
+-const char greeting[] = "example kernel\n";
++const char greeting[] = "changed example kernel\n";
