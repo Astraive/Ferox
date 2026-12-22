@@ -16,7 +16,7 @@ On an x86_64 Linux computer that can reach archive.archlinux.org. It needs curl,
 sudo scripts/build-iso.sh --output build
 ```
 
-The script takes its inputs from [image/inputs.json](../../image/inputs.json): the Arch package snapshot of 2026-12-15, archiso 92-1 and a signed Arch bootstrap system. It stops if a digest or signature does not match and never uses a newer package or another mirror. The output directory gets the ISO, its checksum, a list of every package with its digest, and a build receipt.
+The script takes its inputs from [image/inputs.json](../../image/inputs.json): the Arch package snapshot of 2026-12-15, archiso 92-1 and a signed Arch bootstrap system. It stops if a digest or signature does not match and never uses a newer package or another mirror. The output directory gets the ISO, its checksum, a list of every package with its digest, the package licenses, and a build receipt.
 
 Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
 
@@ -29,15 +29,19 @@ The clock is not set from the network by default. If it is wrong, downloads fail
 The [image workflow](../../.github/workflows/build-image.yml) builds the ISO on a GitHub runner, then starts it in virtual machines with KVM and no network. To repeat a test locally with software emulation:
 
 ```sh
-python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-dev-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
-python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-dev-x86_64.iso --firmware bios --accel tcg --out results/install-bios
+python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
+python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
 ```
 
 The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
 
-## Get the ISO
+## Get or share the ISO
 
-Redistribution of the bundled packages has not been reviewed, so the workflow does not normally keep the ISO. To get one, open the workflow in the Actions tab, choose **Run workflow** and tick the ISO option. Signed-in GitHub users can download it from that run for three days.
+Images appear on the [releases page](https://github.com/Astraive/Ferox/releases) once a person has published them. Check a download against `SHA256SUMS` from the same release with `sha256sum --check --ignore-missing SHA256SUMS`.
+
+Many of the packages are under licenses, such as the GPL, that ask whoever shares the image to share the source code too. A link to Arch Linux is not enough. So each release has the source code of every package beside the ISO, and a list of the packages with their licenses. Whoever passes the ISO on has to pass these on as well.
+
+The [draft release workflow](../../.github/workflows/draft-release.yml) makes such a release from `main`. It builds and tests the image, collects the source code with [collect_sources.py](../../image/collect_sources.py), and attaches everything to a draft. It never publishes: a person reads the draft first.
 
 ## Install it
 

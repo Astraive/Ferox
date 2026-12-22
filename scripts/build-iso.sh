@@ -3,7 +3,7 @@
 #
 #   sudo scripts/build-iso.sh --output DIR [--work DIR] [--offline]
 #
-# DIR receives the ISO, SHA256SUMS, packages.lock.json and build-receipt.json, and only when
+# DIR receives the ISO, SHA256SUMS, packages.lock.json, licenses.txt and build-receipt.json, and only when
 # every check has passed. Nothing falls back to another version, mirror or an unsigned file.
 #
 # The build runs in a chroot of Arch's own signed bootstrap system, so any x86_64 Linux host
@@ -13,8 +13,8 @@ umask 022
 
 repo="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 readonly repo
-readonly iso=ferox-0.1.0-dev-x86_64.iso
-readonly label=FEROX_010DEV
+readonly iso=ferox-0.1.0-alpha.1-x86_64.iso
+readonly label=FEROX_010A1
 
 output='' work='' offline=0 temporary_work='' run=''
 
@@ -98,7 +98,7 @@ trap 'exit 143' TERM
 
 mkdir -p -- "$output"
 output="$(cd -- "$output" && pwd -P)"
-for file in "$iso" SHA256SUMS packages.lock.json build-receipt.json; do
+for file in "$iso" SHA256SUMS packages.lock.json licenses.txt build-receipt.json; do
     [[ ! -e "$output/$file" ]] || die "$output/$file already exists; an old result must not pass for a new one"
 done
 if [[ -z "$work" ]]; then
@@ -181,6 +181,7 @@ mv -- "$result/out/$iso" "$publish/"
 records lock --indexes "$run/index" --cache "$cache/packages" \
     --image-list "$result/work/iso/ferox/pkglist.x86_64.txt" --environment-list "$result/environment.txt" \
     --output "$publish/packages.lock.json"
+records licenses "$result/work/x86_64/airootfs" --lock "$publish/packages.lock.json" --output "$publish/licenses.txt"
 # The checkout usually belongs to another user than root, which git refuses by default.
 git_repo=(git -c "safe.directory=$repo" -C "$repo")
 revision="$("${git_repo[@]}" rev-parse HEAD 2>/dev/null || true)"
@@ -189,7 +190,7 @@ modified=no
 records receipt --iso "$publish/$iso" --lock "$publish/packages.lock.json" --label "$label" --epoch "$epoch" \
     --bootstrap-sha256 "$bootstrap_sha256" --archiso-sha256 "$archiso_sha256" \
     --revision "$revision" --modified "$modified" --output "$publish/build-receipt.json"
-(cd -- "$publish" && sha256sum -- "$iso" packages.lock.json build-receipt.json >SHA256SUMS)
+(cd -- "$publish" && sha256sum -- "$iso" packages.lock.json licenses.txt build-receipt.json >SHA256SUMS)
 mv -- "$publish"/* "$output/"
 
 step "Done"
