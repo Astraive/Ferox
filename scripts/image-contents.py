@@ -5,12 +5,16 @@
         check the medium against image/media-layout.json and its root against the one it was made from (needs root)
     image-contents.py verify DIR [--lock LOCK]
         check the files of a build result against its receipt, and the receipt against the input lock
-    image-contents.py compare DIR DIR [--output REPORT]
+    image-contents.py compare DIR DIR [--output REPORT] [--receipt FILE]
         compare two results; exit status 0 only when both were built independently and have the same bytes
 """
+from datetime import datetime, timezone
 from pathlib import Path
 import argparse
+import hashlib
 import json
+import os
+import platform
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +25,7 @@ from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
 SHOWN = 40
+PROCEDURE = ("scripts/image-contents.py", "image/ferox_image/contents.py", "image/ferox_image/inventory.py")
 
 
 def describe(args) -> int:
@@ -53,7 +58,37 @@ def compare(args) -> int:
         for row in rows[:SHOWN]:
             print(f"  {json.dumps(row)}")
     print(f"{report['status']}; first layer that differs: {report['firstLayer']}; gate: {report['gate']}")
+    if args.receipt:
+        receipt = as_receipt(report, sides[0][0])
+        args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+        print("RECEIPT " + json.dumps(receipt))
     return 0 if report["status"] == "reproduced" else 1
+
+
+def as_receipt(report: dict, built: dict) -> dict:
+    """A verification receipt of the comparison. Its verdict is about these two builds and nothing else."""
+    same = report["status"] == "reproduced"
+    builds = "; ".join(f"build {one['id']} in root {one['root']}" for one in report["builds"])
+    server, repository, run = (os.environ.get(name, "") for name in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
+    layers = ", ".join(f"{name} {len(rows)}" for name, rows in report["layers"].items())
+    observation = {
+        "capturedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "verdict": "Pass" if same else "Fail",
+        "evidencePointer": f"{server}/{repository}/actions/runs/{run}, job log" if run else "the comparison report",
+        "result": f"Two clean builds of lock {built['inputs']['lock']['identity']} and job {built['build']['job']}: {builds}. "
+                  f"The images have the digests {' and '.join(one['image'] for one in report['builds'])}. Differences: {layers}.",
+        "limitations": ["Two builds with the pinned build system on hosted Linux computers of one kind; another host "
+                        "system, processor or file system was not tried.",
+                        "The receipts of the two builds are compared by their inputs. Their times and random names differ."]}
+    if not same:
+        observation["rationale"] = f"{report['gate']}; the first layer that differs is {report['firstLayer']}"
+    return {"schemaVersion": "1.0", "criterionId": "IMG-006/two-clean-builds", "source": {"revision": built["source"]["revision"]},
+            "subject": {"kind": "image", "identity": built["image"]["filename"], "sha256": built["image"]["sha256"]},
+            "target": {"id": "hosted-linux-builders", "modality": "synthetic",
+                       "configuration": f"scripts/build-iso.sh on two computers with {platform.platform()} or alike; "
+                                        "nothing was started"},
+            "procedure": {"id": "scripts/image-contents.py compare", "revision": hashlib.sha256(
+                b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()},
+            "observation": observation}
 
 
 def main() -> int:
@@ -71,6 +106,7 @@ def main() -> int:
     command = commands.add_parser("compare")
     command.add_argument("directories", type=Path, nargs=2)
     command.add_argument("--output", type=Path)
+    command.add_argument("--receipt", type=Path)
     command.set_defaults(run=compare)
     args = parser.parse_args()
     try:

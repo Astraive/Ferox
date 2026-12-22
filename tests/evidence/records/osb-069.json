@@ -18,12 +18,12 @@
       "role": "reference",
       "situation": "Kill a build right after a stage was recorded, for each boundary, and go on with it.",
       "inputs": {
-        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
-        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
-        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "94096053ce9feab19d45ab07231fd13d71bd420ab721496d0de8a05d5f1f1031",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b",
         "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
         "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
-        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "67b55afe0671e2b9f4f1f83a89fc249f0a66cc22915445fcb8d65fc5afaa92b1"
       },
       "outputs": {},
       "expected": "Resume only at its documented successor.",
@@ -81,12 +81,12 @@
       "role": "contrasting",
       "situation": "Kill a build midway through its assembly; in a second try, also change what a finished stage left.",
       "inputs": {
-        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
-        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
-        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "94096053ce9feab19d45ab07231fd13d71bd420ab721496d0de8a05d5f1f1031",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b",
         "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
         "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
-        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "67b55afe0671e2b9f4f1f83a89fc249f0a66cc22915445fcb8d65fc5afaa92b1"
       },
       "outputs": {},
       "expected": "Rebuild the incomplete unit and ignore its partial files.",
