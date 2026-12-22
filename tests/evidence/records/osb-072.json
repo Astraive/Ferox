@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-072",
+  "deliverable": "Configuration binding receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_072.py",
+    "revision": "d1361070f3fc58ee765ad5bf8f09f74a1ed128c987e4c35e7f5468027b44f9e0"
+  },
+  "cases": [
+    {
+      "id": "matching-configuration",
+      "role": "reference",
+      "situation": "Read the configuration that belongs to the reviewed kernel.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+      },
+      "outputs": {},
+      "expected": "Retain its origin and full digest.",
+      "required": {
+        "digest": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "options": 10697,
+        "origins": 3
+      },
+      "observed": {
+        "digest": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "kernel": "sha256:bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c",
+        "options": 10697,
+        "origin": [
+          "carried in the boot image of the locked package (CONFIG_IKCONFIG)",
+          "build/.config in linux-headers sha256:ce4b2badf4a0a22e5b807170e55bf7d1e8a16c2992ad1854e83afcb627d1156d",
+          "config.x86_64 at the recipe revision"
+        ],
+        "origins": 3
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-build",
+      "role": "contrasting",
+      "situation": "Provide the configuration of another build of the same version, made with another compiler.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+      },
+      "outputs": {
+        "other.config": "7edfb1b489a760bcf371a1e63aae65e7dfa6d4e20c5dae8b3ae5ca565ad94233"
+      },
+      "expected": "Reject it unless the exact artifact association is established.",
+      "required": {
+        "codes": [
+          "unassociated-configuration"
+        ],
+        "sameVersionLine": true
+      },
+      "observed": {
+        "changed": true,
+        "codes": [
+          "unassociated-configuration"
+        ],
+        "refused": [
+          {
+            "code": "unassociated-configuration",
+            "path": "/configuration/digest",
+            "related": [
+              "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+            ],
+            "subject": "sha256:7edfb1b489a760bcf371a1e63aae65e7dfa6d4e20c5dae8b3ae5ca565ad94233"
+          }
+        ],
+        "sameVersionLine": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The workflow check-kernel-records.yml read the configuration out of the locked package's boot image and found the same bytes in linux-headers and in the recipe. This case compares digests only.",
+    "The other build is a changed copy of the same file, not a second real package."
+  ]
+}

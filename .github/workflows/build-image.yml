@@ -3,7 +3,10 @@ name: Build and test the Ferox image
   pull_request:
     paths:
       - image/**
+      - scripts/acquire-image-inputs.py
+      - scripts/admit-image-inputs.py
       - scripts/build-iso.sh
+      - scripts/check-image.py
       - scripts/draft-release.sh
       - tests/**
       - .github/workflows/build-image.yml

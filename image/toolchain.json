@@ -1,0 +1,221 @@
+{
+  "kind": "ferox-toolchain",
+  "schemaVersion": 1,
+  "snapshot": "sha256:2de9644fc95b33658f0286f778f4b8139f85be647f56a876529952e065c5ba5b",
+  "target": {
+    "architecture": "x86_64",
+    "gcc": "x86_64-pc-linux-gnu",
+    "rustc": "x86_64-unknown-linux-gnu"
+  },
+  "host": [
+    "awk",
+    "blkid",
+    "gpg",
+    "python3",
+    "sha256sum",
+    "tar",
+    "unshare",
+    "zstd"
+  ],
+  "tools": [
+    {
+      "name": "mkarchiso",
+      "use": "image",
+      "package": "archiso",
+      "version": "92-1",
+      "files": {
+        "usr/bin/mkarchiso": "sha256:f91ac48ebca42a7417b7710d84d5e35c235b333f7e0d34b2d4c9397b189f492b"
+      }
+    },
+    {
+      "name": "pacstrap",
+      "use": "image",
+      "package": "arch-install-scripts",
+      "version": "32-1",
+      "files": {
+        "usr/bin/arch-chroot": "sha256:4f048a78c88ddee6af0daf9282c77068369f8cccd48934c47c9ec0c559e8219e",
+        "usr/bin/pacstrap": "sha256:c0cbe2eb3e77a2a4437b03021ec1e63f31f20888778cd3c70ff49d2368371207"
+      }
+    },
+    {
+      "name": "pacman",
+      "use": "image",
+      "package": "pacman",
+      "version": "7.1.0.r9.g54d9411-4",
+      "files": {
+        "usr/bin/pacman": "sha256:590759eddb4c0cac6c5ad66f0f9bc093e15529675c0aa909eea396af5b07459d",
+        "usr/lib/libalpm.so.16": "sha256:1c4f35baf05e2ac6c79beb7e9a72fcc465f2407544310b244fc1bf38cfa669a8"
+      }
+    },
+    {
+      "name": "gpg",
+      "use": "image",
+      "package": "gnupg",
+      "version": "2.4.9-4",
+      "files": {
+        "usr/bin/gpg": "sha256:2721faffe5dd60b369a9eea5d09f83d4473ee4c2e45ecb7a20eb508eb4d36888"
+      }
+    },
+    {
+      "name": "mksquashfs",
+      "use": "image",
+      "package": "squashfs-tools",
+      "version": "4.7.5-1",
+      "files": {
+        "usr/bin/mksquashfs": "sha256:332ffd0c79441376bfdfd7c3854ed2a6e395814fd6a8aa562794b407f30c8e16"
+      }
+    },
+    {
+      "name": "xorriso",
+      "use": "image",
+      "package": "libisoburn",
+      "version": "1.5.8.2-1",
+      "files": {
+        "usr/bin/xorriso": "sha256:3dab038fd129b742e69f2f731143016673e2e6a594fe7e2b3b9173b0f38579d6",
+        "usr/lib/libisoburn.so.1": "sha256:1413b280157362de74c969d8e40158149f21ad6f61a6299e2496ee5a0ab723cd"
+      }
+    },
+    {
+      "name": "libisofs",
+      "use": "image",
+      "package": "libisofs",
+      "version": "1.5.8.2-2",
+      "files": {
+        "usr/lib/libisofs.so.6": "sha256:4cb927a9e9e041fd39702e39ff7f92bc95ade6c942838d206629446d9ee83de0"
+      }
+    },
+    {
+      "name": "libburn",
+      "use": "image",
+      "package": "libburn",
+      "version": "1.5.8-1",
+      "files": {
+        "usr/lib/libburn.so.4": "sha256:e5fa57a7aca4e8afe6c36fa9a3612a7e75b1e09bdf13ec63873af617910bbd5c"
+      }
+    },
+    {
+      "name": "mkfs.fat",
+      "use": "image",
+      "package": "dosfstools",
+      "version": "4.2-5",
+      "files": {
+        "usr/bin/mkfs.fat": "sha256:4b84d55baed18ecbb47c8ebdb03e2671d5b5690df92237992a8ed18d16ece5c8"
+      }
+    },
+    {
+      "name": "mtools",
+      "use": "image",
+      "package": "mtools",
+      "version": "1:4.0.50-1",
+      "files": {
+        "usr/bin/mtools": "sha256:b24e08570bfab3ac8446fa1da87a163a73168b08bd481b846f8564a435b09b15"
+      }
+    },
+    {
+      "name": "bsdtar",
+      "use": "image",
+      "package": "libarchive",
+      "version": "3.8.11-2",
+      "files": {
+        "usr/bin/bsdtar": "sha256:36419dcf28745e09bc2624687efec451d5df75b57d0b161ba7db3dd7bf1f1cf4",
+        "usr/lib/libarchive.so.13": "sha256:b8656faeadaa4622fcb6d1e58bd84ac83589db12ecae59e27e57abe895750b14"
+      }
+    },
+    {
+      "name": "zstd",
+      "use": "image",
+      "package": "zstd",
+      "version": "1.6.0-1",
+      "files": {
+        "usr/bin/zstd": "sha256:14c355711bc37df0fa78d850f1e4bca60abb326fe79fa454394413360de1f88e",
+        "usr/lib/libzstd.so.1": "sha256:a93dbe27817aef15efc5c75599234174a77b1897b1ecd60500cd5f205c54232e"
+      }
+    },
+    {
+      "name": "bash",
+      "use": "image",
+      "package": "bash",
+      "version": "5.3.20-1",
+      "files": {
+        "usr/bin/bash": "sha256:c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d"
+      }
+    },
+    {
+      "name": "coreutils",
+      "use": "image",
+      "package": "coreutils",
+      "version": "9.12-3",
+      "files": {
+        "usr/bin/cp": "sha256:8db6d241ce08d1fc1769b9675dd062062b94778f449a8d278cc22bc7e06e6c85",
+        "usr/bin/install": "sha256:79571540ecbf92ead42155531f5373c7d3cedcd4159c701c08bc732e4f3e741c"
+      }
+    },
+    {
+      "name": "find",
+      "use": "image",
+      "package": "findutils",
+      "version": "4.11.0-1",
+      "files": {
+        "usr/bin/find": "sha256:dd7db3e8da1775fd4f196db8a9000d5d31c20bf82f105af567bea7c3db4303d6"
+      }
+    },
+    {
+      "name": "awk",
+      "use": "image",
+      "package": "gawk",
+      "version": "5.4.1-1",
+      "files": {
+        "usr/bin/awk": "sha256:3ac64468ec05bde58b4294771f0afd9c626d4e95cc7a97efd7e7f7a55230febd"
+      }
+    },
+    {
+      "name": "sed",
+      "use": "image",
+      "package": "sed",
+      "version": "4.10-2",
+      "files": {
+        "usr/bin/sed": "sha256:c16be69e87ba0f9c5f364e3d25060d872629e26ba9db8681ad962f4485f6f31a"
+      }
+    },
+    {
+      "name": "gcc",
+      "use": "compile",
+      "package": "gcc",
+      "version": "16.2.1+r23+gd564253eb6c8-1",
+      "files": {
+        "usr/bin/gcc": "sha256:8aac907d6fbf40394b424b5fa4a2ad1aa291dac7d3a0315c5b415c1f5ace1287",
+        "usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": "sha256:49a325fc4c6c5aa5a8f9ea8c828e37f3900a757c6be48d997ff4af0b51ee8315",
+        "usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": "sha256:6a575bbac80e335d20fc2ca631798899956cbbef882d6c3b83f8b13d01865155"
+      }
+    },
+    {
+      "name": "binutils",
+      "use": "compile",
+      "package": "binutils",
+      "version": "2.47-4",
+      "files": {
+        "usr/bin/as": "sha256:3dfdf6007545ea36176c350eef201d1ece55c347a182697bb5f9bac815a1f34b",
+        "usr/bin/ld": "sha256:4d83828f709f0eade25bcae2f4a2508c47db2f01b58daaca5c1c4cefce897847"
+      }
+    },
+    {
+      "name": "rustc",
+      "use": "compile",
+      "package": "rust",
+      "version": "1:1.100.1-1",
+      "files": {
+        "usr/bin/rustc": "sha256:47b6a400c16d590bdbafbcca8a541abe4eb722e32a98301a4cffbe99a955dfa2",
+        "usr/lib/librustc_driver-50aae87d32cf0b58.so": "sha256:fcb042d5cc3c18ceb7cb31aa884fa82a0a8afe3c31c4cb50b33b1251e62d0deb"
+      }
+    },
+    {
+      "name": "cargo",
+      "use": "compile",
+      "package": "rust",
+      "version": "1:1.100.1-1",
+      "files": {
+        "usr/bin/cargo": "sha256:d6a2197f31638dfc440e0df4f74537b3b7dc071e5c72bc021ed9c64f996c1f87"
+      }
+    }
+  ]
+}

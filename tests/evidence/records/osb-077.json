@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-077",
+  "deliverable": "Patch admission rubric",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_077.py",
+    "revision": "3833a78790a379a9aed02ea79b7032975d4aff43c11bb3a6caf2c4016a2f21d7"
+  },
+  "cases": [
+    {
+      "id": "complete-request",
+      "role": "reference",
+      "situation": "Review a patch with a boot requirement and an upstream reference.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {},
+      "expected": "Record rationale, maintenance owner and retirement condition.",
+      "required": {
+        "admitted": true,
+        "recorded": [
+          "requirement",
+          "upstream",
+          "owner",
+          "retireWhen",
+          "review"
+        ]
+      },
+      "observed": {
+        "admitted": true,
+        "answers": {
+          "owner": "example-maintainer",
+          "requirement": "The example boot disk needs 20 seconds to answer.",
+          "retireWhen": "The base has the change.",
+          "review": "example-decision/example-timeout",
+          "upstream": "accepted, https://upstream.example.invalid/changes/example-timeout"
+        },
+        "id": "example-timeout",
+        "questions": {
+          "owner": "who maintains it in Ferox",
+          "requirement": "the boot requirement that needs it",
+          "retireWhen": "the condition that removes it",
+          "review": "the decision that admits it",
+          "upstream": "what upstream did with it, with a reference"
+        },
+        "recorded": [
+          "requirement",
+          "upstream",
+          "owner",
+          "retireWhen",
+          "review"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-owner",
+      "role": "contrasting",
+      "situation": "Offer a patch without an upstream state or an owner.",
+      "inputs": {
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+      },
+      "outputs": {
+        "no-owner.json": "92c6fda19b18aa8ce1ea87ad8e91eb5975054c76d9ca45ab5822cfd7ddd3be64"
+      },
+      "expected": "Keep it outside the approved queue.",
+      "required": {
+        "held": {
+          "greeting-text": [
+            "/admission/upstream",
+            "/admission/owner"
+          ]
+        },
+        "queue": [
+          "example-timeout",
+          "example-early"
+        ]
+      },
+      "observed": {
+        "held": {
+          "greeting-text": [
+            "/admission/upstream",
+            "/admission/owner"
+          ]
+        },
+        "queue": [
+          "example-timeout",
+          "example-early"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The patches, people and addresses are made up. Ferox has no kernel patch.",
+    "The rubric for people is docs/architecture/kernel-patches.md. The program checks that each answer is there; a reviewer decides whether it is good enough."
+  ]
+}

@@ -1,45 +1,25 @@
 #!/usr/bin/env bash
 # Runs inside the pinned Arch build root. Started by scripts/build-iso.sh; not useful by itself.
-#   prepare  bring the root to the pinned snapshot and download the image's packages
-#   build    assemble the ISO; started without any network
+#   prepare  bring the root to the pinned snapshot
+#   build    assemble the ISO
+# Both run without any network. pacman's cache holds the locked packages and cannot be written.
 set -euo pipefail
 
 readonly base=/srv/ferox
 readonly sync=/var/lib/pacman/sync
 
-# Only download, with pacman's usual checks. A long download from the archive may drop;
-# finished files are kept, so try again.
-download() {
-    local attempt
-    for attempt in 1 2 3; do
-        pacman --noconfirm --downloadonly "$@" && return 0
-        echo "download attempt $attempt failed" >&2
-        sleep $((attempt * 5))
-    done
-    return 1
-}
-
 prepare() {
-    local packages closure="$base/closure"
-
     install -m 0644 "$base/profile/pacman.conf" /etc/pacman.conf
     # The verified indexes are put in place by hand. "pacman -y" is never used here, so
     # nothing can replace them.
-    install -d "$sync" "$closure/sync" "$closure/local"
+    install -d "$sync"
     install -m 0644 "$base"/index/*.db "$sync/"
-    install -m 0644 "$base"/index/*.db "$closure/sync/"
 
     pacman-key --init
     pacman-key --populate archlinux
     # First the snapshot's own keyring: it may hold packagers the bootstrap does not know yet.
-    download -S --needed archlinux-keyring
     pacman -S --noconfirm --needed archlinux-keyring
-    download -Suu --needed archiso
     pacman -Suu --noconfirm --needed archiso
-
-    # Resolve the image against an empty system, as pacstrap will, and fetch all of it.
-    mapfile -t packages < <(sed '/^[[:blank:]]*#.*/d;s/#.*//;/^[[:blank:]]*$/d' "$base/profile/packages.x86_64") # as mkarchiso does
-    download -S --dbpath "$closure" "${packages[@]}"
 }
 
 build() {
