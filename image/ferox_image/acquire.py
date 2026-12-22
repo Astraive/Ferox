@@ -163,6 +163,17 @@ def everything_below(directory: Path) -> list[Path]:
             for name in (*directories, *files)]
 
 
+def object_name(item: Object) -> str:
+    """The key of an object in the store: its content. Only the classes of a lock have one, so nothing that a build
+    made can be kept there or asked for."""
+    if item.kind not in LARGEST and item.kind != "package":
+        raise refuse("ineligible-class", item.path, f"{item.kind} is no class of locked inputs: {item.filename}",
+                     subject=item.users[0])
+    if item.digest:
+        return item.digest.partition(":")[2]
+    return hashlib.sha256(item.locator.encode()).hexdigest() + ".sig"
+
+
 class Store:
     """Complete objects by digest. Parts of objects stay in a directory of their own until they are whole."""
 
@@ -171,18 +182,13 @@ class Store:
         for directory in (self.objects, self.partial, self.locks):
             directory.mkdir(parents=True, exist_ok=True)
 
-    def name(self, item: Object) -> str:
-        if item.digest:
-            return item.digest.partition(":")[2]
-        return hashlib.sha256(item.locator.encode()).hexdigest() + ".sig"
-
     def path(self, item: Object) -> Path:
-        return self.objects / self.name(item)
+        return self.objects / object_name(item)
 
     @contextmanager
     def reserved(self, item: Object, waiting: Callable[[], None]):
         """One reader brings an object in; others wait for it. The kernel frees the lock if that reader dies."""
-        with (self.locks / self.name(item)).open("w") as lock:
+        with (self.locks / object_name(item)).open("w") as lock:
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
@@ -217,7 +223,7 @@ class Reader:
             if not file.is_file():
                 yield Attempt(str(directory), "not-found", f"has no {item.filename}")
                 continue
-            copy = self.store.partial / f"{self.store.name(item)}.copy"
+            copy = self.store.partial / f"{object_name(item)}.copy"
             shutil.copyfile(file, copy)
             yield self.settle(item, copy, str(directory))
         for address in self.sources.addresses(item.locator):
@@ -243,7 +249,7 @@ class Reader:
         return Attempt(source, "complete", found, **counts)
 
     def transfer(self, item: Object, address: str) -> Attempt:
-        part = self.store.partial / self.store.name(item)
+        part = self.store.partial / object_name(item)
         note = part.with_name(part.name + ".json")  # which source and revision the partial bytes belong to
         kept = part.stat().st_size if part.is_file() else 0
         origin = origin_of(note) if kept else {}

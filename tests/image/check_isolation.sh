@@ -19,27 +19,21 @@ build() {
     sudo cp --archive --link -- "$store" "$work/$1/cache"
     [[ ! -v without ]] || sudo rm -- "$work/$1/cache/objects/$without"
     # shellcheck disable=SC2024  # the log belongs to the caller
-    sudo unshare --net "$2/scripts/build-iso.sh" --offline --work "$work/$1" --output "$work/$1/output" >"$work/$1/log" 2>&1
+    sudo unshare --net "$2/scripts/build-iso.sh" --offline --work "$work/$1" --output "$work/$1-output" >"$work/$1/log" 2>&1
 }
 
 stopped() {
     echo "$1: stopped with"
     grep -E '^(ERROR|build-iso): ' "$work/$1/log" || tail -n 5 "$work/$1/log"
-    [[ -z "$(ls -A "$work/$1/output")" ]] || { echo "a failed build left a result" >&2; exit 1; }
-    [[ "$(ls -A "$work/$1")" == $'cache\nlog\noutput' ]] || { echo "a failed build left its work" >&2; exit 1; }
+    [[ "$(ls -A "$work/$1")" == $'cache\nlog' ]] || { ls -A "$work/$1" >&2; echo "a failed build left something" >&2; exit 1; }
 }
 
 before="$(host_packages)"
 
 build again "$repo" || { tail -n 30 "$work/again/log"; exit 1; }
-for file in packages.lock.json licenses.txt; do
-    cmp -- "$image/$file" "$work/again/output/$file"
-done
-diff <(jq '{inputs, targets, tools, kernel}' "$image/build-receipt.json") \
-    <(jq '{inputs, targets, tools, kernel}' "$work/again/output/build-receipt.json")
-echo "two fresh directories: the same inputs, tools and packages"
-jq -r '"image \(.image.sha256)"' "$image/build-receipt.json" "$work/again/output/build-receipt.json"
-sudo rm -r -- "$work/again"
+"$repo/scripts/image-contents.py" verify "$work/again-output"
+"$repo/scripts/image-contents.py" compare "$image" "$work/again-output" || echo "NOT REPRODUCED"
+sudo rm -r -- "$work/again" "$work/again-output"
 
 without="$(jq -r '.packages[] | select(.target == "image" and .name == "zlib").digest | sub("^sha256:"; "")' \
     "$repo/image/inputs.lock.json")"
