@@ -25,16 +25,13 @@ jobs:
       - name: Probe
         run: |
           set +e
-          for p in libnewt gdbm lzo mkinitcpio-busybox; do
-            git clone -q --depth 1 https://gitlab.archlinux.org/archlinux/packaging/packages/$p.git $p
-            echo "=== $p"; grep -nE '^ *(source|url|license|[a-z0-9]+sums)|git\+|https?:' $p/PKGBUILD; git -C $p log -1 --format=%cs
-          done
-          sed -n '1,60p' gdbm/PKGBUILD
-          c() { echo "$(curl -sL -m 40 -o /dev/null -w '%{http_code} %{size_download} %{url_effective}' "$1")  <- $1"; }
-          c https://sources.archlinux.org/
-          c https://sources.archlinux.org/sources/packages/
-          curl -sL -m 60 https://sources.archlinux.org/sources/packages/ | grep -oE 'href="(gdbm|libnewt|newt|lzo|nss|grep|coreutils|mkinitcpio)[^"]*"' | head -30
-          c https://sources.archlinux.org/sources/packages/gdbm-1.26-2.src.tar.gz
-          c https://sources.archlinux.org/sources/packages/grep-3.12-2.src.tar.gz
-          for u in https://git.gnu.org.ua/gdbm.git git://git.gnu.org.ua/gdbm.git https://github.com/graygnuorg/gdbm.git https://git.savannah.gnu.org/git/gdbm.git; do
-            echo "-- $u"; timeout 60 git ls-remote "$u" 'refs/tags/v1.2[56]*' 2>&1 | head -4; done
+          git clone -q --depth 1 https://gitlab.archlinux.org/archlinux/packaging/packages/libnewt.git
+          echo "=== start"; cat libnewt/PKGBUILD libnewt/.SRCINFO
+          c() { echo "$(curl -sL -m 40 -o f -w '%{http_code} %{size_download} %{url_effective}' "$1") $(b2sum f | cut -c1-24) <- $1"; }
+          c https://pagure.io/newt
+          c https://pagure.io/newt/archive/r0-52-25/newt-r0-52-25.tar.gz
+          c https://pagure.io/newt/archive/r0-52-25.tar.gz
+          c https://releases.pagure.org/newt/newt-0.52.25.tar.gz
+          for u in https://pagure.io/newt.git https://forge.fedoraproject.org/newt/newt.git https://github.com/mlichvar/newt.git; do
+            echo "-- $u"; timeout 60 git ls-remote "$u" 'refs/tags/r0*52*25*' 2>&1 | head -4; done
+          curl -sL https://sources.archlinux.org/sources/packages/ | grep -oE 'href="lib[a-z]*n[^"]*"' | head
