@@ -248,7 +248,7 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
     def early_marker(guest: SerialVM, seen: list[str]) -> str | None:
         first = guest.expect(FIRST_LINE, wait)
         seen.append(f"First kernel message on the serial port: Linux version {first[1]}")
-        guest.expect(r"^:: running early hook \[udev\]", wait)
+        guest.expect(r"Run /init as init process", wait)
         answer = guest.challenge(EARLY_PROMPT, wait)
         seen.append(f"The shell of the initramfs answered {answer.expected}")
         guest.run("dmesg -n 1", EARLY_PROMPT)
@@ -281,7 +281,8 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
         _, mounts = guest.run("cat /proc/mounts", EARLY_PROMPT)
         table = {line.split()[1]: line.split() for line in mounts.splitlines() if len(line.split()) > 2}
         medium, root = table.get("/run/archiso/bootmnt", []), table.get("/sysroot", [])
-        _, drivers = guest.run("lsmod | cut -d' ' -f1 | sort | tr '\\n' ' '", EARLY_PROMPT)
+        _, listed = guest.run("lsmod", EARLY_PROMPT)
+        drivers = " ".join(sorted(line.split()[0] for line in listed.splitlines()[1:]))
         seen.append(f"The shell after the root was mounted answered {answer.expected}. Medium: {' '.join(medium[:3])}; root: "
                     f"{' '.join(root[:3])}; modules: {drivers}")
         return None if medium[:1] and medium[0].startswith("/dev/sd") and medium[2] == "iso9660" and \
