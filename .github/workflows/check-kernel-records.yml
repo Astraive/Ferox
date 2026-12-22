@@ -6,6 +6,7 @@ name: Check the kernel records
       - image/inputs.lock.json
       - image/ferox_image/**
       - image/kernel/**
+      - image/profile/pacman.conf
       - scripts/kernel-records.py
       - .github/workflows/check-kernel-records.yml
   workflow_dispatch:
