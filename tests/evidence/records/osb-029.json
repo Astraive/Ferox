@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-029",
+  "deliverable": "Architecture name map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_029.py",
+    "revision": "741278cd3643bfde83a71b57aa5368703489108f01f2801152d0d5f2c87550b7"
+  },
+  "cases": [
+    {
+      "id": "declared-alias",
+      "role": "reference",
+      "situation": "Plan for amd64, a declared alias of x86_64.",
+      "inputs": {
+        "image-target/debian-root/var/lib/dpkg/status": "5d2f1d05344dbd89fbf75f2cae8f032b9c458c1d7ab76fd881904aea0cca37a6",
+        "image-target/inputs.lock.json": "16c46e5e42b3f061773d4563d1e24d3ebd0413f36d71e66716158fc610ab220f",
+        "image-target/native-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "image-target/native-root/var/lib/pacman/local/leaf-2.1-1/desc": "f24a5b25e35e0c03a3e8639304bb15c89e8625e75d0af8e23497961c768378dd",
+        "image-target/native-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "image-target/native-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "image-target/other-snapshot-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "image-target/other-snapshot-root/var/lib/pacman/local/leaf-2.2-1/desc": "17b1fb9ff604c09b846e58e336f72abeba47039c80d310d065ad70e3c4212cac",
+        "image-target/other-snapshot-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "image-target/other-snapshot-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "image-target/profile/efiboot/loader/entries/01-ferox.conf": "c743681d278a17010a19cd5331dfc8759c5e2b76a85c866c561421147583c528",
+        "image-target/profile/efiboot/loader/loader.conf": "b05f42c267a6246f2d4f53567c10d7ee0d4c04183568c8017b98b1c8a68f0489",
+        "image-target/profile/pacman.conf": "1581eb55b1f1bcfde5828a1b90583388a44a0eef7765bf81dc513f8b4e269e1a",
+        "image-target/profile/profiledef.sh": "eac17c6cd7555426e5f1c2904f61dc12f2054215bd32a38bd6185582383472ed",
+        "image-target/profile/syslinux/syslinux.cfg": "ee5fbefc236e9c77cedf718ed3dd9faaf3d008b31f76a60ff8d425681440df9b",
+        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The original and the resolved name are both recorded.",
+      "required": {
+        "names": [
+          {
+            "original": "amd64",
+            "resolved": "x86_64"
+          }
+        ],
+        "refused": []
+      },
+      "observed": {
+        "map": {
+          "amd64": "x86_64",
+          "x86_64": "x86_64"
+        },
+        "names": [
+          {
+            "original": "amd64",
+            "resolved": "x86_64"
+          }
+        ],
+        "packagesSelected": [
+          "image:core/syslinux"
+        ],
+        "refused": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "undeclared-alias",
+      "role": "contrasting",
+      "situation": "Plan for x64, which is a common name for the same architecture, but not declared.",
+      "inputs": {
+        "image-target/debian-root/var/lib/dpkg/status": "5d2f1d05344dbd89fbf75f2cae8f032b9c458c1d7ab76fd881904aea0cca37a6",
+        "image-target/inputs.lock.json": "16c46e5e42b3f061773d4563d1e24d3ebd0413f36d71e66716158fc610ab220f",
+        "image-target/native-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "image-target/native-root/var/lib/pacman/local/leaf-2.1-1/desc": "f24a5b25e35e0c03a3e8639304bb15c89e8625e75d0af8e23497961c768378dd",
+        "image-target/native-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "image-target/native-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "image-target/other-snapshot-root/var/lib/pacman/local/app-1.0-1/desc": "8265f3050caf9c2bff3722f9355fe2e6a1a55a1fa54ada6e0bc6412580c9aebd",
+        "image-target/other-snapshot-root/var/lib/pacman/local/leaf-2.2-1/desc": "17b1fb9ff604c09b846e58e336f72abeba47039c80d310d065ad70e3c4212cac",
+        "image-target/other-snapshot-root/var/lib/pacman/local/syslinux-6.04-1/desc": "7e52e9c1140e0ec1aebecbe61bf90d1fe2562532253b48dce53e6a7a293dd851",
+        "image-target/other-snapshot-root/var/lib/pacman/local/systemd-262-1/desc": "c1f957d7b3dfc65c2d1226f3a6f1ed8ff66c0665db02741d2dcb0654ac64b8d8",
+        "image-target/profile/efiboot/loader/entries/01-ferox.conf": "c743681d278a17010a19cd5331dfc8759c5e2b76a85c866c561421147583c528",
+        "image-target/profile/efiboot/loader/loader.conf": "b05f42c267a6246f2d4f53567c10d7ee0d4c04183568c8017b98b1c8a68f0489",
+        "image-target/profile/pacman.conf": "1581eb55b1f1bcfde5828a1b90583388a44a0eef7765bf81dc513f8b4e269e1a",
+        "image-target/profile/profiledef.sh": "eac17c6cd7555426e5f1c2904f61dc12f2054215bd32a38bd6185582383472ed",
+        "image-target/profile/syslinux/syslinux.cfg": "ee5fbefc236e9c77cedf718ed3dd9faaf3d008b31f76a60ff8d425681440df9b",
+        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The architecture is unknown, and no package is selected.",
+      "required": {
+        "names": [],
+        "packagesSelected": [],
+        "refused": [
+          {
+            "code": "unknown-architecture",
+            "path": "/architecture",
+            "related": [],
+            "subject": "x64"
+          }
+        ]
+      },
+      "observed": {
+        "map": {
+          "amd64": "x86_64",
+          "x86_64": "x86_64"
+        },
+        "names": [],
+        "packagesSelected": [],
+        "refused": [
+          {
+            "code": "unknown-architecture",
+            "path": "/architecture",
+            "related": [],
+            "subject": "x64"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "One alias is declared. The map says nothing about other machines."
+  ]
+}
