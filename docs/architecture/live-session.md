@@ -1,0 +1,91 @@
+# The live session: who logs in, and what starts
+
+This is the access decision for the first live image ([OSB-165](https://github.com/Astraive/Ferox/issues/65), [SYS-006](https://github.com/Astraive/Ferox/issues/60)) and the review of its services ([SYS-007](https://github.com/Astraive/Ferox/issues/61)). It covers the live medium only. An installed system has its own user with a password, and none of the parts below.
+
+## Decision
+
+The local consoles log in an ordinary user named `live`. Administration is a separate step that the person takes by typing `sudo`. No account has a password, and there is no remote login.
+
+Two files hold the reviewed details, each with a reason for every entry: [live-session.json](../../image/live-session.json) (identities, home, services) and [root-files.json](../../image/root-files.json) (files that no package ships). A build stops when the finished root differs from them.
+
+| Considered | Why not |
+| --- | --- |
+| Root logs in directly, as in the first prototype | Every mistyped command and every program runs with full rights, and there is no visible step to administration. |
+| `live` with a published password | A shared secret protects nothing, and it would work for any remote login that is added later. |
+| Setting a password at each start | It adds a question before the first prompt, and whoever is at the console can restart the medium anyway. |
+| Making the user at boot with a service | The login would depend on that service. The account is made while the image is built, so a login needs only `agetty`, `login` and local files. |
+
+`sudo` asks for no password, because there is none to ask for. Whoever has the keyboard of a computer that runs this medium controls the session. `sudo` guards against mistakes, not against that person.
+
+## Who controls each step
+
+| Step | Who or what | Needs |
+| --- | --- | --- |
+| Start | The person who starts the medium | The medium |
+| Login | `agetty` on the screen (`tty1`) and on the first serial port (`ttyS0`) | Local files |
+| Administration | The person, with `sudo COMMAND` or `sudo -i` | Local files; each use is logged |
+| Back to the ordinary user | The end of that command, or `exit` | Nothing |
+| Cancel | Ctrl-C before Enter; nothing has run | Nothing |
+| Logout | `exit`; the console offers the next login of `live` | Nothing |
+
+A walk through it:
+
+```console
+[live@ferox ~]$ passwd -S root
+passwd: You may not view or modify password information for root.
+[live@ferox ~]$ sudo passwd -S root
+root L 2010-09-19 -1 -1 -1 -1
+[live@ferox ~]$ id -un
+live
+```
+
+If the start itself fails, the rescue shell opens as root on the local console, also without a password.
+
+A login flow is refused when it needs a unit that is absent, a desktop, or a network connection. In a virtual machine, the login and `sudo` still work when `systemd-logind` and `systemd-userdbd`, the two account services of systemd, both fail.
+
+## Identities and the home
+
+The policy lists every account with its number, role and shell. Exactly one may log in; services have no login shell and a number below 1000. Two identities with the same name or number are refused when the file is read, which the tests do before any build.
+
+`live` has the number 1000 and gets its home from Arch's own `/etc/skel`: three shell files. A further file, other content or another owner stops the build, so nothing personal of a builder can get in.
+
+The installer removes the user, its home and its `sudo` rule from the disk that it writes.
+
+## What starts
+
+The default target is `multi-user.target`, a text login. The policy sorts units into three groups:
+
+- **Enabled** units start at each boot. Each has a reason in `starts`.
+- **On demand** units start when a socket, a timer, the message bus or a device asks. Each has a reason in `onDemand`.
+- **Installed** units are only files. Nothing starts them unless a person does.
+
+The [table of the built image](../../tests/boot/observed/services.json) gives the group, the origin and the requirements of each unit. [units.py](../../image/ferox_image/units.py) works it out from the unit files, without starting anything.
+
+A build stops when
+
+- the default target does not lead to both logins, or a login needs a desktop, waits for a connection, or requires a unit that is absent;
+- units wait for each other in a loop;
+- a unit starts, or could be triggered, without a reviewed reason; or
+- a socket listens on a network address.
+
+The generators of systemd run only at boot. The policy names what they add, such as the serial login. The virtual machine test compares the units that a guest really started with the policy.
+
+## When an optional service fails
+
+Units that are wished for (`Wants=`) may be absent or fail; units that are required (`Requires=`) may not. If NetworkManager fails, both logins still open. `systemctl is-system-running` then says `degraded`, and `systemctl --failed` names the service. The ordinary boot test still counts any failed unit as a failure of the image.
+
+A login does wait until NetworkManager has started or failed, as on every systemd system, but never for a connection.
+
+## Check it
+
+```sh
+python3 -B scripts/record-evidence.py --check OSB-165 OSB-166 OSB-167 OSB-170 OSB-171 OSB-172 OSB-173 OSB-174 OSB-175
+sudo python3 -B scripts/check-live-root.py ROOT     # ROOT: the unpacked airootfs.sfs of an ISO
+python3 -B tests/boot/live_session_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/session-bios
+```
+
+The records use made-up unit trees. [tests/boot/observed](../../tests/boot/observed) holds the receipts of the virtual machine test, each with its ISO digest and run. After a change of the packages or the profile, read what the build reports, decide on each unit, account or file, and write the reason into the policy.
+
+## Limits
+
+Seen only in QEMU with KVM, on BIOS and UEFI, without a network card. Physical computers, Wi-Fi, a TPM and other architectures are not covered. The review reads what systemd's own files and links say; it does not judge what each program does.
