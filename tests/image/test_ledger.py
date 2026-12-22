@@ -1,10 +1,12 @@
 """Tests of the redistribution ledger that the evidence records do not show."""
 from pathlib import Path
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs as root
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,6 +94,25 @@ class LedgerTest(unittest.TestCase):
         self.assertEqual([(item["path"], item["reason"], item["component"]) for item in root["new"]],
                          [("etc/empty", "unowned-file", None), ("etc/made-by-a-hook", "unowned-file", None),
                           ("usr/bin/app", "changed-file", "image:core/app")])
+
+    def test_a_root_that_cannot_be_read_whole_has_no_inventory(self):
+        root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        with self.assertRaises(Refusal) as caught:
+            root_inventory(root / "misspelled")
+        self.assertEqual([item.code for item in caught.exception.diagnostics], ["missing-root"])
+        (root / "secret").mkdir()
+        (root / "secret/mkarchiso").write_text("a stray build tool")
+        os.mkfifo(root / "pipe")
+        self.assertEqual(root_inventory(root), {"secret/mkarchiso": sha256(b"a stray build tool"), "pipe": "special:p"})
+        real = os.scandir
+
+        def refusing(path):  # root can read every directory, and tests may run as root
+            if Path(path).name == "secret":
+                raise PermissionError(13, "Permission denied", str(path))
+            return real(path)
+
+        with unittest.mock.patch("os.scandir", refusing), self.assertRaises(PermissionError):
+            root_inventory(root)
 
     def test_the_command(self):
         directory = Path(self.enterContext(tempfile.TemporaryDirectory()))

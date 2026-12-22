@@ -154,6 +154,15 @@ def origin_of(note: Path) -> dict[str, str]:
         return {}
 
 
+def everything_below(directory: Path) -> list[Path]:
+    """All files, links and directories. One that cannot be read is an error; leaving it out would hide its files."""
+    def fail(error: OSError):
+        raise error
+
+    return [Path(place, name) for place, directories, files in os.walk(directory, onerror=fail)
+            for name in (*directories, *files)]
+
+
 class Store:
     """Complete objects by digest. Parts of objects stay in a directory of their own until they are whole."""
 

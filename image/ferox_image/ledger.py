@@ -8,16 +8,17 @@ from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-import os
+import stat
 
-from .acquire import file_digest
+from .acquire import everything_below, file_digest
 from .archives import information, inventory
 from .documents import Diagnostic, Refusal, parse_json, refuse, sha256
 from .lock import RELATIVE_PATH, Fields, Lock, Package
 
 KIND = "ferox-redistribution-reviews"
 DECISIONS = ("approved", "conditional", "reference-only", "excluded")
-# Files here run on a device or before the system. Each needs a decision of its own, apart from its package's.
+# Firmware for devices, and what a package puts beside the kernel at boot, such as the processor microcode. Each file
+# needs a decision of its own, apart from its package's. Boot loaders and the kernel are reviewed as packages.
 EMBEDDED = ("boot/", "usr/lib/firmware/")
 
 
@@ -89,16 +90,18 @@ def read_source(found: list[Diagnostic], fields: Fields) -> Source:
 
 
 def root_inventory(root: Path) -> dict[str, str]:
-    """Every file of a finished root with its digest, and every symbolic link with its target."""
+    """Every file of a finished root with its digest, and every link with its target. What cannot be read is an error."""
+    if not root.is_dir():
+        raise refuse("missing-root", "/", f"{root} is not a directory, so it says nothing about an image")
     found = {}
-    for directory, directories, files in os.walk(root):
-        for name in (*files, *directories):
-            path = Path(directory, name)
-            key = path.relative_to(root).as_posix()
-            if path.is_symlink():
-                found[key] = f"link:{path.readlink()}"
-            elif path.is_file():
-                found[key] = file_digest(path)
+    for path in everything_below(root):
+        key, mode = path.relative_to(root).as_posix(), path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            found[key] = f"link:{path.readlink()}"
+        elif stat.S_ISREG(mode):
+            found[key] = file_digest(path)
+        elif not stat.S_ISDIR(mode):
+            found[key] = f"special:{stat.filemode(mode)[0]}"  # a device, a pipe or a socket
     return found
 
 

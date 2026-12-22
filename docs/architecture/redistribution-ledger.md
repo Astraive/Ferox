@@ -31,13 +31,13 @@ A component is pending for one or more of these reasons:
 | `unreviewed-resource`, `missing-resource-source`, `stale-resource` and others | Decide about each firmware or boot file. |
 | `open-conditions` | The approval has conditions. There is no way yet to record that they are met. |
 
-Files below `usr/lib/firmware/` and `boot/` are embedded resources. Each needs its own decision and source. An approved package does not cover them, and a file that no review lists counts as unreviewed. A review can list other files the same way.
+Files below `usr/lib/firmware/` and `boot/` are embedded resources: device firmware and the processor microcode. Boot loaders elsewhere, such as those of systemd-boot, Syslinux and GRUB, and the kernel belong to the review of their package. Each needs its own decision and source. An approved package does not cover them, and a file that no review lists counts as unreviewed. A review can list other files the same way.
 
 The ledger also gives the digest of the Arch recipe that each package names in its `.BUILDINFO`.
 
 ## Files in the finished image
 
-With `--root`, every file and link of a finished root is compared with the packages. It is either exactly what an image package put there, or it is listed as new:
+With `--root`, every file and link of a finished root is compared with the packages. A directory that cannot be read stops the command, so run it as a user who can read the whole root. A file is either exactly what an image package put there, or it is listed as new:
 
 - `build-only-file`: the content is from a package that only the build should use.
 - `changed-file`: an image package owns the path, but the content is different.
