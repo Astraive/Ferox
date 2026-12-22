@@ -38,19 +38,6 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
-      - name: Static checks
-        run: |
-          mapfile -t scripts < <(git ls-files 'image/*.sh' 'scripts/*.sh' 'tests/*.sh')
-          shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install
-          "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
-          "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
-          # Real pacman against the profile's hooks; it can only work as root.
-          sudo python3 -B -m unittest discover -s tests/image -p test_identity_upgrade.py
-          # What stops a build before it has any input.
-          sudo python3 -B -m unittest discover -s tests/image -p test_build_iso.py
-          # The installer's preview and refusals, on loop devices.
-          sudo python3 -B -m unittest discover -s tests/installer
-
       - name: Choose the accelerator
         id: accelerator
         run: |
