@@ -30,11 +30,10 @@ def read_layout(data: bytes) -> dict:
     top = Fields(found, parse_json(data), (), "schemaVersion kind root boot records")
     if top.value.get("schemaVersion") != 1:
         top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
-    root = Fields(found, top.value.get("root"), ("root",), "path compression blockSize")
+    root = Fields(found, top.value.get("root"), ("root",), "path compression blockSize notKept")
     root.text("path")
     root.text("compression")
-    for part in ("boot", "records"):
-        rows = top.value.get(part)
+    for part, rows in (("boot", top.value.get("boot")), ("records", top.value.get("records")), ("root", root.value.get("notKept"))):
         if not isinstance(rows, dict) or not all(isinstance(use, str) and use for use in rows.values()):
             top.wrong("wrong-type", part, "must be an object of path patterns with a use each")
     if found:
@@ -144,6 +143,18 @@ def reconcile(planned: Mapping[str, dict], packed: Mapping[str, dict]) -> list[D
             for row in inventory.differences(planned, packed)]
 
 
+def without_attributes(rows: Mapping[str, dict], names: Mapping[str, str]) -> tuple[inventory.Inventory, dict[str, list[str]]]:
+    """Leave out attributes that the packing is known not to keep. Returns the rest, and which path loses which."""
+    kept, lost = {}, {}
+    for path, row in rows.items():
+        if gone := sorted(row.get("attributes", {}).keys() & names.keys()):
+            lost[path] = gone
+            left = {name: value for name, value in row["attributes"].items() if name not in names}
+            row = {key: value for key, value in row.items() if key != "attributes"} | ({"attributes": left} if left else {})
+        kept[path] = row
+    return kept, lost
+
+
 def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapping[str, dict], epoch: int) -> dict:
     """Everything that a comparison or a reviewer needs to know about a finished ISO, after checking it against its plan."""
     files, times = iso_layout.files(iso)
@@ -154,7 +165,8 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
     policy = layout["root"]
     if (root["compression"], root["blockSize"]) != (policy["compression"], policy["blockSize"]):
         raise refuse("other-packing", "/root", f"is {root['compression']} in blocks of {root['blockSize']}", subject="root")
-    if problems := reconcile(inventory.normalized(built, epoch), packed):
+    planned, lost = without_attributes(inventory.normalized(built, epoch), policy["notKept"])
+    if problems := reconcile(planned, packed):
         raise Refusal(problems)
     structure = iso_layout.inspect(iso)
     loader = {name: digest_of(iso, files[name]) for name, role in roles.items() if role == "boot"}
@@ -172,7 +184,7 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
         "kind": "ferox-image-contents", "schemaVersion": 1,
         "image": {"filename": iso.name, "digest": file_digest(iso), "bytes": iso.stat().st_size},
         "epoch": epoch,
-        "root": {"identity": inventory.identity(packed), "packing": root, "paths": packed},
+        "root": {"identity": inventory.identity(packed), "packing": root, "notKept": lost, "paths": packed},
         "loader": loader,
         "media": {"identity": identity, "volume": medium, "diskSignature": start[440:444].hex(), **structure,
                   "files": {name: {**files[name], "role": roles[name]} for name in files}, "times": times,

@@ -34,16 +34,16 @@
         "MiB": {
           "retained": {
             "inputs": 825,
-            "result": 995
+            "result": 935
           },
           "working": {
-            "ISO": 979,
+            "ISO": 919,
+            "boot files": 200,
             "build system": 755,
-            "files of the medium": 979,
             "inputs still to fetch": 825,
-            "packed root": 659,
-            "root of the image": 2717,
-            "root unpacked for the check": 2397
+            "packed root": 719,
+            "root of the image": 1498,
+            "root unpacked for the check": 1498
           }
         },
         "areas": [
@@ -82,8 +82,8 @@
       },
       "observed": {
         "messages": [
-          "/work: insufficient-space: /work needs 10309 MiB and has 2048 MiB; free some, or name a directory on another disk (work)",
-          "/output: insufficient-space: /image needs 996 MiB and has 100 MiB; free some, or name a directory on another disk (output)"
+          "/work: insufficient-space: /work needs 7352 MiB and has 2048 MiB; free some, or name a directory on another disk (work)",
+          "/output: insufficient-space: /image needs 936 MiB and has 100 MiB; free some, or name a directory on another disk (output)"
         ],
         "namesTheNeed": true,
         "oneDisk": [

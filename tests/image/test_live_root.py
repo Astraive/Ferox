@@ -1,6 +1,8 @@
 """The checks of a finished live root, on small made-up roots. The evidence cases cover the ticket's own examples."""
 from dataclasses import replace
 from pathlib import Path
+import gzip
+import hashlib
 import os
 import sys
 import tempfile
@@ -164,6 +166,29 @@ class RootFilesTest(RootCase):
             ("profile-state", "/etc/systemd/system/multi-user.target.wants/ferox-profiled.service"),
             ("profile-state", "/var/lib/ferox/profiles/gaming.toml"),
             ("missing-file", "/etc/off"), ("changed-file", "/etc/own.conf")])
+
+    def test_a_packaged_file_must_be_as_its_package_made_it(self):
+        def digest(text):
+            return hashlib.sha256(text.encode()).hexdigest()
+
+        owner = f"uid={os.getuid()} gid={os.getgid()}"
+        (self.live / "usr/bin/tool").chmod(0o755)
+        self.write("root/etc/a file", "packaged\n").chmod(0o644)
+        for name in ("usr/bin/tool", "etc/a file", "etc/own.conf"):
+            os.utime(self.live / name, (100, 100))
+        (self.live / "var/lib/pacman/local/tool-1-1/mtree").write_bytes(gzip.compress("\n".join((
+            "#mtree", f"/set type=file {owner} mode=644", f"./.PKGINFO time=5.0 size=1 sha256digest={digest('')}",
+            f"./etc/a\\040file time=100.0 size=9 sha256digest={digest(chr(10).join(('packaged', '')))}",
+            f"./etc/own.conf time=100.0 size=2 sha256digest={digest('older')}",
+            f"./usr/bin/tool time=100.0 mode=4755 size=2 sha256digest={digest(chr(10).join(('x', '')))}")).encode()))
+
+        def found(changed):
+            return [(item.code, item.path, item.related) for item in root_files.check_packaged(self.live, self.overlay, changed)]
+        # The profile's own.conf takes the packaged one's place, and check_files compares it.
+        self.assertEqual(found({}), [("package-delta", "/usr/bin/tool", ("mode",))])
+        self.assertEqual(found({"usr/bin/*": "a reason"}), [])
+        self.assertEqual(found({"usr/bin/tool": "a reason", "etc/a*": "none needed"}),
+                         [("reviewed-but-unchanged", "/etc/a*", ())])
 
     def test_packages_are_the_locked_ones(self):
         lock = decode_lock((ROOT / "image/inputs.lock.json").read_bytes())
