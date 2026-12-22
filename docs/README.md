@@ -16,4 +16,5 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Redistribution ledger](architecture/redistribution-ledger.md): what an image passes on, and what still needs a review.
 - [Kernel baseline](architecture/kernel-baseline.md): which kernel the first image uses, where it comes from and what it is for.
 - [Kernel patch series](architecture/kernel-patches.md): when Ferox may change the kernel. It does not today.
+- [Early boot](architecture/early-boot.md): what has to work before the live root is mounted, and what the initramfs holds.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
