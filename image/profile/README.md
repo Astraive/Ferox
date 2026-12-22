@@ -32,6 +32,9 @@ These files are adapted from the `baseline` and `releng` profiles of archiso v92
 - `pacman.conf` here is for the build and names only the dated snapshot. The running system has Arch's stock
   `/etc/pacman.conf` and the normal mirrors in `/etc/pacman.d/mirrorlist`.
 
+- The initramfs has the drivers from [`early-boot.json`](../early-boot.json) and no others. See
+  [early boot](../../docs/architecture/early-boot.md).
+
 ## Live-only files
 
 `airootfs/usr/share/ferox/live-only.txt` lists every file that must not reach an installed system, such as the automatic
