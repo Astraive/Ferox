@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "generated": {
+    "etc/.pwd.lock": "systemd-sysusers' lock",
+    "etc/ca-certificates/extracted/*": "certificates written by the ca-certificates hook",
+    "etc/group-": "backup by systemd-sysusers",
+    "etc/gshadow-": "backup by systemd-sysusers",
+    "etc/ld.so.cache": "library cache",
+    "etc/machine-id": "\"uninitialized\", so that each start makes its own",
+    "etc/mkinitcpio.d/linux.preset": "written by the mkinitcpio hook",
+    "etc/os-release": "link to the packaged file",
+    "etc/passwd-": "backup by systemd-sysusers",
+    "etc/shadow-": "backup by systemd-sysusers",
+    "etc/ssl/certs/*": "links written by the ca-certificates hook",
+    "etc/systemd/system/autovt@.service": "enabled by systemd's presets: a login on another text console",
+    "etc/systemd/system/getty.target.wants/getty@tty1.service": "enabled by systemd's presets",
+    "etc/systemd/system/multi-user.target.wants/remote-fs.target": "enabled by the systemd package",
+    "etc/systemd/system/sockets.target.wants/systemd-userdbd.socket": "enabled by the systemd package",
+    "etc/systemd/user/sockets.target.wants/p11-kit-server.socket": "enabled by the p11-kit package",
+    "home/live/*": "the live user's home, checked against live-session.json",
+    "usr/lib/clock-epoch": "the earliest plausible time",
+    "usr/lib/gconv/gconv-modules.cache": "character set cache",
+    "usr/lib/modules/*/modules.*": "module index written by depmod",
+    "usr/lib/udev/hwdb.bin": "hardware database",
+    "usr/share/ferox/live/boot/intel-ucode.img": "microcode kept for the installer",
+    "var/cache/ldconfig/aux-cache": "library cache",
+    "var/lib/dbus/machine-id": "link to /etc/machine-id",
+    "var/lib/pacman/local/*": "pacman's record of the installed packages",
+    "var/lib/systemd/catalog/database": "message catalog",
+    "version": "written by mkarchiso"
+  }
+}
