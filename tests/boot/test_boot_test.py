@@ -114,7 +114,7 @@ class JudgementTests(unittest.TestCase):
     @staticmethod
     def facts(release, firmware="bios"):
         return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware},
-                "failedUnits": {"status": 0, "output": ""}}
+                "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[root@ferox ~]#"}}
 
     def test_image_must_call_itself_ferox(self):
         self.assertIsNone(judge_guest(self.facts('NAME="Ferox"\nID=ferox\nID_LIKE=arch'), "bios", "image"))
@@ -133,6 +133,10 @@ class JudgementTests(unittest.TestCase):
         self.assertIsNone(judge_guest(facts, "bios", "fixture"))
         for unanswered in (None, {"status": 1, "output": ""}):
             self.assertIn("did not say", judge_guest(facts | {"failedUnits": unanswered}, "bios", "image"))
+
+    def test_a_blank_screen_is_not_a_pass(self):
+        for screen in (None, {"status": 0, "output": "Starting"}):
+            self.assertIn("screen", judge_guest(self.facts("ID=ferox") | {"screen": screen}, "bios", "image"))
 
     def test_guest_must_agree_about_the_firmware(self):
         self.assertIn("not uefi", judge_guest(self.facts("ID=ferox", "bios"), "uefi", "image"))
