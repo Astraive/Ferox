@@ -16,8 +16,8 @@ def listed_object(work):
         report = lab.acquire("listed.json", mirror)
     app = next(item for item in report["plan"]["objects"] if "image:core/app" in item["users"])
     return {"catalog": observation(report, "index:core")["state"],
-            "object": observation(report, "image:core/app")["state"], "entry": app["entry"], "catalogDigest": observation(report, "index:core")["digest"],
-            "digest": app["digest"]}
+            "object": observation(report, "image:core/app")["state"], "entry": app["entry"],
+            "catalogDigest": observation(report, "index:core")["digest"], "digest": app["digest"]}
 
 
 @ticket.contrasting("Keep the entry and omit the object; then omit the catalog; then pin a catalog that is no index.",
