@@ -32,7 +32,7 @@ while IFS=$'\t' read -r repository url sha256; do
     fetch "$url" "$sha256" "$cache/index/$repository-$sha256.db"
     cp -- "$cache/index/$repository-$sha256.db" "$root/srv/ferox/index/$repository.db"
 done < <(jq -r '.snapshot.indexes[] | [.repository, .url, .sha256] | @tsv' "$inputs")
-cp -r -- "$repo/image/profile" "$repo/image/chroot-build.sh" "$root/srv/ferox/"
+cp -R -- "$repo/image/profile" "$repo/image/chroot-build.sh" "$root/srv/ferox/"
 mkdir "$root/srv/repository"
 
 # arch-chroot is part of the bootstrap system and expects a mount point.

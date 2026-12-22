@@ -4,42 +4,75 @@ name: Toolchain exploration
     branches: [claude/toolchain-try]
 permissions:
   contents: read
+concurrency:
+  group: toolchain-try-${{ github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     shell: bash
+
 jobs:
-  try:
+  toolchain:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache"
-      - name: Look
+
+      - name: Plan the image
+        run: python3 -B scripts/check-image.py plan
+
+      # The image workflow saves this cache. Every file in it is verified again below.
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
+
+      - name: Make the pinned build root
+        run: sudo tests/toolchain/make-root.sh "$RUNNER_TEMP/root" "$RUNNER_TEMP/work/cache"
+
+      - name: Pin
         run: |
-          set +e
-          R="$RUNNER_TEMP/root"
-          python3 -B scripts/check-image.py root --root "$R"
-          python3 -B scripts/check-image.py root --root /
-          time python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/work/cache/packages"
-          time python3 -B scripts/check-image.py packages --target build --cache "$RUNNER_TEMP/work/cache/packages"
-          for t in awk blkid curl gpg python3 sha256sum tar unshare zstd; do echo "$t: $($t --version 2>&1 | head -1)"; done
-          cat >"$RUNNER_TEMP/look.sh" <<'S'
-          cd /srv/repository
-          uname -r; id
-          pacman -Ql gcc | grep -E '/(cc1|collect2|lto1|libgcc.a)$'
-          pacman -Ql rust | grep -E 'librustc_driver|bin/'
-          pacman -Ql aarch64-linux-gnu-gcc | grep bin/
-          gcc -v; gcc -dumpmachine; aarch64-linux-gnu-gcc -dumpmachine; rustc -vV; cargo -V
-          grep -oE '\b(mksquashfs|mkfs\.[a-z0-9]+|xorriso|xorrisofs|mcopy|mmd|bsdtar|tar|pacstrap|pacman|arch-chroot|gpg|openssl|sha512sum|install|sed|awk|find|du|cpio|zstd|syslinux|truncate|date|cp|rm|ln|mv|grep|cat|chown|chmod|touch|tee|mktemp|realpath|setfattr|unshare|mount)\b' /usr/bin/mkarchiso | sort | uniq -c
-          python scripts/check-image.py archivers
-          mkdir /tmp/x; cp -r image /tmp/x/
-          for c in "xorriso -version" "bsdtar -cf /tmp/a.tar.zst --zstd image" "tar -cf /tmp/b.tar.zst --zstd image" "mksquashfs image /tmp/c.sfs -comp zstd -quiet -no-progress" "pacman -V" "mcopy -V" "mkfs.fat --help" "gcc -c -o /tmp/d.o /tmp/d.c" "gcc -o /tmp/d /tmp/d.c"; do
-            [[ -f /tmp/d.c ]] || echo 'int main(void){return 0;}' >/tmp/d.c
-            echo "== $c"; python scripts/check-image.py helpers -- $c | grep -E '"(path|package|fingerprint)"' | paste -sd' \n'
+          python3 -B scripts/check-image.py tools --root "$RUNNER_TEMP/root" --write
+          cat image/toolchain.json
+
+      # These read the root and the package files from outside, as a build can do before it assembles the image.
+      - name: Check the build root and its packages
+        run: |
+          python3 -B scripts/check-image.py root --root "$RUNNER_TEMP/root"
+          python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/work/cache/packages"
+          python3 -B scripts/check-image.py packages --cache "$RUNNER_TEMP/work/cache/packages" --target build
+          python3 -B scripts/check-image.py tools --root "$RUNNER_TEMP/root"
+          # The bootstrap system is unpacked by this computer's own tar.
+          sudo python3 -B scripts/check-image.py archivers --mode tar
+
+      - name: Lib
+        if: always()
+        run: ls -la $RUNNER_TEMP/root/usr/lib/*isoburn* $RUNNER_TEMP/root/usr/lib/libburn* 
+
+      - name: This computer is not the base
+        run: |
+          if python3 -B scripts/check-image.py root --root /; then
+            echo "::error::the runner's own system was accepted as the Arch base"; exit 1
+          fi
+
+      - name: Repeat the evidence cases in the build root, without network
+        if: always()
+        run: |
+          sudo unshare --net "$RUNNER_TEMP/root/usr/bin/arch-chroot" "$RUNNER_TEMP/root" \
+            /usr/bin/python -B /srv/repository/tests/toolchain/run_cases.py \
+            --receipts /srv/receipts --revision "$(git rev-parse HEAD)"
+
+      - name: Check the receipts' form
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+          for receipt in "$RUNNER_TEMP"/root/srv/receipts/*.json; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
-          S
-          sudo cp "$RUNNER_TEMP/look.sh" "$R/srv/look.sh"
-          sudo unshare --net "$R/usr/bin/arch-chroot" "$R" /bin/bash /srv/look.sh
-          true

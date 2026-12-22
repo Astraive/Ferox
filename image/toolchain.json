@@ -1,0 +1,222 @@
+{
+  "kind": "ferox-toolchain",
+  "schemaVersion": 1,
+  "snapshot": "sha256:2de9644fc95b33658f0286f778f4b8139f85be647f56a876529952e065c5ba5b",
+  "target": {
+    "architecture": "x86_64",
+    "gcc": "x86_64-pc-linux-gnu",
+    "rustc": "x86_64-unknown-linux-gnu"
+  },
+  "host": [
+    "awk",
+    "blkid",
+    "curl",
+    "gpg",
+    "python3",
+    "sha256sum",
+    "tar",
+    "unshare",
+    "zstd"
+  ],
+  "tools": [
+    {
+      "name": "mkarchiso",
+      "use": "image",
+      "package": "archiso",
+      "version": "0-1",
+      "files": {
+        "usr/bin/mkarchiso": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "pacstrap",
+      "use": "image",
+      "package": "arch-install-scripts",
+      "version": "0-1",
+      "files": {
+        "usr/bin/arch-chroot": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/bin/pacstrap": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "pacman",
+      "use": "image",
+      "package": "pacman",
+      "version": "0-1",
+      "files": {
+        "usr/bin/pacman": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/libalpm.so.16": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "gpg",
+      "use": "image",
+      "package": "gnupg",
+      "version": "0-1",
+      "files": {
+        "usr/bin/gpg": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "mksquashfs",
+      "use": "image",
+      "package": "squashfs-tools",
+      "version": "0-1",
+      "files": {
+        "usr/bin/mksquashfs": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "xorriso",
+      "use": "image",
+      "package": "libisoburn",
+      "version": "0-1",
+      "files": {
+        "usr/bin/xorriso": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/libisoburn.so.1": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "libisofs",
+      "use": "image",
+      "package": "libisofs",
+      "version": "0-1",
+      "files": {
+        "usr/lib/libisofs.so.6": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "libburn",
+      "use": "image",
+      "package": "libburn",
+      "version": "0-1",
+      "files": {
+        "usr/lib/libburn.so.4": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "mkfs.fat",
+      "use": "image",
+      "package": "dosfstools",
+      "version": "0-1",
+      "files": {
+        "usr/bin/mkfs.fat": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "mtools",
+      "use": "image",
+      "package": "mtools",
+      "version": "0-1",
+      "files": {
+        "usr/bin/mtools": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "bsdtar",
+      "use": "image",
+      "package": "libarchive",
+      "version": "0-1",
+      "files": {
+        "usr/bin/bsdtar": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/libarchive.so.13": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "zstd",
+      "use": "image",
+      "package": "zstd",
+      "version": "0-1",
+      "files": {
+        "usr/bin/zstd": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/libzstd.so.1": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "bash",
+      "use": "image",
+      "package": "bash",
+      "version": "0-1",
+      "files": {
+        "usr/bin/bash": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "coreutils",
+      "use": "image",
+      "package": "coreutils",
+      "version": "0-1",
+      "files": {
+        "usr/bin/cp": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/bin/install": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "find",
+      "use": "image",
+      "package": "findutils",
+      "version": "0-1",
+      "files": {
+        "usr/bin/find": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "awk",
+      "use": "image",
+      "package": "gawk",
+      "version": "0-1",
+      "files": {
+        "usr/bin/awk": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "sed",
+      "use": "image",
+      "package": "sed",
+      "version": "0-1",
+      "files": {
+        "usr/bin/sed": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "gcc",
+      "use": "compile",
+      "package": "gcc",
+      "version": "0-1",
+      "files": {
+        "usr/bin/gcc": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/gcc/x86_64-pc-linux-gnu/16/cc1": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/gcc/x86_64-pc-linux-gnu/16/collect2": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "binutils",
+      "use": "compile",
+      "package": "binutils",
+      "version": "0-1",
+      "files": {
+        "usr/bin/as": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/bin/ld": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "rustc",
+      "use": "compile",
+      "package": "rust",
+      "version": "0-1",
+      "files": {
+        "usr/bin/rustc": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "usr/lib/librustc_driver-50aae87d32cf0b58.so": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "cargo",
+      "use": "compile",
+      "package": "rust",
+      "version": "0-1",
+      "files": {
+        "usr/bin/cargo": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  ]
+}
