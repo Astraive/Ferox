@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-172",
+  "deliverable": "Typed service dependency report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_172.py",
+    "revision": "7366a523b6ceab16937daa049000df5ef4f683221915b1890204b5165b4c45bd"
+  },
+  "cases": [
+    {
+      "id": "optional-absent",
+      "role": "reference",
+      "situation": "Remove an optional service, and leave the link that wishes for it.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "62075e8dc7db49740f02559f1dbc756ab2f6a7b596d6d9981bf9ad2c402ab05b"
+      },
+      "expected": "Preserve the mandatory path to the terminal.",
+      "required": {
+        "absentOptions": [
+          "network-manager.service"
+        ],
+        "edge": "wants",
+        "problems": []
+      },
+      "observed": {
+        "absentOptions": [
+          "network-manager.service"
+        ],
+        "edge": "wants",
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "requirement-absent",
+      "role": "contrasting",
+      "situation": "Remove a target that the login requires.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "c09095a7e933de1bea16ff5ba5e8880ff174ec029331a5386f0993427927e09a"
+      },
+      "expected": "Identify affected services and hold the target.",
+      "required": {
+        "problems": [
+          {
+            "at": "/getty@tty1.service",
+            "code": "missing-requirement",
+            "related": [
+              "basic.target",
+              "cleanup.timer",
+              "getty@tty1.service",
+              "log.socket",
+              "multi-user.target",
+              "network-manager.service",
+              "user-sessions.service"
+            ],
+            "subject": "sysinit.target"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/getty@tty1.service",
+            "code": "missing-requirement",
+            "related": [
+              "basic.target",
+              "cleanup.timer",
+              "getty@tty1.service",
+              "log.socket",
+              "multi-user.target",
+              "network-manager.service",
+              "user-sessions.service"
+            ],
+            "subject": "sysinit.target"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The kinds are systemd's own: Wants= against Requires=."
+  ]
+}

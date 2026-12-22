@@ -94,6 +94,7 @@ class SafeDefaultsTest(unittest.TestCase):
                 enabled[str(path.relative_to(UNITS))] = str(path.readlink())
         self.assertEqual(enabled, {
             "archlinux-keyring-wkd-sync.timer": "/dev/null",
+            "default.target": "/usr/lib/systemd/system/multi-user.target",
             "systemd-firstboot.service": "/dev/null",
             "systemd-loop@.service": "/dev/null",
             "dbus-org.freedesktop.nm-dispatcher.service": "/usr/lib/systemd/system/NetworkManager-dispatcher.service",

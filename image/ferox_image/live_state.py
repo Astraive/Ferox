@@ -1,0 +1,114 @@
+"""Where a live session may write, who owns it and how long it lasts: image/live-state.json against a root or a guest."""
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+import configparser
+import re
+
+from .documents import Diagnostic, Refusal, parse_json
+from .lock import Fields
+from .units import RUNTIME, Units, suffix
+
+RETENTIONS = ("read-only", "logout", "power-off")
+UNIT_DIRECTORIES = {"StateDirectory": "/var/lib", "CacheDirectory": "/var/cache", "LogsDirectory": "/var/log",
+                    "RuntimeDirectory": "/run", "ConfigurationDirectory": "/etc"}
+TMPFILES = ("etc/tmpfiles.d", "usr/local/lib/tmpfiles.d", "usr/lib/tmpfiles.d")
+CREATES = "fFwdDqQvLcbpC"  # the tmpfiles.d(5) types that make or change a file
+
+
+@dataclass(frozen=True)
+class Policy:
+    paths: Mapping[str, Mapping[str, str]]
+    log_path: str
+    log_storage: str
+    log_limit: str
+
+    @property
+    def log_limit_bytes(self) -> int:
+        return int(self.log_limit[:-1]) * 1024 ** 2
+
+    def place(self, path: str) -> str | None:
+        """The nearest listed directory that holds a path."""
+        parents = (path, *map(str, PurePosixPath(path).parents))
+        return next((parent for parent in parents if parent in self.paths), None)
+
+
+def decode(data: bytes) -> Policy:
+    found: list[Diagnostic] = []
+    top = Fields(found, parse_json(data), (), "schemaVersion paths log")
+    if top.value.get("schemaVersion") != 1:
+        top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
+    paths = top.value.get("paths")
+    if not isinstance(paths, dict):
+        top.wrong("wrong-type", "paths", "must be an object")
+        paths = {}
+    for path, entry in paths.items():
+        fields = Fields(found, entry, ("paths", path), "owner retention holds", subject=path)
+        fields.text("owner")
+        fields.text("retention", choices=RETENTIONS)
+        fields.text("holds")
+        if not re.fullmatch(r"(/[A-Za-z0-9._-]+)+", path):
+            fields.wrong("invalid-value", None, "must be an absolute path without a slash at the end")
+    log = Fields(found, top.value.get("log"), ("log",), "path storage limit")
+    policy = Policy(paths, log.text("path"), log.text("storage", choices=("volatile",)),
+                    log.text("limit", pattern=r"[1-9][0-9]*M"))
+    if found:
+        raise Refusal(found)
+    return policy
+
+
+def check_writers(policy: Policy, writers: Mapping[str, str]) -> list[Diagnostic]:
+    """Every path that something writes needs a listed place, and none of them may be the medium itself."""
+    found = []
+    for path, writer in sorted(writers.items()):
+        place = policy.place(path)
+        if place is None:
+            found.append(Diagnostic("unmapped-writer", path, f"{writer} writes where no owner and lifetime is recorded",
+                                    subject=writer))
+        elif policy.paths[place]["retention"] == "read-only":
+            found.append(Diagnostic("writes-to-medium", path, f"{writer} writes into the read-only image", subject=writer))
+    return found
+
+
+def writers(units: Units) -> dict[str, str]:
+    """What the units of a root and its tmpfiles.d lines say that they write."""
+    found: dict[str, str] = {}
+    started = units.started("default.target")
+    for name in {**started, **units.indirect(started)}:
+        if name.startswith("program:") or suffix(name) in RUNTIME:
+            continue
+        unit = units.unit(name)
+        for key, base in UNIT_DIRECTORIES.items():
+            for directory in unit.words("Service", key):
+                found.setdefault(f"{base}/{directory.split(':')[0]}", name)
+        for path in unit.words("Service", "ReadWritePaths"):
+            found.setdefault(path.lstrip("-+"), name)
+    files: dict[str, Path] = {}
+    for directory in reversed(TMPFILES):
+        files |= {path.name: path for path in (units.root / directory).glob("*.conf")}
+    for path in files.values():
+        if path.is_symlink():  # to /dev/null, which switches the packaged file off
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            words = line.split()
+            if len(words) > 1 and words[0][0] in CREATES:
+                found.setdefault(words[1].strip('"').rstrip("/") or "/", f"tmpfiles.d/{path.name}")
+    return found
+
+
+def check_log(policy: Policy, root: Path) -> list[Diagnostic]:
+    """journald has to keep the log in memory, up to the recorded limit."""
+    settings: dict[str, str] = {}
+    files = [root / "etc/systemd/journald.conf"]
+    drop_ins: dict[str, Path] = {}
+    for directory in ("usr/lib/systemd/journald.conf.d", "etc/systemd/journald.conf.d"):
+        drop_ins |= {path.name: path for path in (root / directory).glob("*.conf")}
+    for path in (*files, *(drop_ins[name] for name in sorted(drop_ins))):
+        if path.is_file():
+            config = configparser.ConfigParser(interpolation=None, strict=False)
+            config.optionxform = str
+            config.read_string(path.read_text(encoding="utf-8"))
+            settings |= dict(config["Journal"]) if config.has_section("Journal") else {}
+    wanted = {"Storage": policy.log_storage, "RuntimeMaxUse": policy.log_limit}
+    return [Diagnostic("log-setting", "/etc/systemd/journald.conf.d", f"{key} is {settings.get(key)}, not {value}",
+                       subject=key) for key, value in wanted.items() if settings.get(key) != value]

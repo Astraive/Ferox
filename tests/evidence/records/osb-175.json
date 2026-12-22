@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-175",
+  "deliverable": "Offline dependency trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_175.py",
+    "revision": "c32c4a253d27c58f701a97f2d3b845bf49256f2483a29f421bd4efa5caedaff7"
+  },
+  "cases": [
+    {
+      "id": "local-prerequisites",
+      "role": "reference",
+      "situation": "Trace everything that the login waits for.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+      },
+      "expected": "The terminal path completes using local prerequisites.",
+      "required": {
+        "networkWaits": [],
+        "problems": []
+      },
+      "observed": {
+        "networkWaits": [],
+        "problems": [],
+        "waitsFor": {
+          "basic.target": [
+            "getty@tty1.service",
+            "basic.target"
+          ],
+          "cleanup.timer": [
+            "getty@tty1.service",
+            "basic.target",
+            "timers.target",
+            "cleanup.timer"
+          ],
+          "getty@tty1.service": [
+            "getty@tty1.service"
+          ],
+          "log.socket": [
+            "getty@tty1.service",
+            "basic.target",
+            "sockets.target",
+            "log.socket"
+          ],
+          "network-manager.service": [
+            "getty@tty1.service",
+            "user-sessions.service",
+            "network.target",
+            "network-manager.service"
+          ],
+          "network.target": [
+            "getty@tty1.service",
+            "user-sessions.service",
+            "network.target"
+          ],
+          "sockets.target": [
+            "getty@tty1.service",
+            "basic.target",
+            "sockets.target"
+          ],
+          "sysinit.target": [
+            "getty@tty1.service",
+            "sysinit.target"
+          ],
+          "timers.target": [
+            "getty@tty1.service",
+            "basic.target",
+            "timers.target"
+          ],
+          "user-sessions.service": [
+            "getty@tty1.service",
+            "user-sessions.service"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "remote-setup",
+      "role": "contrasting",
+      "situation": "Add a remote set-up step that has to finish before logins open.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "f36a7374b1ac6c15a40ab5b8a138b64e767fd6c62104b0fbd8b6c6e210bac841"
+      },
+      "expected": "Report the blocking edge before approving the service graph.",
+      "required": {
+        "problems": [
+          {
+            "at": "/remote-setup.service",
+            "code": "login-waits-for-network",
+            "related": [
+              "user-sessions.service",
+              "remote-setup.service",
+              "network-online.target"
+            ],
+            "subject": "getty@tty1.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/remote-setup.service",
+            "code": "login-waits-for-network",
+            "related": [
+              "user-sessions.service",
+              "remote-setup.service",
+              "network-online.target"
+            ],
+            "subject": "getty@tty1.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. A start of the real image without a network interface is in tests/boot/observed."
+  ]
+}

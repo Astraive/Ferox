@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-185",
+  "deliverable": "Guest command resolution table",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_185.py",
+    "revision": "1b3b26ceb3fdb14dec35c4d67353ae6cd5fe4b16ba7fb8a06fb7ed3216af1f6c"
+  },
+  "cases": [
+    {
+      "id": "inside-the-guest",
+      "role": "reference",
+      "situation": "Resolve every essential command by the guest's own search path.",
+      "inputs": {
+        "image/live-terminal.json": "d7684ec9ec995e604e569b43d2f409d0bc3a058d3ed8c266de4959d2bc122b54"
+      },
+      "outputs": {},
+      "expected": "Required utilities resolve inside approved guest locations.",
+      "required": {
+        "linked": "/usr/bin/less",
+        "problems": []
+      },
+      "observed": {
+        "linked": "/usr/bin/less",
+        "problems": [],
+        "table": {
+          "bash": "/usr/bin/bash",
+          "cat": "/usr/bin/cat",
+          "cp": "/usr/bin/cp",
+          "ferox-install": "/usr/bin/ferox-install",
+          "find": "/usr/bin/find",
+          "grep": "/usr/bin/grep",
+          "ip": "/usr/bin/ip",
+          "journalctl": "/usr/bin/journalctl",
+          "less": "/usr/bin/less",
+          "ls": "/usr/bin/ls",
+          "lsblk": "/usr/bin/lsblk",
+          "man": "/usr/bin/man",
+          "mkdir": "/usr/bin/mkdir",
+          "mount": "/usr/bin/mount",
+          "mv": "/usr/bin/mv",
+          "nano": "/usr/bin/nano",
+          "nmtui": "/usr/bin/nmtui",
+          "pacman": "/usr/bin/pacman",
+          "passwd": "/usr/bin/passwd",
+          "poweroff": "/usr/bin/poweroff",
+          "ps": "/usr/bin/ps",
+          "reboot": "/usr/bin/reboot",
+          "rm": "/usr/bin/rm",
+          "sed": "/usr/bin/sed",
+          "sudo": "/usr/bin/sudo",
+          "systemctl": "/usr/bin/systemctl",
+          "tar": "/usr/bin/tar",
+          "timedatectl": "/usr/bin/timedatectl",
+          "umount": "/usr/bin/umount"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "builder-helper",
+      "role": "contrasting",
+      "situation": "Require a helper that only the build machine has, also behind an absolute link in the guest.",
+      "inputs": {
+        "image/live-terminal.json": "d7684ec9ec995e604e569b43d2f409d0bc3a058d3ed8c266de4959d2bc122b54"
+      },
+      "outputs": {},
+      "expected": "Report unresolved guest tooling rather than counting the host helper.",
+      "required": {
+        "onTheBuildMachine": true,
+        "problems": [
+          {
+            "at": "/usr/local/sbin:/usr/local/bin:/usr/bin",
+            "code": "unresolved-command",
+            "related": [],
+            "subject": "ferox-builder-helper"
+          }
+        ]
+      },
+      "observed": {
+        "onTheBuildMachine": true,
+        "problems": [
+          {
+            "at": "/usr/local/sbin:/usr/local/bin:/usr/bin",
+            "code": "unresolved-command",
+            "related": [],
+            "subject": "ferox-builder-helper"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up roots. The table of a running guest is in the receipts in tests/boot/observed."
+  ]
+}
