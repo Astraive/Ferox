@@ -69,19 +69,5 @@ jobs:
 
       - name: Options of mkarchiso
         if: always()
-        run: grep -nE -A12 "isohybrid|eltorito|append_partition|appended" "$RUNNER_TEMP/root/usr/bin/mkarchiso" | head -150
+        run: sed -n 1420,1640p "$RUNNER_TEMP/root/usr/bin/mkarchiso"
 
-  hooked:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends archlinux-keyring
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/work/cache
-          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
-      - run: sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
-      - run: python3 -B scripts/check-image.py iso "$RUNNER_TEMP"/image/*.iso

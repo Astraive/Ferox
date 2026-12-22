@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-058",
+  "deliverable": "Archiver capability table",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_058.py",
+    "revision": "72b68d6bf52c85f559081b06ea89048a400c1071a52d437bac627beb8aeba071"
+  },
+  "cases": [
+    {
+      "id": "modes-of-the-build",
+      "role": "reference",
+      "situation": "Pack and unpack symbolic links, hard links and files of three owners with the modes of the build.",
+      "inputs": {},
+      "outputs": {
+        "sample/home/user/notes": "444e0fffbd825e9610ff5b199485707a0c895339ae80c15cc8a8aee41b106fda",
+        "sample/usr/bin/helper": "54cf25904acf2628db2a19df10603f844fd80d775ee228b382a58a968648c56f",
+        "sample/usr/bin/tool": "67948dd9afd6afe5043b0029d5aa7cf0f8b2824baf16f4f097d40d830edb686d",
+        "sample/usr/bin/tool-again": "67948dd9afd6afe5043b0029d5aa7cf0f8b2824baf16f4f097d40d830edb686d"
+      },
+      "expected": "The unpacked copy has the same links, owners and other properties.",
+      "required": {
+        "codes": [],
+        "lost": {
+          "bsdtar": {},
+          "mksquashfs": {},
+          "tar": {}
+        }
+      },
+      "observed": {
+        "codes": [],
+        "declared": {
+          "bin": {
+            "hardLinks": "bin",
+            "mode": null,
+            "ownership": "0:0",
+            "symbolicLinks": "usr/bin"
+          },
+          "home": {
+            "hardLinks": "home",
+            "mode": "0755",
+            "ownership": "0:0",
+            "symbolicLinks": null
+          },
+          "home/user": {
+            "hardLinks": "home/user",
+            "mode": "0700",
+            "ownership": "1000:1001",
+            "symbolicLinks": null
+          },
+          "home/user/absolute": {
+            "hardLinks": "home/user/absolute",
+            "mode": null,
+            "ownership": "1000:1001",
+            "symbolicLinks": "/usr/bin/tool"
+          },
+          "home/user/notes": {
+            "hardLinks": "home/user/notes",
+            "mode": "0640",
+            "ownership": "1000:1001",
+            "symbolicLinks": null
+          },
+          "usr": {
+            "hardLinks": "usr",
+            "mode": "0755",
+            "ownership": "0:0",
+            "symbolicLinks": null
+          },
+          "usr/bin": {
+            "hardLinks": "usr/bin",
+            "mode": "0755",
+            "ownership": "0:0",
+            "symbolicLinks": null
+          },
+          "usr/bin/helper": {
+            "hardLinks": "usr/bin/helper",
+            "mode": "0755",
+            "ownership": "977:978",
+            "symbolicLinks": null
+          },
+          "usr/bin/tool": {
+            "hardLinks": "usr/bin/tool",
+            "mode": "4755",
+            "ownership": "0:0",
+            "symbolicLinks": null
+          },
+          "usr/bin/tool-again": {
+            "hardLinks": "usr/bin/tool",
+            "mode": "4755",
+            "ownership": "0:0",
+            "symbolicLinks": null
+          }
+        },
+        "lost": {
+          "bsdtar": {},
+          "mksquashfs": {},
+          "tar": {}
+        },
+        "properties": [
+          "content",
+          "ownership",
+          "mode",
+          "symbolicLinks",
+          "hardLinks",
+          "times",
+          "extendedAttributes"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "modes-that-lose-owners",
+      "role": "contrasting",
+      "situation": "Unpack with tar --no-same-owner; pack with mksquashfs -all-root.",
+      "inputs": {},
+      "outputs": {},
+      "expected": "Ownership is flagged as a capability that these modes do not have.",
+      "required": {
+        "codes": [
+          "capability-missing"
+        ],
+        "lost": {
+          "mksquashfs -all-root": {
+            "ownership": [
+              "home/user",
+              "home/user/absolute",
+              "home/user/notes",
+              "usr/bin/helper"
+            ]
+          },
+          "tar --no-same-owner": {
+            "ownership": [
+              "home/user",
+              "home/user/absolute",
+              "home/user/notes",
+              "usr/bin/helper"
+            ]
+          }
+        }
+      },
+      "observed": {
+        "codes": [
+          "capability-missing"
+        ],
+        "lost": {
+          "mksquashfs -all-root": {
+            "ownership": [
+              "home/user",
+              "home/user/absolute",
+              "home/user/notes",
+              "usr/bin/helper"
+            ]
+          },
+          "tar --no-same-owner": {
+            "ownership": [
+              "home/user",
+              "home/user/absolute",
+              "home/user/notes",
+              "usr/bin/helper"
+            ]
+          }
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A sample of a few files on the runner's filesystem. Device nodes, access control lists and times below a second are not in it.",
+    "The options are those of the build, except compression levels."
+  ]
+}

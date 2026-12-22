@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-059",
+  "deliverable": "ISO writer feature report",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_059.py",
+    "revision": "fc17d69da167b74544bd4001aed54720495d64666aeb5160cf18db27f9e16afa"
+  },
+  "cases": [
+    {
+      "id": "writer-of-the-build",
+      "role": "reference",
+      "situation": "Write a small dual-boot ISO with xorriso, the writer of the image build.",
+      "inputs": {
+        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {
+        "esp.img": "3813f2773afdf307091ea1f1c17495838990ca154bf6eb8043942ee3d211fbdf",
+        "mbr.bin": "0a7354f93982834de70f5d6b82927939a30544afd969a0e8374d619af97a2a0c",
+        "tree/boot/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643"
+      },
+      "expected": "Each required entry is found, with where it points.",
+      "required": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "files": [
+          "ferox.iso"
+        ],
+        "refused": []
+      },
+      "observed": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "entries": {
+          "efi-system-partition": {
+            "bytes": 1048576,
+            "efiSystem": true,
+            "number": 2,
+            "start": 1048576,
+            "table": "gpt",
+            "type": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+          },
+          "el-torito-bios": {
+            "bootable": true,
+            "emulation": false,
+            "image": "/BOOT/ISOLINUX.BIN",
+            "loadSectors": 4,
+            "platform": "bios"
+          },
+          "el-torito-uefi": {
+            "bootable": true,
+            "emulation": false,
+            "image": "partition 2",
+            "loadSectors": 2048,
+            "platform": "uefi"
+          },
+          "mbr-boot-code": "boot code and signature in the first sector"
+        },
+        "files": [
+          "ferox.iso"
+        ],
+        "refused": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "writer-with-one-entry",
+      "role": "contrasting",
+      "situation": "Write the same tree with bsdtar, which knows a single boot image and no partition table.",
+      "inputs": {
+        "targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {
+        "esp.img": "3813f2773afdf307091ea1f1c17495838990ca154bf6eb8043942ee3d211fbdf",
+        "mbr.bin": "0a7354f93982834de70f5d6b82927939a30544afd969a0e8374d619af97a2a0c",
+        "tree/boot/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643"
+      },
+      "expected": "Each missing entry is named, and the reduced ISO is not kept.",
+      "required": {
+        "catalog": [
+          "bios"
+        ],
+        "entries": null,
+        "files": [],
+        "refused": [
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "mbr-boot-code"
+          },
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "el-torito-uefi"
+          },
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "efi-system-partition"
+          }
+        ]
+      },
+      "observed": {
+        "catalog": [
+          "bios"
+        ],
+        "entries": null,
+        "files": [],
+        "refused": [
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "mbr-boot-code"
+          },
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "el-torito-uefi"
+          },
+          {
+            "code": "missing-boot-entry",
+            "path": "/layout",
+            "related": [],
+            "subject": "efi-system-partition"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The boot images are fillers. This shows where a firmware would look, not that anything starts.",
+    "xorriso gets the same boot options here as from mkarchiso for the profile's two boot modes."
+  ]
+}
