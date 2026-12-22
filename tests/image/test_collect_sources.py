@@ -56,7 +56,7 @@ class ParsingTest(unittest.TestCase):
             with self.subTest(address):
                 self.assertTrue(replacement["reason"])
                 if "source" in replacement:  # no checksum of the recipe covers this one
-                    self.assertRegex(collect_sources.parse_source(replacement["source"])["fragment"], "^commit=[0-9a-f]{40}$")
+                    self.assertRegex(collect_sources.parse_source(replacement["source"])["fragment"], "^(commit|revision)=[0-9a-f]{40}$")
                 else:
                     self.assertRegex(replacement["url"], "^https://")
 
