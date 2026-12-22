@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Adapted from archiso v92; changed for Ferox in December 2026.
 # shellcheck disable=SC2034  # mkarchiso sources this file and reads the variables.
 
 # Every value is fixed: nothing here may depend on the build's date or host.

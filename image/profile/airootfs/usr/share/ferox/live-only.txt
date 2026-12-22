@@ -9,6 +9,7 @@
 /etc/systemd/system/rescue.service.d/ferox-live-shell.conf
 /etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf
 /etc/systemd/system/systemd-firstboot.service
+/etc/systemd/system/systemd-loop@.service
 /usr/share/ferox/live-only.txt
 /usr/share/ferox/live/boot/intel-ucode.img
 /usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook

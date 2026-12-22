@@ -48,4 +48,4 @@ Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, namespaces/OCI,
 - [Contributing](CONTRIBUTING.md)
 - [Support](SUPPORT.md)
 - [Security policy](SECURITY.md)
-- [License](LICENSE)
+- [License](LICENSE); the image profile has [files under another license](image/profile/README.md#where-it-comes-from)

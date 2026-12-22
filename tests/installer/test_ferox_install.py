@@ -196,6 +196,30 @@ class InstallerSafetyTest(unittest.TestCase):
         command("blockdev", "--flushbufs", disk)
         self.assert_refused(disk, r"belongs to a storage set \(LVM2_member\)")
 
+    def btrfs_set(self, disk, members):
+        others = []
+        for number in range(members - 1):
+            image = self.work / f"member-{number}.img"
+            with image.open("wb") as file:
+                file.truncate(256 * 1024 ** 2)
+            others.append(command("losetup", "--find", "--show", image).strip())
+            self.addCleanup(subprocess.run, ["losetup", "--detach", others[-1]], check=True)
+        command("mkfs.btrfs", "--quiet", "--data", "single", "--metadata", "single", disk, *others)
+
+    def test_refuses_a_member_of_a_btrfs_set(self):
+        for members in (2, 10):  # one digit and two
+            with self.subTest(members=members):
+                self.image = self.work / f"disk-{members}.img"
+                disk = self.attach()
+                self.btrfs_set(disk, members)
+                self.assert_refused(disk, "Btrfs filesystem on several disks")
+
+    def test_accepts_btrfs_on_one_disk(self):
+        disk = self.attach()
+        self.btrfs_set(disk, 1)
+        status, output = self.install("--disk", disk)
+        self.assertEqual(status, 0, output)
+
     def test_refuses_the_live_medium_after_it_was_unmounted(self):
         disk = self.attach()
         part = self.partition(disk)
@@ -271,7 +295,8 @@ class InstallerSafetyTest(unittest.TestCase):
                 screen += data.decode().replace("\r\n", "\n")
             if answers and re.search(answers[0][0], screen):
                 time.sleep(0.2)  # a password prompt appears just before the echo is off
-                os.write(terminal, answers.pop(0)[1].encode())
+                answer = answers.pop(0)[1]
+                os.write(terminal, (answer() if callable(answer) else answer).encode())
         else:
             os.kill(process, 9)
         _, status = os.waitpid(process, 0)
@@ -294,7 +319,9 @@ class InstallerSafetyTest(unittest.TestCase):
                 ([name, *passwords, (confirm, "\x03")], ""),
                 ([name, ("Password for someone: ", "\x03")], ""),
                 ([("first user: ", "\x04")], "Cancelled."),
-                ([name, passwords[0], ("password again: ", "other\r")], "passwords differ")):
+                ([name, passwords[0], ("password again: ", "other\r")], "passwords differ"),
+                # A space at the end is part of the password.
+                ([name, passwords[0], ("password again: ", "hunter2 \r")], "passwords differ")):
             with self.subTest(answers=answers):
                 status, screen = self.converse(disk, answers)
                 self.assertNotEqual(status, 0, screen)
@@ -302,6 +329,27 @@ class InstallerSafetyTest(unittest.TestCase):
                 self.assertIn(f"Nothing was written to {disk}.", screen)
                 self.assertNotIn("hunter2", screen)
                 self.assertEqual(fingerprint(self.image), before)
+
+    def test_another_disk_under_the_same_path_is_not_erased(self):
+        disk = self.attach()
+        other = self.work / "other.img"
+        with other.open("wb") as image:
+            image.truncate(DISK_BYTES)
+            image.seek(5 * 1024 ** 2)
+            image.write(b"precious")
+        before = fingerprint(other)
+
+        def swap():
+            command("losetup", "--detach", disk)
+            command("losetup", "--partscan", disk, other)
+            return disk + "\r"
+
+        status, screen = self.converse(disk, [
+            ("first user: ", "someone\r"), ("Password for someone: ", "hunter2\r"),
+            ("password again: ", "hunter2\r"), ("Anything else cancels: ", swap)])
+        self.assertEqual(status, 1, screen)
+        self.assertIn("is not the disk that was shown any more", screen)
+        self.assertEqual(fingerprint(other), before)
 
     # --- failure while writing -------------------------------------------------------------
 

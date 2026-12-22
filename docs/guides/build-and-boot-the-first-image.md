@@ -4,13 +4,13 @@ This describes a **prototype**. It is not a release, a supported system or a pas
 
 ## What is in it
 
-One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port, with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
+One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port (only the serial one is tested), with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
 
 The live session logs in as root on local consoles only. An installed system has no automatic login and a locked root account.
 
 ## Build it
 
-On any x86_64 Linux computer that can reach archive.archlinux.org:
+On an x86_64 Linux computer that can reach archive.archlinux.org. It needs curl, gpg, python3, tar, zstd and Arch's keyring (`archlinux-keyring` on Ubuntu and Arch); the script names what is missing.
 
 ```sh
 sudo scripts/build-iso.sh --output build
@@ -20,7 +20,9 @@ The script takes its inputs from [image/inputs.json](../../image/inputs.json): t
 
 Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
 
-The snapshot is only for building. An installed system updates from Arch's normal mirrors with `sudo pacman -Syu`.
+The snapshot is only for building. An installed system is set up to update from Arch's normal mirrors with `sudo pacman -Syu`. No test covers an update yet, because the test machines have no network, so take a [snapshot](#another-snapshot) first.
+
+The clock is not set from the network by default. If it is wrong, downloads fail; turn it on with `sudo timedatectl set-ntp true`.
 
 ## Test it
 

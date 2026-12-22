@@ -74,6 +74,11 @@ on_exit() {
 
 # --- Looking at disks (read only) -------------------------------------------
 
+# The kernel gives every disk that appears a new number. A path such as /dev/sdb can pass to another
+# disk when one is unplugged, so the number is what identifies the disk that was shown.
+disk_number() { cat "/sys/class/block/${1##*/}/diskseq" 2>/dev/null || true; }
+same_disk() { [[ -n "$shown_disk" && "$(disk_number "$disk")" == "$shown_disk" ]]; }
+
 disk_bytes() { lsblk -dnbro SIZE "$1"; }
 gib() { awk -v b="$1" 'BEGIN { printf "%.1f GiB", b / (1024 ^ 3) }'; }
 
@@ -116,7 +121,7 @@ is_live_medium() {
 
 # Print one line per reason why CANDIDATE must not be used. No output means it can be.
 refusals() {
-    local candidate=$1 type name bytes nodes node uses holder signature
+    local candidate=$1 type name bytes nodes node uses holder signature members
     type=$(lsblk -dnro TYPE "$candidate" 2>/dev/null) || type=unknown
     # Loop devices exist here only for the tests.
     [[ "$type" != loop || "${FEROX_INSTALL_TEST_LOOP:-}" != 1 ]] || type=disk
@@ -153,8 +158,10 @@ refusals() {
             LVM2_member | *_raid_member | zfs_member | bcache)
                 say "$node belongs to a storage set ($signature)" ;;
             btrfs)
-                [[ "$(btrfs filesystem show "$node" 2>/dev/null)" != *"Total devices "[2-9]* ]] ||
-                    say "$node belongs to a Btrfs filesystem on several disks" ;;
+                members=$(btrfs filesystem show "$node" 2>/dev/null |
+                    sed -n 's/.*Total devices \([0-9]*\) .*/\1/p') || true
+                [[ "$members" == 1 ]] ||
+                    say "$node belongs to a Btrfs filesystem on several disks, or one that cannot be read" ;;
         esac
     done <<<"$nodes"
 }
@@ -238,9 +245,10 @@ ask_details() {
         read -rp "Name of the first user: " user || cancel
     fi
     check_names
-    read -rsp "Password for $user: " password || { say ""; cancel; }
+    # IFS= keeps spaces at either end, which are part of the password.
+    IFS= read -rsp "Password for $user: " password || { say ""; cancel; }
     say ""
-    read -rsp "The same password again: " again || { say ""; cancel; }
+    IFS= read -rsp "The same password again: " again || { say ""; cancel; }
     say ""
     [[ "$password" == "$again" ]] || die "the two passwords differ"
     [[ -n "$password" ]] || die "the password is empty"
@@ -343,7 +351,7 @@ UUID=$root_uuid  /            btrfs  rw,relatime,subvol=/@           0 0
 UUID=$root_uuid  /home        btrfs  rw,relatime,subvol=/@home       0 0
 UUID=$root_uuid  /var/log     btrfs  rw,relatime,subvol=/@log        0 0
 UUID=$root_uuid  /.snapshots  btrfs  rw,relatime,subvol=/@snapshots  0 0
-UUID=$esp_uuid  /efi  vfat  rw,relatime,umask=0077  0 2
+UUID=$esp_uuid  /efi  vfat  rw,relatime,umask=0077,nofail  0 2
 EOF
     rm -f "$target/etc/machine-id"
     systemd-id128 new | install -m 0444 /dev/stdin "$target/etc/machine-id"
@@ -388,6 +396,7 @@ EOF
     for kernel in "$target"/boot/vmlinuz-*; do
         [[ -s "$target/boot/initramfs-${kernel##*/vmlinuz-}.img" ]] || die "no initramfs for ${kernel##*/} was made"
     done
+    same_disk || die "$disk is not the same disk any more"
     in_target grub-install --target=i386-pc "$disk"
     # --no-nvram: the firmware's own boot list belongs to the owner, and it is not on this disk.
     in_target grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ferox --no-nvram
@@ -402,12 +411,14 @@ install_to_disk() {
     local why
     local -a nodes
     # Look again: time has passed since the preview.
+    same_disk || die "$disk is not the disk that was shown any more; start again"
     why=$(refusals "$disk")
     [[ -z "$why" ]] || die "$disk can no longer be used: $why"
     # This only opens each device for exclusive use. It catches a use that is invisible from here,
     # such as a mount in a container.
     mapfile -t nodes < <(disk_and_partitions "$disk")
     wipefs --quiet --no-act --all "${nodes[@]}" >/dev/null || die "$disk is in use by something else"
+    same_disk || die "$disk is not the disk that was shown any more; start again"
     writing=1
     step "Partitioning $disk"
     partition
@@ -473,8 +484,11 @@ trap on_exit EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
+shown_disk=$(disk_number "$disk")
+readonly shown_disk
 reasons=$(refusals "$disk")
 [[ -z "$reasons" ]] || die "$disk cannot be used:"$'\n'"$reasons"
+[[ -n "$shown_disk" ]] || die "the kernel does not say which disk $disk is"
 preview
 
 if [[ -z "$interactive$erase" ]]; then
