@@ -5,6 +5,7 @@ anything up: a lock is a record of a finished resolution, not a request for one.
 """
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, replace
+from datetime import date
 import json
 import re
 
@@ -271,8 +272,10 @@ def decode_v1(value: dict) -> Lock:
                        for number, item in enumerate(top.items("packages"))),
         note=top.optional_text("note"),
     )
-    if value.get("packages") == []:
-        top.wrong("missing-field", "packages", "a lock without packages locks nothing")
+    for name, missing in (("packages", "a lock without packages locks nothing"),
+                          ("artifacts", "without the bootstrap system there is nothing to build in")):
+        if value.get(name) == []:
+            top.wrong("missing-field", name, missing)
     check_unique(found, "artifacts", [(artifact.role, artifact.digest) for artifact in lock.artifacts])
     check_unique(found, "packages", [(package.key if package.target and package.repository and package.name else "",
                                       package.digest) for package in lock.packages])
@@ -292,6 +295,10 @@ DECODERS: Mapping[int, Callable[[dict], Lock]] = {1: decode_v1}
 def read_snapshot(found: list[Diagnostic], value: object) -> Snapshot:
     fields = Fields(found, value, ("snapshot",), "alias indexes")
     alias = fields.text("alias", r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    try:
+        date.fromisoformat(alias or "2026-01-01")
+    except ValueError:
+        fields.wrong("invalid-value", "alias", f"{alias} is not a date")
     indexes = []
     for number, item in enumerate(fields.items("indexes")):
         name = item.get("repository") if isinstance(item, dict) else None
@@ -315,6 +322,8 @@ def read_recipe(found: list[Diagnostic], value: object) -> Recipe:
                            subject=f"operation:{name}")
         operations.append(Operation(operation.text("id", NAME), operation.text("path", RELATIVE_PATH),
                                     operation.digest("digest", "operation")))
+    if fields.value.get("operations") == []:
+        fields.wrong("missing-field", "operations", "a recipe without operations builds nothing")
     check_unique(found, "recipe/operations", [(operation.id, operation.digest) for operation in operations])
     return Recipe(fields.digest("revision", "recipe"), tuple(operations))
 
