@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-054",
+  "deliverable": "Embedded-resource ledger",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_054.py",
+    "revision": "c277273220538030e3fbfd0d5522a5eeaf61cda8c614291395e1cdb42b818430"
+  },
+  "cases": [
+    {
+      "id": "approved-resources",
+      "role": "reference",
+      "situation": "List a package whose two firmware files are each approved with their own source.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed",
+        "redistribution/app-2.0.tar": "cd5f081cb6b3bb921d645cb83eddb2b9a9de5c951ae77acea69a2d3477c5a2f4",
+        "redistribution/reviews.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "outputs": {
+        "input-mirror/reviewed.lock.json": "5d101ca3664ee0374a30fec6f689946e71512777de9e400aa5f52878383e0d57",
+        "ledger.json": "fd641a51d60b4a841e9ae4d18395af8bbe7e991d9182ee23038ffc2763d90afe",
+        "redistribution/for-ledger.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "expected": "Each file is accounted for by itself.",
+      "required": {
+        "openItems": 0,
+        "resources": {
+          "a.bin": "approved",
+          "b.bin": "approved"
+        },
+        "verdict": "eligible"
+      },
+      "observed": {
+        "openItems": 0,
+        "reasons": [],
+        "resources": {
+          "a.bin": "approved",
+          "b.bin": "approved"
+        },
+        "sources": {
+          "a.bin": {
+            "digest": "sha256:9b0ca73ced838f5fd342f14554bc029bc4364183205c29235446ee0773a0c4f0",
+            "locator": "https://upstream.example.invalid/a.bin.tar"
+          },
+          "b.bin": {
+            "digest": "sha256:c8b8c037d86b7699a6818de5a6c080cf4cda22eba375d1a6fe63bda2a2e3e445",
+            "locator": "https://upstream.example.invalid/b.bin.tar"
+          }
+        },
+        "verdict": "eligible"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "open-resource",
+      "role": "contrasting",
+      "situation": "Keep the approval of the package, with one file still under review; then with that file not listed at all.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed",
+        "redistribution/app-2.0.tar": "cd5f081cb6b3bb921d645cb83eddb2b9a9de5c951ae77acea69a2d3477c5a2f4",
+        "redistribution/reviews.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "outputs": {
+        "input-mirror/reviewed.lock.json": "5d101ca3664ee0374a30fec6f689946e71512777de9e400aa5f52878383e0d57",
+        "not-listed.json": "48c588de374d8d9cbd00ca64a2e2324237e8cd5fe695b653fd4efb10d252b6f0",
+        "redistribution/for-not-listed.json": "09490c589792a5206f6b3eb9363399c6506756964e338e8dcf173321951ea0e8",
+        "redistribution/for-under-review.json": "b8a7f9671ae2a7f4ab7af3257da198db56ecaf982827ecd5d80a9dcbc02bbd87",
+        "under-review.json": "b9db19aae887d9331564b7718a5e4b98fc808654b8e2b4aa90d9f19333b43078"
+      },
+      "expected": "The open file prevents an affirmative verdict for the package and the image.",
+      "required": {
+        "openItems": [
+          1,
+          1
+        ],
+        "reasons": [
+          [
+            "unreviewed-resource"
+          ],
+          [
+            "unreviewed-resource"
+          ]
+        ],
+        "secondFile": [
+          "unreviewed",
+          "unreviewed"
+        ],
+        "verdicts": [
+          "pending",
+          "pending"
+        ]
+      },
+      "observed": {
+        "openItems": [
+          1,
+          1
+        ],
+        "reasons": [
+          [
+            "unreviewed-resource"
+          ],
+          [
+            "unreviewed-resource"
+          ]
+        ],
+        "secondFile": [
+          "unreviewed",
+          "unreviewed"
+        ],
+        "verdicts": [
+          "pending",
+          "pending"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The approvals here are made up. The licensing reviewer has not decided about any real firmware file: in the ledger of the real lock every one of them is unreviewed.",
+    "Resources are the files below boot/ and usr/lib/firmware/, and any other file that a review lists. Firmware linked into another file is not detected."
+  ]
+}

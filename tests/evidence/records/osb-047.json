@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-047",
+  "deliverable": "Cache admission trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_047.py",
+    "revision": "68c6c01059264ad02d6d5d6db8fefaa4e0d9e28de83dc604a24ffec8df8aeceb"
+  },
+  "cases": [
+    {
+      "id": "unchanged-cache",
+      "role": "reference",
+      "situation": "Admit the store, then use it again unchanged.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed"
+      },
+      "outputs": {
+        "first.json": "1da35985c72339500c71fe2fff89d88965cc7f3aad14a5196a5ba2f73bd57789",
+        "second.json": "1da35985c72339500c71fe2fff89d88965cc7f3aad14a5196a5ba2f73bd57789"
+      },
+      "expected": "Only bytes that were checked again are reused.",
+      "required": {
+        "first": "admitted",
+        "problems": [],
+        "sameProofs": true,
+        "second": "admitted"
+      },
+      "observed": {
+        "first": "admitted",
+        "problems": [],
+        "sameProofs": true,
+        "second": "admitted"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "changed-cache",
+      "role": "contrasting",
+      "situation": "Change the cached bytes after the first admission: in the store, and in the input directory.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed"
+      },
+      "outputs": {
+        "changed-store.json": "d4cbd5afcbd82f6557556bc930784fe541ac409b8ce645266129f2fa219cce08"
+      },
+      "expected": "Neither is reused, and the changed item is named.",
+      "required": {
+        "appState": "failed",
+        "directory": [
+          {
+            "code": "invalid-input",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "publishedAgain": false,
+        "store": [
+          {
+            "code": "content-mismatch",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ]
+      },
+      "observed": {
+        "appState": "failed",
+        "directory": [
+          {
+            "code": "invalid-input",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ],
+        "messages": [
+          "app-2.0-1-x86_64.pkg.tar: the file has sha256:67e6dd389699d1f706b175b4af874220f1e386710030cc9a4e71e567d0b2ad83, not sha256:6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c"
+        ],
+        "publishedAgain": false,
+        "store": [
+          {
+            "code": "content-mismatch",
+            "path": "/packages/3",
+            "related": [],
+            "subject": "image:core/app"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "build-iso.sh does not call the check yet. It has to run right before the build reads the directory; what changes after the check is not seen."
+  ]
+}
