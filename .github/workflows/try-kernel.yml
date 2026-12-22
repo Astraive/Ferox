@@ -1,0 +1,111 @@
+name: Try kernel facts
+'on':
+  push:
+    branches: [claude/kernel-records-try]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  facts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Arch root
+        run: |
+          set -x
+          cd "$RUNNER_TEMP"
+          in="$GITHUB_WORKSPACE/image/inputs.json"
+          get() { curl --fail --silent --show-error --location --proto '=https' --retry 5 --retry-all-errors --output "$2" -- "$1"; }
+          get "$(jq -r .bootstrap.url "$in")" bootstrap.tar.zst
+          sha256sum -c <<<"$(jq -r .bootstrap.sha256 "$in")  bootstrap.tar.zst"
+          sudo tar --extract --zstd --numeric-owner --file bootstrap.tar.zst
+          root="$PWD/root.x86_64"
+          sudo mount --bind "$root" "$root"
+          jq -r '.snapshot.indexes[] | [.repository, .url, .sha256] | @tsv' "$in" | while IFS=$'\t' read -r r u s; do
+            get "$u" "$r.db"; sha256sum -c <<<"$s  $r.db"; sudo install -Dm644 "$r.db" "$root/var/lib/pacman/sync/$r.db"
+          done
+          sudo install -m644 "$GITHUB_WORKSPACE/image/profile/pacman.conf" "$root/etc/pacman.conf"
+          run() { sudo "$root/usr/bin/arch-chroot" "$root" "$@"; }
+          run pacman-key --init; run pacman-key --populate archlinux
+          run pacman -S --noconfirm --needed archlinux-keyring
+          run pacman -Swdd --noconfirm linux linux-headers
+          run pacman -Suu --noconfirm --needed base-devel bc cpio gettext libelf pahole perl python rust rust-bindgen rust-src tar xz zstd git kmod
+          ls -l "$root/var/cache/pacman/pkg/" | grep linux-
+          echo "root=$root" >>"$GITHUB_ENV"
+      - name: Package facts
+        run: |
+          set -x
+          mkdir -p "$RUNNER_TEMP/k/linux" "$RUNNER_TEMP/k/headers"; cd "$RUNNER_TEMP/k"
+          c="$root/var/cache/pacman/pkg"
+          sha256sum "$c"/linux-7* "$c"/linux-headers-7*
+          tar --zstd -xf "$c"/linux-7*.zst -C linux
+          tar --zstd -xf "$c"/linux-headers-7*.zst -C headers
+          cat linux/.PKGINFO; grep -v '^installed' linux/.BUILDINFO; grep -E '^installed = (gcc|binutils|pahole|rust|clang|llvm|make|bc|flex|bison)-' linux/.BUILDINFO; cmp linux/.BUILDINFO headers/.BUILDINFO && echo same buildinfo
+          find linux headers -maxdepth 7 | grep -v '/kernel/' | grep -v 'build/[a-z]*/' | head -120
+          find linux -path '*licenses*'; find linux -name '*.ko*' | wc -l
+          rel=$(ls linux/usr/lib/modules); m=linux/usr/lib/modules/$rel
+          file $m/vmlinuz; wc $m/modules.*; sha256sum $m/vmlinuz $m/modules.order $m/modules.builtin
+          sha256sum headers/usr/lib/modules/$rel/build/.config; wc headers/usr/lib/modules/$rel/build/.config
+          sudo mkdir -p "$root/k"; sudo mount --bind "$RUNNER_TEMP/k" "$root/k"
+          sudo "$root/usr/bin/arch-chroot" "$root" bash -c "find /k/linux/usr/lib/modules/$rel -name '*.ko*' -print0 | xargs -0 modinfo -F vermagic | sort | uniq -c"
+          python3 - $m/vmlinuz headers/usr/lib/modules/$rel/build/.config <<'P'
+          import sys,subprocess,zlib,hashlib,re,struct
+          b=open(sys.argv[1],'rb').read()
+          off=struct.unpack_from('<H',b,0x20e)[0]
+          print('setup version', b[off+0x200:off+0x200+200].split(b'\0')[0])
+          i=0
+          while (i:=b.find(b'\x28\xb5\x2f\xfd',i))>=0:
+              r=subprocess.run(['zstd','-dc'],input=b[i:],capture_output=True).stdout
+              print('zstd at',i,len(r))
+              s=r.find(b'IKCFG_ST')
+              if s>=0:
+                  c=zlib.decompressobj(31).decompress(r[s+8:])
+                  print('embedded',len(c),hashlib.sha256(c).hexdigest(), c==open(sys.argv[2],'rb').read())
+                  print(re.findall(rb'Linux version [^\n\0]+',r)[:3]); break
+              i+=4
+          P
+      - name: Sources
+        run: |
+          set -x
+          cd "$RUNNER_TEMP/k"
+          ver=$(sed -n 's/^pkgver = //p' linux/.PKGINFO | tail -1)
+          git clone --depth 1 -b "$ver" https://gitlab.archlinux.org/archlinux/packaging/packages/linux.git pkg || git clone https://gitlab.archlinux.org/archlinux/packaging/packages/linux.git pkg
+          git -C pkg rev-parse HEAD; git -C pkg log -1 --format=fuller; ls -la pkg pkg/keys/pgp; sha256sum pkg/PKGBUILD pkg/config*; cat pkg/PKGBUILD; cat pkg/.SRCINFO; cat pkg/REUSE.toml pkg/LICENSE | head -80 || true
+          git ls-remote https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git 'refs/tags/v7.3.8*' || true
+          git ls-remote https://github.com/archlinux/linux 'refs/tags/v7.3.8-arch1*' || true
+          mkdir src; cd src
+          sed -n 's/^\tsource = //p' ../pkg/.SRCINFO | grep -E 'https://' | sed 's/.*:://' | while read -r u; do curl -fsSLO --retry 5 "$u"; done
+          ls -l; sha256sum *; b2sum *
+          diff ../pkg/config* ../headers/usr/lib/modules/*/build/.config || true
+      - name: Default configuration
+        run: |
+          set -x
+          cd "$RUNNER_TEMP/k/src"
+          export GNUPGHOME="$RUNNER_TEMP/gpg"; mkdir -m700 "$GNUPGHOME"; gpg -q --import ../pkg/keys/pgp/*.asc
+          xz -dc linux-*.tar.xz | gpg --status-fd 1 --verify linux-*.tar.sign - || true
+          for s in *.sig; do gpg --status-fd 1 --verify "$s" "${s%.sig}" || true; done
+          tar xf linux-*.tar.xz; cd linux-*/; sha256sum COPYING; ls LICENSES
+          for p in ../*.patch.zst; do zstd -dc "$p" > ../p.patch; wc ../p.patch; grep -E '^diff' ../p.patch | head -60; patch -Np1 < ../p.patch | tail -3; done
+          sudo "$root/usr/bin/arch-chroot" "$root" bash -c "cd /k/src/linux-*/ && make x86_64_defconfig >/dev/null && gcc --version | head -1 && head -20 .config"
+          cp .config ../default.config
+          python3 - ../default.config ../../headers/usr/lib/modules/*/build/.config <<'P'
+          import sys,re
+          def rd(p):
+              d={}
+              for l in open(p):
+                  if m:=re.match(r'(CONFIG_\w+)=(.*)',l): d[m[1]]=m[2]
+                  elif m:=re.match(r'# (CONFIG_\w+) is not set',l): d[m[1]]='n'
+              return d
+          a,b=map(rd,sys.argv[1:]); diff=[k for k in a.keys()|b.keys() if a.get(k,'n')!=b.get(k,'n')]
+          print(len(a),len(b),len(diff))
+          P
+      - name: Print the configurations
+        run: |
+          cd "$RUNNER_TEMP/k"
+          echo "BEGIN effective"; xz -9e <headers/usr/lib/modules/*/build/.config | base64 -w 200; echo "END effective"
+          echo "BEGIN default"; xz -9e <src/default.config | base64 -w 200; echo "END default"
