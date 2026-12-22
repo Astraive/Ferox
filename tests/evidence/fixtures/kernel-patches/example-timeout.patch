@@ -1,0 +1,11 @@
+diff --git a/drivers/example/example.c b/drivers/example/example.c
+index a5475da..b7b3c80 100644
+--- a/drivers/example/example.c
++++ b/drivers/example/example.c
+@@ -1,5 +1,5 @@
+ /* A made-up driver. It is never compiled. */
+-#define EXAMPLE_TIMEOUT 5
++#define EXAMPLE_TIMEOUT 30
+ 
+ int example_start(void)
+ {

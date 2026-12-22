@@ -1,0 +1,557 @@
+{
+  "kind": "ferox-kernel-review",
+  "schemaVersion": 1,
+  "configuration": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+  "default": "sha256:7b99465e7f98a54a40f104734b103360c3b2f0b95bc463c0bcc1217b365dc23a",
+  "facilities": [
+    {
+      "id": "processor",
+      "purpose": "Run 64-bit programs on a PC with PCI and ACPI.",
+      "options": {
+        "CONFIG_64BIT": "y",
+        "CONFIG_PCI": "y",
+        "CONFIG_ACPI": "y"
+      }
+    },
+    {
+      "id": "boot-image",
+      "purpose": "Unpack the kernel, and read its configuration back from it.",
+      "options": {
+        "CONFIG_KERNEL_ZSTD": "y",
+        "CONFIG_IKCONFIG": "y",
+        "CONFIG_IKCONFIG_PROC": "y"
+      }
+    },
+    {
+      "id": "uefi-start",
+      "purpose": "Start from UEFI firmware through systemd-boot and see the firmware's variables.",
+      "options": {
+        "CONFIG_EFI": "y",
+        "CONFIG_EFI_STUB": "y",
+        "CONFIG_EFIVAR_FS": "y"
+      }
+    },
+    {
+      "id": "initramfs",
+      "purpose": "Unpack the zstd initramfs and run its programs and scripts.",
+      "options": {
+        "CONFIG_BLK_DEV_INITRD": "y",
+        "CONFIG_RD_ZSTD": "y",
+        "CONFIG_BINFMT_ELF": "y",
+        "CONFIG_BINFMT_SCRIPT": "y"
+      }
+    },
+    {
+      "id": "module-loading",
+      "purpose": "Load the zstd-compressed modules in the initramfs and the root.",
+      "options": {
+        "CONFIG_MODULES": "y",
+        "CONFIG_MODULE_COMPRESS": "y",
+        "CONFIG_MODULE_COMPRESS_ZSTD": "y",
+        "CONFIG_MODULE_COMPRESS_ALL": "y",
+        "CONFIG_MODULE_DECOMPRESS": "y"
+      }
+    },
+    {
+      "id": "systemd-base",
+      "purpose": "Kernel interfaces that systemd cannot run without.",
+      "options": {
+        "CONFIG_DEVTMPFS": "y",
+        "CONFIG_PROC_FS": "y",
+        "CONFIG_SYSFS": "y",
+        "CONFIG_CGROUPS": "y",
+        "CONFIG_INOTIFY_USER": "y",
+        "CONFIG_SIGNALFD": "y",
+        "CONFIG_TIMERFD": "y",
+        "CONFIG_EPOLL": "y",
+        "CONFIG_UNIX": "y",
+        "CONFIG_FHANDLE": "y"
+      }
+    },
+    {
+      "id": "temporary-storage",
+      "purpose": "Hold the live system's changes in memory.",
+      "options": {
+        "CONFIG_TMPFS": "y",
+        "CONFIG_TMPFS_POSIX_ACL": "y",
+        "CONFIG_TMPFS_XATTR": "y"
+      }
+    },
+    {
+      "id": "optical-drive-pc",
+      "purpose": "Find the optical drive of QEMU's pc machine, an IDE drive on an Intel PIIX controller.",
+      "options": {
+        "CONFIG_SCSI": "y",
+        "CONFIG_ATA": "y",
+        "CONFIG_ATA_SFF": "y",
+        "CONFIG_ATA_BMDMA": "y",
+        "CONFIG_ATA_PIIX": "m",
+        "CONFIG_BLK_DEV_SR": "m",
+        "CONFIG_CDROM": "m"
+      },
+      "modules": {
+        "CONFIG_ATA_PIIX": "kernel/drivers/ata/ata_piix.ko.zst",
+        "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+        "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst"
+      }
+    },
+    {
+      "id": "optical-drive-q35",
+      "purpose": "Find the optical drive of QEMU's q35 machine, a SATA drive on an AHCI controller.",
+      "options": {
+        "CONFIG_SCSI": "y",
+        "CONFIG_ATA": "y",
+        "CONFIG_SATA_AHCI": "y",
+        "CONFIG_BLK_DEV_SR": "m",
+        "CONFIG_CDROM": "m"
+      },
+      "modules": {
+        "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+        "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst"
+      }
+    },
+    {
+      "id": "live-root",
+      "purpose": "Mount the ISO, the compressed root image in it, and a writable layer on top.",
+      "options": {
+        "CONFIG_ISO9660_FS": "m",
+        "CONFIG_BLK_DEV_LOOP": "m",
+        "CONFIG_SQUASHFS": "m",
+        "CONFIG_SQUASHFS_ZSTD": "y",
+        "CONFIG_SQUASHFS_XATTR": "y",
+        "CONFIG_OVERLAY_FS": "m"
+      },
+      "modules": {
+        "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst",
+        "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+        "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+        "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst"
+      }
+    },
+    {
+      "id": "virtio-disk",
+      "purpose": "Find QEMU's virtio disk and its GPT partitions.",
+      "options": {
+        "CONFIG_VIRTIO": "y",
+        "CONFIG_VIRTIO_PCI": "y",
+        "CONFIG_VIRTIO_BLK": "y",
+        "CONFIG_EFI_PARTITION": "y"
+      }
+    },
+    {
+      "id": "installed-root",
+      "purpose": "Mount the installed Btrfs root and take snapshots of it.",
+      "options": {
+        "CONFIG_BTRFS_FS": "y",
+        "CONFIG_BTRFS_FS_POSIX_ACL": "y"
+      }
+    },
+    {
+      "id": "efi-system-partition",
+      "purpose": "Mount the FAT partition that holds the UEFI start files.",
+      "options": {
+        "CONFIG_FAT_FS": "m",
+        "CONFIG_VFAT_FS": "m",
+        "CONFIG_NLS_CODEPAGE_437": "y",
+        "CONFIG_NLS_ASCII": "y",
+        "CONFIG_FAT_DEFAULT_IOCHARSET": "\"ascii\""
+      },
+      "modules": {
+        "CONFIG_FAT_FS": "kernel/fs/fat/fat.ko.zst",
+        "CONFIG_VFAT_FS": "kernel/fs/fat/vfat.ko.zst"
+      }
+    },
+    {
+      "id": "serial-console",
+      "purpose": "Write kernel messages to the first serial port from early on, and log in there.",
+      "options": {
+        "CONFIG_TTY": "y",
+        "CONFIG_SERIAL_8250": "y",
+        "CONFIG_SERIAL_8250_PNP": "y",
+        "CONFIG_SERIAL_8250_CONSOLE": "y"
+      }
+    },
+    {
+      "id": "screen-console",
+      "purpose": "Show the text console on a screen that the firmware set up. No first target tests it.",
+      "options": {
+        "CONFIG_VT": "y",
+        "CONFIG_VT_CONSOLE": "y",
+        "CONFIG_VGA_CONSOLE": "y",
+        "CONFIG_SYSFB": "y",
+        "CONFIG_SYSFB_SIMPLEFB": "y",
+        "CONFIG_DRM_SIMPLEDRM": "y",
+        "CONFIG_FRAMEBUFFER_CONSOLE": "y"
+      }
+    }
+  ],
+  "targets": [
+    {
+      "id": "x86_64-qemu-bios-kvm-optical",
+      "configuration": "QEMU pc machine, SeaBIOS, KVM, the live ISO as a read-only optical disc, serial console, no network",
+      "needs": [
+        "processor",
+        "boot-image",
+        "initramfs",
+        "module-loading",
+        "systemd-base",
+        "temporary-storage",
+        "serial-console",
+        "optical-drive-pc",
+        "live-root"
+      ],
+      "evidence": "BOOT-KVM/serial Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008"
+    },
+    {
+      "id": "x86_64-qemu-uefi-kvm-optical",
+      "configuration": "QEMU q35 machine, OVMF without Secure Boot, KVM, the live ISO as a read-only optical disc, serial console, no network",
+      "needs": [
+        "processor",
+        "boot-image",
+        "initramfs",
+        "module-loading",
+        "systemd-base",
+        "temporary-storage",
+        "serial-console",
+        "uefi-start",
+        "optical-drive-q35",
+        "live-root"
+      ],
+      "evidence": "BOOT-KVM/serial Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008"
+    },
+    {
+      "id": "x86-64-qemu-bios-kvm",
+      "configuration": "QEMU pc machine, SeaBIOS, KVM, the live ISO and an installed virtio disk, serial console, no network",
+      "needs": [
+        "processor",
+        "boot-image",
+        "initramfs",
+        "module-loading",
+        "systemd-base",
+        "temporary-storage",
+        "serial-console",
+        "optical-drive-pc",
+        "live-root",
+        "virtio-disk",
+        "installed-root",
+        "efi-system-partition"
+      ],
+      "evidence": "INSTALL-VM and RESTORE-VM Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008"
+    },
+    {
+      "id": "x86-64-qemu-uefi-kvm",
+      "configuration": "QEMU q35 machine, OVMF without Secure Boot, KVM, the live ISO and an installed virtio disk, serial console, no network",
+      "needs": [
+        "processor",
+        "boot-image",
+        "initramfs",
+        "module-loading",
+        "systemd-base",
+        "temporary-storage",
+        "serial-console",
+        "uefi-start",
+        "optical-drive-q35",
+        "live-root",
+        "virtio-disk",
+        "installed-root",
+        "efi-system-partition"
+      ],
+      "evidence": "INSTALL-VM and RESTORE-VM Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008"
+    }
+  ],
+  "exclusions": [
+    {
+      "definitions": [
+        "init/",
+        "kernel/",
+        "io_uring/",
+        "scripts/"
+      ],
+      "reason": "General kernel services, scheduling, tracing and tool versions, as Arch sets them for a general-purpose system. No Ferox feature relies on the difference."
+    },
+    {
+      "definitions": [
+        "arch/"
+      ],
+      "reason": "Processor features, limits, and support for running as a guest of other hypervisors or as a host. The first targets run on KVM with two processors and need none of it."
+    },
+    {
+      "definitions": [
+        "mm/",
+        "lib/",
+        "crypto/",
+        "certs/"
+      ],
+      "reason": "Memory management, library, cipher and key options that other options pull in or Arch adds. What a facility needs comes with that facility's own option."
+    },
+    {
+      "definitions": [
+        "security/"
+      ],
+      "reason": "Security modules and hardening, as Arch sets them. Ferox has no policy that uses them yet, and claims no protection from them."
+    },
+    {
+      "definitions": [
+        "block/"
+      ],
+      "reason": "I/O schedulers, limits, disk encryption hooks and old partition tables. The first targets use GPT and the defaults."
+    },
+    {
+      "definitions": [
+        "fs/"
+      ],
+      "reason": "Other filesystems, network filesystems and extra features of filesystems. The first targets use only ISO 9660, SquashFS, OverlayFS, tmpfs, FAT and Btrfs."
+    },
+    {
+      "definitions": [
+        "virt/",
+        "drivers/vfio/",
+        "drivers/vhost/",
+        "drivers/vdpa/",
+        "drivers/hv/",
+        "drivers/xen/",
+        "drivers/virt/",
+        "sound/xen/"
+      ],
+      "reason": "Being a host of virtual machines, and guests of Hyper-V, Xen or VirtualBox. Not a target."
+    },
+    {
+      "definitions": [
+        "drivers/virtio/"
+      ],
+      "reason": "Virtio devices that the first targets do not have, such as the balloon, input and memory devices."
+    },
+    {
+      "definitions": [
+        "net/",
+        "drivers/net/",
+        "drivers/bluetooth/",
+        "drivers/nfc/",
+        "drivers/infiniband/",
+        "drivers/ptp/",
+        "drivers/atm/",
+        "drivers/gnss/",
+        "drivers/dibs/"
+      ],
+      "reason": "Network protocols and network hardware. The first targets have no network card. The image ships NetworkManager and Wi-Fi firmware, but no network device is verified."
+    },
+    {
+      "definitions": [
+        "drivers/gpu/",
+        "drivers/video/",
+        "drivers/accel/",
+        "drivers/accessibility/",
+        "drivers/macintosh/"
+      ],
+      "reason": "Graphics hardware, accelerators and backlights. The first targets are headless, and there is no desktop."
+    },
+    {
+      "definitions": [
+        "sound/",
+        "drivers/soundwire/",
+        "drivers/slimbus/"
+      ],
+      "reason": "Sound. The image has no sound programs."
+    },
+    {
+      "definitions": [
+        "drivers/media/",
+        "drivers/staging/",
+        "drivers/memstick/",
+        "drivers/firewire/"
+      ],
+      "reason": "Cameras, TV cards, memory sticks, FireWire and drivers that upstream has not finished. No target has them."
+    },
+    {
+      "definitions": [
+        "drivers/hid/",
+        "drivers/input/",
+        "drivers/usb/",
+        "drivers/thunderbolt/",
+        "drivers/mmc/",
+        "drivers/leds/",
+        "drivers/platform/",
+        "drivers/power/",
+        "drivers/tty/",
+        "drivers/rtc/",
+        "drivers/watchdog/",
+        "drivers/hwmon/",
+        "drivers/thermal/",
+        "drivers/powercap/"
+      ],
+      "reason": "Keyboards, USB, card readers, laptop functions, extra serial ports, clocks and sensors of physical computers. Physical computers are not verified; the serial console of the first targets is a plain 8250 port."
+    },
+    {
+      "definitions": [
+        "drivers/ata/",
+        "drivers/scsi/",
+        "drivers/nvme/",
+        "drivers/block/",
+        "drivers/md/",
+        "drivers/message/",
+        "drivers/target/",
+        "drivers/ufs/",
+        "drivers/mtd/",
+        "drivers/nvdimm/",
+        "drivers/dax/",
+        "drivers/cxl/",
+        "drivers/pcmcia/",
+        "drivers/parport/"
+      ],
+      "reason": "Other storage controllers, RAID, device mapper, flash and network block devices. The first targets have one optical drive and virtio disks."
+    },
+    {
+      "definitions": [
+        "drivers/acpi/",
+        "drivers/base/",
+        "drivers/bus/",
+        "drivers/char/",
+        "drivers/clk/",
+        "drivers/cpufreq/",
+        "drivers/cpuidle/",
+        "drivers/crypto/",
+        "drivers/dca/",
+        "drivers/devfreq/",
+        "drivers/dma/",
+        "drivers/dma-buf/",
+        "drivers/edac/",
+        "drivers/firmware/",
+        "drivers/fwctl/",
+        "drivers/idle/",
+        "drivers/iommu/",
+        "drivers/irqchip/",
+        "drivers/pci/",
+        "drivers/ras/",
+        "drivers/tee/",
+        "drivers/perf/",
+        "drivers/hwtracing/"
+      ],
+      "reason": "Chipset, power, firmware, error-reporting, TPM and IOMMU support for physical computers and servers. No claim is made for any of it."
+    },
+    {
+      "definitions": [
+        "drivers/android/",
+        "drivers/bcma/",
+        "drivers/counter/",
+        "drivers/dpll/",
+        "drivers/extcon/",
+        "drivers/fpga/",
+        "drivers/gpib/",
+        "drivers/gpio/",
+        "drivers/hte/",
+        "drivers/hwspinlock/",
+        "drivers/i2c/",
+        "drivers/iio/",
+        "drivers/interconnect/",
+        "drivers/ipack/",
+        "drivers/mailbox/",
+        "drivers/mcb/",
+        "drivers/memory/",
+        "drivers/mfd/",
+        "drivers/misc/",
+        "drivers/most/",
+        "drivers/mux/",
+        "drivers/ntb/",
+        "drivers/nvmem/",
+        "drivers/opp/",
+        "drivers/phy/",
+        "drivers/pinctrl/",
+        "drivers/pps/",
+        "drivers/pwm/",
+        "drivers/regulator/",
+        "drivers/remoteproc/",
+        "drivers/reset/",
+        "drivers/rpmsg/",
+        "drivers/siox/",
+        "drivers/soc/",
+        "drivers/spi/",
+        "drivers/ssb/",
+        "drivers/uio/",
+        "drivers/w1/"
+      ],
+      "reason": "Low-level buses, pins, regulators, sensors and industrial or embedded devices. No target has them."
+    }
+  ],
+  "overrides": [],
+  "evidence": [
+    {
+      "package": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+      "result": "Live start, installation and restore passed in QEMU with KVM, BIOS and UEFI, https://github.com/Astraive/Ferox/actions/runs/51035506008"
+    }
+  ],
+  "distribution": [
+    {
+      "id": "kernel-package",
+      "identity": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+      "shipped": true,
+      "license": "GPL-2.0-only",
+      "correspondingSource": [
+        "upstream-release",
+        "arch-patch",
+        "configuration",
+        "recipe",
+        "license-text"
+      ],
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    },
+    {
+      "id": "upstream-release",
+      "identity": "sha256:92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+      "shipped": false,
+      "license": "GPL-2.0-only WITH Linux-syscall-note",
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    },
+    {
+      "id": "arch-patch",
+      "identity": "sha256:a0ec177eb3a93f03227724b7a509f2aa91f78ed25cbfa24f0758b0b8fc927133",
+      "shipped": false,
+      "license": "GPL-2.0-only",
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    },
+    {
+      "id": "configuration",
+      "identity": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+      "shipped": true,
+      "license": "0BSD",
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    },
+    {
+      "id": "recipe",
+      "identity": "sha256:6e2c36ce20f93b7f431a97423139a625e3b877eafb7c9deac897b7d61bdb2b62",
+      "shipped": false,
+      "license": "0BSD",
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    },
+    {
+      "id": "license-text",
+      "identity": "sha256:fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0",
+      "shipped": false,
+      "license": "GPL-2.0-only WITH Linux-syscall-note",
+      "disposition": "conditional",
+      "review": "docs/architecture/kernel-baseline.md#redistribution"
+    }
+  ],
+  "open": [
+    {
+      "question": "Which physical computers does this kernel run on?",
+      "rationale": "No physical computer was started. A driver in the configuration does not show that a device works, so no device is listed as supported."
+    },
+    {
+      "question": "Does the text console on a screen work?",
+      "rationale": "The options are there, and no test looks at a screen. Only the serial console was observed."
+    },
+    {
+      "question": "Will Ferox keep Arch's kernel or build its own?",
+      "rationale": "The first image uses Arch's package. A source build needs an approved source route, a pinned toolchain and its own results first."
+    },
+    {
+      "question": "Which kernel updates does an installed system get?",
+      "rationale": "An installed system follows Arch's normal repositories after installation. This record covers the package in the image only."
+    }
+  ]
+}

@@ -10,4 +10,7 @@ tests/verification/test_synthetic_evidence.py text eol=lf
 
 # Evidence records hold digests of these files.
 image/inputs*.json text eol=lf
+image/kernel/** text eol=lf
 tests/evidence/** text=auto eol=lf
+# A patch holds the blanks of the file it changes.
+tests/evidence/**/*.patch -whitespace
