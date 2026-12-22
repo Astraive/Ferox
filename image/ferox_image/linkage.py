@@ -61,7 +61,8 @@ def check(program: Path, root: Path, installed_as: str = "/usr/bin/program", bui
     seen = set()
 
     def missing(name, user, directories):
-        copies = [str(path) for directory in directories if builder and (path := locate(builder, f"{directory}/{name}"))]
+        copies = [str(path) for directory in directories
+                  if builder and (path := locate(builder, f"{directory}/{name}"))]
         note = f"; the build system has {copies[0]}, which does not count" if copies else ""
         problems.append(Diagnostic("unresolved-library", "/needed", f"the target root does not have it{note}",
                                    subject=name, related=(user,)))

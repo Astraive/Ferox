@@ -10,6 +10,7 @@ ticket = evidence.Ticket(
     limits=("One archive operation. A tool may use other helpers for another one; `check-image.py helpers` lists them "
             "for any command.",
             "Programs and shared libraries are traced. Scripts read by an interpreter and plain data are not."))
+PINS = "image/inputs.json"  # names the snapshot that all tools of the build root come from
 INVENTORY = "var/lib/pacman/local"
 
 
@@ -33,7 +34,8 @@ def named(result: dict, name: str) -> dict:
 @ticket.reference("Trace tar while it makes a zstd archive.",
                   expected="tar, the shell it starts, its helper zstd and their libraries are listed, each with its "
                            "package.",
-                  require={"withoutPackage": [], "programs": ["/usr/bin/bash", "/usr/bin/tar", "/usr/bin/zstd"]}, inputs=())
+                  require={"withoutPackage": [], "programs": ["/usr/bin/bash", "/usr/bin/tar", "/usr/bin/zstd"]},
+                  inputs=(PINS,))
 def pinned_helpers(work):
     result = pack(work, "")
     return {**result, "withoutPackage": [item["path"] for item in result["files"] if not item["package"]],
@@ -43,7 +45,7 @@ def pinned_helpers(work):
 @ticket.contrasting("Put another zstd first in the search path, and leave tar as it is.",
                     expected="The fingerprint changes, although tar and its version are the same.",
                     require={"sameTar": True, "sameFingerprint": False, "withoutPackage": ["/WORK/bin/zstd"]},
-                    inputs=())
+                    inputs=(PINS,))
 def replaced_helper(work):
     before = pack(work, "")
     (work / "bin").mkdir()
