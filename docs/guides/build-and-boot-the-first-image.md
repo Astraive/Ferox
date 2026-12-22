@@ -1,0 +1,138 @@
+# Build, boot and install the first Ferox image
+
+This describes a **prototype**. It is not a release, a supported system or a passed milestone gate. The input decision ([FND-001](https://github.com/Astraive/Ferox/issues/5)) and the F0 and F1 gates are still open, and no physical computer has been tested.
+
+## What is in it
+
+One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port (only the serial one is tested), with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
+
+The live session logs in as root on local consoles only. An installed system has no automatic login and a locked root account.
+
+## Build it
+
+On an x86_64 Linux computer that can reach archive.archlinux.org. It needs curl, gpg, python3, tar, zstd and Arch's keyring (`archlinux-keyring` on Ubuntu and Arch); the script names what is missing.
+
+```sh
+sudo scripts/build-iso.sh --output build
+```
+
+The script takes its inputs from [image/inputs.json](../../image/inputs.json): the Arch package snapshot of 2026-12-15, archiso 92-1 and a signed Arch bootstrap system. It stops if a digest or signature does not match and never uses a newer package or another mirror. The output directory gets the ISO, its checksum, a list of every package with its digest, and a build receipt.
+
+Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
+
+The snapshot is only for building. An installed system is set up to update from Arch's normal mirrors with `sudo pacman -Syu`. No test covers an update yet, because the test machines have no network, so take a [snapshot](#another-snapshot) first.
+
+The clock is not set from the network by default. If it is wrong, downloads fail; turn it on with `sudo timedatectl set-ntp true`.
+
+## Test it
+
+The [image workflow](../../.github/workflows/build-image.yml) builds the ISO on a GitHub runner, then starts it in virtual machines with KVM and no network. To repeat a test locally with software emulation:
+
+```sh
+python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-dev-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
+python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-dev-x86_64.iso --firmware bios --accel tcg --out results/install-bios
+```
+
+The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
+
+## Get the ISO
+
+Redistribution of the bundled packages has not been reviewed, so the workflow does not normally keep the ISO. To get one, open the workflow in the Actions tab, choose **Run workflow** and tick the ISO option. Signed-in GitHub users can download it from that run for three days.
+
+## Install it
+
+> **Warning:** installing erases the whole disk you choose.
+
+Start the live ISO, then:
+
+```sh
+ferox-install                             # list the disks
+ferox-install --disk /dev/sdX             # preview; writes nothing
+ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
+```
+
+The installer works offline and writes only to that disk. It refuses a disk that is in use, too small (under 8 GiB), part of a storage set, or the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
+
+The disk gets a Btrfs system that starts on both BIOS and UEFI. Disk encryption, dual boot on one disk, and other languages, keyboards or time zones are not offered yet. The defaults are UTF-8 English, a US keyboard and UTC.
+
+## Restore the system from a snapshot
+
+`ferox-install` ends by taking one read-only snapshot of the finished system,
+`/.snapshots/installed`. Restoring it puts `/` back as it was right after
+installation, including `/etc`, installed packages, the package database, and the
+kernel in `/boot`.
+
+It does **not** touch:
+
+- `/home` and `/var/log`, which are separate subvolumes and keep their current content;
+- the EFI system partition and the GRUB start code on the disk, which are outside Btrfs.
+
+A snapshot is on the same disk as the system. It is not a backup.
+
+### From the installed system
+
+Log in, become root with `sudo -i`, then:
+
+```sh
+mount -o subvolid=5 UUID=$(findmnt -no UUID /) /mnt
+mv /mnt/@ /mnt/@broken
+btrfs subvolume snapshot /mnt/@snapshots/installed /mnt/@
+umount /mnt
+reboot
+```
+
+The first command shows the whole Btrfs filesystem, where the running system is the
+subvolume `@`. The next two set it aside and put a writable copy of the snapshot in its
+place. Anything written to `/` between these commands and the restart goes to `@broken`.
+
+### From the Ferox live medium, when the system does not start
+
+Find the Btrfs partition of the installed disk with `lsblk -f` (label `ferox`). With
+`/dev/sdX3` standing for that partition:
+
+```sh
+mount -o subvolid=5 /dev/sdX3 /mnt
+mv /mnt/@ /mnt/@broken
+btrfs subvolume snapshot /mnt/@snapshots/installed /mnt/@
+umount /mnt
+reboot
+```
+
+Remove the medium before the computer starts again.
+
+### Check, then clean up
+
+After the restart, look at the restored system. The old one is still there, so files can be
+copied out of it:
+
+```sh
+sudo mount -o subvolid=5 UUID=$(findmnt -no UUID /) /mnt
+ls /mnt/@broken
+```
+
+To go back to it instead, repeat the steps with the two names swapped: move `@` to another
+name and move `@broken` to `@`.
+
+When nothing in it is needed any more, delete it. This cannot be undone:
+
+```sh
+sudo btrfs subvolume list /mnt        # subvolumes inside @broken, if any, come first
+sudo btrfs subvolume delete /mnt/@broken
+sudo umount /mnt
+```
+
+If the delete reports "Directory not empty", first delete the subvolumes listed below
+`@broken/`, such as `@broken/var/lib/machines`, in the same way.
+
+### Another snapshot
+
+Take one before a change you may want to undo, for example before a system update:
+
+```sh
+sudo btrfs subvolume snapshot -r / /.snapshots/before-update
+```
+
+Then restore with `@snapshots/before-update` in place of `@snapshots/installed`.
+
+If GRUB itself was updated and installed again after the snapshot, run `grub-install` again
+after a restore, because its start code on the disk and its files in `/boot` should match.

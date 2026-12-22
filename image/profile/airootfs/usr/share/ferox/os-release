@@ -1,0 +1,7 @@
+NAME="Ferox"
+PRETTY_NAME="Ferox Linux (prototype)"
+ID=ferox
+ID_LIKE=arch
+VERSION_ID=0.1.0-dev
+HOME_URL="https://github.com/Astraive/Ferox"
+BUG_REPORT_URL="https://github.com/Astraive/Ferox/issues"
