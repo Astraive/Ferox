@@ -14,7 +14,7 @@
 A build is refused before its first file when
 
 - `WORK`, `OUTPUT` and `image/` are not apart, with links followed, or `OUTPUT` holds something;
-- the disks have too little space: the estimate from the lock is printed, about 9 GB for the work;
+- the disks have too little space: the estimate from the lock is printed, about 7 GB with the result;
 - the file system of `WORK` does not keep links, owners, modes, capabilities, times or the case of names; or
 - the computer's clock is earlier than the package snapshot.
 
@@ -55,7 +55,7 @@ Files of packages are never normalized. The build compares each one with its pac
 
 - the medium lacks a planned file or has another one, or a second packed root;
 - a boot entry looks for its medium by a device or a label, or by another identity than this medium's; or
-- the packed root, unpacked again, differs from the one it was made from in a path, a byte, an owner, a mode, a time or an attribute.
+- the packed root, unpacked again, differs from the one it was made from in a path, a byte, an owner, a mode, a time or an attribute. The one known loss is access control lists, which squashfs does not have; `contents.json.gz` names the paths, and systemd-tmpfiles sets the lists again at each start.
 
 The result holds `contents.json.gz` with every path of the root, the digests of the boot files and the data of the medium.
 

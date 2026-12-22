@@ -116,8 +116,9 @@ def probe(directory: Path, backend: type[Properties] = Properties) -> dict[str, 
 def worksheet(lock: Lock, store: Path | None = None) -> dict[str, dict[str, int]]:
     """An estimate in bytes: what a build uses while it works, and what stays afterwards.
 
-    The lock gives the packed size of each package. The factors are what the pinned packages measured, rounded up:
-    unpacked they take about 3.1 times as much, and the packed root is as large as its packages together.
+    The lock gives the packed size of each package. The factors come from one build of the pinned packages, rounded up:
+    unpacked, the image took 2.2 times the size of its packages, and packed again 1.15 times. The build system took
+    621 MiB, most of it the unpacked bootstrap system. Kernel and initramfs took 82 MiB, once for each firmware.
     """
     packed = {target: sum(package.size for package in lock.packages if package.target == target)
               for target in ("build", "image")}
@@ -127,13 +128,12 @@ def worksheet(lock: Lock, store: Path | None = None) -> dict[str, dict[str, int]
     if store is not None and store.is_dir():
         files = [store / "objects" / object_name(item) for item in objects]
         held = sum(file.stat().st_size for file in files if file.is_file())
-    payload = packed["image"] * 11 // 10
-    boot = 160 * MIB  # kernel, microcode and initramfs
-    iso = payload + 2 * boot  # once as files of the medium, once in the partition for UEFI
+    root, payload, boot = packed["image"] * 5 // 2, packed["image"] * 6 // 5, 2 * 100 * MIB
+    iso = payload + boot
     return {
         "working": {"inputs still to fetch": max(inputs - held, 0), "build system": 256 * MIB + 4 * packed["build"],
-                    "root of the image": 4 * packed["image"] + 2 * boot, "packed root": payload,
-                    "files of the medium": payload + 2 * boot, "ISO": iso, "root unpacked for the check": 4 * packed["image"]},
+                    "root of the image": root, "packed root": payload, "boot files": boot, "ISO": iso,
+                    "root unpacked for the check": root},
         "retained": {"inputs": inputs, "result": iso + 16 * MIB},
     }
 

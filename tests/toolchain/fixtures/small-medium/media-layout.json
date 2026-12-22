@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "ferox-media-layout",
-  "root": {"path": "/small/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576},
+  "root": {"path": "/small/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "notKept": {}},
   "boot": {
     "/boot/syslinux/isolinux.bin": "The BIOS boot loader.",
     "/boot/syslinux/boot.cat": "The boot catalog.",

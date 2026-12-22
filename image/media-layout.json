@@ -1,7 +1,10 @@
 {
   "schemaVersion": 1,
   "kind": "ferox-media-layout",
-  "root": {"path": "/ferox/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576},
+  "root": {"path": "/ferox/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "notKept": {
+    "system.posix_acl_access": "squashfs has no access control lists. systemd-tmpfiles sets those of /var/log/journal at each start.",
+    "system.posix_acl_default": "The same, and those of the TPM key store."
+  }},
   "boot": {
     "/ferox/boot/x86_64/vmlinuz-linux": "The kernel, for the BIOS boot loader.",
     "/ferox/boot/x86_64/initramfs-linux.img": "Microcode and initramfs, for the BIOS boot loader.",
