@@ -34,7 +34,7 @@ PROCEDURE = ("tests/boot/early_boot_test.py", "tests/boot/serial_vm.py", "tests/
              "scripts/check-early-boot.py", "image/early-boot.json", "image/ferox_image/early_boot.py",
              "image/ferox_image/initramfs.py", "image/ferox_image/modules.py")
 EARLY_PROMPT = r"\[rootfs [^\]]*\]# "
-FIRST_LINE = r"\[ +0\.000000\]\S*(?: *T\d+\])? Linux version ([^\n]+)\n"
+FIRST_LINE = r"\[ +0\.000000\](?:\[ *T\d+\])? Linux version ([^\n]+)\n"
 PANIC = r"Kernel panic - not syncing[^\n]*"
 FILES = {"id": "live-initramfs-files", "modality": "synthetic",
          "configuration": "The initramfs of the ISO, read and made again on the build machine"}
@@ -216,7 +216,8 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
     wait = 120 if accel == "kvm" else 900
     limits = ["QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
               "One observation in a virtual machine; not evidence about physical hardware or speed."]
-    command = "console=ttyS0,115200 " + " ".join(f"{key}={value}" for key, value in digests.items())
+    # The ISO's own entries keep the kernel's default level, which shows only warnings and errors.
+    command = "console=ttyS0,115200 loglevel=7 " + " ".join(f"{key}={value}" for key, value in digests.items())
 
     def machine(name: str, append: str, **options) -> SerialVM:
         return SerialVM(kernel=kernel, append=f"{command} {append}", accel=accel, out_dir=cases.out / name, **options)
