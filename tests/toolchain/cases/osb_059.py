@@ -7,13 +7,13 @@ from ferox_image import iso_layout, targets
 ticket = evidence.Ticket(
     "OSB-059", "ISO writer feature report",
     limits=("The boot images are fillers. This shows where a firmware would look, not that anything starts.",
-            "xorriso gets the same boot options here as from mkarchiso for the profile's two boot modes."))
+            "The boot options follow those that mkarchiso uses for the profile's two boot modes."))
 POLICY = "image/targets.json"
 XORRISO = """xorriso -as mkisofs -quiet -iso-level 3 -full-iso9660-filenames -rational-rock
     -isohybrid-mbr mbr.bin --mbr-force-bootable -partition_offset 16
     -eltorito-boot boot/isolinux.bin -eltorito-catalog boot/boot.cat
     -no-emul-boot -boot-load-size 4 -boot-info-table
-    -append_partition 2 C12A7328-F81F-11D2-BA4B-00A0C93EC93B esp.img -appended_part_as_gpt
+    -append_partition 2 C12A7328-F81F-11D2-BA4B-00A0C93EC93B esp.img
     -eltorito-alt-boot -e --interval:appended_partition_2:all:: -no-emul-boot -output written.iso tree"""
 # libarchive writes ISO files too, with one boot image at most.
 BSDTAR = """bsdtar --create --format=iso9660 --file written.iso --directory tree

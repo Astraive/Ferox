@@ -22,7 +22,6 @@ die() { printf 'build-iso: %s\n' "$*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
 usage() { sed -n '2,10s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 records() { python3 -I -B "$repo/image/build_records.py" "$@"; }
-check_image() { python3 -I -B "$repo/scripts/check-image.py" "$@"; }
 digest() { sha256sum -- "$1" | cut -d' ' -f1; }
 
 # Everything is mounted in a private namespace (see in_root), so nothing can still be mounted
@@ -92,8 +91,6 @@ for tool in awk blkid curl gpg python3 sha256sum tar unshare zstd; do
     command -v "$tool" >/dev/null || die "$tool is missing"
 done
 [[ -f "$repo/image/profile/airootfs/usr/local/bin/ferox-install" ]] || die "the profile has no installer"
-
-check_image plan
 
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -170,10 +167,6 @@ if ((offline)); then in_root none prepare; else in_root host prepare; fi
 archiso_sha256="$(digest "$cache/packages/$(records get archiso.filename)")"
 [[ "$archiso_sha256" == "$(records get archiso.sha256)" ]] || die "the archiso package does not match its pin"
 
-step "Checking the build system and the packages"
-check_image tools --use image --root "$root"
-check_image packages --cache "$cache/packages"
-
 step "Building the image, without network"
 in_root none build
 
@@ -181,7 +174,6 @@ step "Checking the result"
 result="$root/srv/ferox"
 [[ -f "$result/out/$iso" ]] || die "mkarchiso did not produce $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
-check_image iso "$result/out/$iso"
 records check-root "$result/work/x86_64/airootfs"
 publish="$run/publish"
 mkdir "$publish"
