@@ -7,12 +7,15 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs as root
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/evidence")]
 
-from ferox_image.acquire import Object, Policy, Reader, Sources, Store, acquire, objects_of  # noqa: E402
+from ferox_image.acquire import (  # noqa: E402
+    Object, Policy, Reader, SecureRedirects, Sources, Store, acquire, objects_of)
 from ferox_image.documents import Refusal, parse_json, sha256  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 from mirror import Mirror  # noqa: E402
@@ -84,6 +87,57 @@ class TransferTest(Case):
                 self.store = Store(self.directory / str(policy))
                 self.mirror.faults = {"thing": [("hold", 400)]}
                 self.assertEqual(self.read(attempts=1, **policy), [("interrupted", 0, 0)])
+
+    def test_a_malformed_reply_does_not_hide_a_good_source(self):
+        for headers in ({"Content-Length": "abc"}, {"Location": "http://[::1/thing"}):
+            with self.subTest(headers), Mirror(self.directory / "served") as good:
+                self.store = Store(self.directory / next(iter(headers)))
+                self.mirror.faults = {"thing": [("headers", headers)]}
+                result = Reader(self.store, Sources((self.mirror.address, good.address)), Policy(attempts=1, pause=0),
+                                lambda line: None).read(self.item)
+                self.assertEqual([attempt.outcome for attempt in result.attempts], ["unreachable", "complete"])
+
+    def test_a_damaged_note_starts_again(self):
+        for note in (b"", b"{", b"[]", b'{"address": 1, "revision": 2}', b'{"address": "x"}'):
+            with self.subTest(note):
+                self.store = Store(self.directory / note.hex())
+                self.mirror.faults = {"thing": [("cut", 400)]}
+                self.read(attempts=1)
+                file, = self.store.partial.glob("*.json")
+                file.write_bytes(note)
+                self.assertEqual(self.read(), [("complete", 0, 400)])
+
+    def test_no_more_than_the_locked_size_is_taken(self):
+        (self.directory / "served/thing").write_bytes(self.data * 5000)
+        self.mirror.faults = {"thing": [("headers", {"Content-Length": None})]}
+        self.assertEqual(self.read(), [("content-mismatch", 0, 0)])
+        self.assertEqual([*self.store.partial.iterdir(), *self.store.objects.iterdir()], [])
+
+    def test_a_page_in_place_of_a_signature_does_not_hide_a_good_one(self):
+        good = (FIXTURE / "iso/2026.01.01/bootstrap.tar.sig").read_bytes()
+        signature = replace(self.item, kind="signature", digest=None, size=None)
+        for number, bad in enumerate((b"", b"<html>not here</html>", good[:-1], good + b"x", bytes(1 << 15))):
+            with self.subTest(number), Mirror(self.directory / "good") as other:
+                (self.directory / "good").mkdir(exist_ok=True)
+                (self.directory / "good/thing").write_bytes(good)
+                (self.directory / "served/thing").write_bytes(bad)
+                store = Store(self.directory / str(number))
+                result = Reader(store, Sources((self.mirror.address, other.address)), Policy(pause=0),
+                                lambda line: None).read(signature)
+                self.assertEqual([attempt.outcome for attempt in result.attempts], ["content-mismatch", "complete"])
+                self.assertEqual(result.path.read_bytes(), good)
+
+    def test_a_redirect_may_not_leave_tls(self):
+        redirects = SecureRedirects()
+        for address, target, allowed in (("https://a.invalid/x", "http://b.invalid/x", False),
+                                         ("https://a.invalid/x", "https://b.invalid/x", True)):
+            with self.subTest(target):
+                request = urllib.request.Request(address)
+                if allowed:
+                    self.assertEqual(redirects.redirect_request(request, None, 302, "", {}, target).full_url, target)
+                else:
+                    with self.assertRaises(urllib.error.HTTPError):
+                        redirects.redirect_request(request, None, 302, "", {}, target)
 
     def test_no_server(self):
         self.mirror.address = "http://127.0.0.1:1"
