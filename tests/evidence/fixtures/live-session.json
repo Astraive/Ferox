@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-live-session",
+  "identities": [
+    {
+      "name": "root",
+      "uid": 0,
+      "gid": 0,
+      "role": "administration",
+      "home": "/root",
+      "shell": "/usr/bin/bash"
+    },
+    {
+      "name": "dbus",
+      "uid": 81,
+      "gid": 81,
+      "role": "service",
+      "home": "/",
+      "shell": "/usr/bin/nologin"
+    },
+    {
+      "name": "live",
+      "uid": 1000,
+      "gid": 1000,
+      "role": "interactive",
+      "home": "/home/live",
+      "shell": "/bin/bash"
+    },
+    {
+      "name": "nobody",
+      "uid": 65534,
+      "gid": 65534,
+      "role": "service",
+      "home": "/",
+      "shell": "/usr/bin/nologin"
+    }
+  ],
+  "home": {
+    "path": "/home/live",
+    "mode": "750",
+    "template": "/etc/skel",
+    "files": {
+      ".bash_logout": {
+        "mode": "644",
+        "sha256": "4330edf340394d0dae50afb04ac2a621f106fe67fb634ec81c4bfb98be2a1eb5"
+      },
+      ".bash_profile": {
+        "mode": "644",
+        "sha256": "e149407c2bee17779caec70a7edd3d0000d172e7e4347429b80cb4d55bcec9c2"
+      },
+      ".bashrc": {
+        "mode": "644",
+        "sha256": "959bc596166c9758fdd68836581f6b8f1d6fdb947d580bf24dce607998a077b8"
+      }
+    }
+  },
+  "startup": {
+    "defaultTarget": "multi-user.target",
+    "logins": [
+      "getty@tty1.service"
+    ],
+    "generated": {},
+    "targets": [
+      "basic.target",
+      "getty.target",
+      "multi-user.target",
+      "network.target",
+      "sockets.target",
+      "sysinit.target",
+      "timers.target"
+    ],
+    "starts": {
+      "cleanup.timer": "Removes old files.",
+      "getty@tty1.service": "The login.",
+      "log.socket": "The address of the log.",
+      "network-manager.service": "An optional network service.",
+      "user-sessions.service": "Opens logins."
+    },
+    "onDemand": {
+      "cleanup.service": "Removes old files.",
+      "clock.service": "Changes the clock on request.",
+      "log.service": "The log."
+    },
+    "session": {
+      "session-*.scope": "One login session."
+    }
+  }
+}
