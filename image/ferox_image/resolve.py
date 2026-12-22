@@ -8,38 +8,49 @@ import tarfile
 import tempfile
 
 from .documents import Diagnostic, Refusal, canonical_bytes, pointer, refuse, sha256
-from .lock import KIND, MISSING, TARGETS, Lock, Snapshot, decode, read_snapshot
+from .lock import KIND, MISSING, TARGETS, Fields, Lock, Snapshot, decode, read_artifact, read_snapshot
 
 RECIPE = "image/chroot-build.sh"  # runs these stages, in this order
 STAGES = ("prepare", "build")
 KEYRING = "archlinux-keyring"
-BUILD_PACKAGES = ("archiso", KEYRING)  # what the prepare stage installs
+# The prepare stage brings every package of the bootstrap system to the snapshot and adds archiso, so the build system
+# is what these need. The bootstrap system itself is Arch's "base" and "arch-install-scripts".
+BUILD_PACKAGES = ("arch-install-scripts", "archiso", KEYRING, "base")
 
 
-def pinned_snapshot(inputs: dict) -> Snapshot:
-    """Check the snapshot in image/inputs.json before anything is opened or looked up with it.
+def pinned_inputs(inputs: object) -> tuple[Snapshot, dict]:
+    """Check image/inputs.json before anything is opened or looked up with it. Returns the bootstrap as a lock row.
 
-    Diagnostics use the lock's field names: alias for date, locator for url, digest for sha256.
+    Diagnostics use the lock's field names: alias for date, locator for url, digest for sha256, version for release.
     """
     found: list[Diagnostic] = []
-    value = inputs.get("snapshot", MISSING)
-    if value is MISSING:
-        raise refuse("missing-identity", "/snapshot", "there is no fixed identity to use")
-    if isinstance(value, dict):
-        rows = value.get("indexes", [])
-        rows = [index_row(row) for row in rows] if isinstance(rows, list) else rows
-        value = {"alias": value.get("date"), "indexes": rows}
-    snapshot = read_snapshot(found, value)
+    top = Fields(found, inputs, (), "schemaVersion architecture snapshot bootstrap", "archiso")
+    version = top.value.get("schemaVersion", 1)
+    if type(version) is not int or version != 1:
+        raise refuse("unsupported-schema-version", "/schemaVersion",
+                     f"{version!r} is not supported; this reader knows 1")
+    snapshot = renamed(top.value.get("snapshot", MISSING), {"date": "alias"})
+    if isinstance(snapshot, dict) and isinstance(snapshot.get("indexes"), list):
+        snapshot["indexes"] = [renamed(row, {"url": "locator", "sha256": "digest"}) for row in snapshot["indexes"]]
+    bootstrap = renamed(top.value.get("bootstrap", MISSING),
+                        {"release": "version", "url": "locator", "sha256": "digest"})
+    if isinstance(bootstrap, dict):
+        signature = {name: bootstrap.pop(old) for name, old in (("locator", "signatureUrl"),
+                                                                ("key", "signingKeyFingerprint")) if old in bootstrap}
+        bootstrap |= {"role": "bootstrap", "signature": signature, "redistribution": "unreviewed"}
+    checked = read_snapshot(found, snapshot)
+    read_artifact(found, bootstrap, ("bootstrap",))
     if found:
         raise Refusal(found)
-    return snapshot
+    return checked, bootstrap
 
 
-def index_row(row: object) -> object:
+def renamed(row: object, names: Mapping[str, str]) -> object:
+    """Spell an object of image/inputs.json as the lock does. A digest that is still empty counts as missing."""
     if not isinstance(row, dict):
         return row
-    named = {"repository": row.get("repository"), "locator": row.get("url")}
-    return named | ({"digest": f"sha256:{row['sha256']}"} if row.get("sha256") else {})
+    return {names.get(key, key): f"sha256:{value}" if key == "sha256" else value
+            for key, value in row.items() if key != "sha256" or value}
 
 
 def read_indexes(snapshot: Snapshot, contents: Mapping[str, bytes]) -> dict[str, dict[str, dict[str, list[str]]]]:
@@ -75,7 +86,7 @@ def pacman_resolve(config: Path, contents: Mapping[str, bytes], names: tuple[str
 def build_lock(inputs: dict, contents: Mapping[str, bytes], requested: Mapping[str, tuple[str, ...]],
                resolved: Mapping[str, list[str]], recipe: Mapping[str, str], policy: str) -> Lock:
     """Describe every resolved package by its entry in the pinned index. The result has passed decode()."""
-    snapshot = pinned_snapshot(inputs)
+    snapshot, bootstrap = pinned_inputs(inputs)
     indexes = read_indexes(snapshot, contents)
     packages = []
     for target in TARGETS:
@@ -84,8 +95,7 @@ def build_lock(inputs: dict, contents: Mapping[str, bytes], requested: Mapping[s
             repository, name = line.split("/")
             entries[name] = repository, indexes[repository][name]
         packages += [package_row(target, repository, fields, entries) for repository, fields in entries.values()]
-    bootstrap = inputs["bootstrap"]
-    return decode(canonical_bytes({
+    lock = decode(canonical_bytes({
         "kind": KIND,
         "schemaVersion": 1,
         "architecture": inputs.get("architecture"),
@@ -93,15 +103,18 @@ def build_lock(inputs: dict, contents: Mapping[str, bytes], requested: Mapping[s
         "recipe": {"revision": recipe["revision"],
                    "operations": [{"id": stage, "path": RECIPE, "digest": recipe["digest"]} for stage in STAGES]},
         "verification": {"policy": policy, "keyring": KEYRING},
-        "artifacts": [{
-            "role": "bootstrap", "version": bootstrap["release"], "locator": bootstrap["url"],
-            "digest": f"sha256:{bootstrap['sha256']}",
-            "signature": {"locator": bootstrap["signatureUrl"], "key": bootstrap["signingKeyFingerprint"]},
-            "redistribution": "unreviewed",
-        }],
+        "artifacts": [bootstrap],
         "requested": {target: list(names) for target, names in requested.items()},
         "packages": packages,
     }))
+    # The build checks this file by its own pin, so the pin must be the package that the snapshot gives.
+    if "archiso" in inputs:
+        pin = renamed(inputs["archiso"], {"sha256": "digest"})
+        resolved = [{"version": package.version, "filename": package.filename, "digest": package.digest}
+                    for package in lock.packages if (package.target, package.name) == ("build", "archiso")]
+        if not isinstance(pin, dict) or [{key: pin.get(key) for key in ("version", "filename", "digest")}] != resolved:
+            raise refuse("conflicting-pin", "/archiso", f"the pin is not what the snapshot gives the build: {resolved}")
+    return lock
 
 
 def package_row(target: str, repository: str, fields: dict[str, list[str]], entries: dict) -> dict:
