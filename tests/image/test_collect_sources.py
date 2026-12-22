@@ -136,18 +136,26 @@ class CollectingTest(unittest.TestCase):
         with self.assertRaisesRegex(SourceError, "nothing says"):
             collect_sources.pinned_by_parent("other", {"glib": (path, tree)})
 
-    def test_submodules_without_a_source_are_named(self):
+    def test_submodules_without_a_source_are_found(self):
         path = self.repository()
         settings = path / ".gitmodules"
         settings.write_text("".join(f'[submodule "{label}"]\n\tpath = {where}\n\turl = https://example.org/{url}\n'
-                                    for label, where, url in (("one", "lib/one", "first.git"), ("two", "lib/two", "second"))))
+                                    for label, where, url in (("one", "lib/one", "first.git"), ("two", "lib/two", "second"))) + '[submodule "three"]\n\tpath = three\n\turl = ../third.git\n')
         git = ["git", "-C", path]
         subprocess.run([*git, "add", settings], check=True)
-        for where in ("lib/one", "lib/two"):
+        for where in ("lib/one", "lib/two", "three"):
             subprocess.run([*git, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},{where}"], check=True)
         tree = subprocess.run([*git, "write-tree"], check=True, capture_output=True, text=True).stdout.strip()
-        self.assertEqual(collect_sources.unlisted_submodules(path, tree, {"first"}), ["lib/two"])
-        self.assertEqual(collect_sources.unlisted_submodules(path, tree, {"one", "second"}), [])
+        def unlisted(*names):
+            return collect_sources.unlisted_submodules(path, tree, "https://example.com/a/main.git", set(names))
+        self.assertEqual(unlisted("first"), [("lib/two", "https://example.org/second", "1" * 40),
+                                             ("three", "https://example.com/a/third.git", "1" * 40)])
+        self.assertEqual(unlisted("one", "second", "third"), [])
+        settings.write_text("")
+        subprocess.run([*git, "add", settings], check=True)
+        tree = subprocess.run([*git, "write-tree"], check=True, capture_output=True, text=True).stdout.strip()
+        with self.assertRaisesRegex(SourceError, "nothing says where"):
+            unlisted()
 
     def test_packing_respects_the_size_limit(self):
         records = []
