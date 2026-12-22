@@ -12,3 +12,5 @@ tests/verification/test_synthetic_evidence.py text eol=lf
 image/*.json text eol=lf
 tests/evidence/** text=auto eol=lf
 tests/toolchain/** text=auto eol=lf
+tests/evidence/fixtures/input-mirror/** -text
+tests/evidence/fixtures/redistribution/*.tar -text
