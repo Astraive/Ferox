@@ -388,7 +388,7 @@ flowchart TB
 
 Multiple package ecosystems must not independently overwrite the same host root or share incompatible system libraries. Foreign applications and toolchains can run in isolated distribution userlands and be exported into the host workflow. Kernel modules, drivers and host-critical system packages require explicit host compatibility and policy.
 
-An Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, OCI environments and KVM are previously proposed implementation directions, not finalized choices or current implementation claims.
+An Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, OCI environments and KVM are previously proposed implementation directions, not finalized choices or current implementation claims. One is decided since: the first image is based on Arch Linux ([input policy](../architecture/image-input-policy.md)).
 
 ## 7. Non-negotiable design principles
 
