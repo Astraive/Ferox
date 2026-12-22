@@ -24,12 +24,12 @@
       {
         "id": "prepare",
         "path": "image/prepare.sh",
-        "digest": "sha256:7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467"
+        "digest": "sha256:7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b"
       },
       {
         "id": "build",
         "path": "image/assemble.sh",
-        "digest": "sha256:e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376"
+        "digest": "sha256:1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a"
       }
     ]
   },

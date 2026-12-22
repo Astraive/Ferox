@@ -21,6 +21,8 @@ name: Build and test the Ferox image
         default: false
 permissions:
   contents: read
+  # To read the results of the two builds of this run again.
+  actions: read
 concurrency:
   group: build-image-${{ github.ref }}
   cancel-in-progress: true

@@ -254,3 +254,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/draft-release.sh "$VERSION" "$RUNNER_TEMP/image" "$RUNNER_TEMP/sources" "$RUNNER_TEMP/results"
+
+  # The same candidate from another computer that has nothing of the first build but the locked inputs.
+  second-build:
+    if: ${{ !inputs.draft-release }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          restore-keys: image-input-store-
+
+      - name: Build the ISO
+        run: |
+          sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+          python3 -B scripts/image-contents.py verify "$RUNNER_TEMP/image"
+
+      - name: Upload its receipt and contents
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: second-build
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/image
+            !${{ runner.temp }}/image/*.iso
+
+  compare-builds:
+    needs: [image, second-build]
+    if: ${{ !cancelled() && !inputs.draft-release && needs.second-build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Compare the two builds byte for byte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name image-evidence --dir "$RUNNER_TEMP/first"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name second-build --dir "$RUNNER_TEMP/second"
+          python3 -B scripts/image-contents.py compare "$RUNNER_TEMP/first/image" "$RUNNER_TEMP/second" \
+            --receipt "$RUNNER_TEMP/receipt.json" --output "$RUNNER_TEMP/comparison.json"
