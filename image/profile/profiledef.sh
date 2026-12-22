@@ -5,8 +5,8 @@
 
 # Every value is fixed: nothing here may depend on the build's date or host.
 iso_name="ferox"
-iso_version="0.1.0-dev"
-iso_label="FEROX_010DEV"
+iso_version="0.1.0-alpha.1"
+iso_label="FEROX_010A1"
 iso_publisher="Ferox <https://github.com/Astraive/Ferox>"
 iso_application="Ferox Linux live medium (prototype)"
 install_dir="ferox"
