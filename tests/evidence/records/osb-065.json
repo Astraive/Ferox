@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-065",
+  "deliverable": "Promotion timeline",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_065.py",
+    "revision": "e0e66f4a476510a4506cc0461268c7e812d2b7c93314965252ed1fbe099d6d45"
+  },
+  "cases": [
+    {
+      "id": "whole-candidate",
+      "role": "reference",
+      "situation": "Finish a build, and look at the output directory before and after the promotion.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Expose its receipt and bytes together.",
+      "required": {
+        "receiptMatches": true,
+        "timeline": [
+          [
+            "image.bin written",
+            []
+          ],
+          [
+            "receipt written",
+            []
+          ],
+          [
+            "promoted",
+            [
+              "SHA256SUMS",
+              "image.bin",
+              "receipt.json"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "receiptMatches": true,
+        "timeline": [
+          [
+            "image.bin written",
+            []
+          ],
+          [
+            "receipt written",
+            []
+          ],
+          [
+            "promoted",
+            [
+              "SHA256SUMS",
+              "image.bin",
+              "receipt.json"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "payload-only",
+      "role": "contrasting",
+      "situation": "Kill a second build for the same output after it wrote only the payload; then try to promote that part, and a whole one.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "The previous complete result stays intact.",
+      "required": {
+        "newBuild": [
+          "existing-output (output)"
+        ],
+        "partial": [
+          "incomplete-result",
+          "incomplete-result"
+        ],
+        "second": "killed",
+        "unchanged": true,
+        "whole": [
+          "existing-output"
+        ]
+      },
+      "observed": {
+        "missing": [
+          "SHA256SUMS",
+          "receipt.json"
+        ],
+        "newBuild": [
+          "existing-output (output)"
+        ],
+        "partial": [
+          "incomplete-result",
+          "incomplete-result"
+        ],
+        "receipt": [
+          "image",
+          "job",
+          "resumed"
+        ],
+        "second": "killed",
+        "unchanged": true,
+        "whole": [
+          "existing-output"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A kill of the process, not a loss of power: the files are flushed to the disk before the name appears, but no disk was cut off here."
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-006",
+  "deliverable": "Two concurrent small builds",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/bld_006.py",
+    "revision": "eb8a858fc8e885a2d2042e4308775ddc7113467d90e4307652d5795e8c625666"
+  },
+  "cases": [
+    {
+      "id": "two-at-once",
+      "role": "reference",
+      "situation": "Run two builds of different profiles in one WORK, each waiting inside its assembly for the other.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Each result is its own, and nothing is written outside of WORK and the two outputs.",
+      "required": {
+        "ended": [
+          "whole",
+          "whole"
+        ],
+        "jobsLeft": [],
+        "ownText": [
+          true,
+          true
+        ],
+        "places": [
+          "first",
+          "meeting",
+          "second"
+        ],
+        "sameJob": false
+      },
+      "observed": {
+        "ended": [
+          "whole",
+          "whole"
+        ],
+        "files": [
+          "SHA256SUMS",
+          "image.bin",
+          "receipt.json"
+        ],
+        "jobsLeft": [],
+        "ownText": [
+          true,
+          true
+        ],
+        "places": [
+          "first",
+          "meeting",
+          "second"
+        ],
+        "sameJob": false
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-interrupted",
+      "role": "contrasting",
+      "situation": "Kill one of two builds when its result is whole but not promoted.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Only the complete candidate is available; the other has no output.",
+      "required": {
+        "available": {
+          "first": [],
+          "second": [
+            "SHA256SUMS",
+            "image.bin",
+            "receipt.json"
+          ]
+        },
+        "ended": [
+          "killed",
+          "whole"
+        ],
+        "places": [
+          ".first.part-*",
+          "second"
+        ]
+      },
+      "observed": {
+        "available": {
+          "first": [],
+          "second": [
+            "SHA256SUMS",
+            "image.bin",
+            "receipt.json"
+          ]
+        },
+        "ended": [
+          "killed",
+          "whole"
+        ],
+        "places": [
+          ".first.part-*",
+          "second"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Miniature builds with the job and promotion code of scripts/build-iso.sh. The image workflow runs the whole build again beside the first one's result, and stops two others."
+  ]
+}

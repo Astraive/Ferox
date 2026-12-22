@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-069",
+  "deliverable": "Checkpoint transition trace",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_069.py",
+    "revision": "c52f69c0dfc1868e4f8eb47262990aeae178f46f595a2ce34cde0c5649c1404c"
+  },
+  "cases": [
+    {
+      "id": "after-a-stage",
+      "role": "reference",
+      "situation": "Kill a build right after a stage was recorded, for each boundary, and go on with it.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Resume only at its documented successor.",
+      "required": {
+        "after-inputs": {
+          "next": "prepare",
+          "resumed": true,
+          "stagesRun": [
+            "prepare",
+            "build"
+          ]
+        },
+        "after-prepare": {
+          "next": "build",
+          "resumed": true,
+          "stagesRun": [
+            "build"
+          ]
+        }
+      },
+      "observed": {
+        "after-inputs": {
+          "next": "prepare",
+          "resumed": true,
+          "stagesRun": [
+            "prepare",
+            "build"
+          ]
+        },
+        "after-prepare": {
+          "next": "build",
+          "resumed": true,
+          "stagesRun": [
+            "build"
+          ]
+        },
+        "traces": {
+          "after-inputs": [
+            "going on after: inputs; not reused: nothing; next: prepare",
+            "stage prepare",
+            "stage build",
+            "promoted"
+          ],
+          "after-prepare": [
+            "going on after: inputs, prepare; not reused: nothing; next: build",
+            "stage build",
+            "promoted"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "midway",
+      "role": "contrasting",
+      "situation": "Kill a build midway through its assembly; in a second try, also change what a finished stage left.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Rebuild the incomplete unit and ignore its partial files.",
+      "required": {
+        "changedStage": {
+          "sameAsWhole": true,
+          "stagesRun": [
+            "prepare",
+            "build"
+          ]
+        },
+        "midway": {
+          "partialFilesInImage": false,
+          "sameAsWhole": true,
+          "stagesRun": [
+            "build"
+          ]
+        }
+      },
+      "observed": {
+        "changedStage": {
+          "sameAsWhole": true,
+          "stagesRun": [
+            "prepare",
+            "build"
+          ]
+        },
+        "midway": {
+          "partialFilesInImage": false,
+          "sameAsWhole": true,
+          "stagesRun": [
+            "build"
+          ]
+        },
+        "traces": {
+          "changedStage": [
+            "prepare changed after it was complete, so it is made again",
+            "going on after: inputs; not reused: root, build; next: prepare",
+            "stage prepare",
+            "stage build",
+            "promoted"
+          ],
+          "midway": [
+            "going on after: inputs, prepare; not reused: build; next: build",
+            "stage build",
+            "promoted"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Miniature builds with the job code of scripts/build-iso.sh. The image workflow stops and continues a whole build. A build that went on after a stop says so in its receipt, and never counts as a clean one."
+  ]
+}
