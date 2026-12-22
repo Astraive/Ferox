@@ -1,13 +1,21 @@
 """Read an initial archive the way the kernel does, without the programs that packed it."""
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from fnmatch import fnmatchcase
+from pathlib import Path
 import bz2
 import gzip
+import json
 import lzma
+import re
 import stat
 import subprocess
 
-from .documents import Diagnostic, pointer, refuse, sha256
+from . import linkage
+from .assets import elf_machine, interpreter
+from .documents import Diagnostic, Refusal, pointer, refuse, sha256
+from .modules import MODULES, Tree, audit_lookup, select_tree
+from .roots import locate
 
 # What lib/decompress.c of the kernel knows: the first bytes, and the option that builds the decoder.
 ENCODINGS = {
@@ -166,3 +174,198 @@ def compare(before: Iterable[Member], after: Iterable[Member]) -> list[Diagnosti
     if not found and list(left) != list(right):
         found.append(Diagnostic("different-order", "/", "the same entries are in another order"))
     return found
+
+
+# What is inside.
+
+def extract(archive: Archive, directory: Path) -> Path:
+    """Write files, directories and links below an empty directory. Modes and owners are left out."""
+    for name, member in sorted(archive.members.items()):
+        place = directory / name
+        if ".." in place.relative_to(directory).parts or any(
+                parent.is_symlink() for parent in place.parents if parent.is_relative_to(directory)):
+            raise refuse("invalid-archive", pointer(name), "leads out of the archive", subject=name)
+        place.parent.mkdir(parents=True, exist_ok=True)
+        if member.kind == "directory":
+            place.mkdir(exist_ok=True)
+        elif member.kind == "link":
+            place.symlink_to(member.target)
+        elif member.kind == "file":
+            place.write_bytes(member.content)
+    return directory
+
+
+def module_files(archive: Archive) -> tuple[frozenset[str], Callable[[str], bytes]]:
+    members = archive.members
+    return (frozenset(name for name, member in members.items() if name.startswith(f"{MODULES}/")
+                      and member.kind == "file"), lambda name: members[name].content)
+
+
+def check_modules(archive: Archive, release: str, source: Tree) -> Tree:
+    """The packed modules, if each is the file of the selected release and the lookup files fit them."""
+    names, read = module_files(archive)
+    if foreign := sorted(name for name in names if not name.startswith(f"{MODULES}/{release}/")):
+        raise Refusal([Diagnostic("foreign-release", pointer(name), f"does not belong to {release}", subject=name,
+                                  related=(release,)) for name in foreign])
+    tree = select_tree(names, read)
+    if changed := [name for name in tree.files.values()
+                   if name not in source.names or tree.read(name) != source.read(name)]:
+        raise Refusal([Diagnostic("foreign-module", pointer(name), f"is not the file of {release}", subject=name)
+                       for name in changed])
+    audit_lookup(tree, {name: tree.read(name) for name in tree.names if name.endswith(".bin")})
+    return tree
+
+
+def check_directories(archive: Archive, required: Iterable[str]) -> dict:
+    """The directories that the first program needs, with their type and numeric owner."""
+    members, found = archive.members, []
+    for name in required:
+        member = members.get(name)
+        if member is None:
+            found.append(Diagnostic("missing-directory", pointer(name), "must be a directory", subject=name))
+        elif member.kind != "directory":
+            found.append(Diagnostic("wrong-type", pointer(name), f"must be a directory, but it is a {member.kind}",
+                                    subject=name))
+        elif (member.permissions, member.uid, member.gid) != ("0755", 0, 0):
+            found.append(Diagnostic("wrong-owner", pointer(name), "must be 0755 and owned by 0:0, but it is "
+                                    f"{member.permissions} and {member.uid}:{member.gid}", subject=name))
+    if found:
+        raise Refusal(found)
+    return {name: members[name].describe() for name in required}
+
+
+def shebang(content: bytes) -> str | None:
+    line = content.partition(b"\n")[0]
+    return line[2:].split()[0].decode() if line.startswith(b"#!") and line[2:].split() else None
+
+
+def check_programs(archive: Archive, root: Path) -> dict[str, dict]:
+    """Resolve the interpreter and the libraries of everything that can be started, inside the archive only.
+
+    `root` holds the extracted archive. The computer this runs on is never looked at.
+    """
+    result, found = {}, []
+    for name, member in sorted(archive.members.items()):
+        if member.kind != "file" or not member.mode & 0o111 or (".so" in name and interpreter(member.content) is None):
+            continue
+        program, chain = root / name, []
+        if script := shebang(member.content):
+            program = locate(root, script)
+            chain = [script]
+            if program is None:
+                found.append(Diagnostic("missing-interpreter", pointer(name), f"starts with {script}, which is not in "
+                                        "the archive", subject=name, related=(script,)))
+                continue
+        elif elf_machine(member.content[:20]) is None:
+            found.append(Diagnostic("not-a-program", pointer(name), "is executable, but it is neither a program nor a "
+                                    "script", subject=name))
+            continue
+        try:
+            linked = linkage.check(program, root, f"/{program.relative_to(root)}")
+        except Refusal as refusal:
+            found += [Diagnostic(item.code, pointer(name), item.message, subject=name,
+                                 related=(item.subject, *item.related)) for item in refusal.diagnostics]
+            continue
+        result[name] = {"interpreter": chain, "runtime": linked["runtime"]}
+    if found:
+        raise Refusal(found)
+    return result
+
+
+def check_entry(archive: Archive, name: str, programs: Mapping[str, dict] | None = None) -> dict:
+    """The first program: a regular file that can be started, with a complete chain below it."""
+    member = archive.members.get(name)
+    if member is None:
+        raise refuse("missing-entry", pointer(name), "the kernel finds no first program", subject=name)
+    if member.kind != "file" or not member.mode & 0o100:
+        raise refuse("unusable-entry", pointer(name), f"the kernel cannot start a {member.kind} with mode "
+                     f"{member.permissions}", subject=name)
+    if programs is not None and name not in programs:
+        raise refuse("unusable-entry", pointer(name), "its interpreter or libraries are incomplete", subject=name)
+    return {"entry": name, **member.describe(), **(programs or {}).get(name, {})}
+
+
+def optional_libraries(content: bytes) -> set[str]:
+    """The libraries that a program says it opens itself (the .note.dlopen convention)."""
+    names = set()
+    for note in re.findall(rb'\[\{"(?:feature|soname)[^\0]*\}\]', content):
+        for item in json.loads(note):
+            names |= set(item.get("soname", ()))
+    return names
+
+
+@dataclass(frozen=True)
+class Rule:
+    """Why files are in the archive, and where they come from."""
+    paths: tuple[str, ...]
+    consumer: str
+    source: str | None = None  # another place in the root; with a slash at the end, the directory of it
+    generated: bool = False
+
+
+def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[str, tuple[str, str]], root: Path,
+                      programs: Mapping[str, dict], packages: Mapping[str, str], directories: Iterable[str]) -> list[dict]:
+    """Name the origin and the first consumer of every entry. An entry without both was not reviewed.
+
+    `known` has the origin and consumer of modules and early firmware. `packages` names the owner of each file of the
+    root, `directories` the ones that the first program needs although they are empty.
+    """
+    members = archive.members
+    libraries: dict[str, set[str]] = {}
+    for name, item in programs.items():
+        for path in item["runtime"].values():
+            libraries.setdefault(path.lstrip("/"), set()).add(f"library of {name}")
+    for name, member in members.items():
+        for library in optional_libraries(member.content) if member.kind == "file" else ():
+            libraries.setdefault(locate_name(members, f"usr/lib/{library}"), set()).add(f"{name} opens it when needed")
+    parents = {parent.as_posix() for name in members for parent in Path(name).parents}
+
+    def origin(name: str, member: Member, source: str | None) -> str | None:
+        place = source + name if source and source.endswith("/") else source or name
+        same = place in packages and (root / place).read_bytes() == member.content
+        return f"{packages[place]}, /{place}" if same else None
+
+    def explain(name: str, member: Member) -> tuple[str | None, str | None]:
+        if member.kind == "link":
+            target = locate_name(members, name)
+            return "made by mkinitcpio", (f"another name of {target}" if target in members or target.startswith("proc/")
+                                          else None)
+        if member.kind == "directory":
+            return "made by mkinitcpio", ("a place that /init needs" if name in directories else
+                                          "holds the entries below it" if name in parents else None)
+        if name in known:
+            return known[name]
+        for rule in rules:
+            if any(fnmatchcase(name, pattern) for pattern in rule.paths):
+                return "made by mkinitcpio" if rule.generated else origin(name, member, rule.source), rule.consumer
+        return origin(name, member, None), "; ".join(sorted(libraries.get(name, ()))) or None
+
+    rows, found = [], []
+    for name, member in sorted(members.items()):
+        source, consumer = explain(name, member) if member.kind in ("file", "link", "directory") else (None, None)
+        if consumer is None or source is None:
+            found.append(Diagnostic("unowned-member", pointer(name), "no early action uses it" if consumer is None
+                                    else "is not the file of an image package", subject=name))
+        rows.append({"path": name, "origin": source, "consumer": consumer})
+    if found:
+        raise Refusal(found)
+    return rows
+
+
+def locate_name(members: Mapping[str, Member], name: str) -> str:
+    """Follow the links of the archive. The result need not exist."""
+    waiting, path = [part for part in reversed(name.split("/")) if part], []
+    for _ in range(100):
+        if not waiting:
+            break
+        part = waiting.pop()
+        if part == "..":
+            path = path[:-1]
+        elif part != ".":
+            member = members.get("/".join((*path, part)))
+            if member and member.kind == "link":
+                path = [] if member.target.startswith("/") else path
+                waiting += [item for item in reversed(member.target.split("/")) if item]
+            else:
+                path.append(part)
+    return "/".join(path)
