@@ -126,6 +126,11 @@ class JudgementTests(unittest.TestCase):
     def test_quoted_id(self):
         self.assertEqual(os_release_id(self.facts('ID="ferox"')), "ferox")
 
+    def test_an_image_with_failed_units_is_not_a_pass(self):
+        facts = self.facts("ID=ferox") | {"failedUnits": {"status": 0, "output": "a.service loaded failed failed A thing"}}
+        self.assertEqual(judge_guest(facts, "bios", "image"), "units failed: a.service")
+        self.assertIsNone(judge_guest(facts, "bios", "fixture"))
+
     def test_guest_must_agree_about_the_firmware(self):
         self.assertIn("not uefi", judge_guest(self.facts("ID=ferox", "bios"), "uefi", "image"))
 

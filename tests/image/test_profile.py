@@ -95,6 +95,7 @@ class SafeDefaultsTest(unittest.TestCase):
         self.assertEqual(enabled, {
             "archlinux-keyring-wkd-sync.timer": "/dev/null",
             "systemd-firstboot.service": "/dev/null",
+            "systemd-loop@.service": "/dev/null",
             "dbus-org.freedesktop.nm-dispatcher.service": "/usr/lib/systemd/system/NetworkManager-dispatcher.service",
             "multi-user.target.wants/NetworkManager.service": "/usr/lib/systemd/system/NetworkManager.service",
             "multi-user.target.wants/ferox-pacman-keyring.service":
@@ -145,7 +146,7 @@ class LiveOnlyTest(unittest.TestCase):
             if "Live medium only" in text or "-live" in path.name:
                 self.assertIn(f"/{path.relative_to(OVERLAY)}", self.listed)
         masks = [path for path in OVERLAY.rglob("*") if path.is_symlink() and str(path.readlink()) == "/dev/null"]
-        self.assertEqual(len(masks), 3)
+        self.assertEqual(len(masks), 4)
         for path in masks:
             self.assertIn(f"/{path.relative_to(OVERLAY)}", self.listed)
 

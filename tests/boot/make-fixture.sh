@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a small bootable stand-in for testing the boot harness on Ubuntu. It is a FIXTURE, never Ferox.
 #
-#   make_fixture.sh OUTPUT.iso [shell|noisy|login|banner|echo|stall|panic]
+#   make-fixture.sh OUTPUT.iso [shell|noisy|login|banner|echo|stall|panic]
 #
 # shell   bash on ttyS0 with the prompt that the harness expects
 # noisy   the same, among kernel messages, status lines and terminal queries
@@ -14,7 +14,7 @@
 # FEROX_FIXTURE_CACHE keeps the kernel between runs.
 set -euo pipefail
 
-output=${1:?usage: make_fixture.sh OUTPUT.iso [variant]}
+output=${1:?usage: make-fixture.sh OUTPUT.iso [variant]}
 variant=${2:-shell}
 case $variant in
   shell | noisy | login | banner | echo | stall | panic) ;;

@@ -280,6 +280,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
         "One functional observation of this exact tuple in a virtual machine; not a milestone or release "
         "decision and not evidence about physical hardware.",
         "The installer ran on a blank target disk; replacing an existing system is not covered here.",
+        "The virtual machine configuration is a proposal, not an owner-approved target.",
     ]
     if criterion == "RESTORE-VM":
         limitations.append("A manual restore of the root subvolume on a disk that still boots. The EFI partition, "

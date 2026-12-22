@@ -91,7 +91,12 @@ def write_lock(args, inputs: dict) -> None:
             name, version = line.split()
             if indexes.get(name, {}).get("version") != version:
                 raise RecordError(f"build environment: {name} {version} is not the pinned snapshot's version")
-            environment.append({key: indexes[name][key] for key in ("name", "version", "filename", "sha256")})
+            path = args.cache / indexes[name]["filename"]
+            checked = path.is_file()
+            if checked and sha256(path) != indexes[name]["sha256"]:
+                raise RecordError(f"{path.name} does not match the SHA-256 in the pinned index")
+            environment.append({key: indexes[name][key] for key in ("name", "version", "filename", "sha256")}
+                               | {"fileChecked": checked})
         lock["buildEnvironment"] = environment
     write_json(args.output, lock)
 
@@ -170,8 +175,8 @@ def write_receipt(args, inputs: dict) -> None:
         "verified": [
             "repository indexes match their pinned SHA-256",
             "bootstrap tarball signature by the pinned release key",
-            "package signatures required by pacman for every package",
-            "every package file matches the pinned index",
+            "package signatures required by pacman for every package in the image",
+            "every package file in the image matches the pinned index",
             "image assembled without network access",
             "Intel microcode is in the initramfs",
             "live root checks passed",
@@ -179,6 +184,8 @@ def write_receipt(args, inputs: dict) -> None:
         "notVerified": [
             "booting or installing (see the boot and install receipts)",
             "bit-for-bit reproducibility",
+            "build environment packages without a checked file (fileChecked false in the lock): their versions match the "
+            "pinned index, and their content is covered only by the bootstrap tarball's signature",
             "redistribution review of the included packages",
         ],
     })

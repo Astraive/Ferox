@@ -2,10 +2,10 @@
 # Prove the boot harness against FIXTURE media (never Ferox): good media must pass, and each broken
 # one must fail for its own reason, followed by a clean rerun of the unchanged good medium.
 #
-#   check_harness.sh OUTDIR [tcg|kvm]
+#   check-harness.sh OUTDIR [tcg|kvm]
 set -euo pipefail
 
-out=${1:?usage: check_harness.sh OUTDIR [tcg|kvm]}
+out=${1:?usage: check-harness.sh OUTDIR [tcg|kvm]}
 accel=${2:-tcg}
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$out"
@@ -13,7 +13,7 @@ export FEROX_FIXTURE_CACHE=${FEROX_FIXTURE_CACHE:-$out/cache}
 bad=0
 
 for variant in shell noisy login banner echo stall panic; do
-  "$here/make_fixture.sh" "$out/$variant.iso" "$variant"
+  "$here/make-fixture.sh" "$out/$variant.iso" "$variant"
 done
 digest=$(sha256sum < "$out/shell.iso")
 # The kernel starts, but the end of the medium, with part of the files on it, is gone.

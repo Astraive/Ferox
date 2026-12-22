@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Adapted from archiso v92; changed for Ferox in December 2026.
 # The Ferox "Zero" set: one terminal, offline, on Intel machines.
 # Each package has its reason on the line above. Not behind the name: mkarchiso would keep
 # the blanks in front of such a comment as part of the name, and pacman then finds nothing.

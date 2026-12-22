@@ -163,6 +163,9 @@ def judge_guest(facts, firmware, subject_kind):
     """Return why this guest is not the declared subject, or None."""
     if subject_kind == "image" and os_release_id(facts) != "ferox":
         return f"/etc/os-release ID is {os_release_id(facts)!r}, not 'ferox'"
+    failed = (facts.get("failedUnits") or {}).get("output", "").strip()
+    if subject_kind == "image" and failed:
+        return "units failed: " + ", ".join(line.split()[0] for line in failed.splitlines())
     seen = (facts.get("firmware") or {}).get("output")
     if seen in ("bios", "uefi") and seen != firmware:
         return f"the guest reports a {seen} boot, not {firmware}"

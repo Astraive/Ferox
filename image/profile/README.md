@@ -6,9 +6,21 @@ builds it from the inputs pinned in [`inputs.json`](../inputs.json); running `mk
 
 ## Where it comes from
 
-The layout, boot menu files and several drop-ins are adapted from the `baseline` and `releng` profiles of archiso v92
-(commit `8e3ead17e1e5cfde503534d23be918b8787d3dd3`). Those files stay under archiso's license, GPL-3.0-or-later, and not
-under the MIT license of the rest of this repository.
+These files are adapted from the `baseline` and `releng` profiles of archiso v92 (commit
+`8e3ead17e1e5cfde503534d23be918b8787d3dd3`), changed in December 2026. They stay under archiso's license,
+[GPL-3.0-or-later](../../LICENSES/GPL-3.0-or-later.txt). The rest of this repository is under the [MIT license](../../LICENSE).
+
+- `profiledef.sh`
+- `efiboot/loader/loader.conf`
+- `efiboot/loader/entries/01-ferox.conf`
+- `packages.x86_64`
+- `pacman.conf`
+- `syslinux/syslinux.cfg`
+- `airootfs/etc/mkinitcpio.conf.d/archiso.conf`
+- `airootfs/etc/systemd/journald.conf.d/ferox-live.conf`
+- `airootfs/etc/systemd/logind.conf.d/ferox-live.conf`
+- `airootfs/etc/systemd/system/getty@.service.d/ferox-live-autologin.conf`
+- `airootfs/etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf`
 
 ## What differs from Arch's own medium
 
