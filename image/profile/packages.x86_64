@@ -1,0 +1,63 @@
+# The Ferox "Zero" set: one terminal, offline, on Intel machines.
+# Each package has its reason on the line above. Not behind the name: mkarchiso would keep
+# the blanks in front of such a comment as part of the name, and pacman then finds nothing.
+
+## System
+# userland
+base
+# kernel
+linux
+# microcode
+intel-ucode
+# initramfs
+mkinitcpio
+
+## Firmware (Arch's vendor packages, instead of the whole linux-firmware set)
+# wifi/graphics/bluetooth
+linux-firmware-intel
+# ethernet/wifi
+linux-firmware-realtek
+# wifi
+linux-firmware-atheros
+# ethernet/wifi
+linux-firmware-broadcom
+# wifi
+linux-firmware-mediatek
+# radio-rules
+wireless-regdb
+
+## Live medium only
+# live-boot
+mkinitcpio-archiso
+# BIOS-boot
+syslinux
+
+## Installer and storage
+# chroot/fstab
+arch-install-scripts
+# btrfs
+btrfs-progs
+# ESP
+dosfstools
+# ext4
+e2fsprogs
+# UEFI-entries
+efibootmgr
+# partitioning
+gptfdisk
+# bootloader
+grub
+# unpacking
+squashfs-tools
+
+## Administration
+# pager
+less
+# manuals
+man-db
+# editor
+nano
+# network
+networkmanager
+# privileges
+sudo

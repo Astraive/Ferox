@@ -1,0 +1,14 @@
+# Arch's "filesystem" package owns /usr/lib/os-release and rewrites it on every upgrade.
+# Put the Ferox one back each time. The 00- prefix makes this run before the initramfs
+# hooks (60-, 90-), which read os-release.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/os-release
+
+[Action]
+Description = Setting the Ferox os-release...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/install -m 0644 /usr/share/ferox/os-release /usr/lib/os-release
