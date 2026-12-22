@@ -44,6 +44,8 @@ The receipt of such a build says `"resumed": true`. It never counts as a clean b
 | --- | --- |
 | Order | The bytes of the names, under every locale. Names that differ only in case or in how a letter is composed stay apart. |
 | Times | Files of the repository get `SOURCE_DATE_EPOCH`. `mksquashfs` replaces every later time in the root with it. Earlier ones, those of the packages, stay. |
+| The medium | Every file and directory of the ISO has `SOURCE_DATE_EPOCH`, by a command for xorriso in `image/chroot-build.sh`. |
+| Left out | `ldconfig` keeps the inode numbers and times of libraries in a file that no program needs. A hook of the profile deletes it. |
 | Owner | Files of the repository belong to the guest's root, by the number in [live-session.json](../../image/live-session.json). A name that the guest does not have is refused; the builder's accounts are not looked at. |
 | Mode | Files of the repository get 0644, or 0755 for programs and directories. The caller's umask has no effect. |
 

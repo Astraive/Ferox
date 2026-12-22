@@ -23,7 +23,6 @@
     "usr/lib/modules/*/modules.*": "module index written by depmod",
     "usr/lib/udev/hwdb.bin": "hardware database",
     "usr/share/ferox/live/boot/intel-ucode.img": "microcode kept for the installer",
-    "var/cache/ldconfig/aux-cache": "library cache",
     "var/lib/dbus/machine-id": "link to /etc/machine-id",
     "var/lib/pacman/local/*": "pacman's record of the installed packages",
     "var/lib/systemd/catalog/database": "message catalog",
