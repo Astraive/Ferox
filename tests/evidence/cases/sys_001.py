@@ -5,8 +5,8 @@ from ferox_image.kernel import (bound_configuration, decode_baseline, decode_rev
 from ferox_image.lock import decode
 
 ticket = evidence.Ticket(
-    "SYS-001", "Approved kernel source and initial configuration",
-    limits=("The decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no "
+    "SYS-001", "Proposed kernel source and initial configuration",
+    limits=("The proposed decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no "
             "kernel.",
             "The virtual machine results named by each target are in the receipts of that workflow run.",
             "A driver in the configuration is not support for a device. No physical device was tested."))
@@ -14,7 +14,7 @@ INPUTS = ("image/inputs.lock.json", *(f"image/kernel/{name}" for name in
                                       ("baseline.json", "config.x86_64", "config-differences.txt", "review.json")))
 
 
-@ticket.reference("Walk each approved virtual target through the declared kernel inputs.",
+@ticket.reference("Walk each virtual target through the declared kernel inputs.",
                   expected="Known target entries are traceable.",
                   require={"kernel": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
                            "states": {"x86_64-qemu-bios-kvm-optical": "traceable",

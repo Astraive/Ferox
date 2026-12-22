@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "ferox-evidence-record",
   "criterionId": "SYS-001",
-  "deliverable": "Approved kernel source and initial configuration",
+  "deliverable": "Proposed kernel source and initial configuration",
   "target": {
     "id": "repository-tools",
     "modality": "synthetic",
@@ -10,19 +10,19 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/sys_001.py",
-    "revision": "8f5261c2f1682e85578f361532723a24c2974cafb3aad8366212a810cd8d8d6e"
+    "revision": "04c2332e7bfd71a3d201d35d686b0bfe169bc077db0a375a14f6320586645dda"
   },
   "cases": [
     {
       "id": "virtual-targets",
       "role": "reference",
-      "situation": "Walk each approved virtual target through the declared kernel inputs.",
+      "situation": "Walk each virtual target through the declared kernel inputs.",
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
-        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Known target entries are traceable.",
@@ -39,6 +39,7 @@
         "configuration": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "kernel": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
         "openQuestions": [
+          "Does the project owner accept this kernel, its facilities and its exclusions?",
           "Which physical computers does this kernel run on?",
           "Does the text console on a screen work?",
           "Will Ferox keep Arch's kernel or build its own?",
@@ -383,8 +384,8 @@
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
-        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/inputs.lock.json": "065dc5ddc6422bee8a54037cddad182e2fe9e9a2b0b0356c4d65c7a20ba283d4",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Real device coverage stays explicitly unverified.",
@@ -405,7 +406,7 @@
     }
   ],
   "limitations": [
-    "The decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no kernel.",
+    "The proposed decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no kernel.",
     "The virtual machine results named by each target are in the receipts of that workflow run.",
     "A driver in the configuration is not support for a device. No physical device was tested."
   ]
