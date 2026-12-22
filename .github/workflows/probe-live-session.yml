@@ -1,0 +1,86 @@
+name: Probe the live session
+'on':
+  push:
+    branches: [claude/live-session-probe]
+permissions:
+  contents: read
+concurrency:
+  group: probe-live
+  cancel-in-progress: true
+env:
+  VERSION: 0.1.0-alpha.1
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          # archlinux-keyring holds the key that the Arch bootstrap system is checked with.
+          sudo apt-get install -y -q --no-install-recommends \
+            archlinux-keyring pacman-package-manager shellcheck \
+            qemu-system-x86 ovmf seabios \
+            btrfs-progs dmsetup dosfstools e2fsprogs fdisk squashfs-tools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+
+      - name: Choose the accelerator
+        id: accelerator
+        run: |
+          # The runner user may not open /dev/kvm by default. This machine is thrown away after the job.
+          if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; fi
+          # Create a virtual machine: the device can be there without working.
+          if python3 -I - <<'PY'
+          import fcntl, os
+          KVM_GET_API_VERSION, KVM_CREATE_VM = 0xAE00, 0xAE01
+          device = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+          assert fcntl.ioctl(device, KVM_GET_API_VERSION, 0) == 12
+          os.close(fcntl.ioctl(device, KVM_CREATE_VM, 0))
+          PY
+          then accel=kvm; else accel=tcg; echo "::warning::KVM does not work here; using slow software emulation"; fi
+          echo "accel=$accel" | tee -a "$GITHUB_OUTPUT"
+
+      # Saves the archive a gigabyte per run. Everything in it is verified again on each build.
+      - name: Restore downloaded inputs
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-inputs-${{ hashFiles('image/inputs.json', 'image/profile/packages.x86_64') }}
+
+      - name: Build the ISO
+        id: build
+        timeout-minutes: 60
+        run: |
+          df -h "$RUNNER_TEMP"
+          sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+
+      - name: Save downloaded inputs
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Probe
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/iso" "$RUNNER_TEMP/x"
+          sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
+          sudo unsquashfs -q -n -d "$RUNNER_TEMP/x/root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
+          sudo python3 -B probe/probe.py root "$RUNNER_TEMP/x/root"
+      - name: Probe guests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B probe/probe.py guest "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/results"
