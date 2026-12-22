@@ -39,6 +39,49 @@ A stored object is compared with its digest on every run, and is fetched again i
 
 Complete does not mean trusted: signatures are not checked here.
 
+## Admit
+
+```sh
+python3 scripts/admit-image-inputs.py admit --store DIR --output NEW [--report FILE]
+python3 scripts/admit-image-inputs.py check NEW     # right before the build reads it
+```
+
+`admit` checks every object of the lock again and then makes the input directory: `index/`, `artifacts/` and `packages/` with the files under their own names, and `admission.json`. Beside each package is its signature from the pinned index, because pacman uses a cached package only with that file. The marker names the lock and the proof of each file. The directory gets its name last. If anything fails or the run stops, there is no directory. `check` compares all files, proofs and signatures once more and refuses files that the lock does not name, and every symbolic link. An unfinished `NEW.part` that an earlier run left is not deleted for you. On one file system the directory and the store share the files, so a build that writes to them also changes the store; both notice it at the next check.
+
+| Class | What verifies it |
+| --- | --- |
+| `index` | The digest in the lock. Arch does not sign its indexes. |
+| `artifact` | The digest, and a good signature by the one key that the lock names. |
+| `package` | The digest, and a good signature from the pinned index by a packager for whom the keyring vouches. The name, version, architecture and base in the archive must be the locked ones. |
+
+A proof has one of these states:
+
+| State | Meaning |
+| --- | --- |
+| `verified` | All of the above holds. |
+| `content-mismatch` | The bytes are not the locked ones. The signature is not looked at. |
+| `rejected` | There is a signature, but it is bad, not exactly one, or by an unknown, untrusted, expired, revoked or other key. |
+| `unverified` | The bytes are right, but the signature or the keyring is missing. |
+| `missing` | The object was not acquired. |
+
+Every package that needs a failed one is `blocked`, with the cause. The findings are complete: one failure does not hide another.
+
+### Trust
+
+The anchor is the reviewed lock. It pins the `archlinux-keyring` package by digest, and all keys come from that package. GnuPG checks signatures in a new, empty home that is set up the way `pacman-key` does it: a throwaway local key vouches for the main keys, and three main keys have to vouch for a packager. The keyring package is itself signed by such a packager, but that only confirms it; it cannot replace the review of the lock.
+
+Expired keys are refused, which is stricter than pacman. An old lock therefore stops being admissible once a packager's key in its keyring expires. Make and review a new lock then.
+
+A proof holds for one object, one signature and one policy revision. It is not signed. `check` protects against mix-ups, damage and changes since the admission, not against someone who can rewrite both the directory and the lock.
+
+### What the build needs to change
+
+1. Acquire into `WORK/cache` and admit into the run's own directory, before the bootstrap system is unpacked.
+2. Take the indexes, the bootstrap system and pacman's package cache from the input directory, and start both stages without network.
+3. Run `check` before each stage.
+
+The `prepare` stage also upgrades packages that came with the bootstrap system. The lock's build list covers all of them, and the build already stops when its build system is not exactly that list, so no other package will be missed offline.
+
 ## Evidence
 
-The records [BLD-002](../../tests/evidence/records/bld-002.json) and [OSB-034](../../tests/evidence/records/osb-034.json) to [OSB-043](../../tests/evidence/records/osb-043.json) use a made-up archive on local servers. [make_input_mirror.py](../../tests/evidence/make_input_mirror.py) shows how it was made. The [input workflow](../../.github/workflows/check-image-inputs.yml) acquires the objects of the real lock from the Arch archive and repeats that without a network interface.
+The records [BLD-002](../../tests/evidence/records/bld-002.json) and [OSB-034](../../tests/evidence/records/osb-034.json) to [OSB-043](../../tests/evidence/records/osb-043.json) use a made-up archive on local servers, and so do [BLD-003](../../tests/evidence/records/bld-003.json) and [OSB-044](../../tests/evidence/records/osb-044.json) to [OSB-050](../../tests/evidence/records/osb-050.json), with throwaway keys. [make_input_mirror.py](../../tests/evidence/make_input_mirror.py) shows how it was made. The [input workflow](../../.github/workflows/check-image-inputs.yml) acquires the objects of the real lock from the Arch archive, repeats that without a network interface, verifies them with the real keyring, and shows that one changed byte stops the admission.
