@@ -186,6 +186,9 @@ def observe(inputs: Path, output: Path) -> None:
             if not (tree / name).is_file():
                 raise refuse("missing-module", f"/facilities/{facility.id}", name, subject=option)
 
+    license_text = next(item.identity for item in review.distribution if item.id == "license-text")
+    same("license text", license_text, sha256((work / "COPYING").read_bytes()))
+
     baseline = {
         "kind": kernel.BASELINE, "schemaVersion": 1,
         "package": {"key": package.key, "version": package.version, "filename": package.filename,
@@ -215,7 +218,6 @@ def observe(inputs: Path, output: Path) -> None:
     (output / "config.x86_64").write_bytes(configuration)
     (output / "config-differences.txt").write_bytes(
         kernel.write_differences(kernel.make_differences(default, configuration, definitions)))
-    print(f"COPYING {sha256((work / 'COPYING').read_bytes())}")
 
 
 def option_definitions(source: Path) -> dict[str, str]:

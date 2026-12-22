@@ -73,7 +73,7 @@ This is an engineering record, not legal advice.
 | Arch's patch | GPL-2.0-only | Conditional: the same |
 | Configuration and recipe | 0BSD, by the recipe's own license file | Conditional: publish them with the source, so that the build can be followed |
 
-The kernel package has no license text in it, so an image has to carry the GPL's text from elsewhere. The headers package is used only for checking and is not in the image. Firmware packages are separate and have their own licenses. Before the first image is published, a person has to confirm these conditions.
+The kernel package has no license text in it, so an image has to carry the GPL's text from elsewhere. The headers package is used only for checking and is not in the image. Firmware packages are separate and have their own licenses. The [draft release](../guides/build-and-boot-the-first-image.md) collects the source of every package, this one included, and puts it beside the ISO. Before the first image is published, a person has to confirm these conditions.
 
 ## Check it, or change the kernel
 
