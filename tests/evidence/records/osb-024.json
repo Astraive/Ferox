@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Permute package rows and serialize the same ordered recipe.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "permuted.json": "c32609638d43d5733fd757e3077c4ab2280bfe12e8f0db33a2cab852cb7e1d94"
@@ -47,7 +47,7 @@
       "role": "contrasting",
       "situation": "Reverse two declared patch operations.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "reversed.json": "505dd137f38cfb81806e65220abd7a9f1028c9a014c633ea978330e8b226579a"

@@ -4,6 +4,7 @@ name: Check the image input lock
     paths:
       - image/inputs.json
       - image/inputs.lock.json
+      - image/chroot-build.sh
       - image/ferox_image/**
       - image/profile/packages.x86_64
       - image/profile/pacman.conf

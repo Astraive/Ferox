@@ -13,6 +13,7 @@ from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, pointer
 KIND = "ferox-image-inputs"
 ARCHITECTURES = ("x86_64",)
 TARGETS = ("build", "image")  # packages of the build system, and packages in the image
+POLICIES = ("Required", "Required DatabaseOptional", "Required DatabaseRequired")  # each needs package signatures
 DISPOSITIONS = ("unreviewed", "approved", "conditional", "reference-only", "excluded")
 # Accepted algorithms and their hexadecimal length, by input class. Every digest is written "algorithm:hex".
 DIGESTS = {
@@ -27,7 +28,10 @@ NAME = r"[a-zA-Z0-9@_+][a-zA-Z0-9@._+-]*"
 FILENAME = r"[a-zA-Z0-9@_+][a-zA-Z0-9@._+:~-]*"
 VERSION = r"(?:[0-9]+:)?[^\s:/-]+-[0-9]+(?:\.[0-9]+)?"  # pacman's [epoch:]version-release
 RELATIVE_PATH = r"(?!/)(?!(?:.*/)?\.{1,2}(?:/|$))[^\s\\]+"
-LOCATOR = r"https://[^\s/]+/\S+"
+# No query, fragment, escape or dot segment, so that the directories in the text are the ones that are read.
+LOCATOR = r"https://[^\s/?#%\\]+(?:/(?!\.{1,2}(?:/|$))[^\s/?#%\\]+)+"
+# The files that are not packages, by role, and the one form of version each may have.
+ARTIFACTS = {"bootstrap": r"[0-9]{4}\.[0-9]{2}\.[0-9]{2}"}
 
 
 @dataclass(frozen=True)
@@ -62,7 +66,7 @@ class Recipe:
 
 @dataclass(frozen=True)
 class Verification:
-    policy: str  # pacman's SigLevel for packages
+    policy: str  # pacman's SigLevel
     keyring: str  # the locked build package that holds the trusted keys
 
 
@@ -215,10 +219,10 @@ class Fields:
         return ""
 
     def locator(self, key: str, version: str) -> str:
-        """An address that names the fixed version it is for. "latest" or a plain mirror path would move."""
+        """An address with the fixed version as a directory. "latest" or a plain mirror path would move."""
         value = self.text(key, LOCATOR)
-        if value and version and version not in value:
-            self.wrong("moving-locator", key, f"the address does not contain {version}, so its content can move")
+        if value and version and f"/{version}/" not in "/" + value.split("/", 3)[3]:
+            self.wrong("moving-locator", key, f"the address has no directory {version}, so its content can move")
         return value
 
     def disposition(self) -> dict:
@@ -260,7 +264,8 @@ def decode_v1(value: dict) -> Lock:
         snapshot=snapshot,
         recipe=read_recipe(found, value.get("recipe", MISSING)),
         verification=read_verification(found, value.get("verification", MISSING)),
-        artifacts=tuple(read_artifact(found, item, number) for number, item in enumerate(top.items("artifacts"))),
+        artifacts=tuple(read_artifact(found, item, ("artifacts", number))
+                        for number, item in enumerate(top.items("artifacts"))),
         requested=read_requested(found, value.get("requested", MISSING)),
         packages=tuple(read_package(found, item, number, architecture, repositories)
                        for number, item in enumerate(top.items("packages"))),
@@ -316,23 +321,27 @@ def read_recipe(found: list[Diagnostic], value: object) -> Recipe:
 
 def read_verification(found: list[Diagnostic], value: object) -> Verification:
     fields = Fields(found, value, ("verification",), "policy keyring")
-    return Verification(fields.text("policy"), fields.text("keyring", NAME))
+    return Verification(fields.text("policy", choices=POLICIES), fields.text("keyring", NAME))
 
 
-def read_artifact(found: list[Diagnostic], value: object, number: int) -> Artifact:
-    role = value.get("role") if isinstance(value, dict) else None
-    fields = Fields(found, value, ("artifacts", number), "role version locator digest signature redistribution",
-                    "review", subject=f"artifact:{role}")
-    version = fields.text("version")
+def read_artifact(found: list[Diagnostic], value: object, path: tuple) -> Artifact:
+    name = value.get("role") if isinstance(value, dict) else None
+    fields = Fields(found, value, path, "role version locator digest signature redistribution", "review",
+                    subject=f"artifact:{name}")
+    role = fields.text("role", choices=tuple(ARTIFACTS))
+    version = fields.text("version", ARTIFACTS[role]) if role else ""
     proof = Fields(found, fields.value.get("signature", MISSING), (*fields.path, "signature"), "locator key",
                    subject=fields.subject)
     signature = Signature(proof.locator("locator", version), proof.text("key", r"[0-9A-F]{40}"))
-    return Artifact(fields.text("role", NAME), version, fields.locator("locator", version),
+    return Artifact(role, version, fields.locator("locator", version),
                     fields.digest("digest", "artifact"), signature, **fields.disposition())
 
 
 def read_requested(found: list[Diagnostic], value: object) -> dict[str, tuple[str, ...]]:
     fields = Fields(found, value, ("requested",), " ".join(TARGETS))
+    for target in TARGETS:
+        if fields.value.get(target) == []:
+            fields.wrong("missing-field", target, "a target without requests needs nothing")
     return {target: fields.names(target) for target in TARGETS}
 
 
@@ -384,7 +393,7 @@ def check_names(found: list[Diagnostic], lock: Lock) -> None:
 
 
 def check_references(found: list[Diagnostic], lock: Lock) -> None:
-    """Every requested or required name must be a locked package of the same target."""
+    """Every requested or required name must be a locked package of the same target, and every package needed."""
     present = {(package.target, package.name) for package in lock.packages}
     wanted: dict[tuple[str, str], list[tuple[str, str]]] = {}
     for target, names in lock.requested.items():
@@ -398,6 +407,11 @@ def check_references(found: list[Diagnostic], lock: Lock) -> None:
         if (target, name) not in present:
             found.append(Diagnostic("missing-package", users[0][1], "a needed package is not in the lock",
                                     subject=f"{target}:{name}", related=tuple(sorted({user for user, _ in users}))))
+    if not found:
+        needed = {package.key for target in TARGETS for package in closure(lock, target)}
+        found += [Diagnostic("unneeded-package", pointer("packages", number), "nothing in the lock asks for it",
+                             subject=package.key)
+                  for number, package in enumerate(lock.packages) if package.key not in needed]
 
 
 def closure(lock: Lock, target: str) -> tuple[Package, ...]:

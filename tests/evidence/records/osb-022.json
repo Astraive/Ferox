@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Round-trip an epoch, a release suffix and a leading zero through the lock writer.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "written.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
@@ -41,7 +41,7 @@
       "role": "contrasting",
       "situation": "Use an unquoted number in place of the version string.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "number.json": "e16bb865d1c566ddb10e79803546dce48b7866e368590d68926f1f1dfaa22f69"

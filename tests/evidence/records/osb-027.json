@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Resolve a diamond of native prerequisites against one snapshot.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {},
       "expected": "The shared leaf occurs once in the prerequisite set.",
@@ -67,7 +67,7 @@
       "role": "contrasting",
       "situation": "Remove the shared leaf.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "no-leaf.json": "5ea2d1648fc77f0ce19c8855a0bce7f2856cc24e6531b098eb5aadc4afcd1cb0"

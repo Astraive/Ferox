@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Read a supported version with a valid entry list.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {},
       "expected": "Route to the declared decoder exactly once.",
@@ -50,7 +50,7 @@
       "role": "contrasting",
       "situation": "Supply an unknown major revision, with package entries that no decoder could read.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "version-2.json": "7a1fc67d2224da3bb6225ece255bae91ddd96570ac0870539f649b8d633b3097"
