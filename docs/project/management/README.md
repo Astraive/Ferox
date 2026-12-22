@@ -14,7 +14,7 @@ Start with the [Ferox roadmap](https://github.com/Astraive/Ferox/issues/3), [fou
 | Start work or record a blocker | [Lifecycle](issues/issue-lifecycle.md), [dependencies](issues/issue-dependencies.md) |
 | Configure the project | [Structure](projects/project-structure.md), [fields](projects/project-fields.md), [views](projects/project-views.md), [automation](projects/project-automation.md) |
 | Plan a phase | [Roadmap and epics](planning/roadmap-and-epics.md), [milestones](planning/milestones.md), [prioritization](planning/prioritization.md) |
-| Review and close work | [Acceptance gates](delivery/acceptance-gates.md), [pull request workflow](delivery/pull-request-workflow.md) |
+| Review and close work | [Acceptance gates](delivery/acceptance-gates.md), [pull request workflow](delivery/pull-request-workflow.md), [receipts](delivery/verification-receipts.md), [evidence records](delivery/evidence-records.md) |
 
 ## Which record answers which question?
 
