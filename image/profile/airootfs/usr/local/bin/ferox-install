@@ -294,6 +294,7 @@ EOF
 
 make_filesystems() {
     local name
+    same_disk || die "$disk is not the same disk any more"
     mkfs.fat -F 32 -n FEROX_EFI "$esp" >/dev/null
     mkfs.btrfs --quiet --force --label ferox "$root"
     udevadm trigger --settle "$esp" "$root" 2>/dev/null || true
