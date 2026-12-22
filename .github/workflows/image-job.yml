@@ -105,12 +105,12 @@ jobs:
       - name: Inspect the live root
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          mkdir -p "$RUNNER_TEMP/results/live-root" "$RUNNER_TEMP/iso"
+          mkdir -p "$RUNNER_TEMP/iso"
           sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
           sudo unsquashfs -quiet -no-progress -d "$RUNNER_TEMP/live-root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
           sudo umount "$RUNNER_TEMP/iso"
           sudo python3 -B scripts/check-live-root.py "$RUNNER_TEMP/live-root" \
-            --services "$RUNNER_TEMP/results/live-root/services.json"
+            --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" --out "$RUNNER_TEMP/results/live-root"
           sudo rm -rf "$RUNNER_TEMP/live-root"
 
       - name: Live session test, BIOS
@@ -167,7 +167,7 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("boot-bios", "boot-uefi", "session-bios", "session-uefi", "install-bios", "install-uefi"):
+          for name in ("live-root", "boot-bios", "boot-uefi", "session-bios", "session-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")
