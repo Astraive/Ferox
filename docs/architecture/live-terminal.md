@@ -50,4 +50,4 @@ The virtual machine test puts a fresh question to each terminal. It types on the
 
 ## Limits
 
-Seen only in QEMU with KVM. QEMU passes serial bytes on at any speed, so a real line with two different speeds has not been seen. No picture of a physical screen was compared; the text comes from the console's memory.
+Seen only in QEMU with KVM. QEMU passes serial bytes on at any speed, so a real line with two different speeds has not been seen. On UEFI, the firmware of the test machine sometimes drops the last bytes of the boot menu's border. In 24 starts that happened in 6 of 18 on UEFI and in none of 6 on BIOS, always before the kernel's first line, so the test counts the firmware's text apart from the system's. No picture of a physical screen was compared; the text comes from the console's memory.
