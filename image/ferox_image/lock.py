@@ -3,7 +3,7 @@
 decode() turns the file into a Lock or raises a Refusal that names every rejected field. It never looks
 anything up: a lock is a record of a finished resolution, not a request for one.
 """
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import asdict, dataclass, replace
 import json
 import re
@@ -411,6 +411,19 @@ def closure(lock: Lock, target: str) -> tuple[Package, ...]:
             reached.add(name)
             waiting.extend(present[name].requires)
     return tuple(package for name, package in sorted(present.items()) if name in reached)
+
+
+def dependents(lock: Lock, packages: Iterable[Package]) -> set[str]:
+    """The keys of all packages that need one of these, directly or through others. Without the given ones."""
+    reached, waiting = {package.key for package in packages}, list(packages)
+    given = set(reached)
+    while waiting:
+        needed = waiting.pop()
+        for user in lock.packages:
+            if user.target == needed.target and needed.name in user.requires and user.key not in reached:
+                reached.add(user.key)
+                waiting.append(user)
+    return reached - given
 
 
 def document(lock: Lock) -> dict:
