@@ -37,7 +37,7 @@ The boot test passes only when a shell on the serial console answers a fresh que
 
 ## Get or share the ISO
 
-Published images are on the [releases page](https://github.com/Astraive/Ferox/releases). Check a download against `SHA256SUMS` from the same release with `sha256sum --check --ignore-missing SHA256SUMS`.
+Images appear on the [releases page](https://github.com/Astraive/Ferox/releases) once a person has published them. Check a download against `SHA256SUMS` from the same release with `sha256sum --check --ignore-missing SHA256SUMS`.
 
 Many of the packages are under licenses, such as the GPL, that ask whoever shares the image to share the source code too. A link to Arch Linux is not enough. So each release has the source code of every package beside the ISO, and a list of the packages with their licenses. Whoever passes the ISO on has to pass these on as well.
 

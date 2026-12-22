@@ -1,0 +1,117 @@
+"""Checks of the draft release script against a stand-in for GitHub's command line tool."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+VERSION = "0.0.0-test"
+# Keeps the releases in a JSON file. It understands only the calls that the script makes.
+GH = r'''#!/usr/bin/env python3
+import json, os, re, subprocess, sys
+from pathlib import Path
+state = Path(os.environ["FAKE_STATE"])
+releases = json.loads(state.read_text())
+words = sys.argv[1:]
+broken = os.environ.get("FAKE_BROKEN", "")
+def option(name):
+    return words[words.index(name) + 1] if name in words else None
+if words[:2] == ["release", "create"]:
+    assert "--draft" in words and "--prerelease" in words
+    files = [Path(word) for word in words if word.startswith("/")]
+    releases.append({"id": 900, "tag_name": words[2], "draft": True, "name": option("--title"), "assets": [
+        {"name": path.name, "size": path.stat().st_size, "state": "uploaded"} for path in files][broken == "upload":]})
+    answer = None
+else:
+    assert words[0] == "api"
+    if broken == "network":
+        sys.exit("cannot connect")
+    path = next(word for word in words if word.startswith("repos/o/r/releases"))
+    number = re.search(r"/(\d+)$", path)
+    answer = next(entry for entry in releases if entry["id"] == int(number[1])) if number else releases
+    if option("--method") == "DELETE":
+        releases.remove(answer)
+    if option("--method") == "PATCH":
+        answer["name"] = option("-f").removeprefix("name=")
+state.write_text(json.dumps(releases))
+if option("--jq"):
+    subprocess.run(["jq", "--raw-output", option("--jq")], input=json.dumps(answer), text=True, check=True)
+'''
+
+
+class DraftReleaseTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name)
+        for name in ("bin", "image", "sources", "results"):
+            (self.path / name).mkdir()
+        (self.path / "bin/gh").write_text(GH)
+        (self.path / "bin/gh").chmod(0o755)
+        iso = self.path / f"image/ferox-{VERSION}-x86_64.iso"
+        iso.write_bytes(b"image")
+        for name in ("packages.lock.json", "licenses.txt", "build-receipt.json"):
+            (self.path / "image" / name).write_text(name)
+        for name in ("SOURCES.json", "ferox-sources-1.tar"):
+            (self.path / "sources" / name).write_text(name)
+        digest = hashlib.sha256(b"image").hexdigest()
+        (self.path / "image/SHA256SUMS").write_text(f"{digest}  {iso.name}\n")
+        revision = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        for number in range(6):
+            (self.path / f"results/{number}-receipt.json").write_text(json.dumps({
+                "source": {"revision": revision}, "observation": {"verdict": "Pass"},
+                "subject": {"kind": "image", "sha256": digest}}))
+
+    def draft(self, releases, broken=""):
+        state = self.path / "state.json"
+        state.write_text(json.dumps(releases))
+        result = subprocess.run(
+            ["bash", ROOT / "scripts/draft-release.sh", VERSION, *(self.path / name for name in ("image", "sources", "results"))],
+            cwd=ROOT, capture_output=True, text=True, check=False, env=os.environ | {
+                "PATH": f"{self.path / 'bin'}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "o/r",
+                "FAKE_STATE": str(state), "FAKE_BROKEN": broken})
+        return result, json.loads(state.read_text())
+
+    def release(self, number, draft, tag=f"v{VERSION}"):
+        return {"id": number, "tag_name": tag, "draft": draft, "name": "older", "assets": []}
+
+    def test_a_new_draft_replaces_the_older_one_only(self):
+        other = self.release(2, False, "v0.0.0-other")
+        result, releases = self.draft([self.release(1, True), other])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([entry["id"] for entry in releases], [2, 900])
+        self.assertTrue(releases[1]["draft"])
+        self.assertEqual(releases[1]["name"], f"Ferox {VERSION}")
+        self.assertEqual(sorted(asset["name"] for asset in releases[1]["assets"]), [
+            "SHA256SUMS", "SOURCES.json", "build-receipt.json", f"ferox-{VERSION}-x86_64.iso", "ferox-sources-1.tar",
+            "licenses.txt", "packages.lock.json", "test-receipts.tar.gz"])
+
+    def test_a_published_release_is_left_alone(self):
+        before = [self.release(1, True), self.release(2, False)]
+        result, releases = self.draft(before)
+        self.assertIn("already published", result.stderr)
+        self.assertEqual((result.returncode, releases), (1, before))
+
+    def test_an_unanswered_look_up_stops_it(self):
+        result, releases = self.draft([], broken="network")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(releases, [])
+
+    def test_an_incomplete_upload_keeps_the_older_draft(self):
+        result, releases = self.draft([self.release(1, True)], broken="upload")
+        self.assertIn("incomplete", result.stderr)
+        self.assertEqual([entry["name"] for entry in releases], ["older", f"INCOMPLETE Ferox {VERSION}"])
+
+    def test_a_receipt_for_another_iso_stops_it(self):
+        receipt = self.path / "results/3-receipt.json"
+        receipt.write_text(receipt.read_text().replace('"sha256": "', '"sha256": "0'))
+        result, releases = self.draft([])
+        self.assertIn("3-receipt.json is not a Pass", result.stderr)
+        self.assertEqual(releases, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
