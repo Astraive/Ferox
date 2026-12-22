@@ -39,6 +39,6 @@ The command reads the policy, the [input lock](image-input-lock.md) and the prof
 
 ## Used by
 
-The [toolchain workflow](../../.github/workflows/check-toolchain.yml) runs these checks on the real package files, except `iso`. A test keeps the policy, the profile, the lock and the virtual machine tests in agreement. **`scripts/build-iso.sh` does not call them yet.**
+The [toolchain workflow](../../.github/workflows/check-toolchain.yml) runs `plan`, `root` and `packages` on the real profile, build root and package files. A test keeps the policy, the profile, the lock and the virtual machine tests in agreement. **`scripts/build-iso.sh` does not call them yet.**
 
 Evidence: [BLD-007](../../tests/evidence/records/bld-007.json), [OSB-029](../../tests/evidence/records/osb-029.json), [OSB-030](../../tests/evidence/records/osb-030.json), [OSB-031](../../tests/evidence/records/osb-031.json), [OSB-032](../../tests/evidence/records/osb-032.json) and [OSB-033](../../tests/evidence/records/osb-033.json).

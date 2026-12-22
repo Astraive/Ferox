@@ -1,5 +1,6 @@
 """OSB-056: a target program may only depend on libraries of the target root."""
 from pathlib import Path
+import shutil
 import subprocess
 
 import evidence
@@ -46,11 +47,6 @@ def build_and_check(work, root: Path, *options: str) -> dict:
                                   if not (root / path[1:]).is_file()]}
 
 
-def discard(root: Path) -> None:
-    """Hundreds of unpacked files are not results of the case."""
-    subprocess.run(["rm", "-rf", "--", root], check=True)
-
-
 @ticket.reference("Build a program that uses zlib against a root with the locked glibc and zlib.",
                   expected="The loader and every library are files of the target root.",
                   require={"refused": [], "outsideTargetRoot": [], "report": {"machine": "x86_64", "runtime": {
@@ -61,7 +57,7 @@ def discard(root: Path) -> None:
 def everything_in_the_target(work):
     root, packages = make_target_root(work, "filesystem", "glibc", "linux-api-headers", "zlib")
     result = build_and_check(work, root)
-    discard(root)
+    shutil.rmtree(root)  # hundreds of unpacked files are not results of the case
     return {**result, "packages": packages}
 
 
@@ -74,5 +70,5 @@ def everything_in_the_target(work):
 def library_only_on_the_builder(work):
     root, packages = make_target_root(work, "filesystem", "glibc", "linux-api-headers")
     result = build_and_check(work, root, "-L/usr/lib")
-    discard(root)
+    shutil.rmtree(root)  # hundreds of unpacked files are not results of the case
     return {**result, "packages": packages, "builderHasIt": Path("/usr/lib/libz.so.1").exists()}

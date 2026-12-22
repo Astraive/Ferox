@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_059.py",
-    "revision": "fc17d69da167b74544bd4001aed54720495d64666aeb5160cf18db27f9e16afa"
+    "revision": "e55aac8dcbd9ace437fe4a44ea65a4658dc1cb92a430fbdd74170db6198677fd"
   },
   "cases": [
     {
@@ -47,8 +47,8 @@
             "efiSystem": true,
             "number": 2,
             "start": 1048576,
-            "table": "gpt",
-            "type": "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+            "table": "mbr",
+            "type": "0xef"
           },
           "el-torito-bios": {
             "bootable": true,
@@ -145,6 +145,6 @@
   ],
   "limitations": [
     "The boot images are fillers. This shows where a firmware would look, not that anything starts.",
-    "xorriso gets the same boot options here as from mkarchiso for the profile's two boot modes."
+    "The boot options follow those that mkarchiso uses for the profile's two boot modes."
   ]
 }

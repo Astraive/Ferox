@@ -1,6 +1,7 @@
 """BLD-005: the build root's tools are compared with their pins before anything is built with them."""
 from pathlib import Path
 import dataclasses
+import shutil
 
 import evidence
 from ferox_image import lock, targets, toolchain
@@ -65,7 +66,9 @@ def other_tool(work):
         stream.write(b"\0")
     changed = compare(work, root, "xorriso")["refused"]
     (root / "usr/bin/xorriso").unlink()
-    return {"unchanged": unchanged, "changed": changed, "missing": compare(work, root, "xorriso")["refused"]}
+    missing = compare(work, root, "xorriso")["refused"]
+    shutil.rmtree(root)  # the package record holds the time of its installation
+    return {"unchanged": unchanged, "changed": changed, "missing": missing}
 
 
 @ticket.contrasting("Keep the tools and ask for aarch64.",

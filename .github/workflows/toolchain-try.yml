@@ -81,7 +81,3 @@ jobs:
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
 
-      - name: Options of mkarchiso
-        if: always()
-        run: sed -n 1420,1640p "$RUNNER_TEMP/root/usr/bin/mkarchiso"
-

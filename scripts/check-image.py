@@ -14,6 +14,7 @@
 Every command prints JSON, or one line per reason and exit status 1. Only helpers starts something else than the
 known tools, and only `tools --write` changes a file.
 """
+from dataclasses import replace
 from pathlib import Path
 import argparse
 import json
@@ -91,14 +92,14 @@ def check_tools(policy, locked, args) -> dict:
     approved = toolchain.decode(MANIFEST.read_bytes())
     if args.use:
         chosen = tuple(tool for tool in approved.tools if tool.use in args.use)
-        approved = toolchain.replace(approved, tools=chosen)
+        approved = replace(approved, tools=chosen)
     architecture = policy.architecture(requests(args)[0].architecture).resolved
     host = toolchain.host_tools(approved.host)
     measured = toolchain.measure(approved, args.root, policy.base.inventory)
     if args.write:
         if args.use:
             raise SystemExit("ERROR: --write needs all tools")
-        approved = toolchain.replace(measured, snapshot=locked.snapshot.identity, architecture=architecture)
+        approved = replace(measured, snapshot=locked.snapshot.identity, architecture=architecture)
         MANIFEST.write_bytes(toolchain.serialize(approved))
     toolchain.compare(approved, measured, architecture, locked.snapshot.identity)
     return {"target": architecture, "snapshot": approved.snapshot, "host": host,

@@ -72,7 +72,7 @@
       },
       "outputs": {
         "root/usr/lib/libisoburn.so.1": "1413b280157362de74c969d8e40158149f21ad6f61a6299e2496ee5a0ab723cd",
-        "root/var/lib/pacman/local/libisoburn-1.5.8.2-1/desc": "f23539bb8a6982d3b25e88ac992353c791a3cbc4899a0f4b3ee05ca505df9696"
+        "root/var/lib/pacman/local/libisoburn-1.5.8.2-1/desc": "e2284959ca4bf3e82752461dd730b46a627797eccb00b9f91f04ac27dd2cbbf6"
       },
       "expected": "Each is refused before any output, with its own reason.",
       "required": {
