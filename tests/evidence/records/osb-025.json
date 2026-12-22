@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Read an alias that carries its immutable identity, then move the same snapshot to another address.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "moved.json": "55f28d86e370678fcd701ad403d7d3fc26bfeecc96b1ee59870dbe08f402fb98"
@@ -46,7 +46,7 @@
       "role": "contrasting",
       "situation": "Supply an alias with no fixed revision: once without indexes, once with an index without digest.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "aliasOnly.json": "40564dc94f1070175eba47890934f0a9996b9ea1f0f22de036c15e595d414944",

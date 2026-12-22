@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Decode object references under the accepted integrity policy.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "digest.json": "819cfe2f2ab28df8397815ec62fa4ff1e9fbc9c34684145a46bfebb2a754b43b"
@@ -75,7 +75,7 @@
       "role": "contrasting",
       "situation": "Truncate the digest by one character; use another algorithm; use uppercase.",
       "inputs": {
-        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
       },
       "outputs": {
         "otherAlgorithm.json": "139856ec779c969a90cfe6702d1d39bcd2693b58b4bd84beacce343c7621ad95",
