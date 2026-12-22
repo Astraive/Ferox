@@ -12,7 +12,7 @@ Essential commands are looked up inside the image, by the guest's search path. A
 
 | Setting | Default | Otherwise |
 | --- | --- | --- |
-| Language | `C.UTF-8`: English messages, all characters | Other languages are not in the image. Asking for one gives a warning, and programs go on in English. Nothing is downloaded. |
+| Language | `C.UTF-8`: English messages, all characters | Other languages are not in the image. `locale` says which one is missing, and programs go on in English with all characters. Nothing is downloaded. |
 | Keyboard | US | `sudo loadkeys de` changes it for this session |
 | Time zone | UTC | `sudo timedatectl set-timezone Europe/Berlin` |
 | Clock | The computer's own | It is not set from the network. `timedatectl` says `System clock synchronized: no`, which is the truth and not a fault. Turn it on with `sudo timedatectl set-ntp true`. |
@@ -27,7 +27,7 @@ Essential commands are looked up inside the image, by the guest's search path. A
 
 This is the choice for the [virtual test machines](target-contract/select-a-first-guest-architecture-using-available-evidence.md). Kernel messages go to both. The kernel's last `console=` is its main console, so the boot entries name `tty0` first and `ttyS0` last, and a build stops when that changes.
 
-Both take input when both are there. The order in which devices are found does not matter. On a computer without a serial port, the screen is the only console, and it works the same. A machine with neither has no usable console, and a test must report it as blocked.
+Both take input when both are there. The order in which devices are found does not matter. On a computer without a serial port, the screen is the only console. The kernel would still accept `ttyS0` there, so the serial login first [checks that the port is real](../../image/profile/airootfs/usr/lib/systemd/system/serial-getty@.service.d/10-ferox-real-port.conf). A machine with neither has no usable console, and a test must report it as blocked.
 
 | Stage | Serial setting |
 | --- | --- |
