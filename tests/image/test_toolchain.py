@@ -45,7 +45,7 @@ class CommittedManifestTest(unittest.TestCase):
 
     def test_the_host_tools_are_those_the_build_asks_for(self):
         script = (ROOT / "scripts/build-iso.sh").read_text()
-        self.assertEqual(self.manifest.host, tuple(sorted(re.search(r"^for tool in (.+); do$", script,
+        self.assertEqual(self.manifest.host, tuple(sorted(re.search(r"^for name in (.+); do$", script,
                                                                     re.MULTILINE)[1].split())))
 
 

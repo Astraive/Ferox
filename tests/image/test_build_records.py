@@ -92,6 +92,17 @@ class EnvironmentTest(ScratchTest):
             "build system: procps-ng is absent"])
 
 
+class ImageListTest(unittest.TestCase):
+    """The packages of the finished image must be those of the lock's image list."""
+
+    def test_only_the_locked_image_is_accepted(self):
+        lock = build_records.decode(build_records.INPUT_LOCK.read_bytes())
+        lines = [f"{package.name} {package.version}\n" for package in lock.packages if package.target == "image"]
+        build_records.check_image_list("".join(lines), lock)
+        with self.assertRaisesRegex(build_records.RecordError, f"extra is 1-1, not there, {lines[0].split()[0]} is abs"):
+            build_records.check_image_list("".join(sorted([*lines[1:], "extra 1-1\n"])), lock)
+
+
 class RootTest(ScratchTest):
     def setUp(self):
         super().setUp()

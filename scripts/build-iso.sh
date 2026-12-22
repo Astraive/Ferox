@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Build the Ferox live ISO from the inputs pinned in image/inputs.json.
+# Build the Ferox live ISO from exactly the files that image/inputs.lock.json names.
 #
 #   sudo scripts/build-iso.sh --output DIR [--work DIR] [--offline]
 #
 # DIR receives the ISO, SHA256SUMS, packages.lock.json, licenses.txt and build-receipt.json, and only when
 # every check has passed. Nothing falls back to another version, mirror or an unsigned file.
 #
-# The build runs in a chroot of Arch's own signed bootstrap system, so any x86_64 Linux host
-# will do. Downloads stay in WORK/cache; --offline needs them there from an earlier run.
+# The build runs in a chroot of Arch's own signed bootstrap system, so any x86_64 Linux host will do.
+# The network is used only to fill WORK/cache; --offline needs all of it there from an earlier run.
 set -euo pipefail
 umask 022
 
@@ -16,15 +16,15 @@ readonly repo
 readonly iso=ferox-0.1.0-alpha.1-x86_64.iso
 readonly label=FEROX_010A1
 
-output='' work='' offline=0 temporary_work='' run=''
+output='' work='' offline=0 temporary_work='' run='' inputs=''
 
 die() { printf 'build-iso: %s\n' "$*" >&2; exit 1; }
 step() { printf '\n==> %s\n' "$*"; }
 usage() { sed -n '2,10s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; }
 records() { python3 -I -B "$repo/image/build_records.py" "$@"; }
-digest() { sha256sum -- "$1" | cut -d' ' -f1; }
+tool() { python3 -I -B "$repo/scripts/$1.py" "${@:2}"; }
 
-# Everything is mounted in a private namespace (see in_root), so nothing can still be mounted
+# Everything is mounted in a private namespace (see stage), so nothing can still be mounted
 # here. Check it all the same: deleting through a leftover bind mount would reach the host.
 remove_tree() {
     local tree="$1"
@@ -43,24 +43,14 @@ cleanup() {
     remove_tree "$temporary_work"
 }
 
-# fetch URL FILE: keep an existing file, since each caller verifies it either way.
-fetch() {
-    [[ ! -f "$2" ]] || return 0
-    ((!offline)) || die "--offline, but ${2##*/} is not in $work/cache"
-    echo "fetching $1"
-    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
-        --connect-timeout 30 --retry 5 --retry-all-errors --output "$2.part" -- "$1"
-    mv -- "$2.part" "$2"
-}
-
-# in_root host|none STAGE: run one stage of image/chroot-build.sh in the build root. The
-# mounts and processes live in their own namespaces and vanish with the stage.
-in_root() {
-    local -a namespaces=(--mount --pid --fork --kill-child --uts --ipc)
-    [[ "$1" == host ]] || namespaces+=(--net)
+# stage NAME: check the inputs once more, then run one stage of image/chroot-build.sh in the build
+# root, without network. The mounts and processes live in their own namespaces and vanish with the
+# stage. The packages are read-only there, because they can be the very files of WORK/cache.
+stage() {
+    tool admit-image-inputs check "$inputs"
     # shellcheck disable=SC2016  # expanded by the inner shell
-    unshare "${namespaces[@]}" -- bash -euo pipefail -c '
-        root=$1 cache=$2 epoch=$3 stage=$4
+    unshare --mount --pid --fork --kill-child --uts --ipc --net -- bash -euo pipefail -c '
+        root=$1 packages=$2 epoch=$3 stage=$4
         mount --bind "$root" "$root"
         mount -t proc -o nosuid,nodev,noexec proc "$root/proc"
         mount -t sysfs -o nosuid,nodev,noexec,ro sysfs "$root/sys"
@@ -68,10 +58,11 @@ in_root() {
         mount -t tmpfs -o nosuid,nodev,mode=0755 run "$root/run"
         mount -t tmpfs -o nosuid,nodev,mode=1777 tmp "$root/tmp"
         mkdir -p "$root/var/cache/pacman/pkg"
-        mount --bind "$cache" "$root/var/cache/pacman/pkg"
+        mount --bind "$packages" "$root/var/cache/pacman/pkg"
+        mount -o remount,bind,ro "$root/var/cache/pacman/pkg"
         exec chroot "$root" /usr/bin/env -i PATH=/usr/bin HOME=/root LANG=C.UTF-8 TERM=dumb \
             SOURCE_DATE_EPOCH="$epoch" /bin/bash /srv/ferox/chroot-build.sh "$stage"
-    ' in-root "$root" "$cache/packages" "$epoch" "$2"
+    ' stage "$root" "$inputs/packages" "$epoch" "$1"
 }
 
 while (($#)); do
@@ -87,8 +78,8 @@ done
 ((EUID == 0)) || die "needs root, for chroot and file ownership"
 [[ "$(uname -m)" == x86_64 ]] || die "needs an x86_64 host"
 ((!offline)) || [[ -n "$work" ]] || die "--offline needs --work with the cache of an earlier build"
-for tool in awk blkid curl gpg python3 sha256sum tar unshare zstd; do
-    command -v "$tool" >/dev/null || die "$tool is missing"
+for name in awk blkid gpg python3 sha256sum tar unshare zstd; do
+    command -v "$name" >/dev/null || die "$name is missing"
 done
 [[ -f "$repo/image/profile/airootfs/usr/local/bin/ferox-install" ]] || die "the profile has no installer"
 
@@ -108,70 +99,50 @@ fi
 mkdir -p -- "$work"
 work="$(cd -- "$work" && pwd -P)"
 cache="$work/cache"
-mkdir -p -- "$cache/index" "$cache/bootstrap" "$cache/packages"
 run="$(mktemp -d "$work/run.XXXXXXXX")"
 
 snapshot="$(records get snapshot.date)"
 epoch="$(date --utc --date="$snapshot" +%s)"
 export SOURCE_DATE_EPOCH="$epoch"
 
-step "Verifying the package indexes of $snapshot"
-mkdir "$run/index"
-for number in 0 1; do
-    repository="$(records get "snapshot.indexes.$number.repository")"
-    expected="$(records get "snapshot.indexes.$number.sha256")"
-    # The digest in the name keeps the cache usable across a change of snapshot.
-    file="$cache/index/$repository-$expected.db"
-    fetch "$(records get "snapshot.indexes.$number.url")" "$file"
-    [[ "$(digest "$file")" == "$expected" ]] || die "$repository index does not match its pin; delete $file to retry"
-    cp -- "$file" "$run/index/$repository.db"
-    echo "$repository.db  $expected"
-done
+step "Planning the image"
+tool check-image plan >"$run/plan.json"
+records check-recipe
+echo "the recipe is the locked one, and every boot mode is an approved target"
 
-step "Verifying the Arch bootstrap system"
-bootstrap_url="$(records get bootstrap.url)"
-fingerprint="$(records get bootstrap.signingKeyFingerprint)"
-bootstrap="$cache/bootstrap/${bootstrap_url##*/}"
-fetch "$bootstrap_url" "$bootstrap"
-fetch "$(records get bootstrap.signatureUrl)" "$bootstrap.sig"
-keyring=''
-# Debian and Ubuntu's archlinux-keyring package, then Arch's own.
-for candidate in /usr/share/keyrings/archlinux.gpg /usr/share/pacman/keyrings/archlinux.gpg; do
-    [[ ! -f "$candidate" ]] || { keyring="$candidate"; break; }
+step "Acquiring the locked inputs of $snapshot"
+acquire=(--store "$cache" --report "$run/acquisition.json")
+((!offline)) || acquire+=(--offline)
+tool acquire-image-inputs "${acquire[@]}"
+
+step "Verifying the inputs"
+inputs="$run/inputs"
+tool admit-image-inputs admit --store "$cache" --output "$inputs" 2>"$run/admission.log" \
+    || { grep -v '^verified: ' "$run/admission.log" >&2; exit 1; }
+# No program for another processor, before anything is unpacked or assembled.
+for target in build image; do
+    tool check-image packages --target "$target" --cache "$inputs/packages"
 done
-[[ -n "$keyring" ]] || die "Arch's public keys are missing: install the archlinux-keyring package"
-mkdir -m 0700 "$run/gnupg"
-gpg --homedir "$run/gnupg" --batch --quiet --import "$keyring" 2>/dev/null || true # prints one line per key
-status="$(gpg --homedir "$run/gnupg" --batch --status-fd 1 --verify "$bootstrap.sig" "$bootstrap" 2>/dev/null || true)"
-# GOODSIG excludes expired and revoked keys. The last field of VALIDSIG is the primary key.
-if ! grep -q '^\[GNUPG:\] GOODSIG ' <<<"$status" || ! grep -Eq "^\[GNUPG:\] VALIDSIG .* $fingerprint\$" <<<"$status"; then
-    die "the bootstrap signature is not good, or not by $fingerprint; delete $bootstrap* to retry"
-fi
-gpgconf --homedir "$run/gnupg" --kill all
-bootstrap_sha256="$(digest "$bootstrap")"
-expected="$(records get bootstrap.sha256)"
-[[ -z "$expected" || "$bootstrap_sha256" == "$expected" ]] || die "the bootstrap does not match its pinned SHA-256"
-echo "signature by $fingerprint is good"
-echo "sha256 $bootstrap_sha256${expected:+ (pinned)}"
 
 step "Preparing the build system"
+bootstrap="$(records get bootstrap.url)"
+bootstrap="$inputs/artifacts/${bootstrap##*/}"
 tar --extract --zstd --file "$bootstrap" --directory "$run" --numeric-owner --xattrs --xattrs-include='*.*' root.x86_64
 root="$run/root.x86_64"
-cp --dereference --remove-destination /etc/resolv.conf "$root/etc/resolv.conf"
 mkdir -p "$root/srv/ferox"
-cp -r -- "$run/index" "$root/srv/ferox/index"
+cp -R -- "$inputs/index" "$root/srv/ferox/index"
 cp -a -- "$repo/image/profile" "$root/srv/ferox/profile"
 cp -- "$repo/image/chroot-build.sh" "$root/srv/ferox/"
 chown -R root:root "$root/srv/ferox"
-if ((offline)); then in_root none prepare; else in_root host prepare; fi
+stage prepare
+tool check-image root --root "$root"
 # The bootstrap system was brought to the snapshot too, so this covers its packages as well.
 records check-environment "$root"
 echo "the build system has exactly the locked packages"
-archiso_sha256="$(digest "$cache/packages/$(records get archiso.filename)")"
-[[ "$archiso_sha256" == "$(records get archiso.sha256)" ]] || die "the archiso package does not match its pin"
+tool check-image tools --use image --root "$root" | tee "$run/tools.json"
 
-step "Building the image, without network"
-in_root none build
+step "Building the image"
+stage build
 
 step "Checking the result"
 result="$root/srv/ferox"
@@ -181,7 +152,7 @@ records check-root "$result/work/x86_64/airootfs"
 publish="$run/publish"
 mkdir "$publish"
 mv -- "$result/out/$iso" "$publish/"
-records lock --indexes "$run/index" --cache "$cache/packages" \
+records lock --indexes "$inputs/index" --cache "$inputs/packages" \
     --image-list "$result/work/iso/ferox/pkglist.x86_64.txt" --environment-list "$result/environment.txt" \
     --output "$publish/packages.lock.json"
 records licenses "$result/work/x86_64/airootfs" --lock "$publish/packages.lock.json" --output "$publish/licenses.txt"
@@ -189,9 +160,9 @@ records licenses "$result/work/x86_64/airootfs" --lock "$publish/packages.lock.j
 git_repo=(git -c "safe.directory=$repo" -C "$repo")
 revision="$("${git_repo[@]}" rev-parse HEAD 2>/dev/null || true)"
 modified=no
-[[ -n "$revision" && -z "$("${git_repo[@]}" status --porcelain -- image scripts/build-iso.sh)" ]] || modified=yes
+[[ -n "$revision" && -z "$("${git_repo[@]}" status --porcelain -- image scripts)" ]] || modified=yes
 records receipt --iso "$publish/$iso" --lock "$publish/packages.lock.json" --label "$label" --epoch "$epoch" \
-    --bootstrap-sha256 "$bootstrap_sha256" --archiso-sha256 "$archiso_sha256" \
+    --admission "$inputs/admission.json" --plan "$run/plan.json" --tools "$run/tools.json" \
     --revision "$revision" --modified "$modified" --output "$publish/build-receipt.json"
 (cd -- "$publish" && sha256sum -- "$iso" packages.lock.json licenses.txt build-receipt.json >SHA256SUMS)
 mv -- "$publish"/* "$output/"
