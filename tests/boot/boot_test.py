@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""Boot an ISO or a raw disk through real firmware and prove an interactive serial shell.
+
+Follows docs/architecture/target-contract: shell prompt, then a fresh challenge, then its exact
+answer, in one console session and before deadlines pinned at launch. Writes receipt.json,
+facts.json and the console transcript to --out. Exit status: 0 Pass, 1 Fail, 2 Not run.
+"""
+
+import argparse
+from datetime import UTC, datetime
+import hashlib
+import json
+from pathlib import Path
+import re
+import signal
+import subprocess
+import sys
+import time
+
+sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs under sudo
+
+from serial_vm import (CONSOLE, AcceleratorMismatch, SerialClosed, SerialTimeout, SerialVM,
+                       VMUnavailable, sha256)
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+EXIT_STATUS = {"Pass": 0, "Fail": 1, "Not run": 2}
+
+# Longest wait in seconds for each next checkpoint, and for the whole observation. They bound
+# a stuck run; they are not calibrated and say nothing about how fast Ferox should boot.
+BUDGETS = {
+    "kvm": {"firmware-route": 60, "live-userspace": 240, "shell-prompt": 180,
+            "challenge-response": 60, "total": 600},
+    "tcg": {"firmware-route": 120, "live-userspace": 1500, "shell-prompt": 900,
+            "challenge-response": 180, "total": 2700},
+}
+
+# Console text after which the declared boot can no longer succeed.
+DEAD_END = (r"Kernel panic - not syncing[^\n]*|BdsDxe: failed to (?:load|start) [^\n]*"
+            r"|BdsDxe: No bootable option[^\n]*|You are in (?:emergency|rescue) mode[^\n]*"
+            r"|[Ff]alling back to interactive prompt[^\n]*|grub rescue>")
+
+# The live system's greeting or a getty, but not the boot menu's or the initramfs's greeting.
+USERSPACE = r"Welcome to (?!GRUB)(?![^\n]*initramfs)[^\n]+!|login: "
+
+GUEST_FACTS = {
+    "osRelease": "cat /etc/os-release",
+    # Let the boot finish first. "degraded" is recorded, not judged.
+    "systemState": "timeout 150 systemctl is-system-running --wait >/dev/null; systemctl is-system-running",
+    "failedUnits": "SYSTEMD_COLORS=0 systemctl list-units --failed --plain --no-legend --no-pager",
+    "links": "ip -br link",
+    "cmdline": "cat /proc/cmdline",
+    "kernel": "uname -r",
+    "firmware": "if [ -d /sys/firmware/efi ]; then echo uefi; else echo bios; fi",
+    "secureBootVariable": "od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*",
+}
+
+
+class DeadEnd(Exception):
+    """The guest reported a state from which the expected checkpoint cannot follow."""
+
+
+class Observation:
+    """The ordered checkpoints of one run, on the single clock that started at launch."""
+
+    def __init__(self, vm, budgets):
+        self.vm = vm
+        self.budgets = budgets
+        self.checkpoints = []
+        self.stage = None  # the next expected checkpoint ...
+        self.deadline = 0  # ... and its cutoff in seconds since launch
+
+    def begin(self, stage):
+        """Set the cutoff for the next checkpoint: its own budget or the total, if earlier."""
+        last = self.checkpoints[-1]["seconds"] if self.checkpoints else 0
+        self.stage = stage
+        self.deadline = min(self.budgets["total"], last + self.budgets[stage])
+
+    def remaining(self):
+        return max(0, self.deadline - self.vm.elapsed())
+
+    def reached(self, seconds):
+        self.checkpoints.append({"stage": self.stage, "seconds": round(seconds, 3)})
+        self.vm.note(f"checkpoint: {self.stage}")
+        print(f"{seconds:8.1f} s  {self.stage}", flush=True)
+        self.stage = None
+
+    def missed(self, reason):
+        """Say which checkpoint is missing, the cutoff that applied and what came last."""
+        last = self.checkpoints[-1] if self.checkpoints else {"stage": "launch", "seconds": 0}
+        cutoff = "total" if self.deadline == self.budgets["total"] else "stage"
+        return (f"{self.stage} not reached (stopped at {self.vm.elapsed():.0f} s, {cutoff} cutoff "
+                f"{self.deadline:.0f} s, last checkpoint {last['stage']} at {last['seconds']:.0f} s): {reason}")
+
+    def wait(self, stage, pattern):
+        """Wait for console text, giving up early when the boot has visibly failed."""
+        self.begin(stage)
+        while True:
+            try:
+                match = self.vm.expect(rf"(?P<dead>{DEAD_END})|{pattern}",
+                                       min(2, self.remaining()), consume=False)
+            except SerialClosed:
+                raise
+            except SerialTimeout:
+                if "No bootable device." in self.vm.firmware_log():
+                    raise DeadEnd("SeaBIOS: No bootable device") from None
+                if self.remaining() <= 0:
+                    raise SerialTimeout(f"nothing more came; {self.vm.tail()}") from None
+                continue
+            if match["dead"]:
+                raise DeadEnd(match["dead"].strip())
+            self.reached(self.vm.observed_at(match))
+            return
+
+    def wait_firmware_route(self, optical):
+        """Wait until the firmware itself says that it starts the declared medium."""
+        if self.vm.firmware == "uefi":
+            # OVMF names the option it starts on the console; bootindex makes ours the first.
+            name = r"UEFI QEMU DVD-ROM" if optical else r"(?!UEFI QEMU DVD-ROM)"
+            self.wait("firmware-route", rf'BdsDxe: starting Boot[0-9A-F]{{4}} "{name}')
+            return
+        self.begin("firmware-route")
+        route = "Booting from DVD/CD..." if optical else "Booting from Hard Disk..."
+        while route not in self.vm.firmware_log():
+            if self.remaining() <= 0:
+                raise SerialTimeout(f"SeaBIOS did not report {route!r}")
+            time.sleep(0.1)
+        self.reached(self.vm.elapsed())
+
+
+def collect_guest_facts(vm, prompt, total):
+    """Ask the proven shell about the system it runs in. A question without answer stays None."""
+    facts = {}
+    try:
+        vm.run("dmesg -n 1", prompt, min(30, max(1, total - vm.elapsed())))
+    except SerialTimeout:
+        vm.send("\x03\r")  # only makes the console quieter; go on without it
+    for name, command in GUEST_FACTS.items():
+        facts[name] = None
+        for _ in range(2):  # a kernel message can still split a marker line
+            remaining = total - vm.elapsed()
+            if remaining <= 1:
+                break
+            try:
+                status, output = vm.run(command, prompt, min(180, remaining))
+            except SerialClosed:
+                raise
+            except SerialTimeout:
+                vm.send("\x03\r")
+                continue
+            facts[name] = {"status": status, "output": output}
+            break
+    return facts
+
+
+def os_release_id(facts):
+    output = (facts.get("osRelease") or {}).get("output", "")
+    match = re.search(r"^ID=[\"']?([^\"'\n]*)", output, re.MULTILINE)
+    return match[1] if match else None
+
+
+def judge_guest(facts, firmware, subject_kind):
+    """Return why this guest is not the declared subject, or None."""
+    if subject_kind == "image" and os_release_id(facts) != "ferox":
+        return f"/etc/os-release ID is {os_release_id(facts)!r}, not 'ferox'"
+    if subject_kind == "image":
+        units = facts.get("failedUnits") or {}
+        if units.get("status") != 0:
+            return "the guest did not say which units failed"
+        if units["output"].strip():
+            return "units failed: " + ", ".join(line.split()[0] for line in units["output"].strip().splitlines())
+    seen = (facts.get("firmware") or {}).get("output")
+    if seen in ("bios", "uefi") and seen != firmware:
+        return f"the guest reports a {seen} boot, not {firmware}"
+    return None
+
+
+def observe(run, args, record):
+    """Follow the protocol; return None for a Pass or why the guest is not the declared subject."""
+    vm = run.vm
+    user = args.login or "root"
+    prompt = rf"\[{re.escape(user)}@ferox [^\]]*\][#$] "
+
+    run.wait_firmware_route(optical=args.iso is not None)
+    # systemd's greeting may be missing on a quiet console; a login or shell implies userspace.
+    run.wait("live-userspace", rf"{USERSPACE}|{prompt}")
+    if args.login:
+        run.begin("shell-prompt")
+        password = args.password_file.read_text(encoding="utf-8").rstrip("\n")
+        run.reached(vm.observed_at(vm.login(user, password, prompt, run.remaining())))
+    else:
+        run.wait("shell-prompt", prompt)
+    run.begin("challenge-response")
+    answer = vm.challenge(prompt, run.remaining())
+    run.reached(answer.answered_at)
+    record["challenge"] = {
+        "nonce": answer.nonce, "command": answer.command, "expected": answer.expected,
+        "attempts": answer.attempts, "promptSeconds": round(answer.prompt_at, 3),
+        "sentSeconds": round(answer.sent_at, 3), "answeredSeconds": round(answer.answered_at, 3),
+    }
+    record["guest"] = collect_guest_facts(vm, prompt, run.budgets["total"])
+    return judge_guest(record["guest"], args.firmware, args.subject_kind)
+
+
+def repository_state():
+    def git(*arguments):
+        # The checkout may belong to another user when this runs under sudo.
+        return subprocess.run(["git", "-c", f"safe.directory={ROOT}", "-C", ROOT, *arguments],
+                              check=True, capture_output=True, text=True).stdout.strip()
+    return git("rev-parse", "HEAD"), bool(git("status", "--porcelain", "--untracked-files=no"))
+
+
+def host_cpu():
+    match = re.search(r"^model name\s*:\s*(.*)$", Path("/proc/cpuinfo").read_text(), re.MULTILINE)
+    return match[1] if match else None
+
+
+def describe_target(args, identity):
+    files = ", ".join(f"{Path(path).name} sha256 {digest}"
+                      for path, digest in identity.get("firmwareFiles", {}).items())
+    medium = "ISO as read-only optical media" if args.iso else "raw virtio disk, writes discarded"
+    return (f"x86_64 QEMU {identity.get('qemu', 'not started')} ({identity.get('qemuPackage', '')}), "
+            f"machine {identity.get('machine', 'not started')}, "
+            f"accelerator {identity.get('accelerator', 'not started')} (requested {args.accel}), "
+            f"firmware {args.firmware} [{files}], Secure Boot off, {medium}, no network card, "
+            f"{args.memory} MiB, 2 vCPU, serial {CONSOLE}")
+
+
+def summarize(record, reason):
+    if "challenge" not in record:
+        return reason
+    answer, guest = record["challenge"], record.get("guest", {})
+
+    def output(name, statuses):
+        fact = guest.get(name)
+        return fact["output"].strip() if fact and fact["status"] in statuses else None
+
+    state = output("systemState", (0, 1)) or "unknown"  # status 1: any state but "running"
+    failed = output("failedUnits", (0,))
+    units = "unknown" if failed is None else ", ".join(
+        line.split()[0] for line in failed.splitlines()) or "none"
+    text = (f"Interactive shell proven: prompt at {answer['promptSeconds']:.1f} s, exact answer at "
+            f"{answer['answeredSeconds']:.1f} s on attempt {answer['attempts']}. os-release ID: "
+            f"{os_release_id(guest)}. systemd state: {state}. Failed units: {units}.")
+    return f"{reason}. {text}" if reason else text
+
+
+def build_receipt(args, record, identity, verdict, reason, revision, dirty):
+    subject = {"kind": args.subject_kind, "identity": args.subject.name}
+    if record["subjectSha256"]:
+        subject["sha256"] = record["subjectSha256"]
+    route = "OPTICAL" if args.iso else "DISK"
+    prefix = "FIXTURE-" if args.subject_kind == "fixture" else ""
+    if args.iso:  # row names of the boot and recovery evidence matrix
+        row = "BOOT-KVM" if args.accel == "kvm" else f"BOOT-{args.firmware.upper()}-TCG"
+    else:
+        row = f"BOOT-DISK-{args.firmware.upper()}-{args.accel.upper()}"
+    limitations = [
+        "One functional observation of this exact tuple; not a milestone or release decision and "
+        "not evidence about physical hardware, other firmware or accelerators, or speed.",
+        "The QEMU version and machine are those of the host, not an owner-approved target.",
+    ]
+    if args.subject_kind == "fixture":
+        limitations.append("The subject is a stand-in that exercises the harness. It is not Ferox.")
+    if dirty:
+        limitations.append("The checkout had local changes on top of the source revision.")
+    observation = {
+        "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "verdict": verdict,
+        "evidencePointer": f"transcript.jsonl sha256 {record['transcriptSha256']}"
+                           if record.get("transcriptSha256") else "facts.json",
+        "result": "Nothing was booted." if verdict == "Not run" else summarize(record, reason),
+        "limitations": limitations,
+    }
+    if reason:
+        observation["rationale"] = reason
+    procedure = hashlib.sha256()
+    for name in ("boot_test.py", "serial_vm.py"):
+        procedure.update((HERE / name).read_bytes())
+    return {
+        "schemaVersion": "1.0",
+        "criterionId": f"{prefix}{row}/serial",
+        "source": {"revision": revision},
+        "subject": subject,
+        "target": {"id": f"x86_64-qemu-{args.firmware}-{args.accel}-{route.lower()}", "modality": "vm",
+                   "configuration": describe_target(args, identity)},
+        # sha256 over boot_test.py followed by serial_vm.py, as they ran
+        "procedure": {"id": "interactive-shell-over-serial", "revision": procedure.hexdigest()},
+        "observation": observation,
+    }
+
+
+def parse_arguments(argv):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    medium = parser.add_mutually_exclusive_group(required=True)
+    medium.add_argument("--iso", type=Path, help="boot this ISO as read-only optical media")
+    medium.add_argument("--disk", type=Path, help="boot this raw disk image; writes are discarded")
+    parser.add_argument("--firmware", choices=("bios", "uefi"), required=True)
+    parser.add_argument("--accel", choices=("tcg", "kvm"), required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--memory", type=int, default=2048, metavar="MiB")
+    parser.add_argument("--total-timeout", type=int, metavar="S", help="replace the total budget")
+    parser.add_argument("--login", metavar="USER", help="log in; without it autologin is expected")
+    parser.add_argument("--password-file", type=Path)
+    parser.add_argument("--subject-kind", choices=("image", "fixture"), default="image")
+    args = parser.parse_args(argv)
+    if bool(args.login) != bool(args.password_file):
+        parser.error("--login and --password-file belong together")
+    args.subject = args.iso or args.disk
+    return args
+
+
+def stop_on_signal(number, _frame):
+    raise KeyboardInterrupt(f"stopped by {signal.Signals(number).name}")
+
+
+def main(argv=None):
+    args = parse_arguments(argv)
+    signal.signal(signal.SIGTERM, stop_on_signal)  # leave a receipt when a CI job is cancelled
+    args.out.mkdir(parents=True, exist_ok=True)
+    for name in ("receipt.json", "facts.json", "transcript.jsonl"):
+        (args.out / name).unlink(missing_ok=True)  # never leave an earlier run's evidence behind
+
+    budgets = dict(BUDGETS[args.accel])
+    if args.total_timeout:
+        budgets["total"] = args.total_timeout
+    revision, dirty = repository_state()
+    record = {"subject": args.subject.name, "subjectSha256": None, "budgetSeconds": budgets,
+              "hostCpu": host_cpu()}
+    identity = {}
+    try:
+        record["subjectSha256"] = sha256(args.subject)
+        media = {"iso": args.iso} if args.iso else {"disks": [args.disk], "snapshot": True}
+        vm = SerialVM(**media, firmware=args.firmware, accel=args.accel, memory=args.memory,
+                      out_dir=args.out)
+        identity = vm.identity
+        with vm:
+            run = Observation(vm, budgets)
+            record |= {"session": vm.session, "checkpoints": run.checkpoints}
+            try:
+                reason = observe(run, args, record)
+            except (SerialTimeout, DeadEnd, KeyboardInterrupt) as error:
+                reason = str(error) or "stopped by the operator"
+                if run.stage:
+                    reason = run.missed(reason)
+            record["elapsedSeconds"] = round(vm.elapsed(), 3)
+        verdict = "Fail" if reason else "Pass"
+    except (OSError, VMUnavailable) as error:
+        # Once the console session exists the attempt counts, whatever went wrong later.
+        verdict, reason = ("Fail" if "session" in record else "Not run"), str(error)
+    except AcceleratorMismatch as error:
+        verdict, reason = "Fail", str(error)
+
+    if (args.out / "transcript.jsonl").exists():
+        record["transcriptSha256"] = sha256(args.out / "transcript.jsonl")
+    record |= {"verdict": verdict, "reason": reason, "vm": identity}
+    (args.out / "facts.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    receipt = build_receipt(args, record, identity, verdict, reason, revision, dirty)
+    (args.out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    print(f"{verdict}: {receipt['observation']['result'] if verdict != 'Not run' else reason}")
+    return EXIT_STATUS[verdict]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

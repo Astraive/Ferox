@@ -1,0 +1,13 @@
+# Live medium only. mkarchiso empties /boot before it packs the root file system. Keep the
+# microcode image, so that the installer can put it back without a network.
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = boot/intel-ucode.img
+
+[Action]
+Description = Keeping the microcode image for the installer...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/install -D -m 0644 /boot/intel-ucode.img /usr/share/ferox/live/boot/intel-ucode.img

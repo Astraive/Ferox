@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Input lookup, image checks, package lock and receipt for scripts/build-iso.sh."""
+from datetime import datetime, timezone
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import re
+import sys
+import tarfile
+
+INPUTS = Path(__file__).resolve().parent / "inputs.json"
+
+
+class RecordError(Exception):
+    pass
+
+
+def sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def lookup(inputs: dict, dotted: str) -> str:
+    """Return one value. A null or a missing key prints as an empty string or fails, respectively."""
+    value = inputs
+    for key in dotted.split("."):
+        value = value[int(key)] if isinstance(value, list) else value[key]
+    if isinstance(value, (dict, list)):
+        raise RecordError(f"{dotted} is not a single value")
+    return "" if value is None else str(value)
+
+
+def read_index(path: Path, repository: str) -> dict[str, dict]:
+    """Read a pacman repository index: one desc file per package, '%KEY%' lines followed by values."""
+    packages = {}
+    with tarfile.open(path) as archive:
+        for member in archive:
+            if not member.isfile() or not member.name.endswith("/desc"):
+                continue
+            text = archive.extractfile(member).read().decode("utf-8")
+            fields = dict(block.split("\n", 1) for block in text.strip().split("\n\n") if "\n" in block)
+            packages[fields["%NAME%"]] = {
+                "name": fields["%NAME%"],
+                "version": fields["%VERSION%"],
+                "repository": repository,
+                "architecture": fields["%ARCH%"],
+                "filename": fields["%FILENAME%"],
+                "sha256": fields["%SHA256SUM%"],
+                "licenseMetadata": fields.get("%LICENSE%", "").split("\n"),
+            }
+    return packages
+
+
+def lock_packages(installed: str, indexes: dict[str, dict], cache: Path) -> list[dict]:
+    """Match "pacman -Q" output against the pinned indexes and the package files actually used."""
+    locked = []
+    for line in installed.splitlines():
+        name, version = line.split()
+        package = indexes.get(name)
+        if package is None:
+            raise RecordError(f"{name} {version} is installed but not in the pinned snapshot")
+        if package["version"] != version:
+            raise RecordError(f"{name} is {version}, but the pinned snapshot has {package['version']}")
+        path = cache / package["filename"]
+        if not path.is_file():
+            raise RecordError(f"{path.name} is installed, but its package file is not in the cache")
+        if sha256(path) != package["sha256"]:
+            raise RecordError(f"{path.name} does not match the SHA-256 in the pinned index")
+        locked.append(package)
+    if not locked:
+        raise RecordError("the installed package list is empty")
+    return sorted(locked, key=lambda package: package["name"])
+
+
+def write_lock(args, inputs: dict) -> None:
+    indexes = {}
+    # pacman takes a package from the first repository that has it, so earlier ones win.
+    for entry in reversed(inputs["snapshot"]["indexes"]):
+        path = args.indexes / f"{entry['repository']}.db"
+        if sha256(path) != entry["sha256"]:
+            raise RecordError(f"{path} changed after it was verified")
+        indexes.update(read_index(path, entry["repository"]))
+    lock = {"schemaVersion": 1, "snapshot": inputs["snapshot"]["date"], "architecture": inputs["architecture"],
+            "packages": lock_packages(args.image_list.read_text(), indexes, args.cache)}
+    if args.environment_list:
+        # The bootstrap tarball's own packages have no package file here unless they were
+        # upgraded, so these are only checked by version.
+        environment = []
+        for line in args.environment_list.read_text().splitlines():
+            name, version = line.split()
+            if indexes.get(name, {}).get("version") != version:
+                raise RecordError(f"build environment: {name} {version} is not the pinned snapshot's version")
+            environment.append({"name": name, "version": version})
+        lock["buildEnvironment"] = environment
+    write_json(args.output, lock)
+
+
+def check_root(root: Path) -> list[str]:
+    """Return what is wrong with a finished live root. mkarchiso only warns, or says nothing, about these."""
+    problems = []
+
+    def read(path: str) -> str:
+        try:
+            return (root / path).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            problems.append(f"/{path} is missing")
+            return ""
+
+    if "ID=ferox" not in read("usr/lib/os-release").splitlines():
+        problems.append("/usr/lib/os-release does not say ID=ferox")
+    if read("etc/hostname").strip() != "ferox":
+        problems.append("/etc/hostname is not ferox")
+    if "Ferox" not in read("etc/issue"):
+        problems.append("/etc/issue does not name Ferox")
+    if read("etc/machine-id").strip() != "uninitialized":
+        problems.append("/etc/machine-id would be the same on every machine")
+
+    accounts = [line.split(":") for line in read("etc/shadow").splitlines()]
+    if "root" not in {fields[0] for fields in accounts}:
+        problems.append("/etc/shadow has no root entry")
+    problems += [f"account {fields[0]} is not locked" for fields in accounts if not fields[1].startswith(("!", "*"))]
+
+    for pattern in ("etc/ssh/ssh_host_*", "etc/pacman.d/gnupg/private-keys-v1.d/*", "etc/pacman.d/gnupg/secring.gpg"):
+        problems += [f"/{path.relative_to(root)} is a secret shared by every copy" for path in root.glob(pattern)]
+    units = root / "etc/systemd/system"
+    for link in units.rglob("*"):
+        if link.is_symlink() and str(link.readlink()) != "/dev/null" and re.search(r"sshd|wait-online", link.name):
+            problems.append(f"{link.name} is enabled")
+
+    installer = root / "usr/local/bin/ferox-install"
+    if not installer.is_file() or not installer.stat().st_mode & 0o111:
+        problems.append("/usr/local/bin/ferox-install is missing or not executable")
+    if not list(root.glob("usr/lib/modules/*/vmlinuz")):
+        problems.append("no kernel under /usr/lib/modules for the installer")
+    # Written at runtime, and only there while Arch ships the microcode as a file in /boot.
+    may_be_absent = {"/var/lib/ferox/pacman-keyring-ready", "/usr/share/ferox/live/boot/intel-ucode.img"}
+    for line in read("usr/share/ferox/live-only.txt").splitlines():
+        path = root / line.lstrip("/")
+        if line not in may_be_absent and not path.is_symlink() and not path.exists():
+            problems.append(f"live-only.txt lists {line}, which is not in the image")
+    return problems
+
+
+def write_receipt(args, inputs: dict) -> None:
+    lock = json.loads(args.lock.read_text())
+    versions = {package["name"]: package["version"] for package in lock["packages"]}
+    if args.archiso_sha256 != inputs["archiso"]["sha256"]:
+        raise RecordError("the archiso package is not the pinned one")
+    write_json(args.output, {
+        "schemaVersion": 1,
+        "kind": "ferox-image-build",
+        "status": "prototype",
+        "finishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "image": {"filename": args.iso.name, "sha256": sha256(args.iso), "sizeBytes": args.iso.stat().st_size,
+                  "volumeLabel": args.label},
+        "source": {"revision": args.revision or None, "modified": args.modified == "yes",
+                   "inputsSha256": sha256(INPUTS)},
+        "sourceDateEpoch": args.epoch,
+        "inputs": {
+            "snapshot": inputs["snapshot"],
+            "archiso": inputs["archiso"],
+            "bootstrap": {**inputs["bootstrap"], "sha256": args.bootstrap_sha256,
+                          "digestPinned": inputs["bootstrap"]["sha256"] is not None,
+                          "signature": "verified"},
+        },
+        "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
+        "kernel": versions["linux"],
+        "microcode": versions["intel-ucode"],
+        "verified": [
+            "repository indexes match their pinned SHA-256",
+            "bootstrap tarball signature by the pinned release key",
+            "package signatures required by pacman for every package in the image",
+            "every package file in the image matches the pinned index",
+            "image assembled without network access",
+            "Intel microcode is in the initramfs",
+            "live root checks passed",
+        ],
+        "notVerified": [
+            "booting or installing (see the boot and install receipts)",
+            "bit-for-bit reproducibility",
+            "the content of build environment packages: their versions match the pinned index, but what came with the "
+            "bootstrap system is covered only by that tarball's signature and digest",
+            "redistribution review of the included packages",
+        ],
+    })
+
+
+def write_json(path: Path, value: dict) -> None:
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    get = commands.add_parser("get")
+    get.add_argument("key")
+    check = commands.add_parser("check-root")
+    check.add_argument("root", type=Path)
+    lock = commands.add_parser("lock")
+    lock.add_argument("--indexes", type=Path, required=True)
+    lock.add_argument("--cache", type=Path, required=True)
+    lock.add_argument("--image-list", type=Path, required=True)
+    lock.add_argument("--environment-list", type=Path)
+    lock.add_argument("--output", type=Path, required=True)
+    receipt = commands.add_parser("receipt")
+    receipt.add_argument("--iso", type=Path, required=True)
+    receipt.add_argument("--lock", type=Path, required=True)
+    receipt.add_argument("--label", required=True)
+    receipt.add_argument("--epoch", type=int, required=True)
+    receipt.add_argument("--bootstrap-sha256", required=True)
+    receipt.add_argument("--archiso-sha256", required=True)
+    receipt.add_argument("--revision", default="")
+    receipt.add_argument("--modified", choices=("yes", "no"), required=True)
+    receipt.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        inputs = json.loads(INPUTS.read_text(encoding="utf-8"))
+        if args.command == "get":
+            print(lookup(inputs, args.key))
+        elif args.command == "lock":
+            write_lock(args, inputs)
+        elif args.command == "receipt":
+            write_receipt(args, inputs)
+        else:
+            problems = check_root(args.root)
+            for problem in problems:
+                print(f"ERROR: {problem}", file=sys.stderr)
+            return 1 if problems else 0
+    except (RecordError, OSError, KeyError, IndexError, ValueError, tarfile.TarError) as error:
+        print(f"ERROR: {type(error).__name__}: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

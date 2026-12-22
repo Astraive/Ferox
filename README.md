@@ -2,7 +2,7 @@
 
 > Planning baseline. Proposed components, workflows, and command examples are not statements of delivered functionality.
 
-**Status:** Vision agreed; implementation not started or verified. **Package engine:** Scud. **Default desktop customization platform:** Glint.
+**Status:** Vision agreed. A first [prototype image](docs/guides/build-and-boot-the-first-image.md) builds, starts and installs in virtual machines; nothing is released, and no physical computer has been tested. **Package engine:** Scud. **Default desktop customization platform:** Glint.
 
 ## Product vision
 
@@ -48,4 +48,4 @@ Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, namespaces/OCI,
 - [Contributing](CONTRIBUTING.md)
 - [Support](SUPPORT.md)
 - [Security policy](SECURITY.md)
-- [License](LICENSE)
+- [License](LICENSE); the image profile has [files under another license](image/profile/README.md#where-it-comes-from)

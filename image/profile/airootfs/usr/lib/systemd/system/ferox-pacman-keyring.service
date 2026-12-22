@@ -1,0 +1,16 @@
+# pacman's keyring holds a private key, so it is made on each machine and never shipped in
+# the image. Runs once: at every start of the live system, at the first one of an installed one.
+[Unit]
+Description=Create this machine's pacman keyring
+ConditionPathExists=!/var/lib/ferox/pacman-keyring-ready
+RequiresMountsFor=/etc/pacman.d/gnupg /var/lib/ferox
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinux
+ExecStart=/usr/bin/install -D -m 0644 /dev/null /var/lib/ferox/pacman-keyring-ready
+
+[Install]
+WantedBy=multi-user.target

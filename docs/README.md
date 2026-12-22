@@ -1,6 +1,6 @@
 # Ferox Documentation
 
-Ferox is at the design stage. Start with the product vision, then read the architecture and profile catalog.
+Ferox is at the design stage, with a first prototype image. Start with the product vision, then read the architecture and profile catalog.
 
 - [Product Vision](product/vision.md)
 - [Ecosystem Architecture](architecture/ecosystem-architecture.md)
@@ -8,4 +8,5 @@ Ferox is at the design stage. Start with the product vision, then read the archi
 - [Profile Catalog](profiles/profile-catalog.md)
 - [Naming conventions](standards/naming-conventions.md)
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
+- [First image guide](guides/build-and-boot-the-first-image.md): build, test, install and restore the prototype.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.

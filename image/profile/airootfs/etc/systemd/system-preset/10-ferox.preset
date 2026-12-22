@@ -1,0 +1,6 @@
+# On a first boot systemd enables whatever the presets allow. Ferox starts nothing by
+# itself beyond a login prompt and the network manager; enable the rest yourself.
+enable getty@.service
+enable NetworkManager.service
+enable ferox-pacman-keyring.service
+disable *
