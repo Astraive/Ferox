@@ -18,8 +18,8 @@
       "role": "reference",
       "situation": "Trace the kernel package in the input lock to its recipe and sources.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937"
       },
       "outputs": {},
       "expected": "Record source revision, origin and review method.",
@@ -65,7 +65,7 @@
       "role": "contrasting",
       "situation": "Provide only the release label of the same kernel.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
       },
       "outputs": {
         "label.json": "f8055745daf8c0e725cfd9ced2445ae7322bb512025d0cc57accf746773fce7a"

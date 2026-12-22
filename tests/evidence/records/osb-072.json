@@ -18,8 +18,8 @@
       "role": "reference",
       "situation": "Read the configuration that belongs to the reviewed kernel.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
       },
       "outputs": {},
       "expected": "Retain its origin and full digest.",
@@ -46,8 +46,8 @@
       "role": "contrasting",
       "situation": "Provide the configuration of another build of the same version, made with another compiler.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd"
       },
       "outputs": {
         "other.config": "7edfb1b489a760bcf371a1e63aae65e7dfa6d4e20c5dae8b3ae5ca565ad94233"

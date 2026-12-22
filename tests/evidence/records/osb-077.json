@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Review a patch with a boot requirement and an upstream reference.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {},
       "expected": "Record rationale, maintenance owner and retirement condition.",
@@ -64,7 +64,7 @@
       "role": "contrasting",
       "situation": "Offer a patch without an upstream state or an owner.",
       "inputs": {
-        "series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
       },
       "outputs": {
         "no-owner.json": "92c6fda19b18aa8ce1ea87ad8e91eb5975054c76d9ca45ab5822cfd7ddd3be64"

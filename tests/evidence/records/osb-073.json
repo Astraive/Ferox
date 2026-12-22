@@ -18,10 +18,10 @@
       "role": "reference",
       "situation": "Compare the reviewed configuration with the upstream default.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {
         "reasons.tsv": "622430bd7aa48821937c6633622fc29c8d610e4fa557c7470df0c9d6a87d13f9"
@@ -144,10 +144,10 @@
       "role": "contrasting",
       "situation": "Turn on one Btrfs debug option without a reason.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {
         "proposed.config": "3cf0aac28a2ad0a69a17430e2df7d59eb64d2e3778921a8ea04160b05a48f772"

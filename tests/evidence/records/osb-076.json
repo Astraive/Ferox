@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "Review the unchanged Arch package with its own configuration.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
-        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
-        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
+        "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {},
       "expected": "The fallback has its own evidence and eligibility conditions.",
@@ -58,14 +58,14 @@
       "role": "contrasting",
       "situation": "Use a newer package because the reviewed one cannot be downloaded.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
-        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
-        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/inputs.lock.json": "f8cb5d7134b96f76018e12d92cad6c5f6972367d8e57afc94e7022926d9d5937",
+        "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {
-        "newer.lock.json": "b00111265b18c9e9f4cba6a76b42468b16a84d3685b09209aa3b7f05a20bee4c"
+        "newer.lock.json": "5a5812cdefd360988fdcf043cc0af0d9f1b6d6d5768143150b5a616d056dc106"
       },
       "expected": "Require a new baseline review rather than silent fallback.",
       "required": {

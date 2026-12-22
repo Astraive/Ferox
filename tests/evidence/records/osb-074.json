@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Compare the reviewed kernel with a local derivative and a local rebuild of the same version.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
       },
       "outputs": {
         "patched.json": "07aefa953a11126340e4a9da1fc92088057561c338e7a33bae4c288f7743ede5",
@@ -75,7 +75,7 @@
       "role": "contrasting",
       "situation": "Remove the reference from the derivative to the baseline.",
       "inputs": {
-        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
       },
       "outputs": {
         "unrelated.json": "257b6cb850ddd8f07a390a64037af756851ed8ffb4fa46461d0bf833cb305348"
