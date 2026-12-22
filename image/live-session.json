@@ -246,7 +246,9 @@
     },
     "session": {
       "*.device": "systemd names every device.",
-      "*.slice": "systemd's groups of processes."
+      "*.mount": "Every file system that is mounted, as the user's manager sees it. It mounts none itself.",
+      "*.slice": "systemd's groups of processes.",
+      "init.scope": "The user's service manager itself."
     }
   }
 }
