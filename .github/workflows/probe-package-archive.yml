@@ -1,0 +1,30 @@
+name: Probe the package archive
+'on':
+  push:
+    branches: [claude/input-admission-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - run: |
+          set -x
+          base=https://archive.archlinux.org/repos/2026/12/15
+          curl -sSfL -o core.db $base/core/os/x86_64/core.db
+          tar -xOf core.db --wildcards 'archlinux-keyring-*/desc'
+          tar -xOf core.db --wildcards 'gcc-libs-*/desc' | head -60
+          tar -tf core.db | sed 's|.*/||' | sort | uniq -c
+          file=$(tar -xOf core.db --wildcards 'archlinux-keyring-*/desc' | sed -n '/FILENAME/{n;p}')
+          curl -sSIL $base/core/os/x86_64/$file
+          curl -sSIL $base/core/os/x86_64/$file.sig
+          curl -sSfL -o k.pkg.tar.zst $base/core/os/x86_64/$file
+          tar -tvf k.pkg.tar.zst
+          tar -xOf k.pkg.tar.zst .PKGINFO .BUILDINFO | head -40
+          tar -xf k.pkg.tar.zst
+          head -20 usr/share/pacman/keyrings/archlinux-trusted; wc usr/share/pacman/keyrings/*
+          tar -xOf k.pkg.tar.zst .MTREE | zcat | head
+          for m in america asia europe; do curl -sSI --max-time 20 https://$m.archive.pkgbuild.com/repos/2026/12/15/core/os/x86_64/core.db | head -3 || true; done
+          curl -sSI $base/core/os/x86_64/core.db
+          which gpg gpgv zstd python3; python3 --version; gpg --version | head -1
