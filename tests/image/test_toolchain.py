@@ -6,6 +6,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import unittest.mock
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs as root
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,17 +81,23 @@ class RootTest(unittest.TestCase):
         desc = self.root / "var/lib/pacman/local/gcc-1-1/desc"
         desc.parent.mkdir(parents=True)
         desc.write_text("%NAME%\ngcc\n\n%VERSION%\n1-1\n\n%ARCH%\nx86_64\n")
-        tool = toolchain.Tool("gcc", "compile", "gcc", "1-1", {"usr/bin/gcc": sha256(self.path("gcc").read_bytes())})
-        self.approved = toolchain.Toolchain("sha256:" + "0" * 64, "x86_64", {"gcc": "x86_64-pc-linux-gnu"}, (), (tool,))
+        self.path("cc1").write_text("the part of gcc that does the work")
+        self.path("ld").write_text("the linker")
+        tools = (toolchain.Tool("gcc", "compile", "gcc", "1-1", self.digests("gcc", "cc1")),
+                 toolchain.Tool("binutils", "compile", "gcc", "1-1", self.digests("ld")))
+        self.approved = toolchain.Toolchain("sha256:" + "0" * 64, "x86_64", {"gcc": "x86_64-pc-linux-gnu"}, (), tools)
 
     def path(self, name: str) -> Path:
         return self.root / "usr/bin" / name
 
+    def digests(self, *names: str) -> dict[str, str]:
+        return {f"usr/bin/{name}": sha256(self.path(name).read_bytes()) for name in names}
+
     def compiler(self, name: str, target: str) -> None:
-        """It answers like gcc, and leaves a file behind when it is asked to compile."""
+        """It answers like gcc, and leaves its environment behind when it is asked to compile."""
         self.path(name).parent.mkdir(parents=True, exist_ok=True)
         self.path(name).write_text(f"#!/bin/sh\ncase $1 in -dumpmachine) echo {target} ;; -dumpfullversion) echo 1 ;; "
-                                   f"*) echo compiled >{self.root}/compiled ;; esac\n")
+                                   f"*) export -p >{self.root}/compiled ;; esac\n")
         self.path(name).chmod(0o755)
 
     def compare(self, architecture="x86_64", snapshot="sha256:" + "0" * 64) -> list[tuple[str, str | None]]:
@@ -120,8 +127,28 @@ class RootTest(unittest.TestCase):
         self.assertEqual([code for code, _ in codes(caught.exception)],
                          ["wrong-compiler-target", "unapproved-compiler"])
         self.assertFalse((self.root / "compiled").exists())
-        compile_with("gcc")
-        self.assertTrue((self.root / "compiled").exists())
+        with unittest.mock.patch.dict("os.environ", GCC_EXEC_PREFIX="/elsewhere/", COMPILER_PATH="/elsewhere"):
+            compile_with("gcc")
+        self.assertNotIn("elsewhere", (self.root / "compiled").read_text())
+
+    def test_every_pinned_file_of_a_compiler_counts(self):
+        """The program can be the pinned one and still start or load another one."""
+        def approve(path):
+            with self.assertRaises(Refusal) as caught:
+                toolchain.approve_compiler(self.approved, "gcc", path, "x86_64")
+            finding, = caught.exception.diagnostics
+            return finding.code, finding.related
+
+        with (self.path("cc1")).open("a") as stream:
+            stream.write("changed")
+        self.assertEqual(approve(self.path("gcc")), ("unapproved-compiler", ("usr/bin/cc1",)))
+        (self.root / "gcc").symlink_to(self.path("gcc"))  # a link does not lead away from the files that are compared
+        self.assertEqual(approve(self.root / "gcc"), ("unapproved-compiler", ("usr/bin/cc1",)))
+        self.path("ld").unlink()
+        self.assertEqual(approve(self.path("gcc")), ("unapproved-compiler", ("usr/bin/cc1", "usr/bin/ld")))
+        (self.root / "gcc").unlink()
+        self.path("gcc").rename(self.root / "gcc")
+        self.assertEqual(approve(self.root / "gcc"), ("unapproved-compiler", ()))
 
     def test_a_missing_host_tool(self):
         with self.assertRaisesRegex(Refusal, "missing-tool.*no-such-tool"):
