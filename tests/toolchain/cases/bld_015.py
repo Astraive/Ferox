@@ -1,4 +1,6 @@
 """BLD-015: a difference between two builds is put into its layer, and stays a difference."""
+import time
+
 import evidence
 from ferox_image import contents
 from small_medium import FIXTURE, describe
@@ -16,7 +18,9 @@ def receipt(description: dict, number: int, **build) -> dict:
 
 
 def compared(work, **second) -> dict:
-    sides = [describe(work), describe(work, **second)]
+    sides = [describe(work)]
+    time.sleep(1.1)  # so that a clock in the medium would show
+    sides.append(describe(work, **second))
     return contents.compare(*sides, tuple(receipt(side, number) for number, side in enumerate(sides)))
 
 

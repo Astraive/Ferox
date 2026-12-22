@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-010",
+  "deliverable": "Media layout inspection",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_010.py",
+    "revision": "de10f09b22276126d5a89ddebfd5884c25375eb35c0e7d6147f60a2904259b31"
+  },
+  "cases": [
+    {
+      "id": "planned-layout",
+      "role": "reference",
+      "situation": "Inspect a small medium with one root, two boot loaders and its records.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "The valid layout reconciles with the planned artifact.",
+      "required": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "identity": "2026-01-02-00-00-00-00",
+        "roles": {
+          "boot": 5,
+          "record": 2,
+          "root": 1
+        }
+      },
+      "observed": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "files": [
+          "/EFI/BOOT/BOOTx64.EFI",
+          "/boot/2026-01-02-00-00-00-00.uuid",
+          "/boot/syslinux/boot.cat",
+          "/boot/syslinux/isolinux.bin",
+          "/boot/syslinux/syslinux.cfg",
+          "/loader/entries/01-small.conf",
+          "/small/version",
+          "/small/x86_64/airootfs.sfs"
+        ],
+        "identity": "2026-01-02-00-00-00-00",
+        "roles": {
+          "boot": 5,
+          "record": 2,
+          "root": 1
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "altered-layouts",
+      "role": "contrasting",
+      "situation": "Add a second packed root; leave out the entry of the UEFI loader; let an entry look for another medium or for a device.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "5a0dbf5ca5ee5139436ea60db4f9f55f1a6207232f382eea8f7b1f6f4aeeee51",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Duplicate roots and missing entries are rejected by name.",
+      "required": {
+        "deviceName": [
+          [
+            "device-name",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "missingEntry": [
+          [
+            "missing-entry",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "otherMedium": [
+          [
+            "other-medium",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "secondRoot": [
+          [
+            "second-root",
+            "/boot/syslinux/spare"
+          ]
+        ]
+      },
+      "observed": {
+        "deviceName": [
+          [
+            "device-name",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "missingEntry": [
+          [
+            "missing-entry",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "otherMedium": [
+          [
+            "other-medium",
+            "/loader/entries/01-small.conf"
+          ]
+        ],
+        "secondRoot": [
+          [
+            "second-root",
+            "/boot/syslinux/spare"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A small medium with fillers in place of boot loaders. Every build inspects the real one with image/media-layout.json."
+  ]
+}

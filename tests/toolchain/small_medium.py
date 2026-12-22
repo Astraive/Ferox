@@ -26,11 +26,10 @@ def checkout(work: Path, name: str, owner: int = 1000, mask: int = 0o022, when: 
     for path in paths:
         target = copy / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
-        if path.is_symlink():
-            target.symlink_to(path.readlink())
-        elif path.is_file():
+        if path.is_file():
             shutil.copyfile(path, target)
             target.chmod((0o777 if path.stat().st_mode & 0o100 else 0o666) & ~mask)
+    (copy / "usr/bin/again").symlink_to("tool")
     for number, path in enumerate((copy, *copy.rglob("*"))):
         if path.is_dir() and not path.is_symlink():
             path.chmod(0o777 & ~mask)
@@ -78,6 +77,8 @@ def medium(work: Path, change=unchanged, change_root=unchanged, volume: str = "S
     pack(built, tree / "small/x86_64/airootfs.sfs")
     change(tree)
     packed = unpack(tree / "small/x86_64/airootfs.sfs", work / "unpacked") if (tree / "small/x86_64/airootfs.sfs").exists() else {}
+    for path in (tree, *tree.rglob("*")):  # the medium keeps the times of its files
+        os.utime(path, (EPOCH, EPOCH))
     (work / "mbr.bin").write_bytes(b"filler for boot code".ljust(432, b"."))
     (work / "esp.img").write_bytes(b"filler for the UEFI partition\n".ljust(1 << 20, b"."))
     subprocess.run("""xorriso -as mkisofs -quiet -iso-level 3 -full-iso9660-filenames -joliet -joliet-long -rational-rock
