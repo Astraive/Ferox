@@ -113,7 +113,8 @@ class PatternTests(unittest.TestCase):
 class JudgementTests(unittest.TestCase):
     @staticmethod
     def facts(release, firmware="bios"):
-        return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware}}
+        return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware},
+                "failedUnits": {"status": 0, "output": ""}}
 
     def test_image_must_call_itself_ferox(self):
         self.assertIsNone(judge_guest(self.facts('NAME="Ferox"\nID=ferox\nID_LIKE=arch'), "bios", "image"))
@@ -130,6 +131,8 @@ class JudgementTests(unittest.TestCase):
         facts = self.facts("ID=ferox") | {"failedUnits": {"status": 0, "output": "a.service loaded failed failed A thing"}}
         self.assertEqual(judge_guest(facts, "bios", "image"), "units failed: a.service")
         self.assertIsNone(judge_guest(facts, "bios", "fixture"))
+        for unanswered in (None, {"status": 1, "output": ""}):
+            self.assertIn("did not say", judge_guest(facts | {"failedUnits": unanswered}, "bios", "image"))
 
     def test_guest_must_agree_about_the_firmware(self):
         self.assertIn("not uefi", judge_guest(self.facts("ID=ferox", "bios"), "uefi", "image"))
