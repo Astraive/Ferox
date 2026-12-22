@@ -9,7 +9,6 @@ from collections import Counter
 from pathlib import Path
 import argparse
 import hashlib
-import json
 import os
 import re
 import subprocess
@@ -19,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "image"))
 
 from ferox_image import resolve  # noqa: E402
-from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.documents import Refusal, parse_json  # noqa: E402
 from ferox_image.lock import TARGETS, decode, reconcile, serialize  # noqa: E402
 
 PROFILE = ROOT / "image/profile"
@@ -46,8 +45,8 @@ def recipe_at(revision: str) -> dict[str, str]:
 
 
 def write(args) -> None:
-    inputs = json.loads(args.inputs.read_text(encoding="utf-8"))
-    snapshot = resolve.pinned_snapshot(inputs)
+    inputs = parse_json(args.inputs.read_bytes())
+    snapshot, _ = resolve.pinned_inputs(inputs)
     contents = {index.repository: (args.indexes / f"{index.repository}.db").read_bytes() for index in snapshot.indexes}
     names = requested()
     resolved = {target: resolve.pacman_resolve(PROFILE / "pacman.conf", contents, names[target]) for target in TARGETS}

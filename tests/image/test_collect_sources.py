@@ -128,6 +128,23 @@ class CollectingTest(unittest.TestCase):
         with self.assertRaisesRegex(SourceError, "does not match"):
             self.fetch(source, {"sha256sums": "0" * 64}, lambda name: upstream)
 
+    def test_gnu_files_come_from_the_first_mirror_that_answers(self):
+        asked = []
+
+        def curl(*command, **_):
+            asked.append(command[-1])
+            if "kernel.org" not in command[-1]:
+                raise SourceError("no answer")
+            Path(command[command.index("--output") + 1]).write_text("x")
+        with mock.patch("collect_sources.run", curl):
+            used = collect_sources.fetch_file({"url": "https://ftp.gnu.org/gnu/sed/sed-4.9.tar.xz"}, self.scratch / "sed")
+            self.assertEqual(used, "https://mirrors.kernel.org/gnu/sed/sed-4.9.tar.xz")
+            self.assertEqual(asked, ["https://ftpmirror.gnu.org/sed/sed-4.9.tar.xz", used])
+            asked.clear()
+            with self.assertRaisesRegex(SourceError, "no answer"):
+                collect_sources.fetch_file({"url": "https://example.org/gnu/a"}, self.scratch / "a")
+            self.assertEqual(set(asked), {"https://example.org/gnu/a"})
+
     def test_submodule_commit_comes_from_its_parent(self):
         path, pin = self.repository(), "1" * 40
         subprocess.run(["git", "-C", path, "update-index", "--add", "--cacheinfo", f"160000,{pin},sub/gvdb"], check=True)

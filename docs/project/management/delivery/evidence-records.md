@@ -30,13 +30,13 @@ A record is not a [receipt](verification-receipts.md). It has no time and no com
        return {"refused": evidence.refusals(lambda: decode(data))}
    ```
 
-   Add an `@ticket.reference(...)` case the same way. Both roles are required, and each may have several cases.
+   Add an `@ticket.reference(...)` case the same way. Both roles are required, and each may have several cases. `require` may not be empty.
 3. Run `python3 scripts/record-evidence.py OSB-022` and read `tests/evidence/records/osb-022.json`. Commit it with the case.
 
 ## How it works
 
-- Each case runs in its own temporary directory, which holds only copies of its `inputs`. The record lists the SHA-256 of every input and of every file the case wrote.
-- The case returns what it observed. The verdict is **Pass** when every entry of `require` was observed with exactly that value, and **Fail** otherwise. Extra entries are kept in the record, so return the details a reviewer needs.
+- Each case runs in its own temporary directory, which holds only copies of its `inputs`, under the last part of their names. Two inputs with the same last part are refused; put them in a directory and name that. The record lists the SHA-256 of every input by its path in the repository, and of every file the case wrote by its path in the directory.
+- The case returns what it observed. The verdict is **Pass** when every entry of `require` was observed with exactly that JSON value (`true` is not `1`), and **Fail** otherwise. Extra entries are kept in the record, so return the details a reviewer needs.
 - An observation must be the same on every computer. Leave out times, temporary paths and random values, and delete a file whose bytes vary.
 - `procedure.revision` is the SHA-256 of the case file.
 - The default target is `synthetic`: repository tools on local fixtures. Results of a build or a virtual machine cannot be repeated this way; they need receipts of their own.
@@ -46,7 +46,7 @@ A record is not a [receipt](verification-receipts.md). It has no time and no com
 ```sh
 python3 scripts/record-evidence.py --check            # or name tickets
 python3 -B -m unittest discover -s tests/evidence
-python3 scripts/record-evidence.py --receipts DIR     # one receipt per case, from a clean checkout
+python3 scripts/record-evidence.py --receipts DIR     # compare too, and write one receipt per case; needs a clean checkout
 ```
 
 The [tools workflow](../../../../.github/workflows/image-tools.yml) runs the test and validates the receipts on every pull request. A stale record, a missing one or a failed case stops it. After an intended change, write the records again and review the difference; a new verdict or observation is a new claim.

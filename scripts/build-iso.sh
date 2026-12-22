@@ -164,6 +164,9 @@ cp -a -- "$repo/image/profile" "$root/srv/ferox/profile"
 cp -- "$repo/image/chroot-build.sh" "$root/srv/ferox/"
 chown -R root:root "$root/srv/ferox"
 if ((offline)); then in_root none prepare; else in_root host prepare; fi
+# The bootstrap system was brought to the snapshot too, so this covers its packages as well.
+records check-environment "$root"
+echo "the build system has exactly the locked packages"
 archiso_sha256="$(digest "$cache/packages/$(records get archiso.filename)")"
 [[ "$archiso_sha256" == "$(records get archiso.sha256)" ]] || die "the archiso package does not match its pin"
 

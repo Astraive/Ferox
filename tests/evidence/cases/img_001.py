@@ -79,7 +79,7 @@ def committed_lock(work):
             "dispositions": sorted({item.redistribution for item in (*lock.artifacts, *lock.packages)})}
 
 
-@ticket.contrasting("Leave out the snapshot; let the core index follow a moving address.",
+@ticket.contrasting("Leave out the snapshot; let the core index follow a moving address; ask for the latest bootstrap.",
                     expected="Each causes a clear failure and no output appears.",
                     require={
                         "missingSnapshot": {
@@ -87,14 +87,21 @@ def committed_lock(work):
                             "error": "ERROR: /snapshot: missing-identity: there is no fixed identity to use"},
                         "movingSource": {
                             "exit": 1, "output": False,
-                            "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address does not contain "
-                                     "2026/01/02, so its content can move (index:core)"},
+                            "error": "ERROR: /snapshot/indexes/0/locator: moving-locator: the address has no "
+                                     "directory 2026/01/02, so its content can move (index:core)"},
+                        "movingBootstrap": {
+                            "exit": 1, "output": False,
+                            "error": "ERROR: /bootstrap/version: invalid-value: 'latest' is not well formed "
+                                     "(artifact:bootstrap)"},
                     },
                     inputs=(FIXTURE,))
 def unpinned_inputs(work):
     edits = {"missingSnapshot": lambda inputs: inputs.pop("snapshot"),
              "movingSource": lambda inputs: inputs["snapshot"]["indexes"][0].update(
-                 url="https://archive.example.invalid/latest/core.db")}
+                 url="https://archive.example.invalid/latest/core.db"),
+             "movingBootstrap": lambda inputs: inputs["bootstrap"].update(
+                 release="latest", url="https://archive.example.invalid/latest/bootstrap.tar.zst",
+                 signatureUrl="https://archive.example.invalid/latest/bootstrap.tar.zst.sig")}
     result = {}
     for name, edit in edits.items():
         evidence.changed(work / "pinned-inputs/inputs.json", f"{name}.json", edit)
