@@ -1,0 +1,113 @@
+name: Check the kernel records
+'on':
+  push:
+    branches: [claude/kernel-records-try]
+  pull_request:
+    paths:
+      - image/inputs.json
+      - image/inputs.lock.json
+      - image/ferox_image/**
+      - image/kernel/**
+      - scripts/kernel-records.py
+      - .github/workflows/check-kernel-records.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-kernel-records-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      # The bootstrap and the indexes are used only when they have their pinned digests.
+      - name: Make a pinned Arch root
+        run: |
+          fetch() {
+            curl --fail --silent --show-error --location --proto '=https' --retry 5 --retry-all-errors --output "$3" -- "$1"
+            sha256sum --check <<<"$2  $3"
+          }
+          root="$RUNNER_TEMP/root.x86_64"
+          fetch "$(jq -r .bootstrap.url image/inputs.json)" "$(jq -r .bootstrap.sha256 image/inputs.json)" \
+            "$RUNNER_TEMP/bootstrap.tar.zst"
+          sudo tar --extract --zstd --numeric-owner --file "$RUNNER_TEMP/bootstrap.tar.zst" --directory "$RUNNER_TEMP"
+          sudo mount --bind "$root" "$root"
+          while IFS=$'\t' read -r repository url sha256; do
+            fetch "$url" "$sha256" "$RUNNER_TEMP/$repository.db"
+            sudo install -D -m 0644 "$RUNNER_TEMP/$repository.db" "$root/var/lib/pacman/sync/$repository.db"
+          done < <(jq -r '.snapshot.indexes[] | [.repository, .url, .sha256] | @tsv' image/inputs.json)
+          sudo install -m 0644 image/profile/pacman.conf "$root/etc/pacman.conf"
+          mkdir "$RUNNER_TEMP/kernel"
+          sudo mkdir "$root/kernel"
+          sudo mount --bind "$RUNNER_TEMP/kernel" "$root/kernel"
+          {
+            echo "in_root=sudo $root/usr/bin/arch-chroot $root"
+            echo "packages=$root/var/cache/pacman/pkg"
+          } >>"$GITHUB_ENV"
+
+      # pacman checks the digest from the index and the packager's signature of everything it keeps.
+      - name: Get the kernel packages and the tools of the snapshot
+        run: |
+          $in_root pacman-key --init
+          $in_root pacman-key --populate archlinux
+          $in_root pacman -S --noconfirm --needed archlinux-keyring
+          $in_root pacman -Swdd --noconfirm linux linux-headers
+          # What the kernel's recipe builds with, as far as the options depend on it.
+          $in_root pacman -Suu --noconfirm --needed base-devel bc libelf pahole rust rust-bindgen rust-src
+
+      - name: Unpack the packages
+        working-directory: ${{ runner.temp }}/kernel
+        run: |
+          version="$(jq -r '.packages[] | select(.target == "image" and .name == "linux").version' \
+            "$GITHUB_WORKSPACE/image/inputs.lock.json")"
+          cp "$packages/linux-$version-x86_64.pkg.tar.zst" .
+          cp "$packages/linux-headers-$version-x86_64.pkg.tar.zst" linux-headers.pkg.tar.zst
+          mkdir linux linux-headers source
+          tar --extract --zstd --file "linux-$version-x86_64.pkg.tar.zst" --directory linux
+          tar --extract --zstd --file linux-headers.pkg.tar.zst --directory linux-headers
+          $in_root bash -c 'find /kernel/linux -name "*.ko.zst" -print0 | xargs -0 modinfo -F vermagic | sort -u' >vermagic.txt
+          git clone --quiet --depth 1 --branch "$version" \
+            https://gitlab.archlinux.org/archlinux/packaging/packages/linux.git recipe
+
+      # Nothing is trusted yet: the script compares each file with the recipe and checks the signatures.
+      - name: Download the sources that the recipe names
+        working-directory: ${{ runner.temp }}/kernel/source
+        run: |
+          sed -n 's/^\tsource = //p' ../recipe/.SRCINFO | while read -r url; do
+            curl --fail --silent --show-error --location --proto '=https' --retry 5 --retry-all-errors --remote-name -- "$url"
+          done
+
+      - name: Make upstream's default configuration
+        working-directory: ${{ runner.temp }}/kernel
+        run: |
+          mkdir default
+          tar --extract --file source/linux-*.tar.xz --directory default --strip-components 1
+          zstd -dcq source/*.patch.zst | patch --directory default --strip 1 --forward
+          $in_root make -s -C /kernel/default x86_64_defconfig
+          cp default/.config default.config
+
+      - name: Make the records again and compare
+        run: |
+          python3 -B scripts/kernel-records.py observe --inputs "$RUNNER_TEMP/kernel" --output "$RUNNER_TEMP/records"
+          if ! diff --recursive --brief image/kernel "$RUNNER_TEMP/records" | grep -v '^Only in image/kernel: '; then
+            python3 -B scripts/kernel-records.py check
+            exit 0
+          fi
+          echo "::error::image/kernel is not what the pinned kernel shows; the right files are in this log"
+          for file in "$RUNNER_TEMP"/records/*; do
+            echo "::group::${file##*/}, xz and base64"
+            xz -9e <"$file" | base64 --wrap 200
+            echo "::endgroup::"
+          done
+          exit 1
