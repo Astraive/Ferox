@@ -175,6 +175,7 @@ jobs:
         run: |
           sudo apt-get install -y -q --no-install-recommends makepkg mercurial
           sudo chown -R "$USER" "$RUNNER_TEMP/work/cache"
+          tar --zstd -xOf "$RUNNER_TEMP"/work/cache/packages/pacman-7*.zst usr/share/makepkg/source/hg.sh | sed -n '/^calc_checksum_hg/,/^}/p'
           python3 -B image/collect_sources.py --lock "$RUNNER_TEMP/image/packages.lock.json" \
             --cache "$RUNNER_TEMP/work/cache/packages" --output "$RUNNER_TEMP/sources" --version "$VERSION"
           ls -l "$RUNNER_TEMP/sources"
