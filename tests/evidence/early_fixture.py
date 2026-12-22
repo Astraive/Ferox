@@ -5,10 +5,11 @@ from pathlib import Path
 import json
 import stat
 import struct
+import tempfile
 
-from ferox_image import early_boot, kernel, modules
+from ferox_image import early_boot, initramfs, kernel, modules
 from ferox_image.documents import sha256
-from ferox_image.initramfs import Member
+from ferox_image.initramfs import Archive, Member
 
 FIXTURE = "tests/evidence/fixtures/early-boot-lab.json"
 POLICY = "image/early-boot.json"
@@ -93,6 +94,17 @@ def cpio(members: Iterable[Member]) -> bytes:
     return result
 
 
+def archive(members: Mapping[str, Member]) -> Archive:
+    """Through the real format and the real reader."""
+    return initramfs.read_archive(zstd(cpio(members.values())))
+
+
+def programs(members: Mapping[str, Member]) -> dict[str, dict]:
+    content = archive(members)
+    with tempfile.TemporaryDirectory() as directory:
+        return initramfs.check_programs(content, initramfs.extract(content, Path(directory)))
+
+
 @dataclass
 class Lab:
     policy: early_boot.Policy
@@ -150,11 +162,24 @@ class Lab:
             result[name] = Member(name, stat.S_IFDIR | 0o755, 0, 0, 0, b"")
         return dict(sorted(result.items()))
 
-    def places(self, initramfs: Iterable[str] | None = None, options: Mapping[str, str] | None = None) -> early_boot.Places:
+    def bill(self, members: Mapping[str, Member]) -> list[dict]:
+        """The origin and consumer of every entry, against a root that holds the same files."""
+        needs = self.required
+        known = {self.base + item.path: ("linux 7.3.8.arch1-1", needs.get(item.name) or "needed by "
+                                         + ", ".join(self.early.users[item.name])) for item in self.early.modules}
+        known |= {item.name: (item.package, item.consumer) for item in self.policy.early_firmware}
+        with tempfile.TemporaryDirectory() as directory:
+            for name, data in self.files.items():
+                (Path(directory) / name).parent.mkdir(parents=True, exist_ok=True)
+                (Path(directory) / name).write_bytes(data)
+            return initramfs.bill_of_materials(archive(members), self.policy.contents, known, Path(directory),
+                                               programs(members), self.packages, self.policy.directories)
+
+    def places(self, packed: Iterable[str] | None = None, options: Mapping[str, str] | None = None) -> early_boot.Places:
         """By default the initramfs holds the early modules. The root always holds all of them."""
         return early_boot.Places(self.options if options is None else options,
-                                 frozenset(item.path for item in self.early.modules) if initramfs is None
-                                 else frozenset(initramfs), frozenset(self.tree.files.values()))
+                                 frozenset(item.path for item in self.early.modules) if packed is None
+                                 else frozenset(packed), frozenset(self.tree.files.values()))
 
 
 def open_lab(work: Path) -> Lab:

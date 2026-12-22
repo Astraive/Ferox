@@ -104,7 +104,7 @@ def decode(data: bytes) -> Policy:
         late_firmware={row.text("package", NAME): row.text("reason") for row in rows(firmware, "late", "package reason")},
         entry=top.text("entry", RELATIVE_PATH), directories=top.strings("directories", RELATIVE_PATH),
         contents=tuple(Rule(row.strings("paths"), row.text("consumer"), row.optional_text("source"),
-                            row.value.get("generated") is True)
+                            row.optional_text("generated"))
                        for row in rows(top, "contents", "paths consumer", "source generated")))
     check_unique(found, "stages", [(stage.id, "") for stage in policy.stages])
     if [stage.opens for stage in policy.stages if stage.opens] != [INITRAMFS, ROOT]:
@@ -170,7 +170,9 @@ def sequence(policy: Policy, review: KernelReview, target: str, places: Places) 
                 found.append(Diagnostic("unsatisfied-cycle", pointer("stages", stage.id), f"{stage.id} needs {place[1]}, "
                                         f"which is only in the {place[0]}, and {policy.stages[opens].id} opens that "
                                         f"after {stage.id}", subject=option,
-                                        related=(stage.id, place[1], place[0], policy.stages[opens].id, stage.id)))
+                                        related=(f"stage {stage.id}", place[1], f"place {place[0]}",
+                                                 f"stage {policy.stages[opens].id}",
+                                                 *((f"stage {stage.id}",) if opens > number else ()))))
             provided[option] = {"place": place[0], "provider": place[1]}
         rows.append({"stage": stage.id, "needs": provided})
     for option, (_, facility, _) in needed.items():

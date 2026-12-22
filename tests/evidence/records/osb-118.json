@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-118",
+  "deliverable": "Firmware dependency ledger",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_118.py",
+    "revision": "029d785af6a8673f4d474f39a2bd69cf8bbb71778e9edc8e3379723fa129a0a8"
+  },
+  "cases": [
+    {
+      "id": "firmware-of-a-driver",
+      "role": "reference",
+      "situation": "Resolve the firmware of an early disk driver.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Each required resource has an origin, digest and review status.",
+      "required": {
+        "ledger": [
+          {
+            "consumer": "example_disk",
+            "digest": "sha256:7aad2bd2c7496c13be12fdc9bef1e0814fb52aec169fba989a8b3d227c3f459e",
+            "name": "example/disk-2.bin",
+            "package": "example-firmware 1-1",
+            "path": "usr/lib/firmware/example/disk-2.bin",
+            "review": "unreviewed"
+          }
+        ]
+      },
+      "observed": {
+        "ledger": [
+          {
+            "consumer": "example_disk",
+            "digest": "sha256:7aad2bd2c7496c13be12fdc9bef1e0814fb52aec169fba989a8b3d227c3f459e",
+            "name": "example/disk-2.bin",
+            "package": "example-firmware 1-1",
+            "path": "usr/lib/firmware/example/disk-2.bin",
+            "review": "unreviewed"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld-firmware",
+      "role": "contrasting",
+      "situation": "Withhold that file.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
+        "image/early-boot.json": "88475cdf3184d190dd31b66a4718e34a06c9c30901b00bac82c7f2553eb87be2",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report its exact consumer and block that target.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The review status is made up here. In the input lock, every firmware package is still unreviewed.",
+    "No early module of the reviewed kernel declares firmware; the microcode is the only early resource."
+  ]
+}
