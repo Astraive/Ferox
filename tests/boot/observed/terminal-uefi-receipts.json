@@ -1,0 +1,425 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-184/shell-startup",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:42Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Start a login shell with an empty environment and trace the files that it reads. Expected: Initialization uses only declared local files. Observed: {\"libraries\": [\"/usr/lib/libreadline.so.8\", \"/usr/lib/libc.so.6\", \"/usr/lib/libncursesw.so.6\"], \"read\": [\"/etc/bash.bashrc\", \"/etc/locale.conf\", \"/etc/profile\", \"/etc/profile.d/70-systemd-shell-extra.sh\", \"/etc/profile.d/80-systemd-osc-context.sh\", \"/etc/profile.d/debuginfod.sh\", \"/etc/profile.d/gpm.sh\", \"/etc/profile.d/locale.sh\", \"/etc/profile.d/perlbin.sh\", \"/home/live/.bash_profile\", \"/home/live/.bashrc\"], \"shell\": \"/bin/bash\", \"undeclared\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-185/essential-commands",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:43Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Look up each essential command in a login shell with an empty environment. Expected: Required utilities resolve inside approved guest locations. Observed: {\"elsewhere\": [], \"table\": {\"bash\": \"/usr/bin/bash\", \"cat\": \"/usr/bin/cat\", \"cp\": \"/usr/bin/cp\", \"ferox-install\": \"/usr/local/bin/ferox-install\", \"find\": \"/usr/bin/find\", \"grep\": \"/usr/bin/grep\", \"ip\": \"/usr/bin/ip\", \"journalctl\": \"/usr/bin/journalctl\", \"less\": \"/usr/bin/less\", \"ls\": \"/usr/bin/ls\", \"lsblk\": \"/usr/bin/lsblk\", \"man\": \"/usr/bin/man\", \"mkdir\": \"/usr/bin/mkdir\", \"mount\": \"/usr/bin/mount\", \"mv\": \"/usr/bin/mv\", \"nano\": \"/usr/bin/nano\", \"nmtui\": \"/usr/bin/nmtui\", \"pacman\": \"/usr/bin/pacman\", \"passwd\": \"/usr/bin/passwd\", \"poweroff\": \"/usr/bin/poweroff\", \"ps\": \"/usr/bin/ps\", \"reboot\": \"/usr/bin/reboot\", \"rm\": \"/usr/bin/rm\", \"sed\": \"/usr/bin/sed\", \"sudo\": \"/usr/bin/sudo\", \"systemctl\": \"/usr/bin/systemctl\", \"tar\": \"/usr/bin/tar\", \"timedatectl\": \"/usr/bin/timedatectl\", \"umount\": \"/usr/bin/umount\"}}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "SYS-011/offline-defaults",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:45Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Use help and ordinary file commands as the live user, without a network. Expected: Usable shell behavior does not demand online time or account configuration. Observed: {\"clock\": \"2026\", \"files\": \"a b one\\nthree\\ndone\", \"help\": true, \"manual\": true, \"synchronized\": \"no\", \"timeZone\": \"UTC\", \"user\": \"1000\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-186/approved-locale",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:46Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Print text with accents, a euro sign and quotes, and one error message. Expected: Representative prompts and diagnostics are legible. Observed: {\"charset\": \"UTF-8\", \"diagnostic\": \"ls: cannot access '/nö': No such file or directory\", \"language\": \"C.UTF-8\", \"text\": \"Grüße, naïve café, 5 €: „ok“ ✓\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-186/unavailable-locale",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:48Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Ask for the language xx_XX.UTF-8, which the image does not have. Expected: The documented fallback keeps the prompt usable without fetching data. Observed: {\"answer\": true, \"diagnostic\": \"ls: cannot access '/none': No such file or directory\", \"explanation\": \"locale: Cannot set LC_CTYPE to default locale: No such file or directory\", \"language\": \"xx_XX.UTF-8\", \"text\": \"Grüße, naïve café, 5 €: „ok“ ✓\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-188/corrected-line",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:49Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Type a line, take back two letters, correct them and submit it. Expected: The received input matches the corrected line. Observed: {\"corrected\": true, \"terminal\": \"vt220\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-188/unknown-terminal",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:51Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Do the same with a terminal type that the image does not know, and open an editor. Expected: Preserve a plain readable mode or state the unsupported endpoint. Observed: {\"corrected\": true, \"editor\": \"ncurses: cannot initialize terminal type ($TERM=\\\"ferox-unknown\\\"); exiting\", \"editorSaysWhy\": true, \"pager\": \"bin\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-178/one-endpoint",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:52Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Follow the serial console from the kernel to the login and the capture. Expected: Each resolves to the same approved terminal or recorded transition. Observed: {\"capture\": \"ttyS0\", \"consoles\": [\"tty0\", \"ttyS0\"], \"kernel\": \"ttyS0\", \"login\": \"/dev/ttyS0\", \"mainConsole\": \"ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-179/serial-framing",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:52Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Compare the speed and framing of both ends, and decode everything received from the kernel's first line on. Expected: The captured text decodes without replacement characters. Observed: {\"capture\": \"ttyS0,115200n8\", \"characters\": 15675, \"firmwareReplacementCharacters\": 0, \"framing\": \"n8\", \"kernelTextSeen\": true, \"replacementCharacters\": 0, \"speed\": \"115200\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU passes bytes on whatever the speed is, so this shows matching settings, not a line's timing.",
+        "The boot menu is counted apart and not judged: OVMF sometimes drops the last bytes of the menu's border, seen in 6 of 18 UEFI starts and never after the kernel's first line."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-182/two-interactive-terminals",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:57Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Put a fresh question to each terminal, and have it name itself. Expected: The response is attributable to an actual shell on that endpoint. Observed: {\"screen\": \"tty1\", \"serial\": \"ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-180/both-consoles",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:57Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Give the machine both declared consoles. Expected: Document the primary interactive route and secondary output. Observed: {\"decision\": {\"alsoInteractive\": [\"tty1\"], \"interactive\": \"ttyS0\", \"state\": \"primary\"}, \"mainConsole\": \"ttyS0\", \"screen\": \"tty1\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-181/primary-present",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:38:57Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Start with the primary endpoint available. Expected: The intended terminal handles input. Observed: {\"terminal\": \"/dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-181/primary-absent",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:39:51Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Start a machine without a serial port. Expected: Use only the documented alternative or produce an explicit blocked row. Observed: {\"decision\": {\"alsoInteractive\": [], \"interactive\": \"tty1\", \"state\": \"alternative\"}, \"present\": [\"tty0\"], \"screen\": \"tty1\", \"serialLogin\": \"inactive\", \"serialText\": 0}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "SYS-010/wrong-outlet",
+    "source": {
+      "revision": "22fe4c7ea3d68e1cac6763ae7d90ad3988291aae"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "710aa622bcbe94c885b3e09c7a72ad5428a353afe4728aeb51fa17b2c48d0f1d"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_terminal_test.py",
+      "revision": "29c8d3b695c7344c242213747681e8997f57304eb57b9c4f664808629b7aa5cd"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T21:41:15Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51174052645, attempt 1, job log",
+      "result": "Connect the capture to the second serial port, while the system uses the first. Expected: An incompatible configuration reports the missing usable console, although the system started. Observed: {\"present\": [\"tty0\", \"ttyS0\"], \"screen\": \"tty1\", \"serialLogin\": \"active\", \"shellOnTheCapture\": false, \"systemStarted\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The login runs on the first serial port, which is there but connected to nothing."
+      ]
+    }
+  }
+]
