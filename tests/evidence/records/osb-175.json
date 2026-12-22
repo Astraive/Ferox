@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "Trace everything that the login waits for.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
       },
       "expected": "The terminal path completes using local prerequisites.",
       "required": {
@@ -90,11 +90,11 @@
       "role": "contrasting",
       "situation": "Add a remote set-up step that has to finish before logins open.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "f36a7374b1ac6c15a40ab5b8a138b64e767fd6c62104b0fbd8b6c6e210bac841"
+        "used-root.json": "48cf69ab4d9d647e3d01fa33feea3afc9651ae5ed34e5f5b9104191e789cd40a"
       },
       "expected": "Report the blocking edge before approving the service graph.",
       "required": {

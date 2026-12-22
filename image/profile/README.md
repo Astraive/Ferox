@@ -39,8 +39,9 @@ These files are adapted from the `baseline` and `releng` profiles of archiso v92
 login. The installer removes them from its copy. A new live-only file has to be added there; a test checks it.
 It also removes the `live` user and its home.
 
-Every account, service and file that no package ships needs a reason in [`live-session.json`](../live-session.json) or
-[`root-files.json`](../root-files.json). The build compares the finished root with them.
+Every account and every unit that starts needs a reason in [`live-session.json`](../live-session.json), and every file
+made during the build one in [`root-files.json`](../root-files.json). The build compares the finished root with them.
+A file here needs none: the build only checks that the root has the same copy, so review each one as it is added.
 
 mkarchiso empties `/boot`. For the installer, the kernel remains at `/usr/lib/modules/<version>/vmlinuz` and the
 microcode image at `/usr/share/ferox/live/boot/intel-ucode.img`.

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_170.py",
-    "revision": "f14ea3e6aef62d9908406084b646226e60b5da083f2f165916ff706e03c699d4"
+    "revision": "839baaf3444e9bb54284732f054ff25a9f817616aa7599f33cb5554e3f5b5336"
   },
   "cases": [
     {
@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "List what starts and what can be triggered in the reviewed tree.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
       },
       "expected": "The baseline exposes only approved local access.",
       "required": {
@@ -63,11 +63,11 @@
       "role": "contrasting",
       "situation": "Enable a socket that offers a remote shell.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "a6e9fa16e4f009fe37ade814608df2c98e52eee39e8f6b0efc233c238f5a4cde"
+        "used-root.json": "612909bdaa4593aed642d95acb1167279403d37b32fddcd979593603845b3aa9"
       },
       "expected": "Flag the activation before packaging.",
       "required": {

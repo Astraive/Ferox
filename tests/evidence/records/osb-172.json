@@ -18,11 +18,11 @@
       "role": "reference",
       "situation": "Remove an optional service, and leave the link that wishes for it.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "62075e8dc7db49740f02559f1dbc756ab2f6a7b596d6d9981bf9ad2c402ab05b"
+        "used-root.json": "7b1a7e8353ea8754e9b6e27a822962a2e3798845b9e133c05c36fe79cc88a5ed"
       },
       "expected": "Preserve the mandatory path to the terminal.",
       "required": {
@@ -46,11 +46,11 @@
       "role": "contrasting",
       "situation": "Remove a target that the login requires.",
       "inputs": {
-        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
-        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
       },
       "outputs": {
-        "used-root.json": "c09095a7e933de1bea16ff5ba5e8880ff174ec029331a5386f0993427927e09a"
+        "used-root.json": "f271ca34ad44391aaeab44022db23943734dc92c956f42e4307b05e8307a0f35"
       },
       "expected": "Identify affected services and hold the target.",
       "required": {

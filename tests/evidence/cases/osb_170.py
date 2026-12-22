@@ -1,7 +1,6 @@
 """OSB-170: nothing in the default start opens a remote way in."""
 import evidence
 import live_fixture as live
-from ferox_image.live_session import check_starts
 
 ticket = evidence.Ticket(
     "OSB-170", "Default access surface inventory",
@@ -16,7 +15,7 @@ def local_only(work):
     with live.session(work) as (policy, units):
         started = units.started("default.target")
         return {"starts": sorted(started), "triggers": units.indirect(started),
-                "problems": live.found(check_starts(policy, units))}
+                "problems": live.start_problems(policy, units)}
 
 
 @ticket.contrasting("Enable a socket that offers a remote shell.",
@@ -32,4 +31,4 @@ def remote_shell(work):
         files[f"{live.SYSTEM}/sshd@.service"] = "[Service]\nExecStart=-/usr/bin/sshd -i\n"
         links["etc/systemd/system/sockets.target.wants/sshd.socket"] = "/usr/lib/systemd/system/sshd.socket"
     with live.session(work, enable) as (policy, units):
-        return {"problems": live.found(check_starts(policy, units))}
+        return {"problems": live.start_problems(policy, units)}
