@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-070",
+  "deliverable": "Resume invalidation matrix",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_070.py",
+    "revision": "23ffaeddc319c7e364b4718f25683e7aa03083c0bbd06d0c5663be046cac8b15"
+  },
+  "cases": [
+    {
+      "id": "nothing-changed",
+      "role": "reference",
+      "situation": "Go on with matching toolchain, lock and recipe.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Record which stage was reused.",
+      "required": {
+        "resumed": true,
+        "reused": [
+          "inputs",
+          "prepare"
+        ]
+      },
+      "observed": {
+        "resumed": true,
+        "reused": [
+          "inputs",
+          "prepare"
+        ],
+        "trace": [
+          "going on after: inputs, prepare; not reused: nothing; next: build",
+          "stage build",
+          "promoted"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-part-changed",
+      "role": "contrasting",
+      "situation": "Change one part at a time. For the recipe, only the order of its two operations.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Require a fresh job with no intermediate inheritance.",
+      "required": {
+        "reused": {
+          "builder": [],
+          "lock": [],
+          "profile": [],
+          "recipeFile": [],
+          "recipeOrder": [],
+          "toolchain": []
+        }
+      },
+      "observed": {
+        "resumed": {
+          "builder": false,
+          "lock": false,
+          "profile": false,
+          "recipeFile": false,
+          "recipeOrder": false,
+          "toolchain": false
+        },
+        "reused": {
+          "builder": [],
+          "lock": [],
+          "profile": [],
+          "recipeFile": [],
+          "recipeOrder": [],
+          "toolchain": []
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Miniature builds with the job code of scripts/build-iso.sh, stopped after the prepare stage."
+  ]
+}

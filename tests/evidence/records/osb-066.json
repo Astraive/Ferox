@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-066",
+  "deliverable": "Workspace capacity worksheet",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_066.py",
+    "revision": "a72d789ea9e0c1f81483e6d523b97e929af3220ffa423bc7d714351cd4f4c14b"
+  },
+  "cases": [
+    {
+      "id": "known-root",
+      "role": "reference",
+      "situation": "Estimate the space for the image of the committed lock.",
+      "inputs": {
+        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d"
+      },
+      "outputs": {},
+      "expected": "Report both working and retained storage estimates.",
+      "required": {
+        "areas": [
+          "retained",
+          "working"
+        ],
+        "enoughSpace": [],
+        "packedRootSmallerThanUnpacked": true
+      },
+      "observed": {
+        "MiB": {
+          "retained": {
+            "inputs": 825,
+            "result": 995
+          },
+          "working": {
+            "ISO": 979,
+            "build system": 755,
+            "files of the medium": 979,
+            "inputs still to fetch": 825,
+            "packed root": 659,
+            "root of the image": 2717,
+            "root unpacked for the check": 2397
+          }
+        },
+        "areas": [
+          "retained",
+          "working"
+        ],
+        "enoughSpace": [],
+        "packedRootSmallerThanUnpacked": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "too-little",
+      "role": "contrasting",
+      "situation": "Offer 2 GiB for the work, and in a second try too little on a separate disk for the result.",
+      "inputs": {
+        "image/inputs.lock.json": "ba35500e5606be5899b890b4265e43f0413142ebb9eb544062d1a10f13260d0d",
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "Return an actionable capacity result without an incomplete candidate.",
+      "required": {
+        "namesTheNeed": true,
+        "oneDisk": [
+          "/work"
+        ],
+        "resultDisk": [
+          "/output"
+        ],
+        "written": []
+      },
+      "observed": {
+        "messages": [
+          "/work: insufficient-space: /work needs 10309 MiB and has 2048 MiB; free some, or name a directory on another disk (work)",
+          "/output: insufficient-space: /image needs 996 MiB and has 100 MiB; free some, or name a directory on another disk (output)"
+        ],
+        "namesTheNeed": true,
+        "oneDisk": [
+          "/work"
+        ],
+        "resultDisk": [
+          "/output"
+        ],
+        "written": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "An estimate from the packed sizes in the lock, with factors that were measured once and rounded up. The image workflow prints what a whole build really used."
+  ]
+}

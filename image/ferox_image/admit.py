@@ -158,6 +158,10 @@ def publish(admission: Admission, store: Store, output: Path) -> None:
                 (part / f"packages/{package.filename}.sig").write_bytes(signature)
         (part / MARKER).write_text(json.dumps(admission.report(), ensure_ascii=False, indent=2) + "\n",
                                    encoding="utf-8")
+        # Nothing that uses the inputs has a reason to write to them. In the store they are the same files.
+        for path in part.rglob("*"):
+            if path.is_file():
+                path.chmod(0o444)
         check(admission.lock, part)
         os.replace(part, output)
     except BaseException:

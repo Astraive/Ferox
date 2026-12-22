@@ -1,0 +1,185 @@
+{
+  "kind": "ferox-image-inputs",
+  "schemaVersion": 1,
+  "note": "A made-up miniature. No package here exists.",
+  "architecture": "x86_64",
+  "snapshot": {
+    "alias": "2026-01-02",
+    "indexes": [
+      {
+        "repository": "core",
+        "locator": "https://archive.example.invalid/2026/01/02/core.db",
+        "digest": "sha256:383d6d96dd0675752a8d1b3e362620223276e692c360b2730c000b65e26bcea4"
+      },
+      {
+        "repository": "extra",
+        "locator": "https://archive.example.invalid/2026/01/02/extra.db",
+        "digest": "sha256:a9c863a1f1ff0fc285965a281305cc952a3d1b790891639e0130a088e2f8bbca"
+      }
+    ]
+  },
+  "recipe": {
+    "revision": "git-sha1:1111111111111111111111111111111111111111",
+    "operations": [
+      {
+        "id": "prepare",
+        "path": "image/prepare.sh",
+        "digest": "sha256:7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467"
+      },
+      {
+        "id": "build",
+        "path": "image/assemble.sh",
+        "digest": "sha256:e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376"
+      }
+    ]
+  },
+  "verification": {
+    "policy": "Required",
+    "keyring": "keyring"
+  },
+  "artifacts": [
+    {
+      "role": "bootstrap",
+      "version": "2026.01.01",
+      "locator": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst",
+      "digest": "sha256:333c04dd151a2a6831c039cb9a651df29198be8a04e16ce861d4b6a34a11c954",
+      "signature": {
+        "locator": "https://archive.example.invalid/2026.01.01/bootstrap.tar.zst.sig",
+        "key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "redistribution": "unreviewed"
+    }
+  ],
+  "requested": {
+    "build": [
+      "keyring",
+      "tool"
+    ],
+    "image": [
+      "app"
+    ]
+  },
+  "packages": [
+    {
+      "target": "build",
+      "repository": "core",
+      "name": "keyring",
+      "version": "20260101-1",
+      "architecture": "any",
+      "base": "keyring",
+      "filename": "keyring-20260101-1-any.pkg.tar.zst",
+      "size": 700,
+      "digest": "sha256:ffe68828f30d4de241bf2777092572ad3cfa275c1bae882ee1f97532142cdf9c",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "build",
+      "repository": "extra",
+      "name": "leaf",
+      "version": "2-1",
+      "architecture": "x86_64",
+      "base": "leaf",
+      "filename": "leaf-2-1-x86_64.pkg.tar.zst",
+      "size": 400,
+      "digest": "sha256:73d869f093a189ab41a10118ff0a8a445ba48413b046236e2c7d697500372b32",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "build",
+      "repository": "extra",
+      "name": "tool",
+      "version": "0.9-2",
+      "architecture": "x86_64",
+      "base": "tool",
+      "filename": "tool-0.9-2-x86_64.pkg.tar.zst",
+      "size": 400,
+      "digest": "sha256:3633aa4ebfe7c6ea27324f376e9c18582ce6a59600c91f86f4c7fdca5101aadb",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [
+        "leaf"
+      ],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "image",
+      "repository": "core",
+      "name": "app",
+      "version": "1.0-1",
+      "architecture": "x86_64",
+      "base": "app",
+      "filename": "app-1.0-1-x86_64.pkg.tar.zst",
+      "size": 300,
+      "digest": "sha256:b1a9e8563ae211ea8ec480b7935c44f8e1203d30559d689c5b86b24cc323f600",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [
+        "left",
+        "right"
+      ],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "image",
+      "repository": "core",
+      "name": "leaf",
+      "version": "2:010.04-1.2",
+      "architecture": "x86_64",
+      "base": "leaf",
+      "filename": "leaf-2:010.04-1.2-x86_64.pkg.tar.zst",
+      "size": 400,
+      "digest": "sha256:cbbda450b04e833db4f04191cd8da6c10bae65767d96d5a54a6351efb552995f",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "image",
+      "repository": "core",
+      "name": "left",
+      "version": "1.4-1",
+      "architecture": "x86_64",
+      "base": "left",
+      "filename": "left-1.4-1-x86_64.pkg.tar.zst",
+      "size": 400,
+      "digest": "sha256:36d687bb970436a7ffac89239aa8bddf25ec4bb0784655318cdfcaf80057a7c0",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [
+        "leaf"
+      ],
+      "redistribution": "unreviewed"
+    },
+    {
+      "target": "image",
+      "repository": "extra",
+      "name": "right",
+      "version": "3.1-1",
+      "architecture": "x86_64",
+      "base": "right",
+      "filename": "right-3.1-1-x86_64.pkg.tar.zst",
+      "size": 500,
+      "digest": "sha256:7c3b8c31cc2f8b0badc8bb24587b1cc3a25003d9908e93811bc89a0493df55ec",
+      "licenses": [
+        "MIT"
+      ],
+      "requires": [
+        "leaf"
+      ],
+      "redistribution": "unreviewed"
+    }
+  ]
+}

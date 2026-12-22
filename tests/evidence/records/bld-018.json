@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-018",
+  "deliverable": "Interrupted build and its successor",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/bld_018.py",
+    "revision": "ab558446255a69f3ab6a33c3d122db9d8bf79ae44d19d4edbd5c0bfde863eedc"
+  },
+  "cases": [
+    {
+      "id": "same-lock",
+      "role": "reference",
+      "situation": "Kill a build in its assembly, and run it again with the same lock.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "The new run is whole. The unfinished assembly is distinguishable, kept as a log only.",
+      "required": {
+        "again": "whole",
+        "first": "killed",
+        "leftAfterFirst": [
+          {
+            "completed": [
+              "inputs",
+              "prepare"
+            ],
+            "logs": [],
+            "stages": [
+              "build",
+              "inputs",
+              "root"
+            ]
+          }
+        ],
+        "outputAfterFirst": []
+      },
+      "observed": {
+        "again": "whole",
+        "first": "killed",
+        "leftAfterFirst": [
+          {
+            "completed": [
+              "inputs",
+              "prepare"
+            ],
+            "logs": [],
+            "stages": [
+              "build",
+              "inputs",
+              "root"
+            ]
+          }
+        ],
+        "outputAfterFirst": [],
+        "trace": [
+          "going on after: inputs, prepare; not reused: build; next: build",
+          "stage build",
+          "promoted"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "another-lock",
+      "role": "contrasting",
+      "situation": "Kill a build in its assembly, change the digest of one locked package, and run it again.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "e7a4c2e38834025241d29eb9bbd8bbd4f4104050ca6faf03007cee7a17c09376",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "eeedd241be39b81a75fd6b842fc4f4423c4cf1435a58aa8df150e4e34a2ffc49",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7761f035f88304b4fc8fc586d52549b32264ba2f0b6da7f03f546b8f7bc65467",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "223d5cc6335ef83bfede670efa86d088a360a591a15ff58370039f13e0b79ef3"
+      },
+      "outputs": {},
+      "expected": "It builds fresh. The earlier work keeps its record and log, and nothing of it is reused or promoted.",
+      "required": {
+        "again": "whole",
+        "earlierJob": {
+          "completed": [
+            "inputs",
+            "prepare"
+          ],
+          "logs": [
+            "stopped-assembly-1.log"
+          ],
+          "stages": []
+        },
+        "newDigestInImage": true,
+        "resumed": false,
+        "stagesRun": [
+          "stage inputs",
+          "stage prepare",
+          "stage build"
+        ]
+      },
+      "observed": {
+        "again": "whole",
+        "earlierJob": {
+          "completed": [
+            "inputs",
+            "prepare"
+          ],
+          "logs": [
+            "stopped-assembly-1.log"
+          ],
+          "stages": []
+        },
+        "newDigestInImage": true,
+        "resumed": false,
+        "stagesRun": [
+          "stage inputs",
+          "stage prepare",
+          "stage build"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Miniature builds with the job and promotion code of scripts/build-iso.sh."
+  ]
+}

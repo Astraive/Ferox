@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-062",
+  "deliverable": "Sanitized environment comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_062.py",
+    "revision": "7a31fbfd95fe0d067f2ecfef942d238c591c4d0fd8dfd7dcbf752259a138abb3"
+  },
+  "cases": [
+    {
+      "id": "two-users",
+      "role": "reference",
+      "situation": "Ask for the environments of the script and of a stage as two users with different preferences.",
+      "inputs": {
+        "image/build-environment.json": "b26edc6e0625c06006003e6c476ed018f55d7a5213997be78e8954ee053bd422"
+      },
+      "outputs": {},
+      "expected": "The effective settings match the approved subset.",
+      "required": {
+        "equal": {
+          "host": true,
+          "stage": true
+        },
+        "leaked": []
+      },
+      "observed": {
+        "effective": {
+          "host": {
+            "HOME": "/root",
+            "LANG": "C.UTF-8",
+            "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+            "TERM": "dumb"
+          },
+          "stage": {
+            "HOME": "/root",
+            "LANG": "C.UTF-8",
+            "PATH": "/usr/bin",
+            "SOURCE_DATE_EPOCH": "1797292800",
+            "TERM": "dumb"
+          }
+        },
+        "equal": {
+          "host": true,
+          "stage": true
+        },
+        "leaked": [],
+        "notPassedOn": [
+          "EDITOR",
+          "LC_ALL",
+          "PYTHONPATH",
+          "SOURCE_DATE_EPOCH",
+          "TAR_OPTIONS",
+          "TZ",
+          "http_proxy"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "undeclared-setting",
+      "role": "contrasting",
+      "situation": "Ask a stage for a setting that is not declared, and leave out the one that has to be named.",
+      "inputs": {
+        "image/build-environment.json": "b26edc6e0625c06006003e6c476ed018f55d7a5213997be78e8954ee053bd422"
+      },
+      "outputs": {},
+      "expected": "Identify the missing explicit setting without dumping inherited values.",
+      "required": {
+        "problems": [
+          {
+            "code": "missing-setting",
+            "path": "/SOURCE_DATE_EPOCH",
+            "related": [],
+            "subject": "SOURCE_DATE_EPOCH"
+          },
+          {
+            "code": "undeclared-setting",
+            "path": "/BUILD_FLAVOR",
+            "related": [],
+            "subject": "BUILD_FLAVOR"
+          }
+        ],
+        "valueShown": false
+      },
+      "observed": {
+        "problems": [
+          {
+            "code": "missing-setting",
+            "path": "/SOURCE_DATE_EPOCH",
+            "related": [],
+            "subject": "SOURCE_DATE_EPOCH"
+          },
+          {
+            "code": "undeclared-setting",
+            "path": "/BUILD_FLAVOR",
+            "related": [],
+            "subject": "BUILD_FLAVOR"
+          }
+        ],
+        "valueShown": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The names of settings are shown, never values that came from the caller. The image workflow builds the image a second time under other settings, another umask and another time zone."
+  ]
+}
