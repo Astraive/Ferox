@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-001",
+  "deliverable": "Versioned build-input lock and its decoder",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/bld_001.py",
+    "revision": "0f82a9ba2f8099c6f8c8c49b601284dcf17fb088ed34e36692e92c5df8cef506"
+  },
+  "cases": [
+    {
+      "id": "key-order-does-not-count",
+      "role": "reference",
+      "situation": "Decode a miniature lock, then the same lock with every object key in reverse order.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "reordered.json": "d2b8814e71d58299c0214d7a46207b8cf057c20badb7d97d191098378af4dbed"
+      },
+      "expected": "Both have the same canonical plan digest.",
+      "required": {
+        "refused": [],
+        "sameFile": false,
+        "samePlan": true
+      },
+      "observed": {
+        "plan": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+        "refused": [],
+        "sameFile": false,
+        "samePlan": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "malformed-locks-are-refused",
+      "role": "contrasting",
+      "situation": "Repeat a package record; remove the architecture; leave a package without a digest.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "duplicate.json": "d66ef32a2f7fc308f0057fb306af62f8c15778499e83b2695ad1f9a16d76014d",
+        "missingArchitecture.json": "ba688334bbaea9c0bed3bdc4f1f53c871913f5c892e7f0426cbb3b0ec7238431",
+        "missingIdentity.json": "6c9d3dd0c2c4cde04b73849ec80607dba4dcc21caabaedb3368a26c2a4b4ded9"
+      },
+      "expected": "Each lock is refused before resolution, with one typed diagnostic per rejected field.",
+      "required": {
+        "duplicate": [
+          {
+            "code": "duplicate-identity",
+            "path": "/packages/7",
+            "related": [
+              "/packages/0"
+            ],
+            "subject": "build:core/keyring"
+          }
+        ],
+        "missingArchitecture": [
+          {
+            "code": "missing-field",
+            "path": "/architecture",
+            "related": [],
+            "subject": null
+          }
+        ],
+        "missingIdentity": [
+          {
+            "code": "missing-identity",
+            "path": "/packages/0/digest",
+            "related": [],
+            "subject": "build:core/keyring"
+          }
+        ]
+      },
+      "observed": {
+        "duplicate": [
+          {
+            "code": "duplicate-identity",
+            "path": "/packages/7",
+            "related": [
+              "/packages/0"
+            ],
+            "subject": "build:core/keyring"
+          }
+        ],
+        "missingArchitecture": [
+          {
+            "code": "missing-field",
+            "path": "/architecture",
+            "related": [],
+            "subject": null
+          }
+        ],
+        "missingIdentity": [
+          {
+            "code": "missing-identity",
+            "path": "/packages/0/digest",
+            "related": [],
+            "subject": "build:core/keyring"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unsupported-target-is-separate",
+      "role": "contrasting",
+      "situation": "Ask for an architecture that Ferox does not build.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "other-target.json": "41d43cf0bfa757b8527db82340b35e50420fdaef2b4adb213117bfdc60b91205"
+      },
+      "expected": "The unsupported target has a diagnostic of its own, not that of a damaged lock.",
+      "required": {
+        "refused": [
+          {
+            "code": "unsupported-architecture",
+            "path": "/architecture",
+            "related": [],
+            "subject": "riscv64"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unsupported-architecture",
+            "path": "/architecture",
+            "related": [],
+            "subject": "riscv64"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The fixture is made up; it says nothing about a real candidate.",
+    "The committed lock of the real inputs is covered by IMG-001."
+  ]
+}

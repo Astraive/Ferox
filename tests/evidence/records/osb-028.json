@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-028",
+  "deliverable": "Reviewed lock change example",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_028.py",
+    "revision": "33ec0fc91ce7c78984a84ecf64a5e77dbf1329285171c3cf2c0a31e4b854a81a"
+  },
+  "cases": [
+    {
+      "id": "comment-or-recipe",
+      "role": "reference",
+      "situation": "Compare a comment-only edit with an actual recipe change.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "comment.json": "fc11160e631e7f5608703122ecc7d2055441165cf8f56ef1e73655470d42eccd",
+        "recipe.json": "081b128c9c4fb64a2a3b89e653b4342e050c973fac1d68bbb2f68ba154bdbf0c"
+      },
+      "expected": "Explain which identity and receipt are preserved for each.",
+      "required": {
+        "comment.receipt": "receipt-of-the-reviewed-plan",
+        "comment.state": "reviewed",
+        "recipe.receipt": null,
+        "recipe.state": "pending-reconciliation"
+      },
+      "observed": {
+        "comment": {
+          "changes": [],
+          "proposed": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+          "receiptThatStillApplies": "receipt-of-the-reviewed-plan",
+          "reviewed": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+          "state": "reviewed"
+        },
+        "comment.receipt": "receipt-of-the-reviewed-plan",
+        "comment.state": "reviewed",
+        "recipe": {
+          "changes": [
+            "/recipe/revision: git-sha1:1111111111111111111111111111111111111111 -> git-sha1:2222222222222222222222222222222222222222"
+          ],
+          "proposed": "sha256:b84a77e4a05cd90d271fffc8027b190b6dff775edadf54d35f2b1daa37a8bceb",
+          "receiptThatStillApplies": null,
+          "reviewed": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+          "state": "pending-reconciliation"
+        },
+        "recipe.receipt": null,
+        "recipe.state": "pending-reconciliation"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unreviewed-byte-count",
+      "role": "contrasting",
+      "situation": "Edit an input byte count without reviewing the new lock.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "byte-count.json": "697bd244d7f3d4cefb9bdf25dcbf14736904e3d0e887ecc651db23794aeb9775"
+      },
+      "expected": "Keep the affected candidate pending reconciliation.",
+      "required": {
+        "changes": [
+          "/packages/image:core/app/size: 300 -> 301"
+        ],
+        "receiptThatStillApplies": null,
+        "state": "pending-reconciliation"
+      },
+      "observed": {
+        "changes": [
+          "/packages/image:core/app/size: 300 -> 301"
+        ],
+        "proposed": "sha256:347f75f4bba9019ff7e5d40dbbb653d22b646d965b575e55236f061d804c2c3e",
+        "receiptThatStillApplies": null,
+        "reviewed": "sha256:4e08790e9d8be6d12ed8a54af6c5989285ac519064d45ef6968dd9dec0e455fe",
+        "state": "pending-reconciliation"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The receipt is a made-up label for a check that was done with the reviewed plan.",
+    "The explanation for people is docs/architecture/image-input-lock.md."
+  ]
+}

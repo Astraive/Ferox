@@ -1,0 +1,48 @@
+name: Test the repository tools
+'on':
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: image-tools-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tools:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # Some checks compare documents with the commits they cite.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the receipt validator's dependency
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+
+      - name: Test the image tools
+        run: python3 -B -m unittest discover -s tests/image
+
+      - name: Repeat the evidence cases and compare the records
+        run: python3 -B -m unittest discover -s tests/evidence
+
+      - name: Test the verification receipts
+        run: '"$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/verification'
+
+      - name: Make a receipt for each evidence case
+        run: |
+          python3 -B scripts/record-evidence.py --receipts "$RUNNER_TEMP/receipts"
+          for receipt in "$RUNNER_TEMP"/receipts/*.json; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done

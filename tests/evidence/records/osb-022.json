@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-022",
+  "deliverable": "Round-trip golden fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_022.py",
+    "revision": "9f9ee3ac20119c3547ce33a8c8f74ded320532251a50075cb2d5903e420610ff"
+  },
+  "cases": [
+    {
+      "id": "native-spelling",
+      "role": "reference",
+      "situation": "Round-trip an epoch, a release suffix and a leading zero through the lock writer.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "written.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "expected": "The native spelling survives unchanged.",
+      "required": {
+        "after": "2:010.04-1.2",
+        "before": "2:010.04-1.2",
+        "sameBytes": true
+      },
+      "observed": {
+        "after": "2:010.04-1.2",
+        "before": "2:010.04-1.2",
+        "sameBytes": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unquoted-number",
+      "role": "contrasting",
+      "situation": "Use an unquoted number in place of the version string.",
+      "inputs": {
+        "input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "number.json": "e16bb865d1c566ddb10e79803546dce48b7866e368590d68926f1f1dfaa22f69"
+      },
+      "expected": "Reject coercion with the affected package key.",
+      "required": {
+        "refused": [
+          {
+            "code": "wrong-type",
+            "path": "/packages/4/version",
+            "related": [],
+            "subject": "image:core/leaf"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "wrong-type",
+            "path": "/packages/4/version",
+            "related": [],
+            "subject": "image:core/leaf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Versions are checked for pacman's form only; they are never compared or ordered."
+  ]
+}
