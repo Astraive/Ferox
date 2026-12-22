@@ -58,9 +58,9 @@ class Keys:
                                "--passphrase", "", "--faked-system-time", "20260101T000000", *arguments],
                               input=data, check=True, capture_output=True).stdout
 
-    def new(self, name: str, certified_by: tuple[str, ...] = ()) -> str:
+    def new(self, name: str, certified_by: tuple[str, ...] = (), expires: str = "never") -> str:
         """Make a key and let others certify it. Returns its fingerprint."""
-        self.gpg("--quick-gen-key", f"{name} (made-up test key)", "ed25519", "cert,sign", "never")
+        self.gpg("--quick-gen-key", f"{name} (made-up test key)", "ed25519", "cert,sign", expires)
         listed = self.gpg("--with-colons", "--list-keys", name).decode().splitlines()
         key = next(line.split(":")[9] for line in listed if line.startswith("fpr:"))
         for other in certified_by:
