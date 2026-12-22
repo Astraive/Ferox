@@ -10,4 +10,5 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
 - [First image guide](guides/build-and-boot-the-first-image.md): build, test, install and restore the prototype.
 - [Image input lock](architecture/image-input-lock.md): the exact inputs of an image, and what a change of them means.
+- [Image input admission](architecture/image-input-admission.md): how the locked files are found and kept.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
