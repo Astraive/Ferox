@@ -24,7 +24,8 @@ These files are adapted from the `baseline` and `releng` profiles of archiso v92
 
 ## What differs from Arch's own medium
 
-- No SSH server, cloud agent, guest agent or empty root password. Root is locked; the local consoles log in directly.
+- No SSH server, cloud agent, guest agent or empty root password. Root is locked; the local consoles log in
+  an ordinary user, `live`, who uses `sudo`. See the [live session record](../../docs/architecture/live-session.md).
 - Nothing waits for a network, and no periodic connectivity check or background key refresh runs.
 - `os-release` is owned by Arch's `filesystem` package. A pacman hook puts Ferox's copy back after every install or
   upgrade of that package, also on an installed system.
@@ -36,6 +37,10 @@ These files are adapted from the `baseline` and `releng` profiles of archiso v92
 
 `airootfs/usr/share/ferox/live-only.txt` lists every file that must not reach an installed system, such as the automatic
 login. The installer removes them from its copy. A new live-only file has to be added there; a test checks it.
+It also removes the `live` user and its home.
+
+Every account, service and file that no package ships needs a reason in [`live-session.json`](../live-session.json) or
+[`root-files.json`](../root-files.json). The build compares the finished root with them.
 
 mkarchiso empties `/boot`. For the installer, the kernel remains at `/usr/lib/modules/<version>/vmlinuz` and the
 microcode image at `/usr/share/ferox/live/boot/intel-ucode.img`.

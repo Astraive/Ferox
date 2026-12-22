@@ -1,0 +1,25 @@
+{
+  ".": {
+    "mode": "750",
+    "uid": 1000,
+    "gid": 1000
+  },
+  ".bash_logout": {
+    "mode": "644",
+    "sha256": "4330edf340394d0dae50afb04ac2a621f106fe67fb634ec81c4bfb98be2a1eb5",
+    "uid": 1000,
+    "gid": 1000
+  },
+  ".bash_profile": {
+    "mode": "644",
+    "sha256": "e149407c2bee17779caec70a7edd3d0000d172e7e4347429b80cb4d55bcec9c2",
+    "uid": 1000,
+    "gid": 1000
+  },
+  ".bashrc": {
+    "mode": "644",
+    "sha256": "959bc596166c9758fdd68836581f6b8f1d6fdb947d580bf24dce607998a077b8",
+    "uid": 1000,
+    "gid": 1000
+  }
+}

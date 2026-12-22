@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-165",
+  "deliverable": "Access decision record",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_165.py",
+    "revision": "2c3899d620c074922d3303a3459fc67c1ca6af7fde509ac46e0fcf5526594ded"
+  },
+  "cases": [
+    {
+      "id": "local-login",
+      "role": "reference",
+      "situation": "Follow the default target to the local login.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545"
+      },
+      "expected": "Every transition is local.",
+      "required": {
+        "needed": [
+          "getty@tty1.service",
+          "sysinit.target"
+        ],
+        "problems": []
+      },
+      "observed": {
+        "needed": [
+          "getty@tty1.service",
+          "sysinit.target"
+        ],
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "account-service-unavailable",
+      "role": "contrasting",
+      "situation": "Let the login require an account service that is not there and is reached over the network.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "b49cea100cee1dd63487122999ff2e4ce8f4e6a5d0425017cfebc85eb45fd545",
+        "tests/evidence/fixtures/live-session.json": "ca81c02f404e99597ac071df2c25ee6b34c5ab680e84118e42dc00c1256d49f5"
+      },
+      "outputs": {
+        "used-root.json": "0bf41932ce8829a3a7da3ae99c44336ccd6b6fe27949a8ba98f357bc26b18975"
+      },
+      "expected": "Reject the flow, since it cannot establish local access offline.",
+      "required": {
+        "problems": [
+          {
+            "at": "/getty@tty1.service",
+            "code": "missing-requirement",
+            "related": [
+              "getty@tty1.service"
+            ],
+            "subject": "remote-accounts.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/getty@tty1.service",
+            "code": "missing-requirement",
+            "related": [
+              "getty@tty1.service"
+            ],
+            "subject": "remote-accounts.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The decision and its walk-through are in docs/architecture/live-session.md, and the observed boot, administration and logout are in tests/boot/observed."
+  ]
+}

@@ -64,7 +64,7 @@ class DraftReleaseTest(unittest.TestCase):
         digest = hashlib.sha256(b"image").hexdigest()
         (self.path / "image/SHA256SUMS").write_text(f"{digest}  {iso.name}\n")
         revision = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-        for number in range(6):
+        for number in range(75):
             (self.path / f"results/{number}-receipt.json").write_text(json.dumps({
                 "source": {"revision": revision}, "observation": {"verdict": "Pass"},
                 "subject": {"kind": "image", "sha256": digest}}))
