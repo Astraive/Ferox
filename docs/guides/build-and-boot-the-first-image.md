@@ -1,6 +1,6 @@
 # Build, boot and install the first Ferox image
 
-This describes a **prototype**. It is not a release, a supported system or a passed milestone gate. The input decision ([FND-001](https://github.com/Astraive/Ferox/issues/5)) and the F0 and F1 gates are still open, and no physical computer has been tested.
+This describes a **prototype**. It is not a release, a supported system or a passed milestone gate. The base and package snapshot are [accepted](../architecture/image-input-policy.md), but the F0 and F1 gates are still open, and no physical computer has been tested.
 
 ## What is in it
 

@@ -1,6 +1,8 @@
 # FND-001: host base and image input policy
 
-**Recommendation, not accepted:** Keep Arch Linux as the first Ferox image candidate. Do not use Debian 13 (trixie) for this first image unless the owner revisits the host-base decision. Hold the build until the input and review conditions below are met. This decision record is for [FND-001](https://github.com/Astraive/Ferox/issues/5), not an image, release policy, or [F0 sign-off](https://github.com/Astraive/Ferox/issues/8).
+**Accepted on 23 December 2026:** Arch Linux is the base of the first Ferox image, with its packages fixed to the Arch Linux Archive snapshot of 15 December 2026. The project owner approved exactly this, and Claude recorded it for them in [FND-001](https://github.com/Astraive/Ferox/issues/5). Debian 13 (trixie) is the rejected alternative; do not use it for this first image unless the owner revisits the decision. Moving to another snapshot is a new decision.
+
+This accepts the base and the snapshot only. It is not a security or licensing review, permission to redistribute an image, a release policy, or the [F0 sign-off](https://github.com/Astraive/Ferox/issues/8). The [holds below](#build-holds-and-ownership) say what is still open.
 
 ## Why Arch first
 
@@ -46,7 +48,7 @@ The [source replay record](input-policy/examples/fnd-001-source-replays.json) li
 
 For PAM, the provider TARs omit files under `export-ignore`. Both replays restored only entries proven by the exact pinned upstream Git tree, as required by the [Arch Git source archive procedure](https://gitlab.archlinux.org/pacman/pacman/-/blob/v7.1.0/scripts/libmakepkg/source/git.sh.in). The release tarball was not substituted. The local consistency test checks the committed evidence against its stated scope; it does not fetch or replay the archives.
 
-These observations do not authenticate the repository indexes, reverify the Arch package signatures, recheck membership in a frozen Ferox manifest, complete the package and source closure, or approve redistribution. No package was admitted or installed. The build and F0 holds below are unchanged.
+These observations do not authenticate the repository indexes, reverify the Arch package signatures, recheck membership in a frozen Ferox manifest, complete the package and source closure, or approve redistribution. No package was admitted or installed. They lift none of the holds below.
 
 The [source and notice crosswalk](input-policy/fnd-001-source-notices.md) records selected upstream documents and packaging differences. It does not establish redistribution rights or change the build hold.
 
@@ -55,4 +57,6 @@ The [source and notice crosswalk](input-policy/fnd-001-source-notices.md) record
 - The **Ferox build maintainer** must review the exact architecture/profile, freeze the full package and source closure, and demonstrate that it resolves without moving inputs.
 - The **security reviewer** must verify the package signature/keyring chain and the policy for accepting and refreshing a frozen archive. This paper example retained only one archived package digest and detached signature; do not extend the verified seed result to that package.
 - The **distribution and licensing reviewer** must document each bundled component's rights, notices and required corresponding source. The seed remains a reference and is not designated for redistribution.
-- The **project owner and independent reviewer** must attach the accepted base/input decision and evidence to FND-001/F0 before the hold is lifted. The eventual recovery test and actual boot evidence belong to the subsequent scoped work, not this decision.
+- The **project owner** accepted the base and the snapshot on 23 December 2026. That part of the hold is lifted. The F0 decision still needs its own independent review and the owner's Go in [FQA-F0](https://github.com/Astraive/Ferox/issues/8). The eventual recovery test and actual boot evidence belong to the subsequent scoped work, not this decision.
+
+Until the other holds are lifted, an image built from these inputs is a prototype for testing. The [image input lock](image-input-lock.md) names its inputs and marks every redistribution entry as unreviewed.
