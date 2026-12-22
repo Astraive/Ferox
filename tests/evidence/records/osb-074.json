@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-074",
+  "deliverable": "Release identity comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_074.py",
+    "revision": "e0a008f187f6294cb768a508557107fd1882dd06e82ca4ae065f2dff363f07a0"
+  },
+  "cases": [
+    {
+      "id": "same-version",
+      "role": "reference",
+      "situation": "Compare the reviewed kernel with a local derivative and a local rebuild of the same version.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+      },
+      "outputs": {
+        "patched.json": "07aefa953a11126340e4a9da1fc92088057561c338e7a33bae4c288f7743ede5",
+        "rebuilt.json": "591f3bdb1583562d03e77949b51f8ac8072a900da39797904f2045eeb69bce62"
+      },
+      "expected": "Distinguish content and build identities even when display versions match.",
+      "required": {
+        "patched": {
+          "relation": "derivative-needs-its-own-review",
+          "sameBuild": false,
+          "sameContent": false,
+          "sameVersionText": true
+        },
+        "rebuilt": {
+          "relation": "derivative-needs-its-own-review",
+          "sameBuild": false,
+          "sameContent": true,
+          "sameVersionText": true
+        }
+      },
+      "observed": {
+        "identities": {
+          "patched": [
+            "sha256:6ec15b155815fc43590b931eb7cf662a48320febf94e222fe00f830b67c0a296",
+            "sha256:fdf2635988705e9e1f6d31128410d003e1d652dd9008424a47034d78a9d84dca"
+          ],
+          "rebuilt": [
+            "sha256:01cf1ba2cfc19e07b40eb20ba30d80621d12938de867b3ced25d3da0e3518436",
+            "sha256:b006c5d409ed47c15f60036247c9a2e70310e9abad874c278f874df09ab12368"
+          ],
+          "reviewed": [
+            "sha256:01cf1ba2cfc19e07b40eb20ba30d80621d12938de867b3ced25d3da0e3518436",
+            "sha256:ad1dd2743a897eb523636f6229837fdd64cdda1bf6d0811a17f9a5f08c84d3b5"
+          ]
+        },
+        "patched": {
+          "relation": "derivative-needs-its-own-review",
+          "sameBuild": false,
+          "sameContent": false,
+          "sameVersionText": true
+        },
+        "rebuilt": {
+          "relation": "derivative-needs-its-own-review",
+          "sameBuild": false,
+          "sameContent": true,
+          "sameVersionText": true
+        },
+        "versionText": "7.3.8.arch1-1"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-reference",
+      "role": "contrasting",
+      "situation": "Remove the reference from the derivative to the baseline.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+      },
+      "outputs": {
+        "unrelated.json": "257b6cb850ddd8f07a390a64037af756851ed8ffb4fa46461d0bf833cb305348"
+      },
+      "expected": "Prevent substitution for the reviewed upstream baseline.",
+      "required": {
+        "codes": [
+          "missing-derivation"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "missing-derivation"
+        ],
+        "refused": [
+          {
+            "code": "missing-derivation",
+            "path": "/derivedFrom",
+            "related": [
+              "sha256:ad1dd2743a897eb523636f6229837fdd64cdda1bf6d0811a17f9a5f08c84d3b5"
+            ],
+            "subject": "sha256:b6fe8c445caa1e1687871f23bebbad29039b4607e42811b862fc447960f74497"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The local derivative and the local rebuild are made up: copies of the baseline with other digests. Ferox builds no kernel."
+  ]
+}

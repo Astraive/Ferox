@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "SYS-001",
+  "deliverable": "Approved kernel source and initial configuration",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/sys_001.py",
+    "revision": "8f5261c2f1682e85578f361532723a24c2974cafb3aad8366212a810cd8d8d6e"
+  },
+  "cases": [
+    {
+      "id": "virtual-targets",
+      "role": "reference",
+      "situation": "Walk each approved virtual target through the declared kernel inputs.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {},
+      "expected": "Known target entries are traceable.",
+      "required": {
+        "kernel": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+        "states": {
+          "x86-64-qemu-bios-kvm": "traceable",
+          "x86-64-qemu-uefi-kvm": "traceable",
+          "x86_64-qemu-bios-kvm-optical": "traceable",
+          "x86_64-qemu-uefi-kvm-optical": "traceable"
+        }
+      },
+      "observed": {
+        "configuration": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "kernel": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+        "openQuestions": [
+          "Which physical computers does this kernel run on?",
+          "Does the text console on a screen work?",
+          "Will Ferox keep Arch's kernel or build its own?",
+          "Which kernel updates does an installed system get?"
+        ],
+        "states": {
+          "x86-64-qemu-bios-kvm": "traceable",
+          "x86-64-qemu-uefi-kvm": "traceable",
+          "x86_64-qemu-bios-kvm-optical": "traceable",
+          "x86_64-qemu-uefi-kvm-optical": "traceable"
+        },
+        "targets": {
+          "x86-64-qemu-bios-kvm": {
+            "evidence": "INSTALL-VM and RESTORE-VM Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008",
+            "needs": {
+              "boot-image": {
+                "CONFIG_IKCONFIG": "built in",
+                "CONFIG_IKCONFIG_PROC": "built in",
+                "CONFIG_KERNEL_ZSTD": "built in"
+              },
+              "efi-system-partition": {
+                "CONFIG_FAT_DEFAULT_IOCHARSET": "\"ascii\"",
+                "CONFIG_FAT_FS": "kernel/fs/fat/fat.ko.zst",
+                "CONFIG_NLS_ASCII": "built in",
+                "CONFIG_NLS_CODEPAGE_437": "built in",
+                "CONFIG_VFAT_FS": "kernel/fs/fat/vfat.ko.zst"
+              },
+              "initramfs": {
+                "CONFIG_BINFMT_ELF": "built in",
+                "CONFIG_BINFMT_SCRIPT": "built in",
+                "CONFIG_BLK_DEV_INITRD": "built in",
+                "CONFIG_RD_ZSTD": "built in"
+              },
+              "installed-root": {
+                "CONFIG_BTRFS_FS": "built in",
+                "CONFIG_BTRFS_FS_POSIX_ACL": "built in"
+              },
+              "live-root": {
+                "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+                "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst",
+                "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+                "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+                "CONFIG_SQUASHFS_XATTR": "built in",
+                "CONFIG_SQUASHFS_ZSTD": "built in"
+              },
+              "module-loading": {
+                "CONFIG_MODULES": "built in",
+                "CONFIG_MODULE_COMPRESS": "built in",
+                "CONFIG_MODULE_COMPRESS_ALL": "built in",
+                "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+                "CONFIG_MODULE_DECOMPRESS": "built in"
+              },
+              "optical-drive-pc": {
+                "CONFIG_ATA": "built in",
+                "CONFIG_ATA_BMDMA": "built in",
+                "CONFIG_ATA_PIIX": "kernel/drivers/ata/ata_piix.ko.zst",
+                "CONFIG_ATA_SFF": "built in",
+                "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+                "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+                "CONFIG_SCSI": "built in"
+              },
+              "processor": {
+                "CONFIG_64BIT": "built in",
+                "CONFIG_ACPI": "built in",
+                "CONFIG_PCI": "built in"
+              },
+              "serial-console": {
+                "CONFIG_SERIAL_8250": "built in",
+                "CONFIG_SERIAL_8250_CONSOLE": "built in",
+                "CONFIG_SERIAL_8250_PNP": "built in",
+                "CONFIG_TTY": "built in"
+              },
+              "systemd-base": {
+                "CONFIG_CGROUPS": "built in",
+                "CONFIG_DEVTMPFS": "built in",
+                "CONFIG_EPOLL": "built in",
+                "CONFIG_FHANDLE": "built in",
+                "CONFIG_INOTIFY_USER": "built in",
+                "CONFIG_PROC_FS": "built in",
+                "CONFIG_SIGNALFD": "built in",
+                "CONFIG_SYSFS": "built in",
+                "CONFIG_TIMERFD": "built in",
+                "CONFIG_UNIX": "built in"
+              },
+              "temporary-storage": {
+                "CONFIG_TMPFS": "built in",
+                "CONFIG_TMPFS_POSIX_ACL": "built in",
+                "CONFIG_TMPFS_XATTR": "built in"
+              },
+              "virtio-disk": {
+                "CONFIG_EFI_PARTITION": "built in",
+                "CONFIG_VIRTIO": "built in",
+                "CONFIG_VIRTIO_BLK": "built in",
+                "CONFIG_VIRTIO_PCI": "built in"
+              }
+            },
+            "state": "traceable",
+            "target": "x86-64-qemu-bios-kvm"
+          },
+          "x86-64-qemu-uefi-kvm": {
+            "evidence": "INSTALL-VM and RESTORE-VM Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008",
+            "needs": {
+              "boot-image": {
+                "CONFIG_IKCONFIG": "built in",
+                "CONFIG_IKCONFIG_PROC": "built in",
+                "CONFIG_KERNEL_ZSTD": "built in"
+              },
+              "efi-system-partition": {
+                "CONFIG_FAT_DEFAULT_IOCHARSET": "\"ascii\"",
+                "CONFIG_FAT_FS": "kernel/fs/fat/fat.ko.zst",
+                "CONFIG_NLS_ASCII": "built in",
+                "CONFIG_NLS_CODEPAGE_437": "built in",
+                "CONFIG_VFAT_FS": "kernel/fs/fat/vfat.ko.zst"
+              },
+              "initramfs": {
+                "CONFIG_BINFMT_ELF": "built in",
+                "CONFIG_BINFMT_SCRIPT": "built in",
+                "CONFIG_BLK_DEV_INITRD": "built in",
+                "CONFIG_RD_ZSTD": "built in"
+              },
+              "installed-root": {
+                "CONFIG_BTRFS_FS": "built in",
+                "CONFIG_BTRFS_FS_POSIX_ACL": "built in"
+              },
+              "live-root": {
+                "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+                "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst",
+                "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+                "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+                "CONFIG_SQUASHFS_XATTR": "built in",
+                "CONFIG_SQUASHFS_ZSTD": "built in"
+              },
+              "module-loading": {
+                "CONFIG_MODULES": "built in",
+                "CONFIG_MODULE_COMPRESS": "built in",
+                "CONFIG_MODULE_COMPRESS_ALL": "built in",
+                "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+                "CONFIG_MODULE_DECOMPRESS": "built in"
+              },
+              "optical-drive-q35": {
+                "CONFIG_ATA": "built in",
+                "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+                "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+                "CONFIG_SATA_AHCI": "built in",
+                "CONFIG_SCSI": "built in"
+              },
+              "processor": {
+                "CONFIG_64BIT": "built in",
+                "CONFIG_ACPI": "built in",
+                "CONFIG_PCI": "built in"
+              },
+              "serial-console": {
+                "CONFIG_SERIAL_8250": "built in",
+                "CONFIG_SERIAL_8250_CONSOLE": "built in",
+                "CONFIG_SERIAL_8250_PNP": "built in",
+                "CONFIG_TTY": "built in"
+              },
+              "systemd-base": {
+                "CONFIG_CGROUPS": "built in",
+                "CONFIG_DEVTMPFS": "built in",
+                "CONFIG_EPOLL": "built in",
+                "CONFIG_FHANDLE": "built in",
+                "CONFIG_INOTIFY_USER": "built in",
+                "CONFIG_PROC_FS": "built in",
+                "CONFIG_SIGNALFD": "built in",
+                "CONFIG_SYSFS": "built in",
+                "CONFIG_TIMERFD": "built in",
+                "CONFIG_UNIX": "built in"
+              },
+              "temporary-storage": {
+                "CONFIG_TMPFS": "built in",
+                "CONFIG_TMPFS_POSIX_ACL": "built in",
+                "CONFIG_TMPFS_XATTR": "built in"
+              },
+              "uefi-start": {
+                "CONFIG_EFI": "built in",
+                "CONFIG_EFIVAR_FS": "built in",
+                "CONFIG_EFI_STUB": "built in"
+              },
+              "virtio-disk": {
+                "CONFIG_EFI_PARTITION": "built in",
+                "CONFIG_VIRTIO": "built in",
+                "CONFIG_VIRTIO_BLK": "built in",
+                "CONFIG_VIRTIO_PCI": "built in"
+              }
+            },
+            "state": "traceable",
+            "target": "x86-64-qemu-uefi-kvm"
+          },
+          "x86_64-qemu-bios-kvm-optical": {
+            "evidence": "BOOT-KVM/serial Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008",
+            "needs": {
+              "boot-image": {
+                "CONFIG_IKCONFIG": "built in",
+                "CONFIG_IKCONFIG_PROC": "built in",
+                "CONFIG_KERNEL_ZSTD": "built in"
+              },
+              "initramfs": {
+                "CONFIG_BINFMT_ELF": "built in",
+                "CONFIG_BINFMT_SCRIPT": "built in",
+                "CONFIG_BLK_DEV_INITRD": "built in",
+                "CONFIG_RD_ZSTD": "built in"
+              },
+              "live-root": {
+                "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+                "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst",
+                "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+                "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+                "CONFIG_SQUASHFS_XATTR": "built in",
+                "CONFIG_SQUASHFS_ZSTD": "built in"
+              },
+              "module-loading": {
+                "CONFIG_MODULES": "built in",
+                "CONFIG_MODULE_COMPRESS": "built in",
+                "CONFIG_MODULE_COMPRESS_ALL": "built in",
+                "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+                "CONFIG_MODULE_DECOMPRESS": "built in"
+              },
+              "optical-drive-pc": {
+                "CONFIG_ATA": "built in",
+                "CONFIG_ATA_BMDMA": "built in",
+                "CONFIG_ATA_PIIX": "kernel/drivers/ata/ata_piix.ko.zst",
+                "CONFIG_ATA_SFF": "built in",
+                "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+                "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+                "CONFIG_SCSI": "built in"
+              },
+              "processor": {
+                "CONFIG_64BIT": "built in",
+                "CONFIG_ACPI": "built in",
+                "CONFIG_PCI": "built in"
+              },
+              "serial-console": {
+                "CONFIG_SERIAL_8250": "built in",
+                "CONFIG_SERIAL_8250_CONSOLE": "built in",
+                "CONFIG_SERIAL_8250_PNP": "built in",
+                "CONFIG_TTY": "built in"
+              },
+              "systemd-base": {
+                "CONFIG_CGROUPS": "built in",
+                "CONFIG_DEVTMPFS": "built in",
+                "CONFIG_EPOLL": "built in",
+                "CONFIG_FHANDLE": "built in",
+                "CONFIG_INOTIFY_USER": "built in",
+                "CONFIG_PROC_FS": "built in",
+                "CONFIG_SIGNALFD": "built in",
+                "CONFIG_SYSFS": "built in",
+                "CONFIG_TIMERFD": "built in",
+                "CONFIG_UNIX": "built in"
+              },
+              "temporary-storage": {
+                "CONFIG_TMPFS": "built in",
+                "CONFIG_TMPFS_POSIX_ACL": "built in",
+                "CONFIG_TMPFS_XATTR": "built in"
+              }
+            },
+            "state": "traceable",
+            "target": "x86_64-qemu-bios-kvm-optical"
+          },
+          "x86_64-qemu-uefi-kvm-optical": {
+            "evidence": "BOOT-KVM/serial Pass at 43da812ee61fa85342570c7f7a73e50e40a29ebe, https://github.com/Astraive/Ferox/actions/runs/51035506008",
+            "needs": {
+              "boot-image": {
+                "CONFIG_IKCONFIG": "built in",
+                "CONFIG_IKCONFIG_PROC": "built in",
+                "CONFIG_KERNEL_ZSTD": "built in"
+              },
+              "initramfs": {
+                "CONFIG_BINFMT_ELF": "built in",
+                "CONFIG_BINFMT_SCRIPT": "built in",
+                "CONFIG_BLK_DEV_INITRD": "built in",
+                "CONFIG_RD_ZSTD": "built in"
+              },
+              "live-root": {
+                "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+                "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst",
+                "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+                "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+                "CONFIG_SQUASHFS_XATTR": "built in",
+                "CONFIG_SQUASHFS_ZSTD": "built in"
+              },
+              "module-loading": {
+                "CONFIG_MODULES": "built in",
+                "CONFIG_MODULE_COMPRESS": "built in",
+                "CONFIG_MODULE_COMPRESS_ALL": "built in",
+                "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+                "CONFIG_MODULE_DECOMPRESS": "built in"
+              },
+              "optical-drive-q35": {
+                "CONFIG_ATA": "built in",
+                "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+                "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+                "CONFIG_SATA_AHCI": "built in",
+                "CONFIG_SCSI": "built in"
+              },
+              "processor": {
+                "CONFIG_64BIT": "built in",
+                "CONFIG_ACPI": "built in",
+                "CONFIG_PCI": "built in"
+              },
+              "serial-console": {
+                "CONFIG_SERIAL_8250": "built in",
+                "CONFIG_SERIAL_8250_CONSOLE": "built in",
+                "CONFIG_SERIAL_8250_PNP": "built in",
+                "CONFIG_TTY": "built in"
+              },
+              "systemd-base": {
+                "CONFIG_CGROUPS": "built in",
+                "CONFIG_DEVTMPFS": "built in",
+                "CONFIG_EPOLL": "built in",
+                "CONFIG_FHANDLE": "built in",
+                "CONFIG_INOTIFY_USER": "built in",
+                "CONFIG_PROC_FS": "built in",
+                "CONFIG_SIGNALFD": "built in",
+                "CONFIG_SYSFS": "built in",
+                "CONFIG_TIMERFD": "built in",
+                "CONFIG_UNIX": "built in"
+              },
+              "temporary-storage": {
+                "CONFIG_TMPFS": "built in",
+                "CONFIG_TMPFS_POSIX_ACL": "built in",
+                "CONFIG_TMPFS_XATTR": "built in"
+              },
+              "uefi-start": {
+                "CONFIG_EFI": "built in",
+                "CONFIG_EFIVAR_FS": "built in",
+                "CONFIG_EFI_STUB": "built in"
+              }
+            },
+            "state": "traceable",
+            "target": "x86_64-qemu-uefi-kvm-optical"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unmeasured-device",
+      "role": "contrasting",
+      "situation": "Ask for a laptop with an Intel Wi-Fi card, whose driver is in the configuration.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
+        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {},
+      "expected": "Real device coverage stays explicitly unverified.",
+      "required": {
+        "driver": "m",
+        "driverReason": "exclusion",
+        "state": "unverified"
+      },
+      "observed": {
+        "driver": "m",
+        "driverReason": "exclusion",
+        "exclusion": "Network protocols and network hardware. The first targets have no network card. The image ships NetworkManager and Wi-Fi firmware, but no network device is verified.",
+        "reason": "no reviewed target row has this name",
+        "state": "unverified",
+        "target": "intel-laptop-wifi"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no kernel.",
+    "The virtual machine results named by each target are in the receipts of that workflow run.",
+    "A driver in the configuration is not support for a device. No physical device was tested."
+  ]
+}

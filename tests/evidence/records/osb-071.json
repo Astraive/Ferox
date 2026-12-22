@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-071",
+  "deliverable": "Kernel lineage record",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_071.py",
+    "revision": "dc0a586e86597df6c969713c447869b33e544da3bacf81423b266a3583f4bf21"
+  },
+  "cases": [
+    {
+      "id": "traced-package",
+      "role": "reference",
+      "situation": "Trace the kernel package in the input lock to its recipe and sources.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90"
+      },
+      "outputs": {},
+      "expected": "Record source revision, origin and review method.",
+      "required": {
+        "locked": "image:core/linux 7.3.8.arch1-1",
+        "procedure": ".github/workflows/check-kernel-records.yml",
+        "recipe": "git-sha1:3c3f38b334fefd8672a745012aa86a31d6167a27",
+        "revisions": {
+          "arch-patch": "git-sha1:2eb56d2900bf514f44946ccc8dbf5179fce94fee",
+          "upstream-release": "git-sha1:5c986616994475d0e5f56f22dfddd2fadcd2c07b"
+        }
+      },
+      "observed": {
+        "identity": "sha256:ad1dd2743a897eb523636f6229837fdd64cdda1bf6d0811a17f9a5f08c84d3b5",
+        "locked": "image:core/linux 7.3.8.arch1-1",
+        "method": "Package signatures checked by pacman; recipe matched by the package's own build record; sources matched by the recipe's checksums, their signatures and the trees of the named commits.",
+        "origins": {
+          "arch-patch": [
+            "https://github.com/archlinux/linux/releases/download/v7.3.8-arch1/linux-v7.3.8-arch1.patch.zst",
+            "sha256:a0ec177eb3a93f03227724b7a509f2aa91f78ed25cbfa24f0758b0b8fc927133",
+            "https://github.com/archlinux/linux",
+            "83BC8889351B5DEBBB68416EB8AC08600F108CDF"
+          ],
+          "upstream-release": [
+            "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz",
+            "sha256:92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+            "https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git",
+            "647F28654894E3BD457199BE38DBBDC86092693E"
+          ]
+        },
+        "package": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+        "procedure": ".github/workflows/check-kernel-records.yml",
+        "recipe": "git-sha1:3c3f38b334fefd8672a745012aa86a31d6167a27",
+        "revisions": {
+          "arch-patch": "git-sha1:2eb56d2900bf514f44946ccc8dbf5179fce94fee",
+          "upstream-release": "git-sha1:5c986616994475d0e5f56f22dfddd2fadcd2c07b"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "only-a-label",
+      "role": "contrasting",
+      "situation": "Provide only the release label of the same kernel.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd"
+      },
+      "outputs": {
+        "label.json": "f8055745daf8c0e725cfd9ced2445ae7322bb512025d0cc57accf746773fce7a"
+      },
+      "expected": "Flag unresolved provenance before baseline approval.",
+      "required": {
+        "unresolved": [
+          "/package",
+          "/recipe",
+          "/sources",
+          "/tree",
+          "/configuration",
+          "/review"
+        ]
+      },
+      "observed": {
+        "unresolved": [
+          "/package",
+          "/recipe",
+          "/sources",
+          "/tree",
+          "/configuration",
+          "/review"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The record was observed by the workflow check-kernel-records.yml, which makes it again and compares. This case reads the result; it downloads nothing.",
+    "The binary was not rebuilt from the sources. Arch's signature and build record connect the two."
+  ]
+}
