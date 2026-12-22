@@ -6,7 +6,9 @@
 The GPL and similar licenses ask whoever hands out binaries to hand out their source too; a link to Arch is
 not enough. For each package this takes Arch's build recipe at the released version, proves with the binary
 package's own record that it is the recipe the binary was built from, and downloads the sources the recipe
-names, checked against the recipe's checksums. Nothing from a recipe is run.
+names, checked against the recipe's checksums. Nothing is built, and no function of a recipe is run.
+
+Needs curl, git, hg, makepkg, tar and zstd. Not for root: makepkg refuses that.
 
 DIR receives SOURCES.json and ferox-VERSION-sources-N.tar, each under GitHub's 2 GiB limit.
 """
@@ -28,6 +30,8 @@ import time
 PACKAGING = "https://gitlab.archlinux.org/archlinux/packaging/packages"
 # Arch's own copies of the sources it built from, for when a project's server does not answer.
 ARCH_SOURCES = "https://sources.archlinux.org/sources/packages"
+# Sources whose address in the recipe has stopped working, each with the reason.
+REPLACEMENTS = json.loads((Path(__file__).resolve().parent / "source-replacements.json").read_text(encoding="utf-8"))
 PART_BYTES = 1900 * 1024 ** 2
 # makepkg's names, strongest first.
 DIGESTS = {"b2sums": "blake2b", "sha512sums": "sha512", "sha384sums": "sha384", "sha256sums": "sha256",
@@ -112,7 +116,7 @@ def parse_source(entry: str) -> dict:
     fragment = ""
     kind = re.match(r"(git|svn|hg|bzr|fossil)\+|(git)://", location)
     if kind:
-        location, _, fragment = location.removeprefix("git+").partition("#")
+        location, _, fragment = location.removeprefix(f"{kind[1]}+").partition("#")
         location = location.partition("?")[0]
         fragment = fragment.partition("?")[0]
     if not name:
@@ -188,6 +192,26 @@ def fetch_git(source: dict, target: Path, clone: Path, sums: dict[str, str], arc
     raise SourceError("; ".join(problems))
 
 
+def fetch_hg(source: dict, target: Path, clone: Path, sums: dict[str, str]) -> tuple[str, str | None]:
+    """Save the tree of one Mercurial tag or revision as a tar file; return its revision and checksum name."""
+    kind, _, revision = source["fragment"].partition("=")
+    if kind not in ("tag", "revision") or not re.fullmatch(r"\w[\w.-]*", revision):
+        raise SourceError(f"{source['url']} is not pinned to a tag or revision")
+    retry(lambda: (shutil.rmtree(clone, ignore_errors=True),
+                   run("hg", "clone", "--quiet", "--noupdate", "--", source["url"], clone, timeout=1200)), 3)
+    run("hg", "--cwd", clone, "archive", "--rev", revision, "--type", "tar", "--prefix", ".", target)
+    return run("hg", "--cwd", clone, "log", "--rev", revision, "--template", "{node}"), check(target, sums)
+
+
+def recipe_facts(recipe: Path, scratch: Path) -> dict[str, list[str]]:
+    """Arch keeps a .SRCINFO beside each recipe. Recipes from before that need makepkg to write one."""
+    path = recipe / ".SRCINFO"
+    if path.is_file():
+        return parse_srcinfo(path.read_text(encoding="utf-8"))
+    return parse_srcinfo(run("env", "-i", "--chdir", recipe, "PATH=/usr/bin:/bin", f"HOME={scratch}", "makepkg",
+                             "--printsrcinfo", timeout=60))
+
+
 def pinned_by_parent(name: str, clones: dict[str, tuple[Path, str]]) -> str:
     """Find the commit of a source that the recipe leaves to the project that uses it as a submodule."""
     for clone, commit in clones.values():
@@ -252,8 +276,7 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
         return path
 
     clones: dict[str, tuple[Path, str]] = {}
-    entries = [(entry, sums, parse_source(entry))
-               for entry, sums in sources(parse_srcinfo((recipe / ".SRCINFO").read_text(encoding="utf-8")))]
+    entries = [(entry, sums, parse_source(entry)) for entry, sums in sources(recipe_facts(recipe, scratch))]
     # Pinned ones first: they say which commit of a submodule is meant.
     entries.sort(key=lambda item: item[2]["kind"] == "git" and not item[2]["fragment"])
     for entry, sums, source in entries:
@@ -263,8 +286,14 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
                 raise SourceError(f"the recipe lacks its file {source['name']}")
             check(path, sums)
             continue
-        target = directory / source["name"]
         item = {"source": entry}
+        if replacement := REPLACEMENTS.get(source["url"]):
+            item["replaced"] = replacement
+            if "source" in replacement:
+                source, sums = parse_source(replacement["source"]), {}
+            else:
+                source["url"] = replacement["url"]
+        target = directory / source["name"]
         if source["kind"] == "file":
             try:
                 fetch_file(source, target)
@@ -283,6 +312,12 @@ def collect(base: str, packages: list[dict], cache: Path, output: Path) -> dict:
             clone = scratch / f"{source['name']}.git"
             item["commit"], item["checkedWith"], item["from"] = fetch_git(source, target, clone, sums, archived)
             clones[source["name"]] = clone, item["commit"]
+            run("zstd", "--quiet", "-T1", "-10", "--rm", target)
+            target = target.with_name(target.name + ".zst")
+        elif source["kind"] == "hg":
+            target = target.with_name(f"{source['name']}.hg.tar")
+            item["commit"], item["checkedWith"] = fetch_hg(source, target, scratch / source["name"], sums)
+            item["from"] = source["url"]
             run("zstd", "--quiet", "-T1", "-10", "--rm", target)
             target = target.with_name(target.name + ".zst")
         else:
