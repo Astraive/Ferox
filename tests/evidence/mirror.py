@@ -11,8 +11,8 @@ class Mirror:
     """Serves a directory. Use it in a "with" block.
 
     aliases maps a directory name to another one, like a "last" link. faults maps a path to what its next requests
-    get, one entry each: a number is an HTTP status, ("cut", N) ends after N bytes, and ("hold", N) sends N bytes
-    and goes on once "release" is set.
+    get, one entry each: a number is an HTTP status, ("cut", N) ends after N bytes, ("hold", N) sends N bytes and
+    goes on once "release" is set, and ("headers", {...}) sends other headers (None: leaves one out).
     """
 
     def __init__(self, root: Path, aliases: dict | None = None, faults: dict | None = None):
@@ -53,7 +53,8 @@ class Mirror:
                 path = directory + path.removeprefix(alias)
         fault = self.faults[path].pop(0) if self.faults.get(path) else None
         file = self.root / path
-        status = fault if isinstance(fault, int) else 200 if file.is_file() else 404
+        headers = fault[1] if fault and not isinstance(fault, int) and fault[0] == "headers" else {}
+        status = fault if isinstance(fault, int) else 302 if "Location" in headers else 200 if file.is_file() else 404
         data = file.read_bytes() if status == 200 else b""
         revision = f'{self.weak}"{sha256(data).hexdigest()[:16]}"'
         start, wanted = 0, request.headers.get("Range")
@@ -64,11 +65,12 @@ class Mirror:
         request.send_response(status)
         if status == 206:
             request.send_header("Content-Range", f"bytes {start}-{len(data) - 1}/{len(data)}")
-        request.send_header("ETag", revision)
         body = data[start:] if status in (200, 206) else b""
-        request.send_header("Content-Length", str(len(body)))
+        for name, value in ({"ETag": revision, "Content-Length": str(len(body))} | headers).items():
+            if value is not None:
+                request.send_header(name, value)
         request.end_headers()
-        if fault is None or isinstance(fault, int):
+        if fault is None or isinstance(fault, int) or headers:
             request.wfile.write(body)
             return
         action, size = fault

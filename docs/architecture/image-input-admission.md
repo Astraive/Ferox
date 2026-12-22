@@ -31,11 +31,11 @@ None of them can change what is accepted, since the locked digest decides. The r
 ### Transfers
 
 - An object is in the store's `objects` directory, under its digest, only when it is whole and has the locked digest. Unfinished bytes stay in `partial`.
-- A source gets three attempts (`--attempts`), with pauses of 2 and 4 seconds. Only failures that may pass are tried again: no connection, HTTP 408, 429 and 5xx, and transfers that end early. A connection may be silent for 30 seconds, and a transfer may take 30 minutes.
+- A source gets three attempts (`--attempts`), with pauses of 2 and 4 seconds. Only failures that may pass are tried again: no connection, HTTP 408, 429 and 5xx, and transfers that end early. A malformed reply counts as no connection. A connection may be silent for 30 seconds, and a transfer may take 30 minutes. It ends when more bytes arrive than the lock says, or than a fixed limit for files whose size the lock does not have.
 - An interrupted transfer continues only from the same address with the same strong ETag. Otherwise it starts again from the first byte.
 - Runs that share a store share transfers. A second run waits for the first one's object. If the first run ends, the second takes over.
 
-A stored object is compared with its digest on every run, and is fetched again if it changed. A detached signature has no digest in the lock; it proves itself when it is checked. To fetch a bad one again, delete it from the store.
+A stored object is compared with its digest on every run, and is fetched again if it changed. A detached signature has no digest in the lock. Only a file with the form of one signature is kept, so that an error page from one source does not hide a good file at the next; whether it is the right one shows when it is checked. If it is not, delete it from the store to fetch it again. A redirect may not leave TLS.
 
 Complete does not mean trusted: signatures are not checked here.
 
