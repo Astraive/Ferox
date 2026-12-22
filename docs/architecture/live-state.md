@@ -37,7 +37,7 @@ A build stops when a unit or a `tmpfiles.d` line names a place that the policy d
 
 ```sh
 python3 -B scripts/record-evidence.py --check OSB-159 OSB-160
-python3 -B tests/boot/live_state_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/state-bios
+python3 -B tests/boot/live_state_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/state-bios
 ```
 
 The virtual machine test starts the same ISO three times: it ends the first session in order and cuts the power of the second. It compares the IDs, looks for markers of the session before, and checks that the ISO and an attached `home` disk are byte-identical afterwards. The IDs themselves are not recorded.

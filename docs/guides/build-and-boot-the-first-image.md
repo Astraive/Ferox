@@ -13,10 +13,10 @@ The live session logs in as the ordinary user `live`, on local consoles only, an
 On an x86_64 Linux computer that can reach archive.archlinux.org. It needs gpg, python3 (3.11 or newer), tar and zstd; the script names what is missing.
 
 ```sh
-sudo scripts/build-iso.sh --output build
+sudo scripts/build-iso.sh --output build/image
 ```
 
-The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory gets the ISO, its checksum, a list of every package with its digest, the package licenses, and a build receipt.
+The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory must not exist; it appears when everything is whole, with the ISO, its checksum, a list of every package with its digest, the package licenses, the contents of the image, and a build receipt. A build needs about 9 GB of free space, says so before it starts, and can [go on after a stop](../architecture/clean-builds.md).
 
 Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
 
@@ -29,9 +29,9 @@ The clock is not set from the network by default. If it is wrong, downloads fail
 The [image workflow](../../.github/workflows/build-image.yml) builds the ISO on a GitHub runner, then starts it in virtual machines with KVM and no network. To repeat a test locally with software emulation:
 
 ```sh
-python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
-python3 tests/boot/live_session_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/session-uefi
-python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
+python3 tests/boot/boot_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
+python3 tests/boot/live_session_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/session-uefi
+python3 tests/installer/vm_install_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
 ```
 
 The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The live session test checks who logs in, how administration works and which services start, also when one of them fails. `live_state_test.py` and `live_terminal_test.py`, in the same directory, check [what a session leaves behind](../architecture/live-state.md) and [its terminal](../architecture/live-terminal.md). The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
