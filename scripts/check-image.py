@@ -46,7 +46,8 @@ def arguments() -> argparse.Namespace:
     tools.add_argument("--root", type=Path, required=True)
     tools.add_argument("--use", choices=toolchain.USES, action="append", help="default: all")
     tools.add_argument("--write", action="store_true", help="pin what the root has, for review")
-    commands.add_parser("archivers")
+    modes = commands.add_parser("archivers")
+    modes.add_argument("--mode", choices=archivers.BUILD_MODES, action="append", help="default: all")
     linked = commands.add_parser("linkage")
     linked.add_argument("--root", type=Path, required=True)
     linked.add_argument("files", type=Path, nargs="+")
@@ -119,11 +120,11 @@ def run(args) -> object:
     if args.command == "tools":
         return check_tools(policy, locked, args)
     if args.command == "archivers":
-        return archivers.probe(archivers.BUILD_MODES)
+        return archivers.probe({name: archivers.BUILD_MODES[name] for name in args.mode or archivers.BUILD_MODES})
     if args.command == "linkage":
         return {str(path): linkage.check(path, args.root) for path in args.files}
     if args.command == "helpers":
-        files = toolchain.origins(toolchain.trace(args.run), policy.base.inventory)
+        files = toolchain.origins(toolchain.trace(args.run, stdout=sys.stderr), policy.base.inventory)
         return {"fingerprint": toolchain.fingerprint(files), "files": files}
     firmware = tuple(targets.select(policy, request).firmware for request in requests(args))
     return iso_layout.representation(iso_layout.inspect(args.file), firmware)

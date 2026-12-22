@@ -14,7 +14,7 @@ import shutil
 import subprocess
 import tempfile
 
-from .assets import elf_machine
+from .assets import elf_machine, interpreter
 from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, refuse, sha256
 from .lock import NAME, RELATIVE_PATH, VERSION, Fields
 from .roots import Installed, locate, owners, read_root
@@ -155,9 +155,9 @@ def approve_compiler(toolchain: Toolchain, kind: str, path: Path, architecture: 
     if architecture != toolchain.architecture or found["target"] != toolchain.triples[kind]:
         problems.append(Diagnostic("wrong-compiler-target", "/target", f"it makes programs for {found['target']}, and "
                                    f"the approved target is {toolchain.triples[kind]}", subject=found["executable"]))
-    pinned = {digest for tool in toolchain.tools if tool.use == "compile" for digest in tool.files.values()}
+    pinned = {digest for tool in toolchain.tools if tool.name == kind for digest in tool.files.values()}
     if found["digest"] not in pinned:
-        problems.append(Diagnostic("unapproved-compiler", "/tools", f"{found['digest']} is not a pinned tool",
+        problems.append(Diagnostic("unapproved-compiler", "/tools", f"{found['digest']} is not the pinned {kind}",
                                    subject=found["executable"]))
     if problems:
         raise Refusal(problems)
@@ -193,7 +193,7 @@ def build_rust(toolchain: Toolchain, compiler: Path, architecture: str, crate: P
 
 # Helpers that a tool starts or loads
 
-OPENED = re.compile(r'\b(execve|open|openat)\((?:AT_FDCWD, )?"([^"]+)".*\) = \d+$', re.MULTILINE)
+OPENED = re.compile(r'\b(execve|open|openat)\((?:AT_FDCWD, )?"([^"]+)", (.*)\) = \d+$', re.MULTILINE)
 
 
 def trace(command: list[str | Path], **options) -> tuple[str, ...]:
@@ -201,14 +201,17 @@ def trace(command: list[str | Path], **options) -> tuple[str, ...]:
     with tempfile.TemporaryDirectory(prefix="ferox-trace-") as directory:
         log = Path(directory) / "log"
         subprocess.run(["strace", "--follow-forks", "--quiet=all", "--string-limit=4096",
-                        "--trace=execve,open,openat", "--signal=none", "--successful-only", f"--output={log}", "--", *command],
-                       check=True, **options)
+                        "--trace=execve,open,openat", "--signal=none", "--successful-only", f"--output={log}", "--",
+                        *command], check=True, **options)
         return effective_files(log.read_text(encoding="utf-8", errors="replace"))
 
 
 def effective_files(log: str) -> tuple[str, ...]:
-    """Programs and libraries in an strace log, by their real paths. The kernel loads the interpreter of a program
-    without a call of its own, so that is read from the program."""
+    """Programs and libraries in an strace log, by their real paths.
+
+    The kernel loads the interpreter of a script and the loader of a program without a call of its own, so these are
+    read from the file.
+    """
     result = set()
 
     def add(path: str) -> None:
@@ -216,20 +219,23 @@ def effective_files(log: str) -> tuple[str, ...]:
         if real in result:
             return
         result.add(real)
-        head = Path(real).read_bytes()[:4096]
-        if head[:2] == b"#!":
-            add(head[2:].split(b"\n")[0].split()[0].decode())
-        elif interpreter := re.search(rb"\0(/[^\0]*/ld-linux[^\0]*)\0", head):
-            add(interpreter[1].decode())
+        data = Path(real).read_bytes()
+        following = data[2:].split(b"\n")[0].split()[0].decode() if data[:2] == b"#!" else interpreter(data)
+        if following:
+            add(following)
 
-    for call, path in OPENED.findall(log):
+    for call, path, rest in OPENED.findall(log):
         if not path.startswith("/") or not os.path.isfile(path):
             continue
-        with open(path, "rb") as stream:
-            library = elf_machine(stream.read(20)) is not None
-        if call == "execve" or library:
+        if call == "execve" or rest.startswith("O_RDONLY") and is_shared(path):
             add(path)
     return tuple(sorted(result))
+
+
+def is_shared(path: str) -> bool:
+    with open(path, "rb") as stream:
+        head = stream.read(20)
+    return elf_machine(head) is not None and head[16:18] in (b"\3\0", b"\0\3")  # ET_DYN
 
 
 def origins(paths: Iterable[str], inventory: str, root: Path = Path("/")) -> list[dict]:

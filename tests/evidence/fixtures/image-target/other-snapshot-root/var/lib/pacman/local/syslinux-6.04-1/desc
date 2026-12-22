@@ -1,0 +1,12 @@
+%NAME%
+syslinux
+
+%VERSION%
+6.04-1
+
+%BASE%
+syslinux
+
+%ARCH%
+x86_64
+

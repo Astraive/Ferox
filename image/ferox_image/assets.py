@@ -1,6 +1,7 @@
 """Look inside package files, so that a label such as "any" cannot carry a program for the wrong processor."""
 from collections.abc import Iterator
 from pathlib import Path
+import struct
 import subprocess
 import tarfile
 
@@ -21,6 +22,21 @@ def elf_machine(head: bytes) -> str | None:
     if number == 62 and head[4] == 1:
         return "x32"  # same number, other programs
     return MACHINES.get(number, f"elf-machine-{number}")
+
+
+def interpreter(data: bytes) -> str | None:
+    """The loader that the kernel starts for this program, or None for a static program or a plain library."""
+    if elf_machine(data[:20]) is None or data[5] != 1:
+        return None
+    wide = data[4] == 2
+    table, = struct.unpack_from("<Q" if wide else "<I", data, 32 if wide else 28)
+    size, count = struct.unpack_from("<HH", data, 54 if wide else 42)
+    for start in range(table, table + size * count, size):
+        kind, = struct.unpack_from("<I", data, start)
+        if kind == 3:  # PT_INTERP
+            offset, = struct.unpack_from("<Q" if wide else "<I", data, start + (8 if wide else 4))
+            return data[offset:data.index(b"\0", offset)].decode()
+    return None
 
 
 def members(path: Path) -> Iterator[tuple[str, bytes]]:

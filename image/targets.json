@@ -60,5 +60,10 @@
       "fixtures": []
     }
   ],
-  "foreignCode": []
+  "foreignCode": [
+    {"path": "usr/lib/grub/i386-efi/", "reason": "GRUB modules for 32-bit UEFI. They come with the grub package; no row uses them."},
+    {"path": "usr/lib/grub/i386-pc/", "reason": "GRUB runs in 32-bit mode on BIOS computers. The installer puts these modules on the disk."},
+    {"path": "usr/lib/syslinux/bios/", "reason": "Syslinux runs in 32-bit mode on BIOS computers. The live medium starts with it."},
+    {"path": "usr/lib/syslinux/efi32/", "reason": "Syslinux modules for 32-bit UEFI. They come with the syslinux package; no row uses them."}
+  ]
 }
