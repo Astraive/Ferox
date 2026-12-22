@@ -80,24 +80,46 @@ class CollectingTest(unittest.TestCase):
         git = ["git", "-C", path, "-c", "user.name=t", "-c", "user.email=t@example.org"]
         subprocess.run(["git", "init", "--quiet", path], check=True)
         (path / "code.c").write_text("int main;\n")
+        (path / ".gitattributes").write_text("code.c export-ignore\n")
         subprocess.run([*git, "add", "."], check=True)
         subprocess.run([*git, "commit", "--quiet", "-m", "one"], check=True)
         subprocess.run([*git, "tag", "v1"], check=True)
         return path
 
+    def fetch(self, source, sums, archived=None):
+        def nowhere(name):
+            raise SourceError(f"no {name}")
+        self.target, self.clone = self.scratch / "out.tar", self.scratch / "clone"
+        return collect_sources.fetch_git(source, self.target, self.clone, sums, archived or nowhere)
+
     def test_git_tree_must_match_the_checksum(self):
-        upstream = self.repository()
-        source = {"url": f"file://{upstream}", "fragment": "tag=v1"}
-        target = self.scratch / "out.tar"
-        good = hashlib.sha256(subprocess.run(["git", "-C", upstream, "archive", "--format=tar", "v1"],
-                                             check=True, capture_output=True).stdout).hexdigest()
-        commit, checked = collect_sources.fetch_git(source, target, self.scratch, {"sha256sums": good})
-        self.assertEqual((len(commit), checked), (40, "sha256sums"))
-        self.assertEqual(self.names(target), ["code.c"])
+        source = {"name": "upstream", "url": self.repository().as_uri(), "fragment": "tag=v1"}
+        commit, checked, origin = self.fetch(source, {})
+        self.assertEqual((len(commit), checked, origin), (40, None, source["url"]))
+        # What a project leaves out of its release archives is still source code.
+        self.assertCountEqual(self.names(self.target), [".gitattributes", "code.c"])
+        good = hashlib.sha256(self.target.read_bytes()).hexdigest()
+        self.assertEqual(self.fetch(source, {"sha256sums": good})[1], "sha256sums")
+        self.assertEqual(self.fetch(source | {"fragment": f"commit={commit}"}, {"sha256sums": good})[0], commit)
         with self.assertRaisesRegex(SourceError, "does not match"):
-            collect_sources.fetch_git(source, target, self.scratch, {"sha256sums": "0" * 64})
+            self.fetch(source, {"sha256sums": "0" * 64})
         with self.assertRaisesRegex(SourceError, "not pinned"):
-            collect_sources.fetch_git(source | {"fragment": "branch=main"}, target, self.scratch, {})
+            self.fetch(source | {"fragment": "branch=main"}, {})
+
+    def test_arch_copy_replaces_a_dead_server(self):
+        upstream = self.repository()
+        source = {"name": "upstream", "url": "file:///nowhere", "fragment": "tag=v1"}
+        self.assertEqual(self.fetch(source, {}, lambda name: upstream)[2], collect_sources.ARCH_SOURCES)
+        with self.assertRaisesRegex(SourceError, "does not match"):
+            self.fetch(source, {"sha256sums": "0" * 64}, lambda name: upstream)
+
+    def test_submodule_commit_comes_from_its_parent(self):
+        path, pin = self.repository(), "1" * 40
+        subprocess.run(["git", "-C", path, "update-index", "--add", "--cacheinfo", f"160000,{pin},sub/gvdb"], check=True)
+        tree = subprocess.run(["git", "-C", path, "write-tree"], check=True, capture_output=True, text=True).stdout.strip()
+        self.assertEqual(collect_sources.pinned_by_parent("gvdb", {"glib": (path, tree)}), pin)
+        with self.assertRaisesRegex(SourceError, "nothing says"):
+            collect_sources.pinned_by_parent("other", {"glib": (path, tree)})
 
     def test_packing_respects_the_size_limit(self):
         records = []

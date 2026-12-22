@@ -146,6 +146,15 @@ def check_root(root: Path) -> list[str]:
 def license_table(root: Path, packages: list[dict]) -> tuple[str, list[str]]:
     """List each package's license and where its text is in the image, and name packages without one."""
     lines, problems = [], []
+    texts = root / "usr/share/licenses/spdx"
+
+    def common_text(name: str) -> str | None:
+        """Older recipes still use names from before SPDX."""
+        name = {"GPL": "GPL-2.0-or-later", "GPL2": "GPL-2.0-only", "GPL3": "GPL-3.0-only", "LGPL": "LGPL-2.1-or-later",
+                "LGPL2.1": "LGPL-2.1-only", "LGPL3": "LGPL-3.0-only"}.get(name, name)
+        found = sorted(texts.rglob(f"{name}.txt"))
+        return str(found[0].relative_to(root)) if found else None
+
     for package in packages:
         listing = root / "var/lib/pacman/local" / f"{package['name']}-{package['version']}" / "files"
         own = [line for line in listing.read_text(encoding="utf-8").splitlines()
@@ -153,13 +162,13 @@ def license_table(root: Path, packages: list[dict]) -> tuple[str, list[str]]:
         declared = " AND ".join(package["licenseMetadata"])
         common = [name for name in re.findall(r"[A-Za-z0-9][A-Za-z0-9.+-]*", declared)
                   if name not in ("AND", "OR", "WITH")]
-        found = [f"usr/share/licenses/spdx/{name}.txt" for name in common
-                 if (root / f"usr/share/licenses/spdx/{name}.txt").is_file()]
+        found = [path for path in map(common_text, common) if path]
         if not own and len(found) < len(common):
             problems.append(f"{package['name']} ({declared}) has no license text in the image")
         folders = sorted({str(Path(path).parent) for path in own})
         lines.append(f"{package['name']} {package['version']}\n  license: {declared}\n  text: "
-                     + ", ".join(f"/{path}" for path in (folders or found) or ["none"]))
+                     + ", ".join(f"/{path}" for path in (folders or found) or [])
+                     + ("" if own or len(found) == len(common) else "; the rest is with the source code"))
     return "\n".join(lines) + "\n", problems
 
 
