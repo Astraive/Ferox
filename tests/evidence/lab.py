@@ -1,5 +1,6 @@
 """What the acquisition and admission cases share: a copy of the made-up mirror and a store outside the record."""
 from pathlib import Path
+from base64 import b64encode
 import contextlib
 import shutil
 import subprocess
@@ -9,10 +10,14 @@ import threading
 import time
 
 import evidence
+from make_input_mirror import index
 from mirror import Mirror, named
 
-from ferox_image.acquire import Policy, Sources, Store, acquire
+from ferox_image.acquire import Policy, Sources, Store, acquire, objects_of
+from ferox_image.admit import admit
+from ferox_image.documents import sha256
 from ferox_image.lock import decode
+from ferox_image.resolve import read_indexes
 
 FIXTURE = "tests/evidence/fixtures/input-mirror"
 CORE, EXTRA = (f"repos/2026/01/02/{name}/os/x86_64" for name in ("core", "extra"))
@@ -47,6 +52,24 @@ class Lab:
 
     def store(self, name: str = "store") -> Store:
         return Store(self.stores / name)
+
+    def file(self, key: str, store: str = "store") -> Path:
+        """Where the store keeps the object of a locked record."""
+        return self.store(store).path(next(item for item in objects_of(self.lock) if key in item.users))
+
+    def fill(self, store: str = "store", root: Path | None = None) -> Store:
+        """Acquire everything, without a report."""
+        with Mirror(root or self.root) as mirror:
+            result = acquire(self.lock, self.store(store), Sources((mirror.address,)), Policy(pause=0))
+        if result.unresolved:
+            raise AssertionError(result.unresolved)
+        return self.store(store)
+
+    def admit(self, output: str, store: str = "store", lock=None) -> dict:
+        """Run the admission without publishing it, and save its report beside the inputs."""
+        report = admit(lock or self.lock, self.store(store)).report()
+        (self.work / output).write_text(evidence.spell(report), encoding="utf-8")
+        return report
 
     def acquire(self, output: str, *mirrors: Mirror, store: str = "store", preload: tuple[Path, ...] = (),
                 attempts: int = 3, lock=None, **places) -> dict:
@@ -111,8 +134,40 @@ def tries(report: dict, user: str) -> list[list]:
     return [[attempt["source"], attempt["outcome"]] for attempt in observation(report, user)["attempts"]]
 
 
-def reasons(report: dict) -> list[dict]:
-    return [{key: item[key] for key in ("code", "path", "subject", "related")} for item in report["unresolved"]]
+def reasons(report: dict, section: str = "unresolved") -> list[dict]:
+    return [{key: item[key] for key in ("code", "path", "subject", "related")} for item in report[section]]
+
+
+def states(report: dict) -> dict[str, str]:
+    """The state of every locked record in an admission."""
+    return {row["key"]: row["state"] for row in report["inputs"]}
+
+
+def proof(report: dict, key: str) -> dict:
+    return report["proofs"][next(row["proof"] for row in report["inputs"] if row["key"] == key)]
+
+
+def with_signature(lab: Lab, name: str, package: str, signature: bytes | None):
+    """The lock with a core index that holds another signature for one package, or none. Returns the filled store too.
+
+    Only the index changes, so everything else about the package still agrees with the lock.
+    """
+    root = lab.copy(name)
+    entries = read_indexes(lab.lock.snapshot, {
+        item.repository: (root / f"repos/2026/01/02/{item.repository}/os/x86_64/{item.repository}.db").read_bytes()
+        for item in lab.lock.snapshot.indexes})["core"]
+    rows = [{"fields": {key.strip("%"): values for key, values in fields.items()}} for fields in entries.values()]
+    fields = next(row["fields"] for row in rows if row["fields"]["NAME"] == [package])
+    del fields["PGPSIG"]
+    if signature:
+        fields["PGPSIG"] = [b64encode(signature).decode()]
+    data = index(rows)
+    (root / CORE / "core.db").write_bytes(data)
+    lock = lab.locked(f"{name}.lock.json",
+                      lambda lock: lock["snapshot"]["indexes"][0].update(digest=sha256(data)))
+    with Mirror(root) as mirror:
+        acquire(lock, lab.store(name), Sources((mirror.address,)), Policy(pause=0))
+    return lock, name
 
 
 def identities(report: dict) -> dict[str, str | None]:

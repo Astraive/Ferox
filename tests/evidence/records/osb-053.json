@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-053",
+  "deliverable": "Component notice map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_053.py",
+    "revision": "887537423ef7a3bd08bbe43f2e17f219b35bd324fbea8168dc0124677657383b"
+  },
+  "cases": [
+    {
+      "id": "same-revision",
+      "role": "reference",
+      "situation": "Join a reviewed notice with the exact package revision.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed",
+        "redistribution/app-2.0.tar": "cd5f081cb6b3bb921d645cb83eddb2b9a9de5c951ae77acea69a2d3477c5a2f4",
+        "redistribution/reviews.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "outputs": {
+        "input-mirror/reviewed.lock.json": "5d101ca3664ee0374a30fec6f689946e71512777de9e400aa5f52878383e0d57",
+        "ledger.json": "fd641a51d60b4a841e9ae4d18395af8bbe7e991d9182ee23038ffc2763d90afe",
+        "redistribution/for-ledger.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "expected": "The notice is at its path in the staged files.",
+      "required": {
+        "digestIsReviewed": true,
+        "notices": [
+          {
+            "path": "usr/share/licenses/leaf/LICENSE",
+            "state": "present"
+          }
+        ],
+        "verdict": "eligible"
+      },
+      "observed": {
+        "digest": "sha256:d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "digestIsReviewed": true,
+        "notices": [
+          {
+            "path": "usr/share/licenses/leaf/LICENSE",
+            "state": "present"
+          }
+        ],
+        "review": "made-up-review-leaf",
+        "verdict": "eligible",
+        "version": "1-1"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "replaced-package",
+      "role": "contrasting",
+      "situation": "Replace leaf 1 with leaf 2, which has the same notice, and keep the review of leaf 1.",
+      "inputs": {
+        "input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed",
+        "redistribution/app-2.0.tar": "cd5f081cb6b3bb921d645cb83eddb2b9a9de5c951ae77acea69a2d3477c5a2f4",
+        "redistribution/reviews.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "outputs": {
+        "input-mirror/replaced.lock.json": "09eb51c8bf1d2994c08a34622ea27a19c3b4f67377f72eaefe25670454a639f8",
+        "ledger.json": "be093ac4981214ab862e5077e662a0b5a14a987d440d71d85acd0fe8e15628c5",
+        "redistribution/for-ledger.json": "5a9e7ce0a12ce7f341ecb32558fa99ad9ec110ad68d5dd511574a8805b853656"
+      },
+      "expected": "Stale evidence. The approval is not inherited.",
+      "required": {
+        "notices": [
+          {
+            "path": "usr/share/licenses/leaf/LICENSE",
+            "state": "stale"
+          }
+        ],
+        "reasons": [
+          "stale-review"
+        ],
+        "verdict": "pending",
+        "version": "2-1"
+      },
+      "observed": {
+        "digest": "sha256:8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "notices": [
+          {
+            "path": "usr/share/licenses/leaf/LICENSE",
+            "state": "stale"
+          }
+        ],
+        "reasons": [
+          "stale-review"
+        ],
+        "review": "made-up-review-leaf",
+        "verdict": "pending",
+        "version": "2-1"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The ledger finds the notices that a review names. Whether they are the required ones is for the reviewer."
+  ]
+}
