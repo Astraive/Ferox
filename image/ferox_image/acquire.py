@@ -28,6 +28,8 @@ from .resolve import read_indexes
 
 BLOCK = 1 << 20
 TRANSIENT = ("unreachable", "interrupted")  # worth another try at the same source
+# The most bytes that are read of an object whose size the lock does not give. Far above what Arch has.
+LARGEST = {"signature": 1 << 14, "index": 1 << 27, "artifact": 1 << 30}
 
 
 @dataclass(frozen=True)
@@ -41,6 +43,10 @@ class Object:
     path: str  # of the first user in the lock
     size: int | None = None
     entry: str | None = None  # the entry of the pinned index that lists it
+
+    @property
+    def largest(self) -> int:
+        return self.size or LARGEST[self.kind]
 
 
 @dataclass(frozen=True)
@@ -113,6 +119,39 @@ class Acquisition:
 def file_digest(path: Path) -> str:
     with path.open("rb") as stream:
         return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def is_signature(data: bytes) -> bool:
+    """One binary OpenPGP signature packet and nothing else (RFC 9580, section 4.2). It says nothing about whose."""
+    size = {0x88: 1, 0x89: 2, 0x8a: 4, 0xc2: 1}.get(data[0] if data else 0)
+    if size is None or len(data) <= size:
+        return False
+    length, start = int.from_bytes(data[1:1 + size]), 1 + size
+    if data[0] == 0xc2 and length >= 192:  # the newer packets have longer lengths in two bytes, or five
+        length, start = ((length - 192 << 8) + data[2] + 192, 3) if length < 224 else (int.from_bytes(data[2:6]), 6)
+    return len(data) == start + length
+
+
+class SecureRedirects(urllib.request.HTTPRedirectHandler):
+    """Do not leave TLS. The digest protects everything but a signature, which has none."""
+
+    def redirect_request(self, request, stream, code, message, headers, address):
+        if request.type == "https" and urlsplit(address).scheme != "https":
+            raise HTTPError(request.full_url, code, "leads to an address without TLS", headers, stream)
+        return super().redirect_request(request, stream, code, message, headers, address)
+
+
+OPENER = urllib.request.build_opener(SecureRedirects)
+
+
+def origin_of(note: Path) -> dict[str, str]:
+    """The source and revision of partial bytes. A damaged note is like none: the transfer starts again."""
+    try:
+        value = json.loads(note.read_bytes())
+        return value if all(value[name].isascii() and value[name].isprintable()
+                            for name in ("address", "revision")) else {}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return {}
 
 
 class Store:
@@ -188,6 +227,9 @@ class Reader:
         if item.digest not in (None, found):
             file.unlink()
             return Attempt(source, "content-mismatch", f"has {found}", **counts)
+        if item.kind == "signature" and not is_signature(file.read_bytes()):
+            file.unlink()
+            return Attempt(source, "content-mismatch", "has something that is no signature", **counts)
         os.replace(file, self.store.path(item))
         return Attempt(source, "complete", found, **counts)
 
@@ -195,14 +237,14 @@ class Reader:
         part = self.store.partial / self.store.name(item)
         note = part.with_name(part.name + ".json")  # which source and revision the partial bytes belong to
         kept = part.stat().st_size if part.is_file() else 0
-        origin = json.loads(note.read_text()) if kept and note.is_file() else {}
+        origin = origin_of(note) if kept else {}
         headers = {"Accept-Encoding": "identity", "User-Agent": "ferox-image-inputs"}
         if origin.get("address") == address:
             headers |= {"Range": f"bytes={kept}-", "If-Range": origin["revision"]}
         end = time.monotonic() + self.policy.limit
         try:
-            with urllib.request.urlopen(urllib.request.Request(address, headers=headers),
-                                        timeout=self.policy.timeout) as response:
+            with OPENER.open(urllib.request.Request(address, headers=headers),
+                             timeout=self.policy.timeout) as response:
                 span = re.fullmatch(r"bytes (\d+)-\d+/(\d+)", response.headers.get("Content-Range", ""))
                 resumed = kept if response.status == 206 else 0
                 if resumed and (not span or int(span[1]) != kept):
@@ -222,7 +264,7 @@ class Reader:
                     revision = response.headers.get("ETag", "")
                     if revision.startswith('"'):  # a weak one does not promise equal bytes
                         note.write_text(json.dumps({"address": address, "revision": revision}))
-                received, problem = self.copy(response, part, resumed, end)
+                received, problem = self.copy(response, part, resumed, end, item.largest)
         except HTTPError as error:
             error.close()
             if error.code == 416:  # nothing is left after the partial bytes, yet they were not the object
@@ -230,18 +272,25 @@ class Reader:
                 return Attempt(address, "interrupted", "has no such range", discarded=kept)
             outcome = ("not-found" if error.code in (404, 410) else
                        "unreachable" if error.code in (408, 429) or error.code >= 500 else "refused")
-            return Attempt(address, outcome, f"HTTP {error.code}")
-        except (OSError, HTTPException) as error:
+            return Attempt(address, outcome, f"HTTP {error.code}" + (
+                f", {error.reason}" if error.code < 400 else ""))
+        except (OSError, HTTPException, ValueError) as error:  # a ValueError is a malformed length or address
             return Attempt(address, "unreachable", str(getattr(error, "reason", error)) or type(error).__name__)
+        if received > item.largest:
+            part.unlink()
+            note.unlink(missing_ok=True)
+            return Attempt(address, "content-mismatch", f"sends more than {item.largest} bytes", received=received,
+                           **counts)
         if problem or (expected is not None and received != expected):
             return Attempt(address, "interrupted", problem or "ended early", received=received, **counts)
         note.unlink(missing_ok=True)
         return self.settle(item, part, address, received=received, **counts)
 
-    def copy(self, response, part: Path, received: int, end: float) -> tuple[int, str]:
+    def copy(self, response, part: Path, received: int, end: float, largest: int) -> tuple[int, str]:
         with part.open("ab", buffering=0) as output:
             try:
-                while block := response.read1(BLOCK):
+                # One byte more than the most shows that there is too much.
+                while block := response.read1(min(BLOCK, largest + 1 - received)):
                     output.write(block)
                     received += len(block)
                     if self.stopped:
