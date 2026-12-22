@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Prove the boot harness against FIXTURE media (never Ferox): good media must pass, and each broken
+# one must fail for its own reason, followed by a clean rerun of the unchanged good medium.
+#
+#   check_harness.sh OUTDIR [tcg|kvm]
+set -euo pipefail
+
+out=${1:?usage: check_harness.sh OUTDIR [tcg|kvm]}
+accel=${2:-tcg}
+here=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$out"
+export FEROX_FIXTURE_CACHE=${FEROX_FIXTURE_CACHE:-$out/cache}
+bad=0
+
+for variant in shell noisy login banner echo stall panic; do
+  "$here/make_fixture.sh" "$out/$variant.iso" "$variant"
+done
+digest=$(sha256sum < "$out/shell.iso")
+# The kernel starts, but the end of the medium, with part of the files on it, is gone.
+head -c 8M "$out/shell.iso" > "$out/truncated.iso"
+printf 'fixture\n' > "$out/password.txt"
+printf 'wrong\n' > "$out/wrong-password.txt"
+
+# check NAME EXIT-STATUS REGEX BOOT_TEST-ARGUMENTS...   REGEX must match the receipt's result.
+check() {
+  local name=$1 want=$2 regex=$3 got=0 start=$SECONDS result
+  shift 3
+  python3 "$here/boot_test.py" --accel "$accel" --memory 512 --subject-kind fixture \
+    --out "$out/$name" "$@" > "$out/$name.log" 2>&1 || got=$?
+  result=$(python3 -c 'import json, sys; o = json.load(open(sys.argv[1]))["observation"]
+print(o["result"], o.get("rationale", ""))' "$out/$name/receipt.json" 2>/dev/null) || result="no receipt"
+  if [[ $got == "$want" && $result =~ $regex ]] \
+    && python3 "$here/../../scripts/validate-verification-receipt.py" "$out/$name/receipt.json" > /dev/null; then
+    printf 'ok      %-16s exit %s  %4s s\n' "$name" "$got" "$((SECONDS - start))"
+  else
+    printf 'WRONG   %-16s exit %s, wanted %s and /%s/\n%s\n' "$name" "$got" "$want" "$regex" "$result"
+    bad=1
+  fi
+}
+
+pass='^Interactive shell proven'
+for firmware in bios uefi; do
+  check "shell-$firmware" 0 "$pass" --iso "$out/shell.iso" --firmware $firmware
+  check "noisy-$firmware" 0 "$pass" --iso "$out/noisy.iso" --firmware $firmware
+  check "disk-$firmware" 0 "$pass" --disk "$out/shell.iso" --firmware $firmware
+done
+check login 0 "$pass" --iso "$out/login.iso" --firmware bios --login root --password-file "$out/password.txt"
+
+check wrong-password 1 '^shell-prompt not reached.*refused the login' --iso "$out/login.iso" --firmware bios \
+  --login root --password-file "$out/wrong-password.txt"
+check banner 1 '^challenge-response not reached' --iso "$out/banner.iso" --firmware bios --total-timeout 75
+check echo 1 '^challenge-response not reached' --iso "$out/echo.iso" --firmware bios --total-timeout 75
+check stall 1 '^live-userspace not reached' --iso "$out/stall.iso" --firmware bios --total-timeout 60
+check panic 1 '^live-userspace not reached.*Kernel panic' --iso "$out/panic.iso" --firmware bios --total-timeout 120
+check truncated-bios 1 '^live-userspace not reached' --iso "$out/truncated.iso" --firmware bios --total-timeout 60
+check truncated-uefi 1 '^live-userspace not reached.*grub rescue' --iso "$out/truncated.iso" --firmware uefi --total-timeout 60
+check not-ferox 1 "ID is 'fixture', not 'ferox'" --iso "$out/shell.iso" --firmware bios --subject-kind image
+check missing 2 'No such file' --iso "$out/absent.iso" --firmware bios
+if [[ ! -w /dev/kvm ]]; then
+  check no-kvm 2 '/dev/kvm' --iso "$out/shell.iso" --firmware bios --accel kvm
+fi
+
+check rerun 0 "$pass" --iso "$out/shell.iso" --firmware bios
+[[ $(sha256sum < "$out/shell.iso") == "$digest" ]] || { echo "WRONG   the good medium changed"; bad=1; }
+exit $bad
