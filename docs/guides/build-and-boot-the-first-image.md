@@ -6,7 +6,7 @@ This describes a **prototype**. It is not a release, a supported system or a pas
 
 One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port (only the serial one is tested), with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
 
-The live session logs in as root on local consoles only. An installed system has no automatic login and a locked root account.
+The live session logs in as the ordinary user `live`, on local consoles only, and `sudo` before a command runs it as the administrator. The [live session record](../architecture/live-session.md) says why, and what starts. An installed system has no automatic login and a locked root account.
 
 ## Build it
 
@@ -30,10 +30,11 @@ The [image workflow](../../.github/workflows/build-image.yml) builds the ISO on 
 
 ```sh
 python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
+python3 tests/boot/live_session_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/session-uefi
 python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
 ```
 
-The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
+The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The live session test checks who logs in, how administration works and which services start, also when one of them fails. The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
 
 ## Get or share the ISO
 
@@ -50,9 +51,9 @@ The [draft release workflow](../../.github/workflows/draft-release.yml) makes su
 Start the live ISO, then:
 
 ```sh
-ferox-install                             # list the disks
-ferox-install --disk /dev/sdX             # preview; writes nothing
-ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
+sudo ferox-install                             # list the disks
+sudo ferox-install --disk /dev/sdX             # preview; writes nothing
+sudo ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
 ```
 
 The installer works offline and writes only to that disk. It refuses a disk that is in use, too small (under 8 GiB), part of a storage set, or the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
@@ -91,8 +92,8 @@ place. Anything written to `/` between these commands and the restart goes to `@
 
 ### From the Ferox live medium, when the system does not start
 
-Find the Btrfs partition of the installed disk with `lsblk -f` (label `ferox`). With
-`/dev/sdX3` standing for that partition:
+Become root with `sudo -i`. Find the Btrfs partition of the installed disk with `lsblk -f`
+(label `ferox`). With `/dev/sdX3` standing for that partition:
 
 ```sh
 mount -o subvolid=5 /dev/sdX3 /mnt
