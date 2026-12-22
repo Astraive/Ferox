@@ -51,6 +51,19 @@ class ParsingTest(unittest.TestCase):
             with self.subTest(entry), self.assertRaises(SourceError):
                 collect_sources.parse_source(entry)
 
+    def test_replacements_are_pinned_and_explained(self):
+        for address, replacement in collect_sources.REPLACEMENTS.items():
+            with self.subTest(address):
+                self.assertTrue(replacement["reason"])
+                if "source" in replacement:  # no checksum of the recipe covers this one
+                    self.assertRegex(collect_sources.parse_source(replacement["source"])["fragment"], "^commit=[0-9a-f]{40}$")
+                else:
+                    self.assertRegex(replacement["url"], "^https://")
+
+    def test_mercurial_sources(self):
+        self.assertEqual(collect_sources.parse_source("hg+https://hg.example.org/nss#tag=NSS_1_RTM"),
+                         {"kind": "hg", "name": "nss", "url": "https://hg.example.org/nss", "fragment": "tag=NSS_1_RTM"})
+
     def test_names_follow_arch(self):
         self.assertEqual([collect_sources.project_path(name) for name in ("linux", "db5.3", "libsigc++", "tree")],
                          ["linux", "db5.3", "libsigcplusplus", "unix-tree"])

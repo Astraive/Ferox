@@ -173,6 +173,7 @@ jobs:
         id: sources
         if: ${{ inputs.sources || inputs.draft-release }}
         run: |
+          sudo apt-get install -y -q --no-install-recommends makepkg mercurial
           sudo chown -R "$USER" "$RUNNER_TEMP/work/cache"
           python3 -B image/collect_sources.py --lock "$RUNNER_TEMP/image/packages.lock.json" \
             --cache "$RUNNER_TEMP/work/cache/packages" --output "$RUNNER_TEMP/sources" --version "$VERSION"
