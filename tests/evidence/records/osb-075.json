@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-075",
+  "deliverable": "Kernel distribution worksheet",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_075.py",
+    "revision": "4741378ff2b147a9e2e98a219787758ce3247928b02e75cf0d650873ec04fcd4"
+  },
+  "cases": [
+    {
+      "id": "complete-worksheet",
+      "role": "reference",
+      "situation": "Join the kernel, its configuration, sources and license text to their entries.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {},
+      "expected": "Every included item has its own recorded disposition.",
+      "required": {
+        "dispositions": {
+          "arch-patch": "conditional",
+          "configuration": "conditional",
+          "kernel-package": "conditional",
+          "license-text": "conditional",
+          "recipe": "conditional",
+          "upstream-release": "conditional"
+        },
+        "obligations": []
+      },
+      "observed": {
+        "dispositions": {
+          "arch-patch": "conditional",
+          "configuration": "conditional",
+          "kernel-package": "conditional",
+          "license-text": "conditional",
+          "recipe": "conditional",
+          "upstream-release": "conditional"
+        },
+        "items": [
+          {
+            "correspondingSource": [
+              "arch-patch",
+              "configuration",
+              "license-text",
+              "recipe",
+              "upstream-release"
+            ],
+            "disposition": "conditional",
+            "id": "kernel-package",
+            "identity": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+            "license": "GPL-2.0-only",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": true
+          },
+          {
+            "correspondingSource": [],
+            "disposition": "conditional",
+            "id": "upstream-release",
+            "identity": "sha256:92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+            "license": "GPL-2.0-only WITH Linux-syscall-note",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": false
+          },
+          {
+            "correspondingSource": [],
+            "disposition": "conditional",
+            "id": "arch-patch",
+            "identity": "sha256:a0ec177eb3a93f03227724b7a509f2aa91f78ed25cbfa24f0758b0b8fc927133",
+            "license": "GPL-2.0-only",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": false
+          },
+          {
+            "correspondingSource": [],
+            "disposition": "conditional",
+            "id": "configuration",
+            "identity": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+            "license": "0BSD",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": true
+          },
+          {
+            "correspondingSource": [],
+            "disposition": "conditional",
+            "id": "recipe",
+            "identity": "sha256:6e2c36ce20f93b7f431a97423139a625e3b877eafb7c9deac897b7d61bdb2b62",
+            "license": "0BSD",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": false
+          },
+          {
+            "correspondingSource": [],
+            "disposition": "conditional",
+            "id": "license-text",
+            "identity": "sha256:fb5a425bd3b3cd6071a3a9aff9909a859e7c1158d54d32e07658398cd67eb6a0",
+            "license": "GPL-2.0-only WITH Linux-syscall-note",
+            "review": "docs/architecture/kernel-baseline.md#redistribution",
+            "shipped": false
+          }
+        ],
+        "obligations": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-source",
+      "role": "contrasting",
+      "situation": "Leave out the kernel's corresponding source.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {
+        "no-source.json": "13c4f6a6d48583f7348fd34ec7ceea920bcc174792c2aea3ff03ffb1634c8381"
+      },
+      "expected": "Flag the missing obligation for human disposition.",
+      "required": {
+        "obligations": [
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source"
+          }
+        ]
+      },
+      "observed": {
+        "obligations": [
+          {
+            "decision": "human-review",
+            "item": "kernel-package",
+            "missing": "corresponding source"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The entries are an engineering record, not legal advice. Their conditions are in docs/architecture/kernel-baseline.md and hold when an image is published; no publication is checked here.",
+    "The build does not read the worksheet."
+  ]
+}

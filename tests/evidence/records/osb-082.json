@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-082",
+  "deliverable": "Series integrity report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_082.py",
+    "revision": "2ab0e3a6a3692d0bd18e4252bc3ebab02748eac823cc9cd7c2bdb659c204ad4f"
+  },
+  "cases": [
+    {
+      "id": "complete-series",
+      "role": "reference",
+      "situation": "Read the whole series in its declared order, then apply it to a copy.",
+      "inputs": {
+        "kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+        "kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+        "kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+        "kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf",
+        "kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+        "kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+        "kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+        "kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+      },
+      "outputs": {
+        "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+        "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+        "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+        "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+      },
+      "expected": "Match all patch hashes before staging any modifications.",
+      "required": {
+        "matched": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ],
+        "pristineUnchanged": true,
+        "workTreeChanged": true,
+        "workTreeWhenMatched": false
+      },
+      "observed": {
+        "digests": {
+          "example-early": "sha256:c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+          "example-timeout": "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+          "greeting-text": "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8"
+        },
+        "matched": [
+          "example-timeout",
+          "example-early",
+          "greeting-text"
+        ],
+        "pristineUnchanged": true,
+        "result": "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e",
+        "workTreeChanged": true,
+        "workTreeWhenMatched": false
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "replaced-last-file",
+      "role": "contrasting",
+      "situation": "Replace the last patch file with another revision.",
+      "inputs": {
+        "kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+        "kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+        "kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+        "kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+        "kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf",
+        "kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+        "kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+        "kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+        "kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+      },
+      "outputs": {
+        "kernel-patches/greeting-text.patch": "5393ed6df88e43a1f9b458c633cf7c2b50c331a82cbb69ff3061ab97b5799e19"
+      },
+      "expected": "Stop before modifying the first source file.",
+      "required": {
+        "codes": [
+          "digest-mismatch"
+        ],
+        "paths": [
+          "/patches/2/digest"
+        ],
+        "pristineUnchanged": true,
+        "workTree": false
+      },
+      "observed": {
+        "codes": [
+          "digest-mismatch"
+        ],
+        "paths": [
+          "/patches/2/digest"
+        ],
+        "pristineUnchanged": true,
+        "refused": [
+          {
+            "code": "digest-mismatch",
+            "path": "/patches/2/digest",
+            "related": [
+              "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+              "sha256:5393ed6df88e43a1f9b458c633cf7c2b50c331a82cbb69ff3061ab97b5799e19"
+            ],
+            "subject": "greeting-text"
+          }
+        ],
+        "workTree": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The source tree and patches are made up, and nothing is compiled.",
+    "The digests bind the patch files to the series. Who wrote a patch is in its provenance entry."
+  ]
+}

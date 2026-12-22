@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-076",
+  "deliverable": "Stock baseline decision example",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_076.py",
+    "revision": "35719f42e46433bc34c0c34c52d52373d9a9c7a6cba34f77e4dc5901a4a902d2"
+  },
+  "cases": [
+    {
+      "id": "unchanged-package",
+      "role": "reference",
+      "situation": "Review the unchanged Arch package with its own configuration.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
+        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {},
+      "expected": "The fallback has its own evidence and eligibility conditions.",
+      "required": {
+        "conditionNames": [
+          "packageInLock",
+          "configuration",
+          "emptySeries",
+          "evidence"
+        ],
+        "decision": "stock-kernel-eligible"
+      },
+      "observed": {
+        "conditionNames": [
+          "packageInLock",
+          "configuration",
+          "emptySeries",
+          "evidence"
+        ],
+        "conditions": {
+          "configuration": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+          "emptySeries": "sha256:e7487ff32e194a30abc311d9387532923693403ec35fdeddd4ca2b759941f8ab",
+          "evidence": "Live start, installation and restore passed in QEMU with KVM, BIOS and UEFI, https://github.com/Astraive/Ferox/actions/runs/51035506008",
+          "packageInLock": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121"
+        },
+        "decision": "stock-kernel-eligible",
+        "kernel": "sha256:ad1dd2743a897eb523636f6229837fdd64cdda1bf6d0811a17f9a5f08c84d3b5"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "newer-package",
+      "role": "contrasting",
+      "situation": "Use a newer package because the reviewed one cannot be downloaded.",
+      "inputs": {
+        "baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "inputs.lock.json": "67d61ee24bb009bc75040bfc38e06700661ae05095d4325d6aa0cd07a8631c90",
+        "patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
+        "review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
+      },
+      "outputs": {
+        "newer.lock.json": "b00111265b18c9e9f4cba6a76b42468b16a84d3685b09209aa3b7f05a20bee4c"
+      },
+      "expected": "Require a new baseline review rather than silent fallback.",
+      "required": {
+        "codes": [
+          "new-baseline-review-required"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "new-baseline-review-required"
+        ],
+        "refused": [
+          {
+            "code": "new-baseline-review-required",
+            "path": "/package/digest",
+            "related": [
+              "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121"
+            ],
+            "subject": "image:core/linux"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The virtual machine results are named, not repeated: the workflow run in the evidence condition holds their receipts.",
+    "The newer package is a changed copy of the input lock. No such package was looked up."
+  ]
+}
