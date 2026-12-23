@@ -1,0 +1,33 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "IMG-006/two-clean-builds",
+    "source": {
+      "revision": "f208c73f8cc23e62810e92286085d1ff1d9a0b57"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "54fe9925f28e274776d1c1b45fa3feae71eb7ee4ff45ccd7d5ef9d364ef76c97"
+    },
+    "target": {
+      "id": "hosted-linux-builders",
+      "modality": "synthetic",
+      "configuration": "scripts/build-iso.sh on two computers with Linux-7.0.0-1018-aws-x86_64-with-glibc2.39 or alike; nothing was started"
+    },
+    "procedure": {
+      "id": "scripts/image-contents.py compare",
+      "revision": "d50cd1cecaffbd1aeedbb5ec2ed6ff20ef692ea894067e92b09a9d35b40203a1"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T00:24:45Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51202937212, job log",
+      "result": "Two clean builds of lock sha256:d14f4d61f998197937f2e97e52eabae3d01ada65beb1e03b8fc73991c62409ca and job sha256:b032ebd26d3c4a6d9193b433e2f6c2ef8892c01851f308529ff8718054b2836a: build 1efd5dc4a99350baa3e18bec4868191a in root sha256:a3b277a80cd57b05a64d005449596acf61f02fe805cd095c7a9bb70a6391982a; build 98950744a2c581aa6d5fd0e5d38d12a9 in root sha256:9578421ca4f5149f54d23f47ba0f2ecabd9ac0b571f7f62e54083a8f1ab484f3. The images have the digests 54fe9925f28e274776d1c1b45fa3feae71eb7ee4ff45ccd7d5ef9d364ef76c97 and 54fe9925f28e274776d1c1b45fa3feae71eb7ee4ff45ccd7d5ef9d364ef76c97. Differences: input-set 0, root-entry 0, loader-asset 0, media-metadata 0, output-bytes 0.",
+      "limitations": [
+        "Two builds with the pinned build system on hosted Linux computers of one kind; another host system, processor or file system was not tried.",
+        "The receipts of the two builds are compared by their inputs. Their times and random names differ."
+      ]
+    }
+  }
+]

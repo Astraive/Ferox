@@ -14,14 +14,13 @@ import argparse
 import hashlib
 import json
 import os
-import platform
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "image"))
 
 from ferox_image import candidate, contents, inventory  # noqa: E402
-from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.documents import Refusal, canonical_bytes  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
 SHOWN = 40
@@ -59,15 +58,16 @@ def compare(args) -> int:
             print(f"  {json.dumps(row)}")
     print(f"{report['status']}; first layer that differs: {report['firstLayer']}; gate: {report['gate']}")
     if args.receipt:
-        receipt = as_receipt(report, sides[0][0])
+        receipt = as_receipt(report, (sides[0][0], sides[1][0]))
         args.receipt.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         print("RECEIPT " + json.dumps(receipt))
     return 0 if report["status"] == "reproduced" else 1
 
 
-def as_receipt(report: dict, built: dict) -> dict:
+def as_receipt(report: dict, receipts: tuple[dict, dict]) -> dict:
     """A verification receipt of the comparison. Its verdict is about these two builds and nothing else."""
-    same = report["status"] == "reproduced"
+    same, built = report["status"] == "reproduced", receipts[0]
+    hosts = " and ".join(f"list {hashlib.sha256(canonical_bytes(one['tools']['host'])).hexdigest()[:16]}" for one in receipts)
     builds = "; ".join(f"build {one['id']} in root {one['root']}" for one in report["builds"])
     server, repository, run = (os.environ.get(name, "") for name in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
     layers = ", ".join(f"{name} {len(rows)}" for name, rows in report["layers"].items())
@@ -84,7 +84,7 @@ def as_receipt(report: dict, built: dict) -> dict:
     return {"schemaVersion": "1.0", "criterionId": "IMG-006/two-clean-builds", "source": {"revision": built["source"]["revision"]},
             "subject": {"kind": "image", "identity": built["image"]["filename"], "sha256": built["image"]["sha256"]},
             "target": {"id": "hosted-linux-builders", "modality": "synthetic",
-                       "configuration": f"scripts/build-iso.sh on two computers with {platform.platform()} or alike; "
+                       "configuration": f"scripts/build-iso.sh in two separate job directories; host tools: {hosts}; "
                                         "nothing was started"},
             "procedure": {"id": "scripts/image-contents.py compare", "revision": hashlib.sha256(
                 b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()},
