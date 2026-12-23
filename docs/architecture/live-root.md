@@ -97,6 +97,6 @@ The test starts the ISO's kernel and initramfs directly, once with an intact med
 - The boot entry names the packed root by its place, not by its digest. The digest is read from the medium.
 - The seconds of `rootdelay=` cannot cut short a drive that answers a read only after a long time.
 - The digest lies on the same medium. It shows damage and mix-ups. It does not show who made the medium.
-- Every image of one package snapshot has the same identity ([OSB-220](https://github.com/Astraive/Ferox/issues/231)), so two media with different versions of Ferox can also be ambiguous.
+- The [identity of a medium](image-medium.md) has 8,640,000 values for each package snapshot. Two media with different images can rarely have the same one, and both attached are then ambiguous.
 - A clone that appears after the last look is not noticed.
 - Seen in virtual machines only.

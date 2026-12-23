@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "IMG-006/two-clean-builds",
     "source": {
-      "revision": "72ca4a00b7c6681de8a26fa802ebf649b44f283b"
+      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4"
+      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
     },
     "target": {
       "id": "hosted-linux-builders",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "scripts/image-contents.py compare",
-      "revision": "b32c24c74d702cebc096fddf1ad9e776f78b06247f563dbd4be055810cdc7ef5"
+      "revision": "c30c0404c72af2603dec877d3d48e2878433b752c209068648763cabe687b589"
     },
     "observation": {
-      "capturedAt": "2026-12-23T10:32:22Z",
+      "capturedAt": "2026-12-23T12:56:12Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51304227060, job log",
-      "result": "Two clean builds of lock sha256:37498f84c21dea27be0cc03ca449875852735d8093335697885a549138b36a87 and job sha256:982046a21c1188d0633ef24089a8e8eb719a91a1b02f57857b4c5e70bdbf48a3: build e977fba77bdecb9b1d2d9dfff1a0a686 in root sha256:a3fdd38d7272e284abcee29863c4f941d403f4dccf50866f43a74d049a13d59a; build 388f8bb5f19c89a355b93ed3ef7b1a09 in root sha256:1275e5f4ec23496fbc75d0766a2d0814f85293d3cce31ffc8c6daf2e0a949f60. The images have the digests c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4 and c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4. Differences: input-set 0, root-entry 0, loader-asset 0, media-metadata 0, output-bytes 0.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, job log",
+      "result": "Two clean builds of lock sha256:43c88f66e7f966468b9c3bc92dfea450e7843ac815084bd75b5eb8f48482fca2 and job sha256:332a947d9c28d2d6ef7e822c42557aac67ea3a14fb56485156e47aec086b818f: build ac73cf538009aa9a2fb772ec74c148d1 in root sha256:4d736bd0dd76c5343a234ea89787dd435be693ce28470ffed7eb8d44d90875aa; build ef8843aeac606050cbc917a16d5cbc70 in root sha256:8849b7ac3474a281acf22d7b9f5b877cf97802bc929a4ad1998556e369ebff51. The images have the digests 67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c and 67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c. Differences: input-set 0, root-entry 0, loader-asset 0, media-metadata 0, output-bytes 0.",
       "limitations": [
         "Two builds with the pinned build system on hosted Linux computers of one kind; another host system, processor or file system was not tried.",
         "The receipts of the two builds are compared by their inputs. Their times and random names differ."
