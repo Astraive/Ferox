@@ -18,10 +18,10 @@
       "role": "reference",
       "situation": "Spell every name of the medium as each of its readers has it, and those of the partition as FAT has them.",
       "inputs": {
-        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
-        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4"
       },
       "outputs": {},
       "expected": "Each reader resolves the intended unique path.",
@@ -169,10 +169,10 @@
       "role": "contrasting",
       "situation": "Add a second kernel that differs from the first only in one sign, and one that differs only in case.",
       "inputs": {
-        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
-        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4"
       },
       "outputs": {},
       "expected": "Reject the ambiguity before producing boot entries.",
