@@ -88,5 +88,7 @@ collapsing them would hide an unexercised loader. The VM verifier owns the
 fixture inventory and can resume a missing row by restoring and verifying
 the exact pair. The project owner still owns target adoption or a reviewed
 scope exclusion; the paper reviewer records exact revisions and a separate
-verdict for each case. Independent review is pending. No F0 acceptance is
-implied.
+verdict for each case. An independent reviewer approved this study on
+17 December 2026 ([record](https://github.com/Astraive/Ferox/issues/21#issuecomment-7807470354)).
+The [matrix](boot-and-recovery-evidence-matrix.md#f1-targets) has since
+named the same two kinds of firmware with KVM for F1. No F0 acceptance is implied.

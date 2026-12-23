@@ -32,7 +32,7 @@ For an actual locator correction, the fetch receipt names the old and new addres
 
 ## Review and ownership
 
-- Prepared by **Sol 6.2 High** on 2026-12-17 UTC. Independent planning reviewer, dated finding and dissent: **pending**; no dissent was assessed by this worksheet. Record those explicitly on the review.
+- Prepared by **Sol 6.2 High** on 2026-12-17 UTC. An independent planning reviewer approved it on the same day ([review](https://github.com/Astraive/Ferox/pull/274#issuecomment-7810380432)).
 - The build maintainer owns source/package equivalence and the new revision proposal if input identity changes. The security reviewer owns keyring, metadata and signature policy. The distribution/licensing reviewer owns use, notices and corresponding-source disposition.
 - A verified locator correction maintains availability without redoing content review, but still requires a traceable fetch and unchanged trust and rights. A genuinely new revision costs closure verification and review, but prevents silent substitution under a familiar version. [FND-001](https://github.com/Astraive/Ferox/issues/5) owns any remaining policy decision. No package, build, boot, redistribution, or [F0](https://github.com/Astraive/Ferox/issues/8) acceptance is asserted.
 

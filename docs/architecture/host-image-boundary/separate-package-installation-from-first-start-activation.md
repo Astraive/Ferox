@@ -48,8 +48,9 @@ but keeps a convenience dependency from silently selecting startup
 policy. An implementation must still define its enforceable hook
 boundary and evidence for a distinct live apply. Ferox's FND-003 owner
 retains those decisions; changing the dependency or its policy needs
-separate review. Paper author: Sol 6.2 High. Independent planning
-reviewer and dated decision: pending in the pull request.
+separate review. Paper author: Sol 6.2 High. An independent
+planning reviewer approved it on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/278#issuecomment-7810924427)).
 
 ## Reproduce the paper verdicts
 

@@ -59,9 +59,10 @@ for case in study["cases"]:
 | Reference | Compiler target and available system runtime both match x86_64. | Propose the route for review; execution remains **Not run**. |
 | Compiler only | The target compiler still matches. The environment has no runtime for that guest. | **Hold**. The VM verifier must identify a matching runner and repeat the comparison before recommending it. |
 
-**Review status:** Independent planning review pending. The reviewer should
-record the fixture revision, both classifications and a dated decision on
-[#18](https://github.com/Astraive/Ferox/issues/18). The Ferox project owner
-decides whether to include this row in the matrix. Until the build inputs and
+**Review status:** An independent review on 16 December 2026 found nothing that
+blocks this study ([review](https://github.com/Astraive/Ferox/pull/149#issuecomment-7786528997)). The
+[matrix](boot-and-recovery-evidence-matrix.md#f1-targets) has since named
+other machines, with KVM, for F1. It also says whether the project owner has
+accepted them. Until the build inputs and
 target are approved, and the ISO and digest exist, a boot claim stays on hold.
 A change of target, firmware, emulator or builder requires a fresh comparison.
