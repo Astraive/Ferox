@@ -47,7 +47,8 @@ release, so these can change. `scripts/check-evidence.py` compares every
 value in code marks in the table with the receipts of each image run, and a
 [test](../../../tests/verification/test_matrix_targets.py) compares them with
 the committed receipts. Another QEMU version, machine or firmware file stops
-the check. It is another target: review it, change this table, and repeat the
+the check, and so does an image run without a compared receipt for each of the
+two rows. Another machine is another target: review it, change this table, and repeat the
 row. A new package revision of the same QEMU version does not stop it; the
 boot receipt names the revision.
 

@@ -1,4 +1,5 @@
 """Checks of the draft release script against a stand-in for GitHub's command line tool."""
+from importlib import util
 from pathlib import Path
 import hashlib
 import json
@@ -16,6 +17,12 @@ import early_boot_test  # noqa: E402
 from ferox_image import contents  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
+SPEC = util.spec_from_file_location("check_evidence", ROOT / "scripts/check-evidence.py")
+CHECK = util.module_from_spec(SPEC)
+SPEC.loader.exec_module(CHECK)
+# The two machines of the evidence matrix, as a receipt describes them.
+MACHINES = [f"x86_64 {emulator}, {machine}, {accelerator}, firmware {name} [{', '.join(files)}], 2 vCPU" for name, (
+    emulator, machine, accelerator, *files) in CHECK.matrix_targets(CHECK.MATRIX.read_text(encoding="utf-8")).items()]
 VERSION = "0.0.0-test"
 # Keeps the releases in a JSON file. It understands only the calls that the script makes.
 GH = r'''#!/usr/bin/env python3
@@ -90,7 +97,7 @@ class DraftReleaseTest(unittest.TestCase):
         for number, procedure in enumerate(procedures):
             (self.path / f"results/{number}-receipt.json").write_text(json.dumps({
                 "source": {"revision": revision}, "observation": {"verdict": "Pass", "limitations": ["A stand-in."]},
-                "target": {"id": "x", "modality": "vm", "configuration": "x"}, "subject": {"kind": "image", "sha256": digest},
+                "target": {"id": "x", "modality": "vm", "configuration": MACHINES[number % 2]}, "subject": {"kind": "image", "sha256": digest},
                 "procedure": procedure}))
 
     def draft(self, releases, broken=""):
