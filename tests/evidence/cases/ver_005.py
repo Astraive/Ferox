@@ -1,8 +1,9 @@
 """VER-005: whether two build receipts may stand for two independent clean builds."""
 import evidence
-from ferox_image.contents import pairing
+from ferox_image.contents import compare, pairing
 
 FIXTURE = "tests/evidence/fixtures/build-pair.json"
+NEEDED = ("build/id", "build/resumed", "inputs/lock/identity", "build/components", "tools/buildRoot", "sourceDateEpoch", "image/sha256")
 ticket = evidence.Ticket(
     "VER-005", "Paired receipt check", limits=
     ("Made-up receipts with the fields that the check reads. The image workflow applies it to the receipts of two builds on two computers.",
@@ -16,6 +17,16 @@ def pair(work, edit=lambda first, second: None) -> dict:
     value = evidence.parse_json(evidence.changed(work / "build-pair.json", "used-pair.json", both))
     result = pairing(value["first"], value["second"])
     return {**result, "codes": [row["code"] for row in result["reasons"]]}
+
+
+def left_out(place: str):
+    """Take one field out of the second receipt."""
+    def edit(first, second):
+        *parts, last = place.split("/")
+        for part in parts:
+            second = second[part]
+        del second[last]
+    return edit
 
 
 @ticket.reference(
@@ -56,3 +67,22 @@ def other_inputs(work):
         return [result["status"], result["codes"], [row["at"] for row in result["reasons"]]]
     return {"otherLock": shown(lambda first, second: second["inputs"]["lock"].update(identity="sha256:" + "2" * 64)),
             "resumed": shown(lambda first, second: second["build"].update(resumed=True))}
+
+
+@ticket.contrasting(
+    "Take one field after another out of the second receipt: the identity of the run, whether it went on after a stop, the lock, the "
+    "components of the job, the tools, the time of the source and the digest of the image. In one more, set the identity to nothing.",
+    expected="Blocked, with the field that is missing. Neither eligible nor a failure of the check.", require={
+        "blocked": {place: ["blocked", ["missing-evidence"], [f"/1/{place}"]] for place in NEEDED},
+        "nothing": ["blocked", ["missing-evidence"], ["/1/build/id"]], "comparison": ["missing-evidence"]
+    }, inputs=(FIXTURE,))
+def missing_evidence(work):
+    def shown(edit):
+        result = pair(work, edit)
+        return [result["status"], result["codes"], [row["at"] for row in result["reasons"]]]
+    seen = {place: shown(left_out(place)) for place in NEEDED}
+    nothing = shown(lambda first, second: second["build"].update(id=None))
+    receipts = evidence.parse_json((work / "build-pair.json").read_bytes())
+    del receipts["second"]["image"]["sha256"]
+    refused = evidence.refusals(lambda: compare({}, {}, (receipts["first"], receipts["second"])))
+    return {"blocked": seen, "nothing": nothing, "comparison": [item["code"] for item in refused]}

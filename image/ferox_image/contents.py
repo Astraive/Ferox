@@ -258,20 +258,40 @@ def plain(before: Mapping, after: Mapping) -> list[dict]:
             if before.get(key) != after.get(key)]
 
 
+LISTS = ("build/components", "tools/buildRoot", "tools/host")
+COUNTS = ("sourceDateEpoch", "inputs/objects/fromStore")
+
+
 def input_tuple(receipt: Mapping) -> dict:
     """What decides the bytes of an image. Two builds are only comparable when all of it is equal."""
     return {"job": receipt["build"]["components"], "lock": receipt["inputs"]["lock"]["identity"],
             "tools": receipt["tools"]["buildRoot"], "epoch": receipt["sourceDateEpoch"]}
 
 
+def lacking(receipt: Mapping) -> list[str]:
+    """Where a build receipt does not say what a pair is judged by."""
+    def there(place: str) -> bool:
+        value: object = receipt
+        for part in place.split("/"):
+            value = value.get(part) if isinstance(value, Mapping) else None
+        return isinstance(value, bool) if place == "build/resumed" else type(value) is int if place in COUNTS else (
+            isinstance(value, Mapping) if place in LISTS else isinstance(value, str)) and bool(value)
+    return [place for place in ("build/id", "build/resumed", "inputs/lock/identity", "image/sha256", *LISTS, *COUNTS)
+            if not there(place)]
+
+
 def pairing(first: Mapping, second: Mapping) -> dict:
     """May two build receipts stand for two independent clean builds of the same inputs?
 
-    "duplicate": one run of a build, so nothing was repeated. "incomparable": other inputs, or a run that did not start from
-    nothing. Else "eligible". The digests of the images decide nothing here. What may differ is listed, not judged: whether
-    inputs came from an earlier download, and the tools of the two computers.
+    "blocked": a receipt lacks something that the answer needs, so there is none yet. "duplicate": one run of a build, so
+    nothing was repeated. "incomparable": other inputs, or a run that did not start from nothing. Else "eligible". The digests
+    of the images have to be there, and decide nothing here. What may differ is listed, not judged: whether inputs came from an
+    earlier download, and the tools of the two computers.
     """
     receipts = (first, second)
+    if gaps := [(number, place) for number, receipt in enumerate(receipts) for place in lacking(receipt)]:
+        return {"status": "blocked", "reasons": [{
+            "code": "missing-evidence", "at": f"/{number}/{place}", "why": "the receipt does not say it"} for number, place in gaps]}
     same = first["build"]["id"] == second["build"]["id"]
     reasons = [{"code": "same-build", "at": "/build/id", "why": "both receipts are of one build"}] if same else []
     reasons += [{
@@ -296,6 +316,8 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
     """
     pair = pairing(*receipts)
     problems = [Diagnostic(row["code"], row["at"], row["why"]) for row in pair["reasons"] if row["code"] != "other-inputs"]
+    if pair["status"] == "blocked":
+        raise Refusal(problems)
     problems += [Diagnostic("other-image", f"/{number}/image", "the receipt is not of this image")
                  for number, (receipt, side) in enumerate(zip(receipts, (first, second)))
                  if f"sha256:{receipt['image']['sha256']}" != side["image"]["digest"]]
