@@ -23,7 +23,12 @@ The policy lists the stages in order, and the [kernel review](kernel-baseline.md
 
 ## Modules
 
-The live hook [ferox-live](../../image/profile/airootfs/etc/initcpio/install/ferox-live) adds eight drivers and what they depend on. mkinitcpio's `block`, `filesystems` and `keyboard` hooks are not used: they packed about 970 modules and made the initramfs 26 MB larger. Keyboards, USB controllers, AHCI, SATA and virtio disks are built into the kernel, and every other driver is loaded from the root later. Consequently the live medium does not start from an SD card slot, a FireWire drive, or a controller such as those of Hyper-V and VMware's PVSCSI.
+The live hook [ferox-live](../../image/profile/airootfs/etc/initcpio/install/ferox-live) adds the drivers that the policy names and what they depend on. mkinitcpio's `block`, `filesystems` and `keyboard` hooks are not used: they packed about 970 modules and made the initramfs 26 MB larger. Keyboards, most USB controllers, AHCI, SATA and virtio disks are built into the kernel, and every other driver is loaded from the root later. Consequently the live medium does not start from an SD card slot, a FireWire drive, or a controller such as those of Hyper-V and VMware's PVSCSI.
+
+Two kinds of USB device need more than the built-in drivers and `usb-storage`, which both leave them alone:
+
+- **Controllers with a Renesas chip** (uPD720201, uPD720202) need `xhci-pci-renesas`. It asks for `renesas_usb_fw.mem` when the chip has no working ROM of its own, and no image package has that file. So ports on a card with a ROM work, and ports without one stay off. No such controller was tried.
+- **Some card readers and disk bridges** need one of twelve `ums-*` drivers, which are packed. `ums-eneub6250` is not: that reader needs firmware that no image package has.
 
 A build checks that
 
@@ -35,13 +40,15 @@ A build checks that
 
 ## Firmware
 
-**Baseline means what the first start needs.** That is one file, the Intel microcode, which the kernel reads from the front of the initramfs. None of the early drivers asks for firmware.
+**Baseline means what the first start needs.** That is one file, the Intel microcode, which the kernel reads from the front of the initramfs. One early driver, `xhci-pci-renesas`, asks for a file that no image package has. The policy names it with the reason why the driver is packed anyway; an absent file without such a reason stops the build.
 
 The firmware of Wi-Fi, graphics, Bluetooth, sound and network adapters is optional. It stays in the root, where drivers find it once the system runs, and every package has its reason in the policy. An early driver that asks for firmware makes that file mandatory: calling it optional is then an error. No firmware package has a [redistribution review](redistribution-ledger.md) yet, and this list does not give one.
 
 ## Contents
 
-Each entry of the initramfs needs an origin, which is an image package, the Ferox profile or a named tool, and a first user. A file without both stops the build. All programs and scripts find their interpreter and libraries inside the initramfs, `/init` can be started, and the directories it mounts on are directories of root.
+Each entry of the initramfs needs an origin, which is an image package, the Ferox profile or a named tool, and a first user. A file without both stops the build, and so does a file or pattern of the policy that matches nothing. Everything belongs to root, and nobody else may write to it.
+
+All programs and scripts find their interpreter and libraries inside the initramfs, and these can be executed. The policy also lists what the kernel, `/init` and the hooks start by name, such as `modprobe`; each name has to lead to such a program. `/init` can be started, and the directories it mounts on are directories of root.
 
 The checks read the initramfs with a reader of their own, not with the program that packed it. An archive that ends too early is refused as a whole.
 

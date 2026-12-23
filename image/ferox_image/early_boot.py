@@ -65,7 +65,9 @@ class Policy:
     unused: Mapping[str, str]
     early_firmware: tuple[EarlyFirmware, ...]
     late_firmware: Mapping[str, str]
+    absent_firmware: Mapping[tuple[str, str], str]  # why a driver is packed without the file it asks for
     entry: str
+    commands: tuple[str, ...]  # what the kernel, /init and the hooks start by name
     directories: tuple[str, ...]
     contents: tuple[Rule, ...]
 
@@ -74,7 +76,7 @@ def decode(data: bytes) -> Policy:
     value = envelope(data, POLICY)
     found: list[Diagnostic] = []
     top = Fields(found, value, (), "kind schemaVersion archive payload stages consoles volatile transports unusedModules "
-                 "firmware entry directories contents")
+                 "firmware entry commands directories contents")
 
     def rows(of: Fields, name: str, required: str, optional: str = "") -> list[Fields]:
         return [Fields(found, item, (*of.path, name, number), required, optional)
@@ -82,7 +84,7 @@ def decode(data: bytes) -> Policy:
 
     payload = Fields(found, value.get("payload"), ("payload",), "format compression")
     volatile = Fields(found, value.get("volatile"), ("volatile",), "backing layer persistent")
-    firmware = Fields(found, value.get("firmware"), ("firmware",), "early late")
+    firmware = Fields(found, value.get("firmware"), ("firmware",), "early late absent")
     needs = rf"{OPTION}|{NAME}"
     policy = Policy(
         archive=top.text("archive", choices=tuple(ENCODINGS)),
@@ -101,7 +103,10 @@ def decode(data: bytes) -> Policy:
         early_firmware=tuple(EarlyFirmware(*map(row.text, ("name", "consumer", "package", "source")))
                              for row in rows(firmware, "early", "name consumer package source")),
         late_firmware={row.text("package", NAME): row.text("reason") for row in rows(firmware, "late", "package reason")},
-        entry=top.text("entry", RELATIVE_PATH), directories=top.strings("directories", RELATIVE_PATH),
+        absent_firmware={(row.text("driver"), row.text("name")): row.text("reason")
+                         for row in rows(firmware, "absent", "driver name reason")},
+        entry=top.text("entry", RELATIVE_PATH), commands=top.strings("commands", RELATIVE_PATH),
+        directories=top.strings("directories", RELATIVE_PATH),
         contents=tuple(Rule(row.strings("paths"), row.text("consumer"), row.optional_text("source"),
                             row.optional_text("generated"))
                        for row in rows(top, "contents", "paths consumer", "source generated")))

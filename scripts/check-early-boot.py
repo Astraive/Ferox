@@ -98,6 +98,7 @@ def plan(packages: Path) -> dict:
             "companions": modules.companions(tree, early),
             "firmware": {module.name: list(module.info["firmware"]) for module in early.modules
                          if "firmware" in module.info},
+            "absentFirmware": {name: reason for (_, name), reason in inputs.policy.absent_firmware.items()},
             "transports": [early_boot.controller_graph(item, tree) for item in inputs.policy.transports],
             **shared_checks(inputs, places)}
 
@@ -132,7 +133,20 @@ def early_firmware(inputs: Inputs, archive: initramfs.Archive, root: Path, owner
     return rows
 
 
-def late_firmware(inputs: Inputs, archive: initramfs.Archive, root: Path, owners: dict[str, str]) -> dict:
+def driver_firmware(inputs: Inputs, archive: initramfs.Archive, early: modules.Closure, release: str,
+                    owners: dict[str, str]) -> list[dict]:
+    """The files that early drivers ask for. One that lies only in the root is there too late."""
+    review = {package.name: package.redistribution for package in inputs.lock.packages if package.target == "image"}
+    content = {name: member.content for name, member in archive.members.items()}
+    origins = {path: {"package": owner, "review": review.get(owner.split(" ")[0], "not a package")}
+               for path, owner in owners.items() if path in content}
+    late = {name for module in early.modules for name in module.info.get("firmware", ())
+            if any(path in owners and path not in content for path in modules.firmware_paths(release, name))}
+    return modules.firmware_ledger(release, early, content, origins, late, inputs.policy.absent_firmware)
+
+
+def late_firmware(inputs: Inputs, archive: initramfs.Archive, root: Path, owners: dict[str, str],
+                  early: set[str | None]) -> dict:
     """Everything else that is firmware. It stays in the root, and each package needs a stated reason."""
     review = {package.name: package.redistribution for package in inputs.lock.packages if package.target == "image"}
     counts: dict[str, int] = {}
@@ -143,7 +157,8 @@ def late_firmware(inputs: Inputs, archive: initramfs.Archive, root: Path, owners
     problems = [Diagnostic("undisposed-firmware", "/firmware/late", "has firmware in the root, but no entry", subject=name)
                 for name in sorted(counts.keys() - inputs.policy.late_firmware.keys())]
     problems += [Diagnostic("leaked-firmware", f"/{name}", "optional firmware is in the initramfs", subject=name)
-                 for name in archive.members if name.startswith(modules.FIRMWARE)]
+                 for name, member in archive.members.items()
+                 if name.startswith(modules.FIRMWARE) and member.kind != "directory" and name not in early]
     if problems:
         raise Refusal(problems)
     return {name: {"files": counts.get(name, 0), "disposition": "optional, only in the root", "reason": reason,
@@ -174,8 +189,7 @@ def image(root: Path, file: Path, payload: Path) -> dict:
     overlay = PROFILE / "airootfs"
     owners |= {path.relative_to(overlay).as_posix(): "the Ferox profile" for path in overlay.rglob("*") if path.is_file()}
     firmware = early_firmware(inputs, archive, root, owners)
-    ledger = modules.firmware_ledger(source.release, early, {name: member.content for name, member in archive.members.items()},
-                                     {})
+    ledger = driver_firmware(inputs, archive, early, source.release, owners)
     lookup = {name: modules.read_index(tree.read(name)) for name in ("modules.alias.bin", "modules.builtin.alias.bin")}
     graphs = []
     for transport in policy.transports:
@@ -185,6 +199,7 @@ def image(root: Path, file: Path, payload: Path) -> dict:
                              f"{item.device} to {item.driver}", subject=item.driver, related=(item.alias,))
         graphs.append(early_boot.controller_graph(transport, tree))
     known = {item["name"]: (item["package"], item["consumer"]) for item in firmware}
+    known |= {item["path"]: (item["package"], item["consumer"]) for item in ledger if item["path"]}
     for module in early.modules:
         path = f"{modules.MODULES}/{tree.release}/{module.path}"
         known[path] = (owners[path], inputs.required.get(module.name)
@@ -198,10 +213,11 @@ def image(root: Path, file: Path, payload: Path) -> dict:
             "modules": modules.encodings(early, modules.decoders(inputs.options)),
             "lookup": modules.audit_lookup(tree, {name: tree.read(name) for name in tree.names if name.endswith(".bin")}),
             "transports": graphs, "earlyFirmware": firmware + ledger,
-            "lateFirmware": late_firmware(inputs, archive, root, owners),
+            "lateFirmware": late_firmware(inputs, archive, root, owners, {item["path"] for item in ledger}),
             "entry": initramfs.check_entry(archive, policy.entry, programs),
             "directories": initramfs.check_directories(archive, policy.directories),
             "programs": programs,
+            "commands": initramfs.check_commands(archive, programs, policy.commands),
             "contents": initramfs.bill_of_materials(archive, policy.contents, known, root, programs, owners,
                                                     policy.directories),
             **shared_checks(inputs, places)}

@@ -7,6 +7,9 @@ build() {
 
     # From the boot medium to the live root. Everything else is loaded from that root.
     map add_module ata_piix sr_mod usb_storage uas isofs loop squashfs overlay
+    # A USB 3 controller that the built-in driver leaves alone, and drives and card readers that usb_storage does.
+    map add_module xhci_pci_renesas ums_{alauda,cypress,datafab,freecom,isd200,jumpshot,karma,onetouch}
+    map add_module ums_{realtek,sddr09,sddr55,usbat}
 
     # Like mkinitcpio's own microcode hook, which takes the files in the directory's order. Sorted, equal files
     # always give the same bytes.

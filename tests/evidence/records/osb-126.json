@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_126.py",
-    "revision": "2e146a194c5f61c255daba0064e59db3ca1d22146a442ac0e6fa41804c0ee082"
+    "revision": "f884f2b3ca07ae15c12314734f2ef61ce25904f62aaa38f0f4b0136fceb3d935"
   },
   "cases": [
     {
@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -61,8 +61,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -84,6 +84,149 @@
             "path": "/init",
             "related": [],
             "subject": "init"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "shell-not-executable",
+      "role": "contrasting",
+      "situation": "Keep /init executable, but not the shell that it names.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report an unusable entry point before guest launch.",
+      "required": {
+        "init": {
+          "code": "unusable-interpreter",
+          "path": "/init",
+          "related": [
+            "usr/bin/busybox"
+          ],
+          "subject": "init"
+        }
+      },
+      "observed": {
+        "init": {
+          "code": "unusable-interpreter",
+          "path": "/init",
+          "related": [
+            "usr/bin/busybox"
+          ],
+          "subject": "init"
+        },
+        "refused": [
+          {
+            "code": "unusable-interpreter",
+            "path": "/hooks~1archiso",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "hooks/archiso"
+          },
+          {
+            "code": "unusable-interpreter",
+            "path": "/hooks~1udev",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "hooks/udev"
+          },
+          {
+            "code": "unusable-interpreter",
+            "path": "/init",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "init"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "hook-not-executable",
+      "role": "contrasting",
+      "situation": "Remove the executable bit of a hook. /init passes over such a hook without a word.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the hook.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/hooks~1archiso",
+            "related": [],
+            "subject": "hooks/archiso"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/hooks~1archiso",
+            "related": [],
+            "subject": "hooks/archiso"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-command",
+      "role": "contrasting",
+      "situation": "Remove the name under which /init calls the module loader.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the command that the first program cannot find.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/sbin~1modprobe",
+            "related": [],
+            "subject": "sbin/modprobe"
+          },
+          {
+            "code": "missing-command",
+            "path": "/usr~1bin~1modprobe",
+            "related": [],
+            "subject": "usr/bin/modprobe"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/sbin~1modprobe",
+            "related": [],
+            "subject": "sbin/modprobe"
+          },
+          {
+            "code": "missing-command",
+            "path": "/usr~1bin~1modprobe",
+            "related": [],
+            "subject": "usr/bin/modprobe"
           }
         ]
       },

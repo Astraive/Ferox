@@ -36,8 +36,24 @@
       {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]},
     {"id": "usb-drive", "status": "proposed", "targets": [], "path": [
       {"device": "USB 3 controller (xHCI)", "alias": "pci:v00001B36d0000000Dsv00001AF4sd00001100bc0Csc03i30", "driver": "xhci_pci"},
+      {"device": "USB 3 controller with a Renesas chip (uPD720201)", "alias": "pci:v00001912d00000014sv00001912sd00000014bc0Csc03i30", "driver": "xhci_pci_renesas"},
       {"device": "USB drive", "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip50in00", "driver": "usb_storage"},
       {"device": "Fast USB drive (UAS)", "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip62in00", "driver": "uas"},
+      {"device": "Disk", "alias": "scsi:t-0x00", "driver": "sd_mod"},
+      {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]},
+    {"id": "usb-special-drive", "status": "proposed", "targets": [], "path": [
+      {"device": "Realtek card reader", "alias": "usb:v0BDAp0138d3882dc00dsc00dp00ic08isc06ip50in00", "driver": "ums_realtek"},
+      {"device": "SanDisk ImageMate SDDR-05b", "alias": "usb:v0781p0005d0005dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_usbat"},
+      {"device": "SanDisk ImageMate SDDR-09", "alias": "usb:v0781p0200d0000dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_sddr09"},
+      {"device": "SanDisk ImageMate SDDR-55", "alias": "usb:v0781p0202d0000dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_sddr55"},
+      {"device": "Olympus MAUSB-10 card reader", "alias": "usb:v07B4p010Ad0102dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_alauda"},
+      {"device": "SimpleTech UCF-100 card reader", "alias": "usb:v07C4pA006d0000dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_datafab"},
+      {"device": "Lexar Jumpshot card reader", "alias": "usb:v05DCp0001d0001dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_jumpshot"},
+      {"device": "Cypress ISD-300LP disk bridge", "alias": "usb:v04B4p6830d0001dc00dsc00dp00ic08isc06ip50in00", "driver": "ums_cypress"},
+      {"device": "Freecom disk bridge", "alias": "usb:v07ABpFC01d0001dc00dsc00dp00icFFiscFFipFFin00", "driver": "ums_freecom"},
+      {"device": "In-System ISD-200 disk bridge", "alias": "usb:v05ABp0060d0110dc00dsc00dp00ic08isc06ip50in00", "driver": "ums_isd200"},
+      {"device": "Maxtor OneTouch drive", "alias": "usb:v0D49p7000d0200dc00dsc00dp00ic08isc06ip50in00", "driver": "ums_onetouch"},
+      {"device": "Rio Karma player", "alias": "usb:v045Ap5210d0101dc00dsc00dp00ic08isc06ip50in00", "driver": "ums_karma"},
       {"device": "Disk", "alias": "scsi:t-0x00", "driver": "sd_mod"},
       {"device": "ISO 9660 file system", "alias": "fs-iso9660", "driver": "isofs"}]}
   ],
@@ -56,9 +72,13 @@
       {"package": "linux-firmware-realtek", "reason": "Ethernet, Wi-Fi and Bluetooth of the running system."},
       {"package": "wireless-regdb", "reason": "Radio rules, read when Wi-Fi starts."},
       {"package": "intel-ucode", "reason": "The files that the early microcode is made of. The kernel can also load them later."}
+    ],
+    "absent": [
+      {"driver": "xhci_pci_renesas", "name": "renesas_usb_fw.mem", "reason": "No image package has it. The driver asks only when the controller has no working ROM of its own, so a controller with one works and one without stays off."}
     ]
   },
   "entry": "init",
+  "commands": ["hooks/archiso", "hooks/udev", "sbin/modprobe", "usr/bin/ash", "usr/bin/awk", "usr/bin/blkid", "usr/bin/env", "usr/bin/grep", "usr/bin/install", "usr/bin/kmod", "usr/bin/ln", "usr/bin/losetup", "usr/bin/lsblk", "usr/bin/mkdir", "usr/bin/modprobe", "usr/bin/mount", "usr/bin/mountpoint", "usr/bin/readlink", "usr/bin/rm", "usr/bin/rmdir", "usr/bin/sh", "usr/bin/sleep", "usr/bin/stat", "usr/bin/switch_root", "usr/bin/systemd-tmpfiles", "usr/bin/tail", "usr/bin/udevadm", "usr/bin/umount", "usr/bin/uname", "usr/lib/systemd/systemd-udevd"],
   "directories": ["dev", "etc", "hooks", "proc", "run", "sys", "sysroot", "tmp", "usr", "usr/bin", "usr/lib", "usr/local", "usr/local/bin", "usr/local/lib", "usr/local/sbin", "var"],
   "contents": [
     {"paths": ["init", "init_functions"], "source": "usr/lib/initcpio/", "consumer": "The first program and its functions."},

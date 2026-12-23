@@ -1,4 +1,6 @@
 """OSB-121: every entry of the initramfs has an origin and a first user."""
+from dataclasses import replace
+
 import evidence
 from early_fixture import INPUTS, LIMIT, open_lab
 from ferox_image.initramfs import Member
@@ -32,4 +34,27 @@ def unrelated_program(work):
     members = lab.members()
     lab.files["usr/bin/git"], lab.packages["usr/bin/git"] = members["usr/bin/mount"].content, "git 2-1"
     members["usr/bin/git"] = Member("usr/bin/git", 0o100755, 0, 0, 0, lab.files["usr/bin/git"])
+    return {"refused": evidence.refusals(lambda: lab.bill(members))}
+
+
+@ticket.contrasting("Leave out the hook that finds the medium.", expected="Identify the file that the start needs and lacks.",
+                    require={"refused": [{"code": "missing-member", "path": "/hooks~1archiso", "subject": "hooks/archiso",
+                                          "related": []}]}, inputs=INPUTS)
+def absent_hook(work):
+    lab = open_lab(work)
+    members = lab.members()
+    del members["hooks/archiso"]
+    return {"refused": evidence.refusals(lambda: lab.bill(members))}
+
+
+@ticket.contrasting("Let another user own a script, everybody change a second one, and a program run as its owner.",
+                    expected="Identify each entry.",
+                    require={"refused": [{"code": "unsafe-member", "path": path, "subject": name, "related": []} for path, name in (
+                        ("/hooks~1udev", "hooks/udev"), ("/init", "init"), ("/usr~1bin~1busybox", "usr/bin/busybox"))]},
+                    inputs=INPUTS)
+def unsafe_modes(work):
+    lab = open_lab(work)
+    members = lab.members()
+    for name, change in (("hooks/udev", {"uid": 1000}), ("init", {"mode": 0o100777}), ("usr/bin/busybox", {"mode": 0o104755})):
+        members[name] = replace(members[name], **change)
     return {"refused": evidence.refusals(lambda: lab.bill(members))}

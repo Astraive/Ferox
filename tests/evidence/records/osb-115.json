@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -108,11 +108,89 @@
             "stored": "sha256:9e66c7a32ee15f7f73965aa6095cc0b08dd94f2b0c03824e5f66b450f19dda63",
             "unpacked": "sha256:d881128fd7abe99545242796f8cc93e998f202f5d711cd090416d06bd89a0a03"
           },
+          "ums_alauda": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-alauda.ko.zst",
+            "stored": "sha256:80a60cc83dcd33cb07c066806f7f74ae9b01479439c964166c6e6cb7b3f95b76",
+            "unpacked": "sha256:4440fb7638cf7116ba253705ff40256c6eeecf981662ef4eb27dcda64260d7f8"
+          },
+          "ums_cypress": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-cypress.ko.zst",
+            "stored": "sha256:b54e9b7871c1354b610284c83249d511da3a8af7b8dc67b0c7f799a466543c80",
+            "unpacked": "sha256:352305614cf6176f95718d594230d6806cdc832d37b9db039ec2600fbc724087"
+          },
+          "ums_datafab": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-datafab.ko.zst",
+            "stored": "sha256:d2674d48f581a15adae1a6f3e66b262b3f1d1b0713074b4e438af80e8bc39299",
+            "unpacked": "sha256:45493ca9860073a9cef926d62b199ee603e4bf3b810f59bb7a8437635b4e2a06"
+          },
+          "ums_freecom": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-freecom.ko.zst",
+            "stored": "sha256:11d6269887a26dc2e3adbf09862eb24299f24a65bcb67ce3ea4dced0ef3002a1",
+            "unpacked": "sha256:1e4dae2da51913cebb9edbe268b515946e73a1c4c2fd2f6f4b02b63854989a1f"
+          },
+          "ums_isd200": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-isd200.ko.zst",
+            "stored": "sha256:090b1e449d97329a900a6f2f0faa7ea0eadd605cf5782e73e2a9b1acffe8da17",
+            "unpacked": "sha256:2937c0c1916cd310c3b60de906bf00d61242ec263e15335b22a84f4fda761394"
+          },
+          "ums_jumpshot": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+            "stored": "sha256:85b5fd44b62d6e6b24434979004e31085ec619ddf2887dde04ec525a651fe419",
+            "unpacked": "sha256:83557a271e7ccd8ecacb528c71f22fada4c037bac1ea28742c994fb83c081a3e"
+          },
+          "ums_karma": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-karma.ko.zst",
+            "stored": "sha256:778479a56aa3413c86feaa8851f747d3a94ed62d0fb6069273a143f1c010c97b",
+            "unpacked": "sha256:874d2699e1a6631d9ef6cdae65fdd1c4356a1ac8c72b200ec263e73e6e378d8b"
+          },
+          "ums_onetouch": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+            "stored": "sha256:b15739f7d06fdeffea00ed288d9400da2eca94eaa933aaf3de0694df4b2d2e06",
+            "unpacked": "sha256:12da4d4c8f50fc7e4be1dad849ae8eea5ca09076b7491db3fe15970482a995a3"
+          },
+          "ums_realtek": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-realtek.ko.zst",
+            "stored": "sha256:da7c892f077910d7aee49d12d1f7c34ac28f333407afa7ddd47528a5715230e2",
+            "unpacked": "sha256:26b2b780d562a050977d92bd0b53e40633662c68fd22d985e5407dae8dcadad8"
+          },
+          "ums_sddr09": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+            "stored": "sha256:b61fa63bfd02d3e960bc7679235688858fc40aa094da7095d46c8e1f758b6714",
+            "unpacked": "sha256:2c7fdf94fc524452f77797fea6294f2229f75fdb4bd1de7538ab7cd9edb893aa"
+          },
+          "ums_sddr55": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+            "stored": "sha256:a43a979a2ed5d476fa9f797078e90a54f7595be6d8ddb9b21dd0b80b9fecb262",
+            "unpacked": "sha256:72c797c54f57ff2d5ed82665e3d1e03e6b56dce736d082e8c085154e5d7e0577"
+          },
+          "ums_usbat": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/storage/ums-usbat.ko.zst",
+            "stored": "sha256:84cedbd792228d62a373177a79a08ce49f0daf122a144a1889b61909a682c5ee",
+            "unpacked": "sha256:fc51837ad23de330e60832bf283e99eebc525781629c81e17988cbbd7f5aec4f"
+          },
           "usb_storage": {
             "encoding": "zstd",
             "path": "kernel/drivers/usb/storage/usb-storage.ko.zst",
             "stored": "sha256:43b18b9aa2324cee1446749cccef93444c6f679e91cdedb578bc26643d87dab2",
             "unpacked": "sha256:a9294e3b94927215c4da9967afbb59ae1439b865d627718de5f5e63dd1fb54d7"
+          },
+          "xhci_pci_renesas": {
+            "encoding": "zstd",
+            "path": "kernel/drivers/usb/host/xhci-pci-renesas.ko.zst",
+            "stored": "sha256:67edb25589a1b23ccb0d1ac481bb88e1d61d3d990350fdffdd53e9f5d41e6a30",
+            "unpacked": "sha256:c0067bb2f1a5832d9ab2a38e9e67912b788c7b5879afcc7a693ce8cbf5527144"
           }
         },
         "readable": [
@@ -131,8 +209,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

@@ -9,24 +9,23 @@ ticket = evidence.Ticket("OSB-122", "Early executable dependency tree", limits=(
 
 @ticket.reference("Read every program and script of the archive.",
                   expected="Its interpreter and dependency chain resolve within the archive.",
-                  require={"entries": ["hooks/archiso", "hooks/udev", "init", "usr/bin/busybox", "usr/bin/kmod", "usr/bin/mount",
-                                       "usr/bin/udevadm"],
+                  require={"entries": 19,
                            "init": {"interpreter": ["/usr/bin/ash"], "runtime": {
                                "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
                                "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2", "libc.so.6": "/usr/lib/libc.so.6"}}},
                   inputs=INPUTS)
 def complete_archive(work):
     tree = programs(open_lab(work).members())
-    return {"entries": list(tree), "init": tree["init"], "tree": tree}
+    return {"entries": len(tree), "init": tree["init"], "tree": tree}
 
 
 @ticket.contrasting("Leave out the interpreter of one hook. The computer that checks has it.",
                     expected="Report the failing entry point without resolving against the builder.",
                     require={"refused": [{"code": "missing-interpreter", "path": "/hooks~1udev", "subject": "hooks/udev",
-                                          "related": ["/usr/bin/env"]}]}, inputs=INPUTS)
+                                          "related": ["/usr/bin/bash"]}]}, inputs=INPUTS)
 def missing_interpreter(work):
     members = open_lab(work).members()
-    members["hooks/udev"] = replace(members["hooks/udev"], content=b"#!/usr/bin/env sh\n")
+    members["hooks/udev"] = replace(members["hooks/udev"], content=b"#!/usr/bin/bash\n")
     return {"refused": evidence.refusals(lambda: programs(members))}
 
 

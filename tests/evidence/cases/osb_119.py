@@ -11,12 +11,14 @@ ticket = evidence.Ticket(
 
 @ticket.reference("Classify the firmware of a wireless adapter.",
                   expected="Keep it outside the minimal boot payload with an explicit disposition.",
-                  require={"early": [], "inInitramfs": [], "users": ["example_wifi"],
+                  require={"earlyFiles": [], "inInitramfs": [], "users": ["example_wifi"],
                            "disposition": "Wi-Fi, graphics, Bluetooth and sound of the running system."}, inputs=INPUTS)
 def wireless_firmware(work):
     lab = open_lab(work)
     users = [name for name in lab.tree.files if "example/wifi-2.bin" in lab.tree.module(name).info.get("firmware", ())]
-    return {"early": modules.firmware_ledger(lab.tree.release, lab.early, lab.files, {}, late=["example/wifi-2.bin"]),
+    ledger = modules.firmware_ledger(lab.tree.release, lab.early, lab.files, {}, late=["example/wifi-2.bin"],
+                                     absent=lab.policy.absent_firmware)
+    return {"earlyFiles": [row["name"] for row in ledger if row["path"]],
             "inInitramfs": [name for name in lab.members() if name.startswith(modules.FIRMWARE)], "users": users,
             "disposition": lab.policy.late_firmware["linux-firmware-intel"]}
 

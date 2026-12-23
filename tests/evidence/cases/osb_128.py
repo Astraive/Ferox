@@ -11,7 +11,7 @@ ticket = evidence.Ticket(
 
 @ticket.reference("Read the finished archive and compare it with the entries it was made of.",
                   expected="Match file types, content digests, links and execution bits.",
-                  require={"differences": [], "kinds": {"directory": 34, "file": 30, "link": 10}, "executable": 10}, inputs=INPUTS)
+                  require={"differences": [], "kinds": {"directory": 38, "file": 63, "link": 26}, "executable": 23}, inputs=INPUTS)
 def complete_archive(work):
     members = open_lab(work).members()
     (_, found), = read_archive(zstd(cpio(members.values()))).segments
@@ -25,7 +25,7 @@ def complete_archive(work):
 
 @ticket.contrasting("Cut a copy in the middle of its last entry.",
                     expected="Reject the incomplete archive rather than counting readable entries.",
-                    require={"codes": ["incomplete-archive"], "readable": 73}, inputs=INPUTS)
+                    require={"codes": ["incomplete-archive"], "readable": 126}, inputs=INPUTS)
 def truncated_copy(work):
     data = cpio(open_lab(work).members().values())
     last = data.rindex(b"070701", 0, data.rindex(b"070701"))

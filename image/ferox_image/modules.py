@@ -363,19 +363,27 @@ def firmware_paths(release: str, name: str) -> list[str]:
 
 
 def firmware_ledger(release: str, modules: Closure, files: Mapping[str, bytes | str],
-                    origins: Mapping[str, Mapping[str, str]], late: Iterable[str] = ()) -> list[dict]:
+                    origins: Mapping[str, Mapping[str, str]], late: Iterable[str] = (),
+                    absent: Mapping[tuple[str, str], str] | None = None) -> list[dict]:
     """Each firmware file that an early driver declares, with its origin, digest and review status.
 
     `files` are the places to look in, with content or digest; `origins` say which package a path belongs to.
     A name in `late` was called optional. That is refused here, because an early driver is its first user.
+    `absent` has the reviewed reason why a driver, named with its file, is packed although nothing provides that file.
     """
-    found, rows = [], []
+    found, rows, absent = [], [], absent or {}
+    declared = {(module.name, name) for module in modules.modules for name in module.info.get("firmware", ())}
+    for driver, name in sorted(absent.keys() - declared):
+        found.append(Diagnostic("stale-disposition", pointer(name), "no early driver asks for this file any more",
+                                subject=name, related=(driver,)))
     for module in modules.modules:
         for name in module.info.get("firmware", ()):
             place = next((path for path in firmware_paths(release, name) if path in files), None)
             if name in late:
                 found.append(Diagnostic("misclassified-firmware", pointer(name), "is listed as optional, but its first user "
                                         "is a driver that starts before the root", subject=name, related=(module.name,)))
+            elif place is None and (module.name, name) in absent:
+                rows.append({"name": name, "consumer": module.name, "path": None, "reason": absent[module.name, name]})
             elif place is None:
                 stem = re.split(r"[-_.]", name.rsplit("/", 1)[-1])[0]
                 similar = sorted(path for path in files if path.rsplit("/", 1)[-1].startswith(stem))[:3]
