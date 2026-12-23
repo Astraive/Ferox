@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-063",
+  "deliverable": "Staging preflight record",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_063.py",
+    "revision": "d69403d23adbe737e7ea42ca51ca6b6049dc219a24b73b3a2d373ff120cc1af8"
+  },
+  "cases": [
+    {
+      "id": "capable",
+      "role": "reference",
+      "situation": "Try links, owners, modes, capabilities, names and times on the staging file system, then unpack.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Record the required semantics observed.",
+      "required": {
+        "properties": {
+          "capabilities": "kept",
+          "caseSensitiveNames": "kept",
+          "hardLinks": "kept",
+          "modes": "kept",
+          "ownership": "kept",
+          "symbolicLinks": "kept",
+          "times": "kept"
+        },
+        "refused": [],
+        "unpacked": [
+          "profile/etc/hostname",
+          "profile/usr/bin/tool"
+        ]
+      },
+      "observed": {
+        "properties": {
+          "capabilities": "kept",
+          "caseSensitiveNames": "kept",
+          "hardLinks": "kept",
+          "modes": "kept",
+          "ownership": "kept",
+          "symbolicLinks": "kept",
+          "times": "kept"
+        },
+        "refused": [],
+        "unpacked": [
+          "profile/etc/hostname",
+          "profile/usr/bin/tool"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "incapable",
+      "role": "contrasting",
+      "situation": "Run the same probe on a stand-in for a file system without links, owners and modes.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Stop before unpacking input archives.",
+      "required": {
+        "refused": [
+          [
+            "missing-property",
+            "symbolicLinks"
+          ],
+          [
+            "missing-property",
+            "hardLinks"
+          ],
+          [
+            "missing-property",
+            "ownership"
+          ],
+          [
+            "missing-property",
+            "modes"
+          ]
+        ],
+        "unpacked": []
+      },
+      "observed": {
+        "refused": [
+          [
+            "missing-property",
+            "symbolicLinks"
+          ],
+          [
+            "missing-property",
+            "hardLinks"
+          ],
+          [
+            "missing-property",
+            "ownership"
+          ],
+          [
+            "missing-property",
+            "modes"
+          ]
+        ],
+        "unpacked": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The capable file system is the one of this root. The incapable one is a stand-in that behaves like FAT; a test of the image workflow offers a real FAT disk to scripts/build-iso.sh."
+  ]
+}

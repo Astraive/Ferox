@@ -103,9 +103,53 @@ def partitions(stream) -> dict:
 
 def extents(sector, primary: bytes) -> dict[int, str]:
     """The files of the volume by the sector they start at, with the names of the plain ISO 9660 tree."""
-    result, waiting, seen = {}, [("", primary[156:190])], set()
+    return {row["start"]: row["plain"] for row in walk(sector, primary) if not row["directory"]}
+
+
+def files(iso: Path) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
+    """Where each file of the medium starts and how long it is, by the name that Linux shows, in the order of the names.
+
+    Beside them, the times that the medium records for every file and directory, as they are written there.
+    """
+    with iso.open("rb") as stream:
+        def sector(number: int, count: int = 1) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(count * SECTOR)
+
+        rows: dict[str, dict] = {}
+        for row in walk(sector, sector(16)):
+            if row["name"] in rows:
+                raise refuse("repeated-name", "/files", "the medium has two files of this name", subject=row["name"])
+            rows[row["name"]] = row
+    names = sorted(rows, key=lambda name: name.encode("utf-8", "surrogateescape"))
+    return ({name: {"start": rows[name]["start"] * SECTOR, "bytes": rows[name]["bytes"]} for name in names
+             if not rows[name]["directory"]}, {name: rows[name]["times"] for name in names})
+
+
+def rock_ridge(area: bytes, sector) -> tuple[str | None, str]:
+    """The long name and the times in a directory record's system use area (IEEE P1282 NM and TF, SUSP CE)."""
+    name, times, offset, seen = b"", "", 0, False
+    while offset + 4 <= len(area):
+        kind, size = area[offset:offset + 2], area[offset + 2]
+        if size < 4:
+            break
+        field = area[offset:offset + size]
+        if kind == b"NM":
+            name, seen = name + field[5:], True
+        elif kind == b"TF":
+            times += field[4:].hex()
+        elif kind == b"CE":
+            block, start, length = (int.from_bytes(field[at:at + 4], "little") for at in (4, 12, 20))
+            area += sector(block)[start:start + length]
+        offset += size
+    return name.decode("utf-8", "surrogateescape") if seen else None, times
+
+
+def walk(sector, primary: bytes) -> list[dict]:
+    """Each file and directory with its plain ISO 9660 path, its long path, its first sector, its length and its times."""
+    result, waiting, seen = [], [("", "", primary[156:190])], set()
     while waiting:
-        parent, record = waiting.pop()
+        parent, long_parent, record = waiting.pop()
         start, length = int.from_bytes(record[2:6], "little"), int.from_bytes(record[10:14], "little")
         if start in seen:
             continue
@@ -123,10 +167,14 @@ def extents(sector, primary: bytes) -> dict[int, str]:
             if name in (b"\0", b"\1"):
                 continue
             path = f"{parent}/{name.decode('ascii', 'replace').partition(';')[0]}"
-            if item[25] & 2:
-                waiting.append((path, item))
-            else:
-                result[int.from_bytes(item[2:6], "little")] = path
+            use = 33 + item[32] + (item[32] + 1) % 2
+            long_name, times = rock_ridge(item[use:], sector)
+            row = {"plain": path, "name": f"{long_parent}/{long_name or path.rpartition('/')[2]}",
+                   "start": int.from_bytes(item[2:6], "little"), "bytes": int.from_bytes(item[10:14], "little"),
+                   "times": f"{item[18:25].hex()} {times}".strip(), "directory": bool(item[25] & 2)}
+            result.append(row)
+            if row["directory"]:
+                waiting.append((path, row["name"], item))
     return result
 
 

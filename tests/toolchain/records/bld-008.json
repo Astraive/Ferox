@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-008",
+  "deliverable": "Normalized fixture inventories",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_008.py",
+    "revision": "7964103e3544d40f3bf0ae998031ad0778a467c4aa044f9adb447b294f29fbd0"
+  },
+  "cases": [
+    {
+      "id": "two-directories",
+      "role": "reference",
+      "situation": "Place one profile from two checkouts that were made in opposite order, at other times.",
+      "inputs": {
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "checkout-one/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-one/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-one/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-two/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-two/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-two/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "one/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "one/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "one/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "two/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "two/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "two/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "expected": "The same normalized fixture inventory.",
+      "required": {
+        "checkoutsDiffer": true,
+        "identical": true,
+        "times": [
+          1767312000
+        ]
+      },
+      "observed": {
+        "checkoutsDiffer": true,
+        "identical": true,
+        "identity": "sha256:07b14d8d4c0d265fa17e268eb9a99a77e5155d3d88024ca200686b88a2ab161d",
+        "inventory": {
+          ".": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "etc": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "etc/hostname": {
+            "digest": "sha256:4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+            "group": 0,
+            "mode": "0644",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "file"
+          },
+          "usr": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "usr/bin": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "usr/bin/again": {
+            "group": 0,
+            "mode": "0777",
+            "owner": 0,
+            "target": "tool",
+            "time": 1767312000,
+            "type": "link"
+          },
+          "usr/bin/tool": {
+            "digest": "sha256:443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "file"
+          }
+        },
+        "times": [
+          1767312000
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "real-changes",
+      "role": "contrasting",
+      "situation": "Change the content of one file, the owner of a second and the mode of a third.",
+      "inputs": {
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "checkout-one/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-one/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-one/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-two/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-two/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-two/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "one/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "one/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "one/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "two/etc/hostname": "7e4fa2eb8c7ac089739d5defc4489fad68a100d92082ca35c6b40a4524821f87",
+        "two/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "two/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "expected": "Meaningful changes are still detected.",
+      "required": {
+        "differences": [
+          [
+            "etc/hostname",
+            "content",
+            [
+              "digest"
+            ]
+          ],
+          [
+            "usr/bin",
+            "metadata",
+            [
+              "mode"
+            ]
+          ],
+          [
+            "usr/bin/tool",
+            "metadata",
+            [
+              "group",
+              "owner"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "differences": [
+          [
+            "etc/hostname",
+            "content",
+            [
+              "digest"
+            ]
+          ],
+          [
+            "usr/bin",
+            "metadata",
+            [
+              "mode"
+            ]
+          ],
+          [
+            "usr/bin/tool",
+            "metadata",
+            [
+              "group",
+              "owner"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files stand for the profile. Files of packages are never normalized; OSB-206 compares them with what their package declares."
+  ]
+}

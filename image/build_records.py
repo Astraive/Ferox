@@ -3,6 +3,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -220,26 +221,39 @@ def write_licenses(args) -> None:
 def write_receipt(args, inputs: dict) -> None:
     lock = json.loads(args.lock.read_text())
     versions = {package["name"]: package["version"] for package in lock["packages"]}
-    admission, plan = json.loads(args.admission.read_text()), json.loads(args.plan.read_text())
+    job = json.loads((args.job / "job.json").read_text())
+    admission, plan, tools, acquisition = (json.loads((args.job / name).read_text()) for name in (
+        "inputs/admission.json", "plan.json", "tools.json", "acquisition.json"))
+    contents = json.loads(gzip.decompress(args.contents.read_bytes()))
+    # The first attempt at an object is the store. One that it completes was there from an earlier run.
+    found = [one["attempts"][0]["source"] == "store" and one["attempts"][0]["outcome"] == "complete"
+             for one in acquisition["observations"]]
     write_json(args.output, {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "kind": "ferox-image-build",
-        "status": "prototype",
+        "status": "prototype; not signed, published or supported",
         "finishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "image": {"filename": args.iso.name, "sha256": sha256(args.iso), "sizeBytes": args.iso.stat().st_size,
                   "volumeLabel": args.label},
         "source": {"revision": args.revision or None, "modified": args.modified == "yes",
                    "inputsSha256": sha256(INPUTS)},
+        "architecture": inputs["architecture"],
+        "firmware": [row["row"].removeprefix(f"{inputs['architecture']}-") for row in plan["rows"]],
+        "build": {"id": job["build"], "job": job["identity"], "components": job["components"], "resumed": job["resumed"],
+                  "root": {row["stage"]: row["made"] for row in job["completed"]}["prepare"]},
         "sourceDateEpoch": args.epoch,
         "inputs": {
             "snapshot": inputs["snapshot"],
             "archiso": inputs["archiso"],
             "bootstrap": inputs["bootstrap"],
             "lock": {"identity": admission["lock"], "policy": admission["policy"],
-                     "admissionSha256": sha256(args.admission), "admitted": len(admission["inputs"])},
+                     "admissionSha256": sha256(args.job / "inputs/admission.json"), "admitted": len(admission["inputs"])},
+            "objects": {"fromStore": sum(found), "fetched": len(found) - sum(found)},
         },
+        "contents": {"filename": args.contents.name, "sha256": sha256(args.contents), "root": contents["root"]["identity"],
+                     "paths": len(contents["root"]["paths"]), "medium": contents["media"]["identity"]},
         "targets": [row["row"] for row in plan["rows"]],
-        "tools": json.loads(args.tools.read_text()),
+        "tools": tools,
         "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
         "kernel": versions["linux"],
         "microcode": versions["intel-ucode"],
@@ -255,10 +269,12 @@ def write_receipt(args, inputs: dict) -> None:
             "image prepared and assembled without network access",
             "Intel microcode is in the initramfs",
             "live root checks passed",
+            "the packed root holds every path of the built one, with the same bytes, owners, modes and attributes",
+            "the medium has the files of image/media-layout.json and no others, with one root",
         ],
         "notVerified": [
             "booting or installing (see the boot and install receipts)",
-            "bit-for-bit reproducibility",
+            "bit-for-bit reproducibility: one build cannot show it (see scripts/image-contents.py compare)",
             "the content of build environment packages: their versions match the pinned index, but what came with the "
             "bootstrap system is covered only by that tarball's signature and digest",
             "redistribution review of the included packages",
@@ -295,8 +311,8 @@ def main() -> int:
     receipt.add_argument("--lock", type=Path, required=True)
     receipt.add_argument("--label", required=True)
     receipt.add_argument("--epoch", type=int, required=True)
-    for name in ("--admission", "--plan", "--tools"):
-        receipt.add_argument(name, type=Path, required=True)
+    receipt.add_argument("--contents", type=Path, required=True)
+    receipt.add_argument("--job", type=Path, required=True, help="the job directory, with the records of its stages")
     receipt.add_argument("--revision", default="")
     receipt.add_argument("--modified", choices=("yes", "no"), required=True)
     receipt.add_argument("--output", type=Path, required=True)

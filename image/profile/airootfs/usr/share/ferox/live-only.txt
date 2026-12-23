@@ -16,5 +16,6 @@
 /usr/share/ferox/live-only.txt
 /usr/share/ferox/live/boot/intel-ucode.img
 /usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook
+/usr/share/libalpm/hooks/96-ferox-live-library-cache.hook
 /var/lib/ferox/pacman-keyring-ready
 /version

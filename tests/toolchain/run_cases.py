@@ -14,7 +14,7 @@ import os
 import sys
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "evidence"))
+sys.path[:0] = [str(HERE.parent / "evidence"), str(HERE)]
 
 import evidence  # noqa: E402
 

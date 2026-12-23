@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-207",
+  "deliverable": "Path order vectors",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_207.py",
+    "revision": "53a99e0dbf475525bf28090ed4d7426a5888136d9dec6934845aad65f8c4dbfa"
+  },
+  "cases": [
+    {
+      "id": "two-locales",
+      "role": "reference",
+      "situation": "List mixed-case and non-ASCII names in programs with the locales C and C.UTF-8, made in opposite order.",
+      "inputs": {
+        "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5"
+      },
+      "outputs": {
+        "tree-0/10": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/9": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/Apple": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/Zebra": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/a/b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/a-b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/a.b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/apple": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/eclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/zebra": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/Éclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/éclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-0/中": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/10": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/9": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/Apple": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/Zebra": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/a/b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/a-b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/a.b": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/apple": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/eclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/zebra": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/Éclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/éclair": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tree-1/中": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "expected": "Both ordered inventories agree byte for byte.",
+      "required": {
+        "equal": true,
+        "order": [
+          ".",
+          "10",
+          "9",
+          "Apple",
+          "Zebra",
+          "a",
+          "a-b",
+          "a.b",
+          "a/b",
+          "apple",
+          "eclair",
+          "zebra",
+          "Éclair",
+          "éclair",
+          "中"
+        ]
+      },
+      "observed": {
+        "equal": true,
+        "order": [
+          ".",
+          "10",
+          "9",
+          "Apple",
+          "Zebra",
+          "a",
+          "a-b",
+          "a.b",
+          "a/b",
+          "apple",
+          "eclair",
+          "zebra",
+          "Éclair",
+          "éclair",
+          "中"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "look-alikes",
+      "role": "contrasting",
+      "situation": "Add a name that differs only in how one letter is composed, one that differs only in case, and one that is no UTF-8.",
+      "inputs": {
+        "tests/evidence/fixtures/live-home.json": "ff0932b0abfaa0958ffbca4e7e693f5edba6579b3a46b9cf00839a85c0900be5"
+      },
+      "outputs": {
+        "tree/Café": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+        "tree/Café": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+        "tree/café": "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+      },
+      "expected": "Keep both distinct.",
+      "required": {
+        "digests": 4,
+        "lookAlikes": [
+          [
+            "Café",
+            "Café",
+            "café"
+          ]
+        ],
+        "rows": 5
+      },
+      "observed": {
+        "digests": 4,
+        "lookAlikes": [
+          [
+            "Café",
+            "Café",
+            "café"
+          ]
+        ],
+        "notUtf8": true,
+        "rows": 5
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Two locales of the C library that every system has, and two spellings of one letter. The file system has to keep names apart; workspace.probe checks that for the directory of a build."
+  ]
+}

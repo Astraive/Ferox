@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "criterionId": "IMG-003/reviewed-root",
+  "source": {
+    "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+  },
+  "subject": {
+    "kind": "image",
+    "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+    "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+  },
+  "target": {
+    "id": "live-root-files",
+    "modality": "synthetic",
+    "configuration": "The image's root file system, unpacked and read on the build machine"
+  },
+  "procedure": {
+    "id": "scripts/check-live-root.py",
+    "revision": "c2689876d57c9d1ecff234e7c2143acaed4670bab153eff04d2606eecd81c0d8"
+  },
+  "observation": {
+    "capturedAt": "2026-12-22T22:57:46Z",
+    "verdict": "Pass",
+    "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+    "result": "189 packages, 48347 files; system units: 109 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages and files: 0.",
+    "limitations": [
+      "The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."
+    ]
+  }
+}

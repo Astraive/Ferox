@@ -3,6 +3,7 @@ from dataclasses import replace
 from pathlib import Path
 import json
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -165,6 +166,9 @@ class DirectoryTest(unittest.TestCase):
                 shutil.rmtree(self.output)
                 self.publish()
                 self.assertEqual((self.output / "admission.json").read_bytes(), marker)
+                for file in self.output.rglob("*.*"):
+                    self.assertEqual(stat.S_IMODE(file.stat().st_mode), 0o444, file.name)
+                    file.chmod(0o644)  # they are read-only, so this damage takes an intent
                 damage()
                 self.assertEqual(self.codes(lambda: check(self.lock, self.output)), codes)
 
