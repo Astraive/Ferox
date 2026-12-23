@@ -1,4 +1,6 @@
 """OSB-174: every start through a socket, a timer or the message bus has a recorded purpose."""
+from dataclasses import replace
+
 import evidence
 import live_fixture as live
 from ferox_image.live_session import user_units_of
@@ -73,3 +75,26 @@ def on_failure(work):
         files[f"{live.SYSTEM}/report-failure@.service"] = "[Service]\nExecStart=/usr/bin/true\n"
     with live.session(work, add) as (policy, units):
         return {"problems": live.start_problems(policy, units)}
+
+
+HELPER = "program:/usr/bin/helper"
+
+
+@ticket.contrasting("Add a program that the message bus starts itself, without a unit, to both managers' buses.",
+                    expected="Report the unexpected activation route.",
+                    require={"problems": [
+                        {"code": "unapproved-trigger", "at": "/bus:org.example.Helper", "subject": HELPER,
+                         "related": ["bus:org.example.Helper"]},
+                        {"code": "unapproved-trigger", "at": "/user/bus:org.example.Helper", "subject": HELPER,
+                         "related": ["bus:org.example.Helper"]}],
+                             "problemsOnceReviewed": []}, inputs=live.INPUTS)
+def bus_program(work):
+    def add(files, _links):
+        for place in ("system-services", "services"):
+            files[f"usr/share/dbus-1/{place}/org.example.Helper.service"] = (
+                "[D-BUS Service]\nName=org.example.Helper\nExec=/usr/bin/helper --serve\n")
+    with live.session(work, add) as (policy, units):
+        reviewed = replace(policy, **{name: replace(startup, on_demand={**startup.on_demand, HELPER: "Helps."})
+                                      for name, startup in (("system", policy.system), ("user", policy.user))})
+        return {"problems": live.start_problems(policy, units),
+                "problemsOnceReviewed": live.start_problems(reviewed, units)}
