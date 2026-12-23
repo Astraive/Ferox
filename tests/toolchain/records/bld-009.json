@@ -19,7 +19,7 @@
       "situation": "Prepare and pack one root twice in fresh directories, with the options of the image profile.",
       "inputs": {
         "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",

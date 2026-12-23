@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_013.py",
-    "revision": "cfb6a4dcdb6eaa03d5ab0783a7f598e334f170442aada2bf7ef4038076df7d27"
+    "revision": "dbe961c4b56b458e9f5a40a501fee8201504861dc4a06f5500f99be33c5e3678"
   },
   "cases": [
     {
@@ -18,14 +18,15 @@
       "role": "reference",
       "situation": "Follow both loaders of one medium. The UEFI one reads copies in its own partition.",
       "inputs": {
-        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {},
       "expected": "The kernel, the initramfs and the single root are the same.",
       "required": {
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "initramfs": 1,
         "kernels": 1,
         "medium": "2026-12-15-00-00-00-00",
@@ -36,6 +37,7 @@
         ]
       },
       "observed": {
+        "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "initramfs": 1,
         "kernels": 1,
         "medium": "2026-12-15-00-00-00-00",
@@ -45,6 +47,7 @@
           "x86_64-uefi"
         ],
         "shared": {
+          "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "initramfs": [
             "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99"
           ],
@@ -61,9 +64,9 @@
       "role": "contrasting",
       "situation": "Put another kernel into the EFI system partition.",
       "inputs": {
-        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {},
@@ -101,9 +104,9 @@
       "role": "contrasting",
       "situation": "Pack another root without a new digest beside it, and then leave the digest out.",
       "inputs": {
-        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
-        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
         "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
       },
       "outputs": {},
@@ -140,6 +143,60 @@
             "code": "wrong-record",
             "path": "/ferox/x86_64/airootfs.sha512",
             "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "root-of-another-image",
+      "role": "contrasting",
+      "situation": "Put the root of another image on the medium, with its own record, and then a record that names no image.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The boot entries ask for another root, so the build stops.",
+      "required": {
+        "nameless": [
+          {
+            "code": "other-image",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ],
+        "other": [
+          {
+            "code": "other-image",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ]
+      },
+      "observed": {
+        "nameless": [
+          {
+            "code": "other-image",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ],
+        "other": [
+          {
+            "code": "other-image",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [
+              "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
             "subject": "/ferox/x86_64/airootfs.sfs"
           }
         ]
