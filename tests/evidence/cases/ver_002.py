@@ -78,11 +78,11 @@ def substitutions(work):
 
 @ticket.contrasting(
     "Leave out what the check needs: the checksum of a row, its class, the file itself, the firmware's row, and the firmware in a "
-    "virtual machine's receipt.",
+    "virtual machine's receipt, once with a verdict and once of a machine that was never started.",
     expected="Each gap is reported and closes nothing.", require={
         "checksum": ["missing-checksum"], "class": ["unknown-provenance"], "ferox": ["unknown-provenance"],
         "file": [["missing-fixture", "loader"]], "firmware": [["unknown-provenance", "/target/configuration"]],
-        "unnamed": [["unknown-provenance", "/target/configuration"]]
+        "unnamed": [["unknown-provenance", "/target/configuration"]], "notStarted": []
     }, inputs=(REGISTER,))
 def withheld(work):
     def refused(edit):
@@ -92,7 +92,8 @@ def withheld(work):
             "ferox": refused(lambda rows: rows["reference"].update({"class": "ferox-image"}))}
     unnamed = receipt("fixture", "reference.iso")
     unnamed["target"]["configuration"] = "QEMU, firmware bios"
-    seen["unnamed"] = claims(register(work), unnamed)
+    seen |= {name: claims(register(work), unnamed | {"observation": {"verdict": verdict}})
+             for name, verdict in (("unnamed", "Pass"), ("notStarted", "Not run"))}
     rows = register(work, lambda rows: rows.pop("firmware"))
     (work / "loader.bin").unlink()
     return seen | {"file": compared(work, rows), "firmware": claims(rows, receipt("fixture", "reference.iso"))}
