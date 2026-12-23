@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
-        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -569,8 +569,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
-        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -604,8 +604,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
-        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -639,8 +639,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
-        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
