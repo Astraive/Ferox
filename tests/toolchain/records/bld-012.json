@@ -70,7 +70,7 @@
             "machine": "x86_64",
             "partition": 2,
             "row": "x86_64-uefi",
-            "sector": 86
+            "sector": 90
           }
         }
       },

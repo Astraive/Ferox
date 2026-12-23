@@ -22,3 +22,11 @@ def resolved_entry(work):
 def earlier_medium(work):
     earlier = filled(work, "syslinux.cfg", OTHER)
     return refused(work, lambda disc: (disc / "boot/syslinux/syslinux.cfg").write_text(earlier))
+
+
+@ticket.contrasting("Give the entry a second identity after the first one.",
+                    expected="Report the conflict, although one of the two is right.",
+                    require={"refused": one("repeated-parameter", "/entries/ferox", "x86_64-bios", IDENTITY, IDENTITY)}, inputs=INPUTS)
+def two_identities(work):
+    twice = filled(work, "syslinux.cfg", IDENTITY).replace("console=tty0", f"archisosearchuuid={IDENTITY} console=tty0")
+    return refused(work, lambda disc: (disc / "boot/syslinux/syslinux.cfg").write_text(twice))
