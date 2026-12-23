@@ -12,7 +12,7 @@ This is the write policy of the live medium ([SYS-008](https://github.com/Astrai
 
 The live user owns `/home/live`, and shell history goes there. Services write to `/run`, `/var/lib` and `/var/cache`. With `sudo`, a person may change everything else too; it is still only memory.
 
-There is no persistent storage. Ferox does not look for any, and it leaves other disks alone: a disk with a file system named `home` is neither mounted nor read for settings.
+There is no persistent storage. Ferox does not look for any, and it leaves other disks alone. The start reads the first blocks of each to [find its own medium](live-root.md), but a disk with a file system named `home` is neither mounted nor read for settings.
 
 ## Identity
 
