@@ -29,10 +29,13 @@ refuse() {
 
 mount_live_root() {
     until live_root "$1"; do
-        for place in "$1" "$base" "$memory" /run/archiso/copytoram "$medium"; do
+        # The loop device holds the file system that the packed root is on, so it goes between the two.
+        umount "$1" 2>/dev/null
+        umount "$base" 2>/dev/null
+        losetup --detach-all
+        for place in "$memory" /run/archiso/copytoram "$medium"; do
             umount "$place" 2>/dev/null
         done
-        losetup --detach-all
         echo "The start has stopped. Nothing was written to a disk. Type 'exit' to search again from the beginning, or"
         echo "'reboot -f' to restart. $record has the lines above."
         launch_interactive_shell
@@ -40,7 +43,19 @@ mount_live_root() {
 }
 
 live_root() {
-    find_medium && open_medium && find_payload && check_payload && check_format && still_there && mount_root "$1"
+    read_options && find_medium && open_medium && find_payload && check_payload && check_format && still_there && mount_root "$1"
+}
+
+# Options of archiso's own hook that this one does not have. Leaving them out must not go unnoticed: whoever asks for a
+# store on a disk would lose the work at power-off, and whoever asks for a signature check would not get one.
+read_options() {
+    local name value
+    [ "$(getarg verify n)" = n ] \
+        || refuse options unsupported-option "verify=$(getarg verify) asks for a signature check, and there is none" || return 1
+    for name in cow_device cow_label cow_persistent cow_directory cow_chunksize checksum archisodevice archisolabel; do
+        value="$(getarg "$name")"
+        [ -z "$value" ] || note "options: $name=$value has no effect"
+    done
 }
 
 # A line for each disk, disc and partition: disk, name, sequence number, sectors, type, UUID, label; "-" for none. The
@@ -103,6 +118,7 @@ find_medium() {
         echo ":: Break requested after the medium was selected, type 'exit' to resume operation"
         launch_interactive_shell
     fi
+    return 0  # whatever the last command in that shell gave
 }
 
 only_one() {
@@ -114,11 +130,17 @@ only_one() {
     esac
 }
 
+# Which media there are: disk, sequence number and identity of each. Not their names, since the kernel shows a new disk
+# before its partitions.
+which_media() {
+    echo "$1" | cut -d ' ' -f 1-3
+}
+
 # The selected medium has to be there as it was, and to be the only one still.
 still_there() {
     local disk="${selected%% *}" now
     look
-    [ "$found" != "$selected" ] || return 0
+    [ "$(which_media "$found")" != "$(which_media "$selected")" ] || return 0
     now="$(awk -v disk="$disk" '$2 == disk && $5 != "unreadable" { print $6 }' "$devices")"
     if [ -z "$now" ]; then
         refuse medium medium-lost "$disk with the selected medium is gone. No other device is used"
