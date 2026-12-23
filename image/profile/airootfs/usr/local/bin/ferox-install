@@ -22,7 +22,7 @@ readonly KERNEL_CONSOLES="console=tty0 console=ttyS0,115200"
 # The first line of the boot menu until everything else is on the disk.
 readonly UNFINISHED="# ferox: unfinished installation"
 
-work="" source_root="" target="" plan=""
+work="" source_root="" target="" plan="" copying=""
 # Set once the first write to the disk is about to happen; the exit message depends on it.
 writing="" finished="" stage=""
 
@@ -54,6 +54,11 @@ cancel() { say "Cancelled."; exit 1; }
 unmount_all() {
     [[ -n "$work" ]] || return 0
     local dir left=""
+    if [[ -n "$copying" ]]; then
+        kill "$copying" 2>/dev/null || true
+        wait "$copying" 2>/dev/null || true
+        copying=""
+    fi
     for dir in "$work/target" "$work/top" "$work/look" "$work/source"; do
         mountpoint -q "$dir" || continue
         # A process that is just ending can keep a mount busy for a moment.
@@ -322,7 +327,7 @@ make_plan() {
             holds="partitions"
             line=$(grep -c ': start=' <<<"$table") || true
             ((line + 1 == $(disk_and_partitions "$disk" | wc -l))) ||
-                holds="a table of $line partitions, but the kernel shows others or none"
+                holds="a partition table that the kernel does not follow. Partitions in the table: $line"
         else
             look_at "$node" "$type" "$name"
         fi
@@ -569,9 +574,19 @@ make_filesystems() {
     mount -t vfat -o umask=0077 "$esp" "$target/efi"
 }
 
+# cp goes on after an error, through every other file. One is enough here.
+copy_tree() {
+    cp --archive --no-target-directory "$source_root" "$target" 2>"$work/errors" &
+    copying=$!
+    while kill -0 "$copying" 2>/dev/null && [[ ! -s "$work/errors" ]]; do sleep 0.2; done
+    [[ ! -s "$work/errors" ]] || die "the copy failed:"$'\n'"$(head -n 5 "$work/errors")"
+    wait "$copying" || die "the copy failed"
+    copying=""
+}
+
 copy_system() {
     local path dir kernel
-    cp --archive --no-target-directory "$source_root" "$target"
+    copy_tree
     # archiso empties /boot in the image. The profile keeps the microcode, and the kernel package keeps
     # its own copy of the kernel beside the modules.
     if [[ -d "$source_root$LIVE_BOOT" ]]; then cp --archive "$source_root$LIVE_BOOT/." "$target/boot/"; fi
@@ -704,7 +719,11 @@ flush() {
 
 # Compare what is on the disk with the image, path by path.
 compare_copy() {
-    local found
+    local found dir
+    # The kernel's own file systems lie over directories that are part of the copy.
+    for dir in run dev sys proc; do
+        umount -R "$target/$dir" 2>/dev/null || { sleep 2; umount -R "$target/$dir"; }
+    done
     flush
     echo 3 >/proc/sys/vm/drop_caches  # read the disk, not the memory
     found=$("$source_root$COMPARE" "$source_root" "$target" "$source_root$LIVE_ONLY" "$source_root$DIFFERENCES") ||
