@@ -77,13 +77,15 @@ The [image workflow](../../.github/workflows/image-job.yml) builds the image on 
 python3 scripts/image-contents.py compare FIRST SECOND
 ```
 
+First the two receipts have to be an eligible pair: two runs, each from nothing, with the same inputs, settings and tools. One run offered twice is a duplicate. What may differ is listed and not judged: whether the inputs were there from an earlier download, and the tools of the two computers.
+
 Only equal digests of two independent clean builds are a match. Otherwise the report names every difference in its layer: the inputs, the entries of the root, the boot files, the data of the medium, and the blocks of the ISO. Naming the cause does not make it a match: the status stays `unresolved`, and the workflow fails.
 
 The workflow also builds a second time in one computer under other settings, language, time zone and umask, and stops builds that lack a package or a boot loader's entry, that hit a failing command, and that are killed while the image is assembled.
 
 ## Evidence
 
-Miniature builds with the same code: [BLD-006](../../tests/evidence/records/bld-006.json), [BLD-016](../../tests/evidence/records/bld-016.json), [BLD-018](../../tests/evidence/records/bld-018.json), [OSB-061](../../tests/evidence/records/osb-061.json), [OSB-062](../../tests/evidence/records/osb-062.json), [OSB-065](../../tests/evidence/records/osb-065.json), [OSB-066](../../tests/evidence/records/osb-066.json), [OSB-067](../../tests/evidence/records/osb-067.json), [OSB-069](../../tests/evidence/records/osb-069.json), [OSB-070](../../tests/evidence/records/osb-070.json), [OSB-207](../../tests/evidence/records/osb-207.json), [IMG-005](../../tests/evidence/records/img-005.json) and [BLD-014](../../tests/evidence/records/bld-014.json).
+Miniature builds with the same code: [BLD-006](../../tests/evidence/records/bld-006.json), [BLD-016](../../tests/evidence/records/bld-016.json), [BLD-018](../../tests/evidence/records/bld-018.json), [OSB-061](../../tests/evidence/records/osb-061.json), [OSB-062](../../tests/evidence/records/osb-062.json), [OSB-065](../../tests/evidence/records/osb-065.json), [OSB-066](../../tests/evidence/records/osb-066.json), [OSB-067](../../tests/evidence/records/osb-067.json), [OSB-069](../../tests/evidence/records/osb-069.json), [OSB-070](../../tests/evidence/records/osb-070.json), [OSB-207](../../tests/evidence/records/osb-207.json), [IMG-005](../../tests/evidence/records/img-005.json), [VER-005](../../tests/evidence/records/ver-005.json) and [BLD-014](../../tests/evidence/records/bld-014.json).
 
 With the pinned build tools, on small files: [BLD-008](../../tests/toolchain/records/bld-008.json), [BLD-009](../../tests/toolchain/records/bld-009.json), [BLD-010](../../tests/toolchain/records/bld-010.json), [BLD-015](../../tests/toolchain/records/bld-015.json), [IMG-004](../../tests/toolchain/records/img-004.json), [OSB-063](../../tests/toolchain/records/osb-063.json), [OSB-064](../../tests/toolchain/records/osb-064.json), [OSB-203](../../tests/toolchain/records/osb-203.json), [OSB-205](../../tests/toolchain/records/osb-205.json) and [OSB-206](../../tests/toolchain/records/osb-206.json).
 

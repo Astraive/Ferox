@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "criterionId": "DEMO-IMAGE-002",
+  "source": {
+    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+  },
+  "subject": {
+    "kind": "image",
+    "identity": "proposed-image-not-built"
+  },
+  "target": {
+    "id": "synthetic-uefi-console-aarch64",
+    "modality": "synthetic",
+    "configuration": "Paper fixture for a UEFI console on another processor"
+  },
+  "procedure": {
+    "id": "synthetic-console-procedure",
+    "revision": "42861e58fc2cd7bebbf98d0a13685be8104d41515242fe10dd980444e5cfc996"
+  },
+  "observation": {
+    "capturedAt": "2026-12-17T00:00:00Z",
+    "verdict": "Not applicable",
+    "evidencePointer": "synthetic-fixture:scope-decision",
+    "result": "No execution was planned.",
+    "rationale": "Reviewed exclusion: the first image has only x86_64 rows (image/targets.json), so no image for this target can exist.",
+    "limitations": [
+      "An exclusion from this phase, not an observation of the target"
+    ]
+  }
+}

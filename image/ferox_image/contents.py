@@ -253,23 +253,45 @@ def plain(before: Mapping, after: Mapping) -> list[dict]:
             if before.get(key) != after.get(key)]
 
 
+def input_tuple(receipt: Mapping) -> dict:
+    """What decides the bytes of an image. Two builds are only comparable when all of it is equal."""
+    return {"job": receipt["build"]["components"], "lock": receipt["inputs"]["lock"]["identity"],
+            "tools": receipt["tools"]["buildRoot"], "epoch": receipt["sourceDateEpoch"]}
+
+
+def pairing(first: Mapping, second: Mapping) -> dict:
+    """May two build receipts stand for two independent clean builds of the same inputs?
+
+    "duplicate": one run of a build, so nothing was repeated. "incomparable": other inputs, or a run that did not start from
+    nothing. Else "eligible". The digests of the images decide nothing here. What may differ is listed, not judged: whether
+    inputs came from an earlier download, and the tools of the two computers.
+    """
+    receipts = (first, second)
+    same = first["build"]["id"] == second["build"]["id"]
+    reasons = [{"code": "same-build", "at": "/build/id", "why": "both receipts are of one build"}] if same else []
+    reasons += [{"code": "resumed-build", "at": f"/{number}/build/resumed", "why": "a build that went on after a stop is no clean one"}
+                for number, receipt in enumerate(receipts) if receipt["build"]["resumed"]]
+    reasons += [{"code": "other-inputs", "at": f"/{row['path']}", "why": f"{row['values'][0]} and {row['values'][1]}"}
+                for row in plain(*map(input_tuple, receipts))]
+    return {"status": "duplicate" if same else "incomparable" if reasons else "eligible", "reasons": reasons,
+            "runs": [receipt["build"]["id"] for receipt in receipts], "coldOrigin": [not receipt["build"]["resumed"] for receipt in receipts],
+            "variance": {"inputsFromEarlierDownload": [receipt["inputs"]["objects"]["fromStore"] for receipt in receipts],
+                         "hostTools": plain(*(receipt["tools"]["host"] for receipt in receipts))}}
+
+
 def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) -> dict:
     """Compare two builds, the digests first. Only equal bytes of independent builds are a match.
 
     A difference is put into the layer where it starts, but naming a cause never turns it into a match.
     """
-    independent = [
-        Diagnostic("same-build", "/build/id", "both receipts are of one build")
-        if receipts[0]["build"]["id"] == receipts[1]["build"]["id"] else None,
-        *(Diagnostic("resumed-build", f"/{number}/build/resumed", "a build that went on after a stop is no clean one")
-          for number, receipt in enumerate(receipts) if receipt["build"]["resumed"]),
-        *(Diagnostic("other-image", f"/{number}/image", "the receipt is not of this image")
-          for number, (receipt, side) in enumerate(zip(receipts, (first, second)))
-          if f"sha256:{receipt['image']['sha256']}" != side["image"]["digest"])]
-    if problems := [item for item in independent if item]:
+    pair = pairing(*receipts)
+    problems = [Diagnostic(row["code"], row["at"], row["why"]) for row in pair["reasons"] if row["code"] != "other-inputs"]
+    problems += [Diagnostic("other-image", f"/{number}/image", "the receipt is not of this image")
+                 for number, (receipt, side) in enumerate(zip(receipts, (first, second)))
+                 if f"sha256:{receipt['image']['sha256']}" != side["image"]["digest"]]
+    if problems:
         raise Refusal(problems)
-    inputs = [{"job": receipt["build"]["components"], "lock": receipt["inputs"]["lock"]["identity"],
-               "tools": receipt["tools"]["buildRoot"], "epoch": receipt["sourceDateEpoch"]} for receipt in receipts]
+    inputs = [input_tuple(receipt) for receipt in receipts]
     layers = {
         "input-set": plain(*inputs),
         "root-entry": inventory.differences(first["root"]["paths"], second["root"]["paths"]),
@@ -292,6 +314,7 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
         "kind": "ferox-build-comparison", "schemaVersion": 1,
         "builds": [{"id": receipt["build"]["id"], "root": receipt["build"]["root"], "revision": receipt["source"]["revision"],
                     "image": receipt["image"]["sha256"]} for receipt in receipts],
+        "pair": pair,
         "identicalBytes": same,
         "status": "reproduced" if matched else "unresolved",
         "gate": "none" if matched else "the two builds are no evidence for reproducibility until the bytes are equal",

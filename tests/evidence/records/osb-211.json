@@ -19,7 +19,7 @@
       "situation": "Compare five formats with the readers of the start's kernel and with what the root has to keep.",
       "inputs": {
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/packed-root.json": "ad2aa583ee02ec9fe720f6c30c758e5852894b8c0321d14ad83b18e91edef000"
+        "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30"
       },
       "outputs": {},
       "expected": "Record a reviewed selection or unresolved requirement.",
@@ -105,10 +105,10 @@
       "situation": "Offer a format of half the size that only a module outside of Linux can read, and select it.",
       "inputs": {
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/packed-root.json": "ad2aa583ee02ec9fe720f6c30c758e5852894b8c0321d14ad83b18e91edef000"
+        "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30"
       },
       "outputs": {
-        "offered.json": "303fc557855174f4e2029f5b6886126841399fd54fbcbbbd4901baaefcc1c830"
+        "offered.json": "20f701efafa1970e3c0ee13d283f85f7a931e3437e81541f2a33c655e6d23db8"
       },
       "expected": "Exclude it despite its size advantage.",
       "required": {
