@@ -15,7 +15,6 @@ sys.path.insert(0, str(HERE))
 
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import Lock, decode  # noqa: E402
-from ferox_image.root_files import review  # noqa: E402
 
 INPUTS = HERE / "inputs.json"
 INPUT_LOCK = HERE / "inputs.lock.json"
@@ -225,6 +224,7 @@ def write_receipt(args, inputs: dict) -> None:
     admission, plan, tools, acquisition = (json.loads((args.job / name).read_text()) for name in (
         "inputs/admission.json", "plan.json", "tools.json", "acquisition.json"))
     contents = json.loads(gzip.decompress(args.contents.read_bytes()))
+    payload, authored = (json.loads((args.job / name).read_text()) for name in ("build/payload.json", "authoring.json"))
     # The first attempt at an object is the store. One that it completes was there from an earlier run.
     found = [one["attempts"][0]["source"] == "store" and one["attempts"][0]["outcome"] == "complete"
              for one in acquisition["observations"]]
@@ -252,6 +252,8 @@ def write_receipt(args, inputs: dict) -> None:
         },
         "contents": {"filename": args.contents.name, "sha256": sha256(args.contents), "root": contents["root"]["identity"],
                      "paths": len(contents["root"]["paths"]), "medium": contents["media"]["identity"]},
+        "packing": {key: payload[key] for key in ("frozen", "paths", "objects", "packed", "readBack", "settings")},
+        "medium": {key: authored[key] for key in ("identity", "transports", "payload", "volume")},
         "targets": [row["row"] for row in plan["rows"]],
         "tools": tools,
         "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
@@ -268,9 +270,14 @@ def write_receipt(args, inputs: dict) -> None:
             "the image has exactly the packages of image/inputs.lock.json",
             "image prepared and assembled without network access",
             "Intel microcode is in the initramfs",
-            "live root checks passed",
-            "the packed root holds every path of the built one, with the same bytes, owners, modes and attributes",
+            "every path of the root is from a locked package, the profile or a named step of the build",
+            "every link of the root leads into it, every number of an owner has a name there, and every program finds its libraries",
+            "the live user reached a shell in the staged root and started its commands, without a kernel of the image",
+            "the root was the reviewed one before and after it was packed, and the packed root is the same, unpacked",
+            "every setting of mksquashfs is one of image/packed-root.json",
             "the medium has the files of image/media-layout.json and no others, with one root",
+            "every file of the medium has one name for each reader, and no two regions overlap",
+            "the kernel, the initramfs, the root and the boot loaders on the medium are the staged ones",
         ],
         "notVerified": [
             "booting or installing (see the boot and install receipts)",
@@ -329,7 +336,7 @@ def main() -> int:
             write_receipt(args, inputs)
         else:
             if args.command == "check-root":
-                problems = check_root(args.root) + list(map(str, review(HERE, args.root)))
+                problems = check_root(args.root)
             else:
                 locked = decode(INPUT_LOCK.read_bytes())
                 problems = (check_recipe(locked) if args.command == "check-recipe"

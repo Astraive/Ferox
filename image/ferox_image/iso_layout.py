@@ -21,6 +21,33 @@ REQUIRED = {
 }
 
 
+def descriptors(sector, name: str) -> tuple[bytes, int | None]:
+    """The primary volume descriptor, and the sector of the boot catalog if the volume has one."""
+    primary, catalog = None, None
+    for number in range(16, 16 + 64):
+        data = sector(number)
+        if data[1:6] != b"CD001" or data[0] == 255:
+            break
+        if data[0] == 1:
+            primary = data
+        elif data[0] == 0 and data[7:39].rstrip(b"\0") == b"EL TORITO SPECIFICATION":
+            catalog = int.from_bytes(data[0x47:0x4B], "little")
+    if primary is None:
+        raise refuse("not-an-iso", "/", "there is no ISO 9660 volume in this file", subject=name)
+    return primary, catalog
+
+
+def boot_catalog(iso: Path) -> list[dict]:
+    """The entries of the boot catalog as they are written, with the sector that each one names."""
+    with iso.open("rb") as stream:
+        def sector(number: int) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(SECTOR)
+
+        catalog = descriptors(sector, iso.name)[1]
+        return read_catalog(sector(catalog)) if catalog else []
+
+
 def inspect(iso: Path) -> dict:
     """Describe the boot catalog and the partition tables. Only the ISO file itself is read."""
     with iso.open("rb") as stream:
@@ -28,17 +55,7 @@ def inspect(iso: Path) -> dict:
             stream.seek(number * SECTOR)
             return stream.read(count * SECTOR)
 
-        primary, catalog = None, None
-        for number in range(16, 16 + 64):
-            data = sector(number)
-            if data[1:6] != b"CD001" or data[0] == 255:
-                break
-            if data[0] == 1:
-                primary = data
-            elif data[0] == 0 and data[7:39].rstrip(b"\0") == b"EL TORITO SPECIFICATION":
-                catalog = int.from_bytes(data[0x47:0x4B], "little")
-        if primary is None:
-            raise refuse("not-an-iso", "/", "there is no ISO 9660 volume in this file", subject=iso.name)
+        primary, catalog = descriptors(sector, iso.name)
         table = partitions(stream)
         entries = read_catalog(sector(catalog)) if catalog else []
         files = extents(sector, primary) if entries else {}
@@ -126,6 +143,26 @@ def files(iso: Path) -> tuple[dict[str, dict[str, int]], dict[str, str]]:
              if not rows[name]["directory"]}, {name: rows[name]["times"] for name in names})
 
 
+def views(iso: Path) -> dict[str, dict[str, tuple[int, int]]]:
+    """The files as each kind of reader sees them: the name there, and where the file starts and how long it is."""
+    with iso.open("rb") as stream:
+        def sector(number: int, count: int = 1) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(count * SECTOR)
+
+        rows = [row for row in walk(sector, sector(16)) if not row["directory"]]
+        result = {"iso9660": {row["plain"]: (row["start"], row["bytes"]) for row in rows},
+                  "rockRidge": {row["name"]: (row["start"], row["bytes"]) for row in rows}}
+        for number in range(17, 16 + 64):
+            data = sector(number)
+            if data[1:6] != b"CD001" or data[0] == 255:
+                break
+            if data[0] == 2 and data[88:91] in (b"%/@", b"%/C", b"%/E"):
+                result["joliet"] = {row["plain"]: (row["start"], row["bytes"]) for row in walk(sector, data, "utf-16-be")
+                                    if not row["directory"]}
+    return result
+
+
 def rock_ridge(area: bytes, sector) -> tuple[str | None, str]:
     """The long name and the times in a directory record's system use area (IEEE P1282 NM and TF, SUSP CE)."""
     name, times, offset, seen = b"", "", 0, False
@@ -145,7 +182,7 @@ def rock_ridge(area: bytes, sector) -> tuple[str | None, str]:
     return name.decode("utf-8", "surrogateescape") if seen else None, times
 
 
-def walk(sector, primary: bytes) -> list[dict]:
+def walk(sector, primary: bytes, encoding: str = "ascii") -> list[dict]:
     """Each file and directory with its plain ISO 9660 path, its long path, its first sector, its length and its times."""
     result, waiting, seen = [], [("", "", primary[156:190])], set()
     while waiting:
@@ -166,7 +203,7 @@ def walk(sector, primary: bytes) -> list[dict]:
             name = item[33:33 + item[32]]
             if name in (b"\0", b"\1"):
                 continue
-            path = f"{parent}/{name.decode('ascii', 'replace').partition(';')[0]}"
+            path = f"{parent}/{name.decode(encoding, 'replace').partition(';')[0]}"
             use = 33 + item[32] + (item[32] + 1) % 2
             long_name, times = rock_ridge(item[use:], sector)
             row = {"plain": path, "name": f"{long_parent}/{long_name or path.rpartition('/')[2]}",

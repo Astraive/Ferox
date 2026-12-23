@@ -25,17 +25,25 @@ LAYERS = ("input-set", "root-entry", "loader-asset", "media-metadata", "output-b
 
 
 def read_layout(data: bytes) -> dict:
-    """image/media-layout.json: which files a medium has, and what each is for."""
+    """image/media-layout.json: which files a medium and its EFI partition have, what each is for, who makes and who reads it."""
     found: list[Diagnostic] = []
-    top = Fields(found, parse_json(data), (), "schemaVersion kind root boot records")
-    if top.value.get("schemaVersion") != 1:
-        top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
-    root = Fields(found, top.value.get("root"), ("root",), "path compression blockSize notKept")
-    root.text("path")
-    root.text("compression")
-    for part, rows in (("boot", top.value.get("boot")), ("records", top.value.get("records")), ("root", root.value.get("notKept"))):
-        if not isinstance(rows, dict) or not all(isinstance(use, str) and use for use in rows.values()):
-            top.wrong("wrong-type", part, "must be an object of path patterns with a use each")
+    top = Fields(found, parse_json(data), (), "schemaVersion kind root boot records partition")
+    if top.value.get("schemaVersion") != 2:
+        top.wrong("unknown-version", "schemaVersion", "only version 2 is defined")
+    root = Fields(found, top.value.get("root"), ("root",), "path compression blockSize owner consumer notKept")
+    for key in ("path", "compression", "owner", "consumer"):
+        root.text(key)
+    if not isinstance(root.value.get("notKept"), dict) or not all(isinstance(use, str) and use for use in root.value["notKept"].values()):
+        root.wrong("wrong-type", "notKept", "must be an object of attributes with a reason each")
+    for part in ("boot", "records", "partition"):
+        rows = top.value.get(part)
+        if not isinstance(rows, dict):
+            top.wrong("wrong-type", part, "must be an object of path patterns")
+            continue
+        for pattern, row in rows.items():
+            fields = Fields(found, row, (part, pattern), "use owner consumer")
+            for key in ("use", "owner", "consumer"):
+                fields.text(key)
     if found:
         raise Refusal(found)
     return top.value
@@ -63,8 +71,8 @@ def check_layout(layout: Mapping, files: Mapping[str, Mapping[str, int]], iso: P
     if layout["root"]["path"] not in files:
         found.append(Diagnostic("missing-root", layout["root"]["path"], "the medium has no root", subject="root"))
     for part in ("boot", "records"):
-        found += [Diagnostic("missing-entry", pattern, f"is not on the medium: {use}", subject=pattern)
-                  for pattern, use in layout[part].items() if not any(fnmatchcase(name, pattern) for name in files)]
+        found += [Diagnostic("missing-entry", pattern, f"is not on the medium: {row['use']}", subject=pattern)
+                  for pattern, row in layout[part].items() if not any(fnmatchcase(name, pattern) for name in files)]
     if found:
         raise Refusal(found)
     return roles
@@ -76,10 +84,14 @@ def read_extent(iso: Path, place: Mapping[str, int]) -> bytes:
         return stream.read(place["bytes"])
 
 
+def identity_of(medium: Mapping[str, str]) -> str:
+    """The identity of a medium, from its volume descriptor, as blkid and the boot entries spell it."""
+    return "-".join(re.fullmatch(r"(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d).*", medium["modified"]).groups())
+
+
 def check_search(iso: Path, files: Mapping[str, Mapping[str, int]], medium: Mapping[str, str]) -> str:
     """The boot entries must look for this very medium by its identity, never by the name of a device."""
-    identity = "-".join(re.fullmatch(r"(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d).*", medium["modified"]).groups())
-    found = []
+    identity, found = identity_of(medium), []
     entries = {name: read_extent(iso, place).decode("utf-8", "replace") for name, place in files.items()
                if name.endswith((".cfg", ".conf"))}
     searches = {name: set(re.findall(r"archisosearchuuid=(\S+)", text)) for name, text in entries.items()}
@@ -117,9 +129,10 @@ def packed_root(iso: Path, place: Mapping[str, int]) -> dict[str, object]:
         stream.seek(place["start"])
         header = stream.read(96)
     inodes, made, block, _, compression = struct.unpack("<IIIIH", header[4:22])
+    bits, = struct.unpack("<H", header[24:26])
     major, minor = struct.unpack("<HH", header[28:32])
     return {"format": f"squashfs {major}.{minor}", "compression": COMPRESSION.get(compression, str(compression)),
-            "blockSize": block, "inodes": inodes, "made": made, "bytes": place["bytes"],
+            "blockSize": block, "flags": bits, "inodes": inodes, "made": made, "bytes": place["bytes"],
             "digest": digest_of(iso, place)}
 
 
