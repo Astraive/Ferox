@@ -55,6 +55,25 @@ def partition_order(work):
     return {"byName": all(row == names for row, _ in listed), "identical": listed[0][1] == listed[1][1]}
 
 
+@ticket.contrasting("Copy the loader's files into the partition in another order than that of their names.",
+                    expected="The recipe refuses the partition and names the directory.",
+                    require={"status": 1, "named": ["/EFI/BOOT"]}, inputs=(RECIPE,))
+def other_order(work):
+    function = re.search(r"^by_name\(\) \{$.*?^\}$", (work / "chroot-build.sh").read_text(), re.M | re.S)[0]
+    boot = work / "work/iso/EFI/BOOT"
+    boot.mkdir(parents=True)
+    (work / "work/iso/loader").mkdir()
+    for name in ("BOOTx64.EFI", "BOOTIA32.EFI"):
+        (boot / name).write_text(name)
+    image = work / "work/efiboot.img"
+    for command in (["mkfs.fat", "-C", image, "2048"], ["mmd", "-i", image, "::/EFI", "::/EFI/BOOT", "::/loader"],
+                    ["mcopy", "-i", image, boot / "BOOTx64.EFI", boot / "BOOTIA32.EFI", "::/EFI/BOOT/"]):
+        subprocess.run(command, check=True, stdout=subprocess.DEVNULL, env=CLOCK)
+    result = subprocess.run(["bash", "-euo", "pipefail", "-c", f"{function}\nby_name"], cwd=work, capture_output=True, text=True, env=CLOCK)
+    image.unlink()
+    return {"status": result.returncode, "named": re.findall(r"does not list (\S+) by name", result.stderr)}
+
+
 @ticket.contrasting("Change the content of one file, the owner of a second and the mode of a third.",
                     expected="Meaningful changes are still detected.",
                     require={"differences": [["etc/hostname", "content", ["digest"]], ["usr/bin", "metadata", ["mode"]],

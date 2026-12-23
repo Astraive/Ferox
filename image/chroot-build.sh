@@ -26,10 +26,41 @@ prepare() {
     pacman -Suu --noconfirm --needed archiso
 }
 
+# in_order -s -i IMAGE SOURCE... ::/: what mcopy does with these arguments, but by name. mcopy itself takes the entries of a
+# directory in the order in which the file system of the build computer gives them, and the partition keeps that order.
+in_order() {
+    local image source path
+    [[ "${1-} ${2-} ${!#}" == "-s -i ::/" ]] || { echo "mkarchiso calls mcopy in another way than before" >&2; return 1; }
+    image="$3"
+    for source in "${@:4:$#-4}"; do
+        while IFS= read -r -d '' path; do
+            if [[ -d "$path" ]]; then
+                command mmd -i "$image" "::/${path#"${source%/*}/"}" </dev/null || return 1
+            else
+                command mcopy -i "$image" "$path" "::/${path#"${source%/*}/"}" </dev/null || return 1
+            fi
+        done < <(find "$source" -print0 | LC_ALL=C sort --zero-terminated)
+    done
+}
+
+# by_name: refuse an EFI partition whose directories are not in the order of their names.
+by_name() {
+    local directory
+    while IFS= read -r directory; do
+        if ! command mdir -b -i work/efiboot.img "::/$directory" | sed 's|/$||' | LC_ALL=C sort --check; then
+            echo "the EFI partition does not list /$directory by name" >&2
+            return 1
+        fi
+    done < <(cd work/iso && find EFI loader -type d)
+}
+
 # mkarchiso does everything in one run: the root, its packing and the medium. It remembers in its work directory which
 # steps are done, and does not repeat them. So each stage below runs it again, with a function in the place of the program
 # that would begin the next one. bash takes an exported function first, and "exit" there ends mkarchiso as if it were done.
 archiso() {
+    # shellcheck disable=SC2317,SC2329  # mkarchiso calls it
+    mcopy() { if [[ "$1" == -s ]]; then in_order "$@"; else command mcopy "$@"; fi; }
+    export -f mcopy in_order
     mkarchiso -v -C "$out/build-pacman.conf" -w "$out/work" -o "$out/out" "$base/profile" 2>&1 | tee "$1"
     # pacman reports a failed hook or install script, but still succeeds.
     if grep -q 'command failed to execute correctly' "$1"; then
@@ -54,24 +85,8 @@ root() {
     export out
     archiso root.log
     [[ -e root.whole ]] || { echo "mkarchiso did not come to the packing of the root" >&2; return 1; }
+    by_name
     pacman -Q >environment.txt
-}
-
-# in_order -s -i IMAGE SOURCE... ::/: what mcopy does with these arguments, but by name. mcopy itself takes the entries of a
-# directory in the order in which the file system of the build computer gives them, and the partition keeps that order.
-in_order() {
-    local image source path
-    [[ "${1-} ${2-} ${!#}" == "-s -i ::/" ]] || { echo "mkarchiso calls mcopy in another way than before" >&2; return 1; }
-    image="$3"
-    for source in "${@:4:$#-4}"; do
-        while IFS= read -r -d '' path; do
-            if [[ -d "$path" ]]; then
-                command mmd -i "$image" "::/${path#"${source%/*}/"}" </dev/null || return 1
-            else
-                command mcopy -i "$image" "$path" "::/${path#"${source%/*}/"}" </dev/null || return 1
-            fi
-        done < <(find "$source" -print0 | LC_ALL=C sort --zero-terminated)
-    done
 }
 
 payload() {
@@ -80,9 +95,7 @@ payload() {
     # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
     # shellcheck disable=SC2317,SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
-    # shellcheck disable=SC2317,SC2329
-    mcopy() { if [[ "$1" == -s ]]; then in_order "$@"; else command mcopy "$@"; fi; }
-    export -f xorriso mcopy in_order
+    export -f xorriso
     export out
     archiso payload.log
     [[ -s xorriso.arguments ]] || { echo "mkarchiso did not come to the medium" >&2; return 1; }
