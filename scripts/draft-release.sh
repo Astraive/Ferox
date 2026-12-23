@@ -17,7 +17,7 @@ die() { printf 'draft-release: %s\n' "$*" >&2; exit 1; }
 (cd -- "$image" && sha256sum --check --quiet SHA256SUMS) || die "the image files changed after the build"
 # From the virtual machine tests on both firmwares and the look at the live root.
 mapfile -t receipts < <(find "$results" -name '*receipt.json' | sort)
-((${#receipts[@]} == 29)) || die "expected 29 test receipts, found ${#receipts[@]}"
+((${#receipts[@]} == 77)) || die "expected 77 test receipts, found ${#receipts[@]}"
 digest="$(sha256sum -- "$image/$iso" | cut -d' ' -f1)"
 for receipt in "${receipts[@]}"; do
     jq --exit-status --arg digest "$digest" --arg revision "$revision" \
