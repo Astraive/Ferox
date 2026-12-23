@@ -294,7 +294,7 @@ def discard(directory: Path, names: Iterable[str]) -> None:
 
 
 def mounted(path: Path, table: Path = Path("/proc/self/mountinfo")) -> bool:
-    places = [Path(inventory.unescaped(line.split(b" ")[4])) for line in table.read_bytes().splitlines()]
+    places = [Path(inventory.unescaped(line.split(b" ")[4])) for line in table.read_bytes().split(b"\n") if line]
     return any(place == path or path in place.parents for place in places)
 
 

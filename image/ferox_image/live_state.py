@@ -13,8 +13,8 @@ RETENTIONS = ("read-only", "logout", "power-off")
 UNIT_DIRECTORIES = {"StateDirectory": "/var/lib", "CacheDirectory": "/var/cache", "LogsDirectory": "/var/log",
                     "RuntimeDirectory": "/run", "ConfigurationDirectory": "/etc"}
 TMPFILES = ("etc/tmpfiles.d", "usr/local/lib/tmpfiles.d", "usr/lib/tmpfiles.d")
-CREATES = "fFwdDqQvLcbpC"  # the tmpfiles.d(5) types that make or change a file
-MAKES_DIRECTORY = "dqQv"  # those among them that at most add an empty directory; D and an age also empty it
+CREATES = "fFwdDeqQvLcbpC"  # the tmpfiles.d(5) types that make, change or empty something
+MAKES_DIRECTORY = "deqQv"  # those among them that at most add an empty directory; D and an age also empty it
 
 
 @dataclass(frozen=True)
@@ -76,6 +76,24 @@ def check_writers(policy: Policy, writers: Mapping[str, str], directories: Mappi
     return found
 
 
+def keeps(root: Path, path: str, settings: list[str]) -> bool:
+    """Does a tmpfiles.d line leave a directory's mode, user and group as they are in the root? A new one changes nothing."""
+    place = root / path.lstrip("/")
+    if not place.is_dir():
+        return True
+    status, names = place.stat(), {}
+    for name in ("passwd", "group"):
+        table = root / "etc" / name
+        rows = table.read_text(encoding="utf-8").splitlines() if table.is_file() else []
+        names[name] = {"root": 0} | {row.split(":")[0]: int(row.split(":")[2]) for row in rows if row.count(":") > 2}
+    mode, user, group = (value.strip('"') for value in (settings + ["-"] * 3)[:3])
+    wanted = ((mode.lstrip("~"), lambda value: int(value, 8), status.st_mode & 0o7777),
+              (user, lambda value: int(value) if value.isdigit() else names["passwd"].get(value), status.st_uid),
+              (group, lambda value: int(value) if value.isdigit() else names["group"].get(value), status.st_gid))
+    # A colon in front is for new directories only.
+    return all(value == "-" or value.startswith(":") or number(value) == present for value, number, present in wanted)
+
+
 def writers(units: Units) -> tuple[dict[str, str], dict[str, str]]:
     """What the units of a root and its tmpfiles.d lines say that they write, and the directories that they only make."""
     found: dict[str, str] = {}
@@ -99,8 +117,10 @@ def writers(units: Units) -> tuple[dict[str, str], dict[str, str]]:
         for line in path.read_text(encoding="utf-8").splitlines():
             words = line.split()
             if len(words) > 1 and words[0][0] in CREATES:
-                only_makes = words[0][0] in MAKES_DIRECTORY and words[5:6] in ([], ["-"])
-                (made if only_makes else found).setdefault(words[1].strip('"').rstrip("/") or "/", f"tmpfiles.d/{path.name}")
+                place = words[1].strip('"').rstrip("/") or "/"
+                only_makes = (words[0][0] in MAKES_DIRECTORY and words[5:6] in ([], ["-"])
+                              and keeps(units.root, place, words[2:5]))
+                (made if only_makes else found).setdefault(place, f"tmpfiles.d/{path.name}")
     return found, made
 
 

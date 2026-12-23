@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-011",
+  "deliverable": "BIOS loader entry against the media inventory",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_011.py",
+    "revision": "4687efe2d417ae6cf7258c57f38e8737e659a8c685ac5ed1bfb9dc4998380a8f"
+  },
+  "cases": [
+    {
+      "id": "consistent-entry",
+      "role": "reference",
+      "situation": "Follow the BIOS boot loader of a medium whose target matrix includes BIOS.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The static handover is consistent.",
+      "required": {
+        "initramfs": [
+          "/ferox/boot/x86_64/initramfs-linux.img"
+        ],
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "loader": "/boot/syslinux/isolinux.bin",
+        "root": "/ferox/x86_64/airootfs.sfs",
+        "started": "nothing: only a boot test shows a start"
+      },
+      "observed": {
+        "initramfs": [
+          "/ferox/boot/x86_64/initramfs-linux.img"
+        ],
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "loader": "/boot/syslinux/isolinux.bin",
+        "root": "/ferox/x86_64/airootfs.sfs",
+        "route": {
+          "entries": [
+            {
+              "consoles": [
+                "tty0",
+                "ttyS0,115200"
+              ],
+              "initramfs": [
+                {
+                  "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                  "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                }
+              ],
+              "kernel": {
+                "digest": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+                "path": "/ferox/boot/x86_64/vmlinuz-linux"
+              },
+              "label": "ferox",
+              "medium": "2026-12-15-00-00-00-00",
+              "modules": {
+                "/boot/syslinux/ldlinux.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libcom32.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libutil.c32": "sha256:863700ba99122f0548771fc125fb64cba7efa0d86679703147a4a955ff04bb91",
+                "/boot/syslinux/menu.c32": "sha256:233b1382f85c57711bab5c088a66dd13b1174592cd29bab09b523c09b1ab8b17"
+              },
+              "root": "/ferox/x86_64/airootfs.sfs"
+            }
+          ],
+          "loader": {
+            "asset": "/boot/syslinux/isolinux.bin",
+            "bytes": 4096,
+            "digest": "sha256:23a895084168ce851a206d8e7a82de9269ab8190c49086b39895e3ae9f3ead1e",
+            "firmware": "bios",
+            "loadSectors": 4,
+            "loader": "syslinux",
+            "machine": "x86_64",
+            "row": "x86_64-bios",
+            "sector": 75
+          }
+        },
+        "started": "nothing: only a boot test shows a start"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-initramfs",
+      "role": "contrasting",
+      "situation": "Leave the initramfs off the medium.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The inconsistent reference is rejected.",
+      "required": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/ferox/boot/x86_64/initramfs-linux.img",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/ferox/boot/x86_64/initramfs-linux.img",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "entry-without-a-target",
+      "role": "contrasting",
+      "situation": "Keep the BIOS entry on a medium whose target matrix has only UEFI.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "An entry that no target asked for is rejected.",
+      "required": {
+        "refused": [
+          {
+            "code": "unplanned-route",
+            "path": "/catalog",
+            "related": [
+              "bios"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unplanned-route",
+            "path": "/catalog",
+            "related": [
+              "bios"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there."
+  ]
+}

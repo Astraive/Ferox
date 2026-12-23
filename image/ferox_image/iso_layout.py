@@ -21,6 +21,33 @@ REQUIRED = {
 }
 
 
+def descriptors(sector, name: str) -> tuple[bytes, int | None]:
+    """The primary volume descriptor, and the sector of the boot catalog if the volume has one."""
+    primary, catalog = None, None
+    for number in range(16, 16 + 64):
+        data = sector(number)
+        if data[1:6] != b"CD001" or data[0] == 255:
+            break
+        if data[0] == 1:
+            primary = data
+        elif data[0] == 0 and data[7:39].rstrip(b"\0") == b"EL TORITO SPECIFICATION":
+            catalog = int.from_bytes(data[0x47:0x4B], "little")
+    if primary is None:
+        raise refuse("not-an-iso", "/", "there is no ISO 9660 volume in this file", subject=name)
+    return primary, catalog
+
+
+def boot_catalog(iso: Path) -> list[dict]:
+    """The entries of the boot catalog as they are written, with the sector that each one names."""
+    with iso.open("rb") as stream:
+        def sector(number: int) -> bytes:
+            stream.seek(number * SECTOR)
+            return stream.read(SECTOR)
+
+        catalog = descriptors(sector, iso.name)[1]
+        return read_catalog(sector(catalog)) if catalog else []
+
+
 def inspect(iso: Path) -> dict:
     """Describe the boot catalog and the partition tables. Only the ISO file itself is read."""
     with iso.open("rb") as stream:
@@ -28,17 +55,7 @@ def inspect(iso: Path) -> dict:
             stream.seek(number * SECTOR)
             return stream.read(count * SECTOR)
 
-        primary, catalog = None, None
-        for number in range(16, 16 + 64):
-            data = sector(number)
-            if data[1:6] != b"CD001" or data[0] == 255:
-                break
-            if data[0] == 1:
-                primary = data
-            elif data[0] == 0 and data[7:39].rstrip(b"\0") == b"EL TORITO SPECIFICATION":
-                catalog = int.from_bytes(data[0x47:0x4B], "little")
-        if primary is None:
-            raise refuse("not-an-iso", "/", "there is no ISO 9660 volume in this file", subject=iso.name)
+        primary, catalog = descriptors(sector, iso.name)
         table = partitions(stream)
         entries = read_catalog(sector(catalog)) if catalog else []
         files = extents(sector, primary) if entries else {}

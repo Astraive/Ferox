@@ -73,7 +73,7 @@ class ProfileTest(unittest.TestCase):
     def test_microcode_is_loaded_early(self):
         hooks = re.search(r"^HOOKS=\((.*)\)$", (OVERLAY / "etc/mkinitcpio.conf.d/archiso.conf").read_text(), re.M)
         # "autodetect" would fit the build machine only. "ferox-live" adds the microcode; test_early_boot.py reads it.
-        self.assertEqual(hooks[1].split(), ["base", "udev", "archiso", "ferox-live"])
+        self.assertEqual(hooks[1].split(), ["base", "udev", "ferox-live"])
         self.assertIn("add_file_early - /kernel/x86/microcode/GenuineIntel.bin",
                       (OVERLAY / "etc/initcpio/install/ferox-live").read_text())
 

@@ -420,12 +420,14 @@ class SerialVM(SerialChannel):
 
     With `kernel`, QEMU loads that file, `initramfs` and the command line `append` itself, and no boot
     loader runs. That tests the first programs, never the way a firmware starts the ISO. `usb` attaches
-    the ISO as a USB drive instead of an optical disc.
+    the ISO as a USB drive instead of an optical disc, and `usb_drive` attaches another image as one. Writes to a USB drive
+    go to a temporary file, or with `usb_writes` to the file itself: then give it a copy.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
                  out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1,
-                 kernel=None, initramfs=None, append="", usb=False):
+                 kernel=None, initramfs=None, append="", usb=False,
+                 usb_drive=None, usb_writes=False):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
@@ -443,6 +445,8 @@ class SerialVM(SerialChannel):
         self.initramfs = initramfs
         self.append = append
         self.usb = usb
+        self.usb_drive = usb_drive
+        self.usb_writes = usb_writes
         self.identity = {}
         self.exit_reason = None
         self._process = None
@@ -489,13 +493,17 @@ class SerialVM(SerialChannel):
             index = 1  # QEMU itself starts the kernel under the first index
         if self.initramfs:
             command += ["-initrd", str(self.initramfs)]
+        if self.usb or self.usb_drive:
+            command += ["-device", "qemu-xhci"]
         if self.iso:
-            # QEMU has no read-only USB drives, so writes go to a temporary file there.
-            command += ["-drive", f"if=none,id=cd0,{'snapshot=on' if self.usb else 'media=cdrom,readonly=on'},format=raw,"
+            kind = ("snapshot=off" if self.usb_writes else "snapshot=on") if self.usb else "media=cdrom,readonly=on"
+            command += ["-drive", f"if=none,id=cd0,{kind},format=raw,"
                         f"file={_option_path(self.iso)}",
-                        *(("-device", "qemu-xhci") if self.usb else ()),
-                        "-device", f"{'usb-storage' if self.usb else 'ide-cd'},drive=cd0,bootindex={index}"]
+                        "-device", f"{'usb-storage' if self.usb else 'ide-cd'},id=medium,drive=cd0,bootindex={index}"]
             index += 1
+        if self.usb_drive:
+            command += ["-drive", f"if=none,id=usb0,snapshot=on,format=raw,file={_option_path(self.usb_drive)}",
+                        "-device", "usb-storage,drive=usb0"]
         for number, disk in enumerate(self.disks):
             snapshot = ",snapshot=on" if self.snapshot else ""
             command += ["-drive", f"if=none,id=disk{number},format=raw{snapshot},file={_option_path(disk)}",
@@ -580,6 +588,16 @@ class SerialVM(SerialChannel):
                 self._qmp.execute("input-send-event", events=[
                     {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}} for name in names])
                 time.sleep(0.01)  # the keyboard controller holds only a few key codes
+
+    def unplug_medium(self):
+        """Pull the USB drive with the ISO out."""
+        self.note("medium unplugged")
+        self._qmp.execute("device_del", id="medium")
+
+    def change_disc(self, path):
+        """Put another disc into the optical drive, whether the guest has locked it or not."""
+        self.note(f"disc changed to {Path(path).name}")
+        self._qmp.execute("blockdev-change-medium", id="medium", filename=str(path), format="raw", force=True)
 
     def cut_power(self):
         """End the machine at once. The guest gets no chance to write anything."""

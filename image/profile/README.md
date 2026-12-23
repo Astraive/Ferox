@@ -35,6 +35,8 @@ These files are adapted from the `baseline` and `releng` profiles of archiso v92
 
 - The initramfs has the drivers from [`early-boot.json`](../early-boot.json) and no others. See
   [early boot](../../docs/architecture/early-boot.md).
+- A hook of Ferox finds, checks and mounts the live root in place of archiso's. See
+  [live root](../../docs/architecture/live-root.md).
 
 ## Live-only files
 

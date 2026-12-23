@@ -9,5 +9,6 @@
 - Accepted Arch Linux, from the package snapshot of 15 December 2026, as the base of the first image. See the [input policy](docs/architecture/image-input-policy.md).
 - Image builds check their disk and environment first, can go on after a stop, and give a result its name in one step. Every pull request that touches the image builds it on two computers and [compares the bytes](docs/architecture/clean-builds.md).
 - The live initramfs holds only the drivers that the start needs, is about 26 MB smaller, and is [checked](docs/architecture/early-boot.md) on every build.
+- The live medium [checks its packed root](docs/architecture/live-root.md) at each start, and stops with a reason when its medium is absent, doubled, changed or damaged. Archiso's options for a store on a disk have no effect any more, and `verify=y` stops the start.
 
 No software releases have shipped.

@@ -61,3 +61,21 @@ def parent_of_places(work):
         files["usr/lib/tmpfiles.d/clean.conf"] = "d /usr 0755 - - -\nd /var 0755 - - 10d\n"
     with live.session(work, add) as (_, units):
         return {"problems": live.found(check_writers(policy, *writers(units)))}
+
+
+@ticket.contrasting("Let tmpfiles.d give an existing parent of listed places another mode, and empty another one by age. A third "
+                    "line repeats the mode that its directory has.",
+                    expected="Report the two that change something.",
+                    require={"problems": [
+                        {"code": "unmapped-writer", "at": "/opt", "subject": "tmpfiles.d/changes.conf", "related": []},
+                        {"code": "unmapped-writer", "at": "/usr/lib", "subject": "tmpfiles.d/changes.conf", "related": []}]},
+                    inputs=(POLICY, *live.INPUTS))
+def changed_parent(work):
+    policy = decode((work / "live-state.json").read_bytes())
+
+    def add(files, _links):
+        files["usr/lib/tmpfiles.d/changes.conf"] = "d /usr/lib 0777 - - -\ne /opt - - - 10d\nd /usr 0755 - - -\n"
+    with live.session(work, add) as (_, units):
+        for name in ("usr", "usr/lib"):
+            (units.root / name).chmod(0o755)
+        return {"problems": live.found(check_writers(policy, *writers(units)))}
