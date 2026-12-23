@@ -32,10 +32,8 @@ added /var/lib/ferox
 added /var/lib/ferox/installation
 changed /etc/fstab
 changed /etc/hostname
-changed /etc/locale.conf
 changed /etc/localtime
 changed /etc/machine-id
-changed /etc/vconsole.conf
 
 # Starting from the disk.
 added /boot/*
