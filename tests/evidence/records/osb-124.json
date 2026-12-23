@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-124",
+  "deliverable": "Packed module subset",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_124.py",
+    "revision": "efe4bac1f9efb7aa4609123fd781ebd2ff98e530b6fe0aa07be566b579e6d354"
+  },
+  "cases": [
+    {
+      "id": "early-modules",
+      "role": "reference",
+      "situation": "Pack the reviewed early modules.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "All indexed files resolve under the selected kernel release.",
+      "required": {
+        "outside": [],
+        "packedIsEarly": true,
+        "release": "7.3.8-arch1-1"
+      },
+      "observed": {
+        "modules": {
+          "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
+          "cdrom": "kernel/drivers/cdrom/cdrom.ko.zst",
+          "dm_bufio": "kernel/drivers/md/dm-bufio.ko.zst",
+          "dm_mod": "kernel/drivers/md/dm-mod.ko.zst",
+          "dm_snapshot": "kernel/drivers/md/dm-snapshot.ko.zst",
+          "isofs": "kernel/fs/isofs/isofs.ko.zst",
+          "loop": "kernel/drivers/block/loop.ko.zst",
+          "overlay": "kernel/fs/overlayfs/overlay.ko.zst",
+          "squashfs": "kernel/fs/squashfs/squashfs.ko.zst",
+          "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst",
+          "uas": "kernel/drivers/usb/storage/uas.ko.zst",
+          "ums_alauda": "kernel/drivers/usb/storage/ums-alauda.ko.zst",
+          "ums_cypress": "kernel/drivers/usb/storage/ums-cypress.ko.zst",
+          "ums_datafab": "kernel/drivers/usb/storage/ums-datafab.ko.zst",
+          "ums_freecom": "kernel/drivers/usb/storage/ums-freecom.ko.zst",
+          "ums_isd200": "kernel/drivers/usb/storage/ums-isd200.ko.zst",
+          "ums_jumpshot": "kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+          "ums_karma": "kernel/drivers/usb/storage/ums-karma.ko.zst",
+          "ums_onetouch": "kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+          "ums_realtek": "kernel/drivers/usb/storage/ums-realtek.ko.zst",
+          "ums_sddr09": "kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+          "ums_sddr55": "kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+          "ums_usbat": "kernel/drivers/usb/storage/ums-usbat.ko.zst",
+          "usb_storage": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+          "xhci_pci_renesas": "kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
+        },
+        "outside": [],
+        "packedIsEarly": true,
+        "release": "7.3.8-arch1-1"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-release",
+      "role": "contrasting",
+      "situation": "Add a module from another release.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Block the inconsistent archive before handoff.",
+      "required": {
+        "refused": [
+          {
+            "code": "foreign-release",
+            "path": "/usr~1lib~1modules~17.3.9-arch1-1~1kernel~1fs~1isofs~1isofs.ko.zst",
+            "related": [
+              "7.3.8-arch1-1"
+            ],
+            "subject": "usr/lib/modules/7.3.9-arch1-1/kernel/fs/isofs/isofs.ko.zst"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "foreign-release",
+            "path": "/usr~1lib~1modules~17.3.9-arch1-1~1kernel~1fs~1isofs~1isofs.ko.zst",
+            "related": [
+              "7.3.8-arch1-1"
+            ],
+            "subject": "usr/lib/modules/7.3.9-arch1-1/kernel/fs/isofs/isofs.ko.zst"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "full-lookup",
+      "role": "contrasting",
+      "situation": "Keep the lookup files of the full tree.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Block the inconsistent archive before handoff.",
+      "required": {
+        "codes": [
+          "stale-lookup"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "stale-lookup"
+        ],
+        "refused": [
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_bus"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_disk"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_disk"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_tune"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_wifi"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

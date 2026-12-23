@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-111",
+  "deliverable": "First-use dependency report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_111.py",
+    "revision": "bd75353b38d0497218654334e9f4fd0ff41390f9c5236d216906ed473af095d9"
+  },
+  "cases": [
+    {
+      "id": "start-sequence",
+      "role": "reference",
+      "situation": "Order everything the live targets need along the start sequence.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Every prerequisite precedes first use.",
+      "required": {
+        "late": {
+          "x86_64-qemu-bios-kvm-optical": [],
+          "x86_64-qemu-uefi-kvm-optical": []
+        }
+      },
+      "observed": {
+        "late": {
+          "x86_64-qemu-bios-kvm-optical": [],
+          "x86_64-qemu-uefi-kvm-optical": []
+        },
+        "openedAndUsed": {
+          "x86_64-qemu-bios-kvm-optical": {
+            "CONFIG_64BIT": [
+              -1,
+              0
+            ],
+            "CONFIG_ACPI": [
+              -1,
+              0
+            ],
+            "CONFIG_ATA": [
+              -1,
+              5
+            ],
+            "CONFIG_ATA_BMDMA": [
+              -1,
+              5
+            ],
+            "CONFIG_ATA_PIIX": [
+              2,
+              5
+            ],
+            "CONFIG_ATA_SFF": [
+              -1,
+              5
+            ],
+            "CONFIG_BINFMT_ELF": [
+              -1,
+              2
+            ],
+            "CONFIG_BINFMT_SCRIPT": [
+              -1,
+              2
+            ],
+            "CONFIG_BLK_DEV_INITRD": [
+              -1,
+              2
+            ],
+            "CONFIG_BLK_DEV_LOOP": [
+              2,
+              8
+            ],
+            "CONFIG_BLK_DEV_SR": [
+              2,
+              5
+            ],
+            "CONFIG_CDROM": [
+              2,
+              5
+            ],
+            "CONFIG_CGROUPS": [
+              -1,
+              3
+            ],
+            "CONFIG_DEVTMPFS": [
+              -1,
+              3
+            ],
+            "CONFIG_EPOLL": [
+              -1,
+              3
+            ],
+            "CONFIG_FHANDLE": [
+              -1,
+              3
+            ],
+            "CONFIG_IKCONFIG": [
+              -1,
+              0
+            ],
+            "CONFIG_IKCONFIG_PROC": [
+              -1,
+              0
+            ],
+            "CONFIG_INOTIFY_USER": [
+              -1,
+              3
+            ],
+            "CONFIG_ISO9660_FS": [
+              2,
+              6
+            ],
+            "CONFIG_KERNEL_ZSTD": [
+              -1,
+              0
+            ],
+            "CONFIG_MODULES": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS_ALL": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS_ZSTD": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_DECOMPRESS": [
+              -1,
+              4
+            ],
+            "CONFIG_OVERLAY_FS": [
+              2,
+              8
+            ],
+            "CONFIG_PCI": [
+              -1,
+              0
+            ],
+            "CONFIG_PROC_FS": [
+              -1,
+              3
+            ],
+            "CONFIG_RD_ZSTD": [
+              -1,
+              2
+            ],
+            "CONFIG_SCSI": [
+              -1,
+              5
+            ],
+            "CONFIG_SERIAL_8250": [
+              -1,
+              1
+            ],
+            "CONFIG_SERIAL_8250_CONSOLE": [
+              -1,
+              1
+            ],
+            "CONFIG_SERIAL_8250_PNP": [
+              -1,
+              1
+            ],
+            "CONFIG_SIGNALFD": [
+              -1,
+              3
+            ],
+            "CONFIG_SQUASHFS": [
+              2,
+              8
+            ],
+            "CONFIG_SQUASHFS_XATTR": [
+              -1,
+              8
+            ],
+            "CONFIG_SQUASHFS_ZSTD": [
+              -1,
+              8
+            ],
+            "CONFIG_SYSFS": [
+              -1,
+              3
+            ],
+            "CONFIG_TIMERFD": [
+              -1,
+              3
+            ],
+            "CONFIG_TMPFS": [
+              -1,
+              7
+            ],
+            "CONFIG_TMPFS_POSIX_ACL": [
+              -1,
+              7
+            ],
+            "CONFIG_TMPFS_XATTR": [
+              -1,
+              7
+            ],
+            "CONFIG_TTY": [
+              -1,
+              1
+            ],
+            "CONFIG_UNIX": [
+              -1,
+              3
+            ]
+          },
+          "x86_64-qemu-uefi-kvm-optical": {
+            "CONFIG_64BIT": [
+              -1,
+              0
+            ],
+            "CONFIG_ACPI": [
+              -1,
+              0
+            ],
+            "CONFIG_ATA": [
+              -1,
+              5
+            ],
+            "CONFIG_BINFMT_ELF": [
+              -1,
+              2
+            ],
+            "CONFIG_BINFMT_SCRIPT": [
+              -1,
+              2
+            ],
+            "CONFIG_BLK_DEV_INITRD": [
+              -1,
+              2
+            ],
+            "CONFIG_BLK_DEV_LOOP": [
+              2,
+              8
+            ],
+            "CONFIG_BLK_DEV_SR": [
+              2,
+              5
+            ],
+            "CONFIG_CDROM": [
+              2,
+              5
+            ],
+            "CONFIG_CGROUPS": [
+              -1,
+              3
+            ],
+            "CONFIG_DEVTMPFS": [
+              -1,
+              3
+            ],
+            "CONFIG_EFI": [
+              -1,
+              0
+            ],
+            "CONFIG_EFIVAR_FS": [
+              -1,
+              0
+            ],
+            "CONFIG_EFI_STUB": [
+              -1,
+              0
+            ],
+            "CONFIG_EPOLL": [
+              -1,
+              3
+            ],
+            "CONFIG_FHANDLE": [
+              -1,
+              3
+            ],
+            "CONFIG_IKCONFIG": [
+              -1,
+              0
+            ],
+            "CONFIG_IKCONFIG_PROC": [
+              -1,
+              0
+            ],
+            "CONFIG_INOTIFY_USER": [
+              -1,
+              3
+            ],
+            "CONFIG_ISO9660_FS": [
+              2,
+              6
+            ],
+            "CONFIG_KERNEL_ZSTD": [
+              -1,
+              0
+            ],
+            "CONFIG_MODULES": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS_ALL": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_COMPRESS_ZSTD": [
+              -1,
+              4
+            ],
+            "CONFIG_MODULE_DECOMPRESS": [
+              -1,
+              4
+            ],
+            "CONFIG_OVERLAY_FS": [
+              2,
+              8
+            ],
+            "CONFIG_PCI": [
+              -1,
+              0
+            ],
+            "CONFIG_PROC_FS": [
+              -1,
+              3
+            ],
+            "CONFIG_RD_ZSTD": [
+              -1,
+              2
+            ],
+            "CONFIG_SATA_AHCI": [
+              -1,
+              5
+            ],
+            "CONFIG_SCSI": [
+              -1,
+              5
+            ],
+            "CONFIG_SERIAL_8250": [
+              -1,
+              1
+            ],
+            "CONFIG_SERIAL_8250_CONSOLE": [
+              -1,
+              1
+            ],
+            "CONFIG_SERIAL_8250_PNP": [
+              -1,
+              1
+            ],
+            "CONFIG_SIGNALFD": [
+              -1,
+              3
+            ],
+            "CONFIG_SQUASHFS": [
+              2,
+              8
+            ],
+            "CONFIG_SQUASHFS_XATTR": [
+              -1,
+              8
+            ],
+            "CONFIG_SQUASHFS_ZSTD": [
+              -1,
+              8
+            ],
+            "CONFIG_SYSFS": [
+              -1,
+              3
+            ],
+            "CONFIG_TIMERFD": [
+              -1,
+              3
+            ],
+            "CONFIG_TMPFS": [
+              -1,
+              7
+            ],
+            "CONFIG_TMPFS_POSIX_ACL": [
+              -1,
+              7
+            ],
+            "CONFIG_TMPFS_XATTR": [
+              -1,
+              7
+            ],
+            "CONFIG_TTY": [
+              -1,
+              1
+            ],
+            "CONFIG_UNIX": [
+              -1,
+              3
+            ]
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reader-inside-what-it-opens",
+      "role": "contrasting",
+      "situation": "Leave the module that opens the packed root only inside that root.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Show the concrete unsatisfied cycle.",
+      "required": {
+        "refused": [
+          {
+            "code": "unsatisfied-cycle",
+            "path": "/stages/root",
+            "related": [
+              "stage root",
+              "kernel/fs/squashfs/squashfs.ko.zst",
+              "place root",
+              "stage root"
+            ],
+            "subject": "CONFIG_SQUASHFS"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unsatisfied-cycle",
+            "path": "/stages/root",
+            "related": [
+              "stage root",
+              "kernel/fs/squashfs/squashfs.ko.zst",
+              "place root",
+              "stage root"
+            ],
+            "subject": "CONFIG_SQUASHFS"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-105",
+  "deliverable": "Controller readiness graph",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_105.py",
+    "revision": "7a5fa527b53664859f8d0a38eb88b87da104163ac3479696f98fec93c5313f22"
+  },
+  "cases": [
+    {
+      "id": "agreed-controllers",
+      "role": "reference",
+      "situation": "Trace each virtual controller to the medium's file system.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Identify each required built-in feature or supplied early module.",
+      "required": {
+        "providers": {
+          "optical-pc": {
+            "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "optical-q35": {
+            "ahci": "built in",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "usb-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "uas": "kernel/drivers/usb/storage/uas.ko.zst",
+            "usb_storage": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci": "built in",
+            "xhci_pci_renesas": "kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
+          },
+          "usb-special-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "ums_alauda": "kernel/drivers/usb/storage/ums-alauda.ko.zst",
+            "ums_cypress": "kernel/drivers/usb/storage/ums-cypress.ko.zst",
+            "ums_datafab": "kernel/drivers/usb/storage/ums-datafab.ko.zst",
+            "ums_freecom": "kernel/drivers/usb/storage/ums-freecom.ko.zst",
+            "ums_isd200": "kernel/drivers/usb/storage/ums-isd200.ko.zst",
+            "ums_jumpshot": "kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+            "ums_karma": "kernel/drivers/usb/storage/ums-karma.ko.zst",
+            "ums_onetouch": "kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+            "ums_realtek": "kernel/drivers/usb/storage/ums-realtek.ko.zst",
+            "ums_sddr09": "kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+            "ums_sddr55": "kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+            "ums_usbat": "kernel/drivers/usb/storage/ums-usbat.ko.zst"
+          }
+        }
+      },
+      "observed": {
+        "graphs": [
+          {
+            "path": [
+              {
+                "alias": "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80",
+                "device": "IDE controller of QEMU's pc machine (Intel PIIX3)",
+                "driver": "ata_piix",
+                "needs": [],
+                "provider": "kernel/drivers/ata/ata_piix.ko.zst"
+              },
+              {
+                "alias": "scsi:t-0x05",
+                "device": "Optical drive",
+                "driver": "sr_mod",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/drivers/scsi/sr_mod.ko.zst"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "required",
+            "transport": "optical-pc"
+          },
+          {
+            "path": [
+              {
+                "alias": "pci:v00008086d00002922sv00001AF4sd00001100bc01sc06i01",
+                "device": "SATA controller of QEMU's q35 machine (Intel ICH9, AHCI)",
+                "driver": "ahci",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "scsi:t-0x05",
+                "device": "Optical drive",
+                "driver": "sr_mod",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/drivers/scsi/sr_mod.ko.zst"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "required",
+            "transport": "optical-q35"
+          },
+          {
+            "path": [
+              {
+                "alias": "pci:v00001B36d0000000Dsv00001AF4sd00001100bc0Csc03i30",
+                "device": "USB 3 controller (xHCI)",
+                "driver": "xhci_pci",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "pci:v00001912d00000014sv00001912sd00000014bc0Csc03i30",
+                "device": "USB 3 controller with a Renesas chip (uPD720201)",
+                "driver": "xhci_pci_renesas",
+                "needs": [],
+                "provider": "kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
+              },
+              {
+                "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip50in00",
+                "device": "USB drive",
+                "driver": "usb_storage",
+                "needs": [],
+                "provider": "kernel/drivers/usb/storage/usb-storage.ko.zst"
+              },
+              {
+                "alias": "usb:v46F4p0001d0000dc00dsc00dp00ic08isc06ip62in00",
+                "device": "Fast USB drive (UAS)",
+                "driver": "uas",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/uas.ko.zst"
+              },
+              {
+                "alias": "scsi:t-0x00",
+                "device": "Disk",
+                "driver": "sd_mod",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "proposed",
+            "transport": "usb-drive"
+          },
+          {
+            "path": [
+              {
+                "alias": "usb:v0BDAp0138d3882dc00dsc00dp00ic08isc06ip50in00",
+                "device": "Realtek card reader",
+                "driver": "ums_realtek",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-realtek.ko.zst"
+              },
+              {
+                "alias": "usb:v0781p0005d0005dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "SanDisk ImageMate SDDR-05b",
+                "driver": "ums_usbat",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-usbat.ko.zst"
+              },
+              {
+                "alias": "usb:v0781p0200d0000dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "SanDisk ImageMate SDDR-09",
+                "driver": "ums_sddr09",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-sddr09.ko.zst"
+              },
+              {
+                "alias": "usb:v55AApA103d0000dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "SanDisk ImageMate SDDR-55",
+                "driver": "ums_sddr55",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-sddr55.ko.zst"
+              },
+              {
+                "alias": "usb:v07B4p010Ad0102dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "Olympus MAUSB-10 card reader",
+                "driver": "ums_alauda",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-alauda.ko.zst"
+              },
+              {
+                "alias": "usb:v07C4pA006d0000dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "SimpleTech UCF-100 card reader",
+                "driver": "ums_datafab",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-datafab.ko.zst"
+              },
+              {
+                "alias": "usb:v05DCp0001d0001dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "Lexar Jumpshot card reader",
+                "driver": "ums_jumpshot",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-jumpshot.ko.zst"
+              },
+              {
+                "alias": "usb:v04B4p6830d0001dc00dsc00dp00ic08isc06ip50in00",
+                "device": "Cypress ISD-300LP disk bridge",
+                "driver": "ums_cypress",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-cypress.ko.zst"
+              },
+              {
+                "alias": "usb:v07ABpFC01d0001dc00dsc00dp00icFFiscFFipFFin00",
+                "device": "Freecom disk bridge",
+                "driver": "ums_freecom",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-freecom.ko.zst"
+              },
+              {
+                "alias": "usb:v05ABp0031d0110dc00dsc00dp00ic08isc06ip50in00",
+                "device": "In-System ISD-200 disk bridge",
+                "driver": "ums_isd200",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-isd200.ko.zst"
+              },
+              {
+                "alias": "usb:v0D49p7000d0200dc00dsc00dp00ic08isc06ip50in00",
+                "device": "Maxtor OneTouch drive",
+                "driver": "ums_onetouch",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-onetouch.ko.zst"
+              },
+              {
+                "alias": "usb:v045Ap5210d0101dc00dsc00dp00ic08isc06ip50in00",
+                "device": "Rio Karma player",
+                "driver": "ums_karma",
+                "needs": [
+                  "usb_storage"
+                ],
+                "provider": "kernel/drivers/usb/storage/ums-karma.ko.zst"
+              },
+              {
+                "alias": "scsi:t-0x00",
+                "device": "Disk",
+                "driver": "sd_mod",
+                "needs": [],
+                "provider": "built in"
+              },
+              {
+                "alias": "fs-iso9660",
+                "device": "ISO 9660 file system",
+                "driver": "isofs",
+                "needs": [
+                  "cdrom"
+                ],
+                "provider": "kernel/fs/isofs/isofs.ko.zst"
+              }
+            ],
+            "status": "proposed",
+            "transport": "usb-special-drive"
+          }
+        ],
+        "providers": {
+          "optical-pc": {
+            "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "optical-q35": {
+            "ahci": "built in",
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sr_mod": "kernel/drivers/scsi/sr_mod.ko.zst"
+          },
+          "usb-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "uas": "kernel/drivers/usb/storage/uas.ko.zst",
+            "usb_storage": "kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci": "built in",
+            "xhci_pci_renesas": "kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
+          },
+          "usb-special-drive": {
+            "isofs": "kernel/fs/isofs/isofs.ko.zst",
+            "sd_mod": "built in",
+            "ums_alauda": "kernel/drivers/usb/storage/ums-alauda.ko.zst",
+            "ums_cypress": "kernel/drivers/usb/storage/ums-cypress.ko.zst",
+            "ums_datafab": "kernel/drivers/usb/storage/ums-datafab.ko.zst",
+            "ums_freecom": "kernel/drivers/usb/storage/ums-freecom.ko.zst",
+            "ums_isd200": "kernel/drivers/usb/storage/ums-isd200.ko.zst",
+            "ums_jumpshot": "kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+            "ums_karma": "kernel/drivers/usb/storage/ums-karma.ko.zst",
+            "ums_onetouch": "kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+            "ums_realtek": "kernel/drivers/usb/storage/ums-realtek.ko.zst",
+            "ums_sddr09": "kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+            "ums_sddr55": "kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+            "ums_usbat": "kernel/drivers/usb/storage/ums-usbat.ko.zst"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-controller-driver",
+      "role": "contrasting",
+      "situation": "Leave the IDE controller's driver out.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the missing capability before media probing.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-capability",
+            "path": "/transports/optical-pc",
+            "related": [
+              "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80"
+            ],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-capability",
+            "path": "/transports/optical-pc",
+            "related": [
+              "pci:v00008086d00007010sv00001AF4sd00001100bc01sc01i80"
+            ],
+            "subject": "ata_piix"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "That a driver takes a device's identifier does not show that a physical device works."
+  ]
+}

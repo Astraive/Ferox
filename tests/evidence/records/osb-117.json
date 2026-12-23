@@ -1,0 +1,479 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-117",
+  "deliverable": "Staged lookup audit",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_117.py",
+    "revision": "193ec25c5b2f86e357b71068b87eea7f9d25647cdae58cc1cf30e89bdd26390d"
+  },
+  "cases": [
+    {
+      "id": "new-lookup",
+      "role": "reference",
+      "situation": "Make the lookup files for three staged modules.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Lookup results reference only available staged objects.",
+      "required": {
+        "audit": {
+          "aliases": 3,
+          "modules": 3,
+          "symbols": 0
+        },
+        "discDriver": [
+          "sr_mod"
+        ]
+      },
+      "observed": {
+        "aliases": {
+          "fs_iso9660": [
+            "isofs"
+          ],
+          "scsi:t_0x04*": [
+            "sr_mod"
+          ],
+          "scsi:t_0x05*": [
+            "sr_mod"
+          ]
+        },
+        "audit": {
+          "aliases": 3,
+          "modules": 3,
+          "symbols": 0
+        },
+        "dependencies": {
+          "cdrom": [
+            "kernel/drivers/cdrom/cdrom.ko.zst:"
+          ],
+          "isofs": [
+            "kernel/fs/isofs/isofs.ko.zst: kernel/drivers/cdrom/cdrom.ko.zst"
+          ],
+          "sr_mod": [
+            "kernel/drivers/scsi/sr_mod.ko.zst: kernel/drivers/cdrom/cdrom.ko.zst"
+          ]
+        },
+        "discDriver": [
+          "sr_mod"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reused-lookup",
+      "role": "contrasting",
+      "situation": "Reuse the lookup files of the full tree.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Detect stale paths before packing.",
+      "required": {
+        "codes": [
+          "stale-lookup"
+        ],
+        "strangers": 26
+      },
+      "observed": {
+        "codes": [
+          "stale-lookup"
+        ],
+        "refused": [
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ata_piix"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_bufio"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_mod"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_bus"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_disk"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_disk"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_tune"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "example_wifi"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "loop"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "overlay"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "squashfs"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "uas"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "uas"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_alauda"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_alauda"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_cypress"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_cypress"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_datafab"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_datafab"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_freecom"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_freecom"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_isd200"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_isd200"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_jumpshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_jumpshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_karma"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_karma"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_onetouch"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_onetouch"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_realtek"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_realtek"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_sddr09"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_sddr09"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_sddr55"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_sddr55"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_usbat"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "ums_usbat"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "usb_storage"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "xhci_pci_renesas"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ata_piix"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "dm_mod"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "loop"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "overlay"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "squashfs"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "uas"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_alauda"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_cypress"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_datafab"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_freecom"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_isd200"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_jumpshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_karma"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_onetouch"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_realtek"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_sddr09"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_sddr55"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "ums_usbat"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "usb_storage"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "xhci_pci_renesas"
+          }
+        ],
+        "strangers": 26
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The lookup files of these cases have depmod's format, but were not written by depmod. The image build audits the ones that depmod wrote."
+  ]
+}

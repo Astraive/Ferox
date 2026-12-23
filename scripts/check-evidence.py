@@ -17,6 +17,7 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / name) for name in ("image", "tests/boot", "tests/installer")]
 
 import boot_test  # noqa: E402
+import early_boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
 from ferox_image import candidate  # noqa: E402
@@ -32,6 +33,7 @@ def procedures() -> dict[str, str]:
     guests = sorted((ROOT / "tests/boot").glob("live_*_test.py"))
     return {boot_test.PROCEDURE: boot_test.procedure_revision(), vm_install_test.PROCEDURE: vm_install_test.procedure_revision(),
             live_root.PROCEDURE[0]: live_root.procedure_revision(),
+            early_boot_test.PROCEDURE[0]: early_boot_test.procedure_revision(),
             **{path.name: guest_cases.procedure_revision(path) for path in guests}}
 
 

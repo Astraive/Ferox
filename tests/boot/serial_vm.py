@@ -417,10 +417,15 @@ class SerialVM(SerialChannel):
     handed over by the machine: they change what one boot starts, and leave the ISO as it is.
     The console is connected to the first serial port, to the second one with serial_port=2, or, with
     None, to nothing: the machine has no serial port then, and only the keyboard and the disks remain.
+
+    With `kernel`, QEMU loads that file, `initramfs` and the command line `append` itself, and no boot
+    loader runs. That tests the first programs, never the way a firmware starts the ISO. `usb` attaches
+    the ISO as a USB drive instead of an optical disc.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
-                 out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1):
+                 out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1,
+                 kernel=None, initramfs=None, append="", usb=False):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
@@ -434,6 +439,10 @@ class SerialVM(SerialChannel):
         self.snapshot = snapshot  # True: guest writes to the disks are thrown away
         self.credentials = dict(credentials or {})
         self.serial_port = serial_port
+        self.kernel = kernel
+        self.initramfs = initramfs
+        self.append = append
+        self.usb = usb
         self.identity = {}
         self.exit_reason = None
         self._process = None
@@ -475,10 +484,17 @@ class SerialVM(SerialChannel):
             *self._firmware_options(),
         ]
         index = 0
+        if self.kernel:
+            command += ["-kernel", str(self.kernel), "-append", self.append]
+            index = 1  # QEMU itself starts the kernel under the first index
+        if self.initramfs:
+            command += ["-initrd", str(self.initramfs)]
         if self.iso:
-            command += ["-drive", "if=none,id=cd0,media=cdrom,readonly=on,format=raw,"
+            # QEMU has no read-only USB drives, so writes go to a temporary file there.
+            command += ["-drive", f"if=none,id=cd0,{'snapshot=on' if self.usb else 'media=cdrom,readonly=on'},format=raw,"
                         f"file={_option_path(self.iso)}",
-                        "-device", f"ide-cd,drive=cd0,bootindex={index}"]
+                        *(("-device", "qemu-xhci") if self.usb else ()),
+                        "-device", f"{'usb-storage' if self.usb else 'ide-cd'},drive=cd0,bootindex={index}"]
             index += 1
         for number, disk in enumerate(self.disks):
             snapshot = ",snapshot=on" if self.snapshot else ""
