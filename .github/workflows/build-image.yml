@@ -6,9 +6,13 @@ name: Build and test the Ferox image
       - scripts/acquire-image-inputs.py
       - scripts/admit-image-inputs.py
       - scripts/build-iso.sh
+      - scripts/build-job.py
+      - scripts/check-evidence.py
       - scripts/check-early-boot.py
       - scripts/check-image.py
+      - scripts/check-live-root.py
       - scripts/draft-release.sh
+      - scripts/image-contents.py
       - tests/**
       - .github/workflows/build-image.yml
       - .github/workflows/image-job.yml
@@ -20,6 +24,8 @@ name: Build and test the Ferox image
         default: false
 permissions:
   contents: read
+  # To read the results of the two builds of this run again.
+  actions: read
 concurrency:
   group: build-image-${{ github.ref }}
   cancel-in-progress: true

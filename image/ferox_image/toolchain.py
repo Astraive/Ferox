@@ -199,16 +199,26 @@ def compile_c(toolchain: Toolchain, compiler: Path, architecture: str, sources: 
     return found
 
 
+def refuse_cargo_configuration(directory: Path) -> None:
+    """Cargo has no option to ignore these files. Its home, which it also reads, is new and empty."""
+    found = [str(place / ".cargo" / name) for place in directory.resolve().parents for name in ("config.toml", "config")
+             if (place / ".cargo" / name).exists()]
+    if found:
+        raise refuse("foreign-configuration", "/cargo", "cargo would read this file; move it, or set TMPDIR to another place",
+                     related=tuple(found))
+
+
 def build_rust(toolchain: Toolchain, compiler: Path, architecture: str, crate: Path, output: Path) -> dict:
     """Build one crate offline from its committed Cargo.lock with the pinned compiler, and identify the result.
 
-    Cargo is the one beside the compiler. It starts in an empty directory and with empty wrappers and options, so that
-    no configuration file above the crate can add any.
+    Cargo is the one beside the compiler. It starts in an empty directory with empty wrappers and options. It still reads
+    a configuration file from every directory above, where a [profile] can change the result, so one there is refused.
     """
     found = approve_compiler(toolchain, "rustc", compiler, architecture)
     root = installation(Path(found["executable"]), "rustc")
     crate = crate.absolute()
     with tempfile.TemporaryDirectory(prefix="ferox-cargo-") as directory:
+        refuse_cargo_configuration(Path(directory))
         lock = crate / "Cargo.lock"
         before = sha256(lock.read_bytes())
         linker = f"CARGO_TARGET_{found['target'].upper().replace('-', '_')}_LINKER"

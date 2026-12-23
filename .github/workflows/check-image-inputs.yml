@@ -108,6 +108,8 @@ jobs:
           with open(sys.argv[1], "r+b") as file:
               file.seek(100000); byte = file.read(1)[0]; file.seek(100000); file.write(bytes([byte ^ 1]))' \
             "$RUNNER_TEMP/inputs/packages/$filename"; }
+          # Admitted files are read-only, so damage takes an intent.
+          chmod u+w -- "$RUNNER_TEMP/inputs/packages/$filename"
           flip
           if python3 -B scripts/admit-image-inputs.py check "$RUNNER_TEMP/inputs"; then exit 1; fi
           if python3 -B scripts/admit-image-inputs.py admit --store "$STORE" --output "$RUNNER_TEMP/again" \

@@ -23,6 +23,18 @@ def codes(refusal: Refusal) -> list[tuple[str, str | None]]:
     return [(item.code, item.subject) for item in refusal.diagnostics]
 
 
+class CargoConfigurationTest(unittest.TestCase):
+    def test_a_file_above_the_crate_is_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory).resolve() / "a/b"
+            work.mkdir(parents=True)
+            toolchain.refuse_cargo_configuration(work)
+            (Path(directory) / ".cargo").mkdir()
+            (Path(directory) / ".cargo/config.toml").write_text("[profile.release]\nopt-level = 0\n")
+            with self.assertRaisesRegex(Refusal, "foreign-configuration.*config.toml"):
+                toolchain.refuse_cargo_configuration(work)
+
+
 class CommittedManifestTest(unittest.TestCase):
     """The pinned tools belong to the locked inputs and to an approved target."""
 

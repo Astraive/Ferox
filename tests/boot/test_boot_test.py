@@ -114,7 +114,7 @@ class JudgementTests(unittest.TestCase):
     @staticmethod
     def facts(release, firmware="bios"):
         return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware},
-                "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[root@ferox ~]#"}}
+                "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[live@ferox ~]$"}}
 
     def test_image_must_call_itself_ferox(self):
         self.assertIsNone(judge_guest(self.facts('NAME="Ferox"\nID=ferox\nID_LIKE=arch'), "bios", "image"))

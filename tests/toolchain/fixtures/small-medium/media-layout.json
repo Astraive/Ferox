@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-media-layout",
+  "root": {"path": "/small/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "notKept": {}},
+  "boot": {
+    "/boot/syslinux/isolinux.bin": "The BIOS boot loader.",
+    "/boot/syslinux/boot.cat": "The boot catalog.",
+    "/boot/syslinux/syslinux.cfg": "Its entry.",
+    "/EFI/BOOT/BOOTx64.EFI": "The UEFI boot loader.",
+    "/loader/entries/01-small.conf": "Its entry."
+  },
+  "records": {"/boot/*.uuid": "The mark of the medium.", "/small/version": "The version."}
+}

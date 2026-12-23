@@ -21,7 +21,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {
         "elsewhere/helper": "33a3b9af431f5eda434348781ee2296e19cc2e823e5514d10d5c6342d178658f",
@@ -63,7 +63,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {
         "bin/rustc": "17d29056c89bbc2551f23ac3258f8c442a9673fdd1094834c837a5d34b158e6c"
@@ -95,7 +95,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {},
       "expected": "It is refused and the library is named, so there is no helper and no step runs.",
@@ -133,7 +133,7 @@
         "tests/toolchain/fixtures/step-runner/Cargo.lock": "f9456732814a41bf45e25179e68c6755622c4fbb149da6f34dffea39f4437f2d",
         "tests/toolchain/fixtures/step-runner/Cargo.toml": "354a4a09bda7856cfd6041c4bf01536c557c6855e4c47aecf81719f616728159",
         "tests/toolchain/fixtures/step-runner/src/main.rs": "4372caa3934a1c5449413df8026f66a3f4e6825fe7071167ef5fa89720465a95",
-        "image/toolchain.json": "e3c7bf443ca972aee18410ad052c5db8d121fcbdbc0765ce16ef8bf63b121bcf"
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {
         "step-ran": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

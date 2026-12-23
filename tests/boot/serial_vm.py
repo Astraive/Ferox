@@ -11,6 +11,7 @@ serial.raw (exact RX bytes), serial.log (the cleaned text that patterns see),
 firmware-debug.log, qemu.log and qemu-command.json.
 """
 
+import base64
 from bisect import bisect_left
 import codecs
 from dataclasses import dataclass
@@ -29,6 +30,7 @@ import uuid
 
 CONSOLE = "ttyS0,115200n8"
 ROOT_PROMPT = r"\[root@ferox [^\]]*\]# "
+LIVE_PROMPT = r"\[live@ferox [^\]]*\]\$ "  # the live session's ordinary user
 
 SEABIOS = ("/usr/share/seabios/bios-256k.bin", "/usr/share/qemu/bios-256k.bin")
 # Builds without Secure Boot support, each with its own empty variable store.
@@ -36,6 +38,14 @@ OVMF = (
     ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd"),
     ("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/edk2/x64/OVMF_VARS.4m.fd"),
 )
+
+
+# A US keyboard: QEMU's names of the plain keys, and the plain key below each shifted character.
+KEYS = {char: char for char in "abcdefghijklmnopqrstuvwxyz0123456789"} | {
+    " ": "spc", "\n": "ret", "-": "minus", "=": "equal", "[": "bracket_left", "]": "bracket_right", "\\": "backslash",
+    ";": "semicolon", "'": "apostrophe", "`": "grave_accent", ",": "comma", ".": "dot", "/": "slash"}
+SHIFTED = {char.upper(): char for char in "abcdefghijklmnopqrstuvwxyz"} | dict(
+    zip('!@#$%^&*()_+{}|:"~<>?', "1234567890-=[]\\;'`,./"))
 
 
 class VMUnavailable(Exception):
@@ -73,7 +83,8 @@ class TerminalText:
     Escape sequences are dropped: colours, bracketed paste, OSC context marks and the
     size/capability queries systemd sends. The queries are never answered, because a late
     answer would be read as typed input; every sender has its own timeout. CR LF becomes LF,
-    and a lone CR also ends the line, since it moves to column 0.
+    and a lone CR also ends the line, since it moves to column 0. The mark of a byte that could
+    not be decoded is always kept, also from inside a sequence.
     """
 
     def __init__(self):
@@ -89,6 +100,9 @@ class TerminalText:
 
     def _char(self, char, out):
         state = self._state
+        if char == "\ufffd" and state != "text":
+            out.append(char)
+            return
         if state == "string-escape":
             if char == "\\":
                 self._state = "text"
@@ -399,7 +413,10 @@ class SerialVM(SerialChannel):
     The ISO is read-only optical media and boots first. Disks are raw images on virtio
     (/dev/vda, /dev/vdb, ... with serial numbers ferox-disk0, ferox-disk1, ...). The guest has
     no network card unless `network` is true. A guest reboot ends the VM, like a power-off;
-    `exit_reason` tells them apart after wait_exit().
+    `exit_reason` tells them apart after wait_exit(). `credentials` are systemd system credentials,
+    handed over by the machine: they change what one boot starts, and leave the ISO as it is.
+    The console is connected to the first serial port, to the second one with serial_port=2, or, with
+    None, to nothing: the machine has no serial port then, and only the keyboard and the disks remain.
 
     With `kernel`, QEMU loads that file, `initramfs` and the command line `append` itself, and no boot
     loader runs. That tests the first programs, never the way a firmware starts the ISO. `usb` attaches
@@ -407,7 +424,8 @@ class SerialVM(SerialChannel):
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
-                 out_dir=".", network=False, snapshot=False, kernel=None, initramfs=None, append="", usb=False):
+                 out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1,
+                 kernel=None, initramfs=None, append="", usb=False):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
@@ -419,6 +437,8 @@ class SerialVM(SerialChannel):
         self.out_dir = Path(out_dir).resolve()
         self.network = network
         self.snapshot = snapshot  # True: guest writes to the disks are thrown away
+        self.credentials = dict(credentials or {})
+        self.serial_port = serial_port
         self.kernel = kernel
         self.initramfs = initramfs
         self.append = append
@@ -454,7 +474,9 @@ class SerialVM(SerialChannel):
             "-cpu", "host" if self.accel == "kvm" else "qemu64",
             "-m", str(self.memory), "-smp", str(self.smp),
             "-display", "none", "-vga", "std",
-            "-chardev", f"socket,id=console,fd={serial_fd}", "-serial", "chardev:console",
+            "-chardev", f"socket,id=console,fd={serial_fd}",
+            *{1: ("-serial", "chardev:console"), 2: ("-serial", "null", "-serial", "chardev:console"),
+              None: ("-serial", "none")}[self.serial_port],
             "-chardev", f"socket,id=qmp,fd={qmp_fd}", "-mon", "chardev=qmp,mode=control",
             # SeaBIOS reports the boot route on its debug port, not on the serial console.
             "-chardev", f"file,id=debug,path={_option_path(self.out_dir / 'firmware-debug.log')}",
@@ -480,6 +502,9 @@ class SerialVM(SerialChannel):
                         "-device", f"virtio-blk-pci,drive=disk{number},serial=ferox-disk{number},"
                         f"bootindex={index}"]
             index += 1
+        for name, value in self.credentials.items():
+            encoded = base64.b64encode(value.encode()).decode()
+            command += ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={encoded}"]
         command += (["-nic", "user,model=virtio-net-pci"] if self.network else ["-nic", "none"])
         return command
 
@@ -544,6 +569,23 @@ class SerialVM(SerialChannel):
             self._qmp.close()
         if self._vars:
             self._vars.unlink(missing_ok=True)
+
+    def type_on_keyboard(self, text):
+        """Type on the machine's own keyboard, which belongs to the console on its screen. A line end is Enter."""
+        with self._changed:
+            self._record(time.monotonic(), "keyboard", text)
+        for char in text:
+            keys = [KEYS[char]] if char in KEYS else ["shift", KEYS[SHIFTED[char]]]
+            for down, names in ((True, keys), (False, keys[::-1])):
+                self._qmp.execute("input-send-event", events=[
+                    {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}} for name in names])
+                time.sleep(0.01)  # the keyboard controller holds only a few key codes
+
+    def cut_power(self):
+        """End the machine at once. The guest gets no chance to write anything."""
+        self.note("power cut")
+        self._process.kill()
+        self._process.wait()
 
     def firmware_log(self):
         """What the firmware wrote to its debug port (SeaBIOS only; release OVMF is silent)."""

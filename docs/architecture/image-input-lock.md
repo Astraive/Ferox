@@ -11,7 +11,7 @@
 | `kind`, `schemaVersion` | The envelope. It is read first, and an unknown version stops everything. |
 | `architecture` | The target, `x86_64`. A package is for it or for `any`. |
 | `snapshot` | A date as the alias, and the digest of each package index. The digests are the identity. The order is pacman's preference. |
-| `recipe` | The Ferox commit that holds the recipe, and the operations in the order they run. |
+| `recipe` | The Ferox commit that holds the recipe, and the operations in the order they run. The recipe is `image/chroot-build.sh`. The profile in `image/profile`, of which `mkarchiso` runs `profiledef.sh`, is not part of the lock; the build receipt names its digest as the job's `profile`. |
 | `verification` | pacman's signature policy, which must require package signatures, and the locked package that holds the trusted keys. |
 | `artifacts` | Files that are not packages: the signed Arch bootstrap system, by its release date. |
 | `requested` | The packages asked for, for the `build` system and for the `image`. |

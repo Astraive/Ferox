@@ -109,6 +109,55 @@ jobs:
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
 
+      # The build has checked the same root already. This looks at the finished ISO's copy, and keeps the table of units.
+      - name: Inspect the live root
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/iso"
+          sudo mount -o ro,loop "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" "$RUNNER_TEMP/iso"
+          sudo unsquashfs -quiet -no-progress -d "$RUNNER_TEMP/live-root" "$RUNNER_TEMP/iso/ferox/x86_64/airootfs.sfs"
+          sudo umount "$RUNNER_TEMP/iso"
+          sudo --preserve-env=GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
+            python3 -B scripts/check-live-root.py "$RUNNER_TEMP/live-root" \
+            --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" --out "$RUNNER_TEMP/results/live-root"
+          sudo rm -rf "$RUNNER_TEMP/live-root"
+
+      - name: Live session test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_session_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/session-bios"
+
+      - name: Live session test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_session_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/session-uefi"
+
+      - name: Live state test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_state_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/state-bios"
+
+      - name: Live state test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_state_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/state-uefi"
+
+      - name: Live terminal test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_terminal_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/terminal-bios"
+
+      - name: Live terminal test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_terminal_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/terminal-uefi"
+
       - name: Inspect the initramfs and make it again
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -145,6 +194,7 @@ jobs:
           for receipt in "${receipts[@]}"; do
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
+          python3 -B scripts/check-evidence.py "$RUNNER_TEMP/image" "${receipts[@]}"
 
       - name: Write the summary
         if: always()
@@ -167,7 +217,8 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "install-bios", "install-uefi"):
+          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "session-bios", "session-uefi",
+                       "state-bios", "state-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")
@@ -220,3 +271,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/draft-release.sh "$VERSION" "$RUNNER_TEMP/image" "$RUNNER_TEMP/sources" "$RUNNER_TEMP/results"
+
+  # The same candidate from another computer that has nothing of the first build but the locked inputs.
+  second-build:
+    if: ${{ !inputs.draft-release }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          restore-keys: image-input-store-
+
+      - name: Build the ISO
+        run: |
+          sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+          python3 -B scripts/image-contents.py verify "$RUNNER_TEMP/image"
+
+      - name: Upload its receipt and contents
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: second-build
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/image
+            !${{ runner.temp }}/image/*.iso
+
+  compare-builds:
+    needs: [image, second-build]
+    if: ${{ !cancelled() && !inputs.draft-release && needs.second-build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Compare the two builds byte for byte
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name image-evidence --dir "$RUNNER_TEMP/first"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name second-build --dir "$RUNNER_TEMP/second"
+          python3 -B scripts/image-contents.py compare "$RUNNER_TEMP/first/image" "$RUNNER_TEMP/second" \
+            --receipt "$RUNNER_TEMP/receipt.json" --output "$RUNNER_TEMP/comparison.json"

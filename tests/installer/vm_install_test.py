@@ -28,9 +28,10 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BOOT_TESTS = ROOT / "tests" / "boot"
+PROCEDURE = "install-boot-restore-over-serial"
 sys.path.insert(0, str(BOOT_TESTS))
 
-from serial_vm import (AcceleratorMismatch, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
+from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
                        VMUnavailable, sha256)
 
 EXIT_STATUS = {"Pass": 0, "Fail": 1, "Not run": 2}
@@ -104,7 +105,9 @@ class InstallTest:
 
     def install(self):
         with self.boot("live", iso=self.args.iso, disks=(self.target, self.sentinel)) as vm:
-            vm.challenge(ROOT_PROMPT, 300 * self.slow)
+            vm.challenge(LIVE_PROMPT, 300 * self.slow)
+            vm.send("sudo -i\r")
+            vm.challenge(ROOT_PROMPT, 60 * self.slow)
             self.ask(vm, "dmesg -n 1")  # keep kernel messages out of the answers
             serials = self.ask(vm, "lsblk -dno SERIAL /dev/vda /dev/vdb").split()
             self.check("the disks are the expected ones", serials == ["ferox-disk0", "ferox-disk1"], serials)
@@ -192,6 +195,8 @@ class InstallTest:
         autologin = self.ask(vm, "SYSTEMD_COLORS=0 systemctl cat --no-pager getty@tty1 serial-getty@ttyS0 "
                                  "| grep -e --autologin || true; pgrep -af autologin | grep -v pgrep || true")
         self.check("no automatic login is left", not autologin, autologin)
+        live = self.ask(vm, "grep -s ^live: /etc/{passwd,group,shadow,gshadow}; ls -d /home/live 2>/dev/null || true")
+        self.check("the live system's user is gone", not live, live)
         # Looked up in the snapshot: a service may create a file of that name again on a later boot.
         left = self.ask(vm, "ls -d " + " ".join(SNAPSHOT + path for path in self.live_only) + " 2>/dev/null || true")
         self.check("no live-only file is left", self.live_only and not left, left or f"{len(self.live_only)} paths")
@@ -320,7 +325,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
                              f"firmware {args.firmware} [{firmware}], {args.memory} MiB, 2 vCPU, no network card, "
                              f"blank {TARGET_BYTES // GIB} GiB raw virtio target, 64 MiB random sentinel disk",
         },
-        "procedure": {"id": "install-boot-restore-over-serial", "revision": procedure_revision()},
+        "procedure": {"id": PROCEDURE, "revision": procedure_revision()},
         "observation": observation,
     }
 

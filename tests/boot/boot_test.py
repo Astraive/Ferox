@@ -23,6 +23,7 @@ from serial_vm import (CONSOLE, AcceleratorMismatch, SerialClosed, SerialTimeout
                        VMUnavailable, sha256)
 
 HERE = Path(__file__).resolve().parent
+PROCEDURE = "interactive-shell-over-serial"
 ROOT = HERE.parents[1]
 EXIT_STATUS = {"Pass": 0, "Fail": 1, "Not run": 2}
 
@@ -49,7 +50,7 @@ GUEST_FACTS = {
     "systemState": "timeout 150 systemctl is-system-running --wait >/dev/null; systemctl is-system-running",
     "failedUnits": "SYSTEMD_COLORS=0 systemctl list-units --failed --plain --no-legend --no-pager",
     # The text on the first screen console, which a person sees instead of the serial line.
-    "screen": "tr -d '\\0' </dev/vcs1 | fold -w 80 | grep -v '^ *$'",
+    "screen": "sudo -n cat /dev/vcs1 | tr -d '\\0' | fold -w 80 | grep -v '^ *$'",
     "links": "ip -br link",
     "cmdline": "cat /proc/cmdline",
     "kernel": "uname -r",
@@ -134,7 +135,7 @@ def collect_guest_facts(vm, prompt, total):
     """Ask the proven shell about the system it runs in. A question without answer stays None."""
     facts = {}
     try:
-        vm.run("dmesg -n 1", prompt, min(30, max(1, total - vm.elapsed())))
+        vm.run("sudo -n dmesg -n 1 || dmesg -n 1", prompt, min(30, max(1, total - vm.elapsed())))
     except SerialTimeout:
         vm.send("\x03\r")  # only makes the console quieter; go on without it
     for name, command in GUEST_FACTS.items():
@@ -171,7 +172,7 @@ def judge_guest(facts, firmware, subject_kind):
             return "the guest did not say which units failed"
         if units["output"].strip():
             return "units failed: " + ", ".join(line.split()[0] for line in units["output"].strip().splitlines())
-        if not re.search(r"root@ferox|login:", (facts.get("screen") or {}).get("output", "")):
+        if not re.search(r"live@ferox|login:", (facts.get("screen") or {}).get("output", "")):
             return "no prompt on the first screen console"
     seen = (facts.get("firmware") or {}).get("output")
     if seen in ("bios", "uefi") and seen != firmware:
@@ -182,7 +183,7 @@ def judge_guest(facts, firmware, subject_kind):
 def observe(run, args, record):
     """Follow the protocol; return None for a Pass or why the guest is not the declared subject."""
     vm = run.vm
-    user = args.login or "root"
+    user = args.login or ("live" if args.subject_kind == "image" else "root")
     prompt = rf"\[{re.escape(user)}@ferox [^\]]*\][#$] "
 
     run.wait_firmware_route(optical=args.iso is not None)
@@ -278,9 +279,6 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
     }
     if reason:
         observation["rationale"] = reason
-    procedure = hashlib.sha256()
-    for name in ("boot_test.py", "serial_vm.py"):
-        procedure.update((HERE / name).read_bytes())
     return {
         "schemaVersion": "1.0",
         "criterionId": f"{prefix}{row}/serial",
@@ -288,10 +286,17 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
         "subject": subject,
         "target": {"id": f"x86_64-qemu-{args.firmware}-{args.accel}-{route.lower()}", "modality": "vm",
                    "configuration": describe_target(args, identity)},
-        # sha256 over boot_test.py followed by serial_vm.py, as they ran
-        "procedure": {"id": "interactive-shell-over-serial", "revision": procedure.hexdigest()},
+        "procedure": {"id": PROCEDURE, "revision": procedure_revision()},
         "observation": observation,
     }
+
+
+def procedure_revision():
+    """sha256 over boot_test.py followed by serial_vm.py, as they are."""
+    procedure = hashlib.sha256()
+    for name in ("boot_test.py", "serial_vm.py"):
+        procedure.update((HERE / name).read_bytes())
+    return procedure.hexdigest()
 
 
 def parse_arguments(argv):

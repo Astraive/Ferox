@@ -4,21 +4,21 @@ This describes a **prototype**. It is not a release, a supported system or a pas
 
 ## What is in it
 
-One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port (only the serial one is tested), with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
+One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port, with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
 
-The live session logs in as root on local consoles only. An installed system has no automatic login and a locked root account.
+The live session logs in as the ordinary user `live`, on local consoles only, and `sudo` before a command runs it as the administrator. The [live session record](../architecture/live-session.md) says why, and what starts. An installed system has no automatic login and a locked root account.
 
 ## Build it
 
 On an x86_64 Linux computer that can reach archive.archlinux.org. It needs gpg, python3 (3.11 or newer), tar and zstd; the script names what is missing.
 
 ```sh
-sudo scripts/build-iso.sh --output build
+sudo scripts/build-iso.sh --output build/image
 ```
 
-The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory gets the ISO, its checksum, a list of every package with its digest, the package licenses, and a build receipt.
+The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory must not exist; it appears when everything is whole, with the ISO, its checksum, a list of every package with its digest, the package licenses, the contents of the image, and a build receipt. A build needs about 7 GB of free space, says so before it starts, and can [go on after a stop](../architecture/clean-builds.md).
 
-Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
+Two builds of one commit on two separate hosted Linux computers gave identical bytes, and the workflow repeats that comparison. Another kind of processor, host system or file system was not tried. See [clean builds](../architecture/clean-builds.md#two-builds).
 
 The snapshot is only for building. An installed system is set up to update from Arch's normal mirrors with `sudo pacman -Syu`. No test covers an update yet, because the test machines have no network, so take a [snapshot](#another-snapshot) first.
 
@@ -29,11 +29,12 @@ The clock is not set from the network by default. If it is wrong, downloads fail
 The [image workflow](../../.github/workflows/build-image.yml) builds the ISO on a GitHub runner, then starts it in virtual machines with KVM and no network. To repeat a test locally with software emulation:
 
 ```sh
-python3 tests/boot/boot_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
-python3 tests/installer/vm_install_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
+python3 tests/boot/boot_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/boot-uefi
+python3 tests/boot/live_session_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel tcg --out results/session-uefi
+python3 tests/installer/vm_install_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel tcg --out results/install-bios
 ```
 
-The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
+The boot test passes only when a shell on the serial console answers a fresh question, as the [shell checkpoint](../architecture/target-contract/define-the-minimum-proof-of-an-interactive-shell.md) requires. The live session test checks who logs in, how administration works and which services start, also when one of them fails. `live_state_test.py` and `live_terminal_test.py`, in the same directory, check [what a session leaves behind](../architecture/live-state.md) and [its terminal](../architecture/live-terminal.md). The install test also checks that a second disk is unchanged, starts the installed system without the ISO, and restores a snapshot. Each test writes a receipt. A run without KVM is never reported as a KVM result.
 
 ## Get or share the ISO
 
@@ -50,9 +51,9 @@ The [draft release workflow](../../.github/workflows/draft-release.yml) makes su
 Start the live ISO, then:
 
 ```sh
-ferox-install                             # list the disks
-ferox-install --disk /dev/sdX             # preview; writes nothing
-ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
+sudo ferox-install                             # list the disks
+sudo ferox-install --disk /dev/sdX             # preview; writes nothing
+sudo ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
 ```
 
 The installer works offline and writes only to that disk. It refuses a disk that is in use, too small (under 8 GiB), part of a storage set, or the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
@@ -91,8 +92,8 @@ place. Anything written to `/` between these commands and the restart goes to `@
 
 ### From the Ferox live medium, when the system does not start
 
-Find the Btrfs partition of the installed disk with `lsblk -f` (label `ferox`). With
-`/dev/sdX3` standing for that partition:
+Become root with `sudo -i`. Find the Btrfs partition of the installed disk with `lsblk -f`
+(label `ferox`). With `/dev/sdX3` standing for that partition:
 
 ```sh
 mount -o subvolid=5 /dev/sdX3 /mnt

@@ -1,0 +1,333 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-175/login-without-network",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:09Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Boot with no network interface. Expected: The terminal path completes using local prerequisites. Observed: {\"interfaces\": [\"lo\"], \"state\": \"running\", \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-176/ordinary-start",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:10Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Start with NetworkManager, an optional service, in good order. Expected: Record the ordinary local startup state. Observed: {\"NetworkManager\": \"active\", \"failed\": [], \"state\": \"running\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-177/planned-and-observed",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:11Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Compare what the guest and the live user's service manager started with image/live-session.json. Expected: Each observed activation maps to an approved path. Observed: {\"loginsObserved\": [\"getty@tty1.service\", \"serial-getty@ttyS0.service\"], \"onDemandObserved\": [\"NetworkManager-dispatcher.service\", \"systemd-hostnamed.service\", \"systemd-rfkill.socket\", \"systemd-userdb-load-credentials.service\", \"systemd-userdbd.service\", \"systemd-vconsole-setup.service\"], \"plannedNotObserved\": [\"modprobe@configfs.service\", \"modprobe@drm.service\", \"modprobe@fuse.service\", \"systemd-hibernate-clear.service\", \"systemd-modules-load.service\", \"systemd-pcrextend.socket\", \"systemd-pcrlock.socket\", \"systemd-pcrmachine.service\", \"systemd-pcrnvdone.service\", \"systemd-pcrosseparator.service\", \"systemd-pcrproduct.service\", \"systemd-tpm2-setup-early.service\"], \"started\": 153, \"unexpected\": [], \"userPlannedNotObserved\": [], \"userStarted\": [\"-.mount\", \"-.slice\", \"app.slice\", \"basic.target\", \"dbus.socket\", \"default.target\", \"dev-cdrom.device\", \"dev-disk-by\\\\x2ddiskseq-10.device\", \"dev-disk-by\\\\x2ddiskseq-12.device\", \"dev-disk-by\\\\x2did-ata\\\\x2dQEMU_DVD\\\\x2dROM_QM00003.device\", \"dev-disk-by\\\\x2dlabel-FEROX_010A1.device\", \"dev-disk-by\\\\x2dloop\\\\x2dinode-11:0\\\\x2d3206.device\", \"dev-disk-by\\\\x2dloop\\\\x2dref-\\\\x5cx2frun\\\\x5cx2farchiso\\\\x5cx2fbootmnt\\\\x5cx2fferox\\\\x5cx2fx86_64\\\\x5cx2fairootfs.sfs.device\", \"dev-disk-by\\\\x2dpath-pci\\\\x2d0000:00:01.1\\\\x2data\\\\x2d2.0.device\", \"dev-disk-by\\\\x2dpath-pci\\\\x2d0000:00:01.1\\\\x2data\\\\x2d2.device\", \"dev-disk-by\\\\x2duuid-2026\\\\x2d12\\\\x2d15\\\\x2d00\\\\x2d00\\\\x2d00\\\\x2d00.device\", \"dev-hugepages.mount\", \"dev-loop0.device\", \"dev-mqueue.mount\", \"dev-rfkill.device\", \"dev-sr0.device\", \"dev-ttyS0.device\", \"dev-ttyS1.device\", \"dev-ttyS2.device\", \"dev-ttyS3.device\", \"dirmngr.socket\", \"gpg-agent-browser.socket\", \"gpg-agent-extra.socket\", \"gpg-agent-ssh.socket\", \"gpg-agent.socket\", \"init.scope\", \"keyboxd.socket\", \"p11-kit-server.socket\", \"paths.target\", \"run-archiso-airootfs.mount\", \"run-archiso-bootmnt.mount\", \"run-archiso-cowspace.mount\", \"run-credentials-getty\\\\x40tty1.service.mount\", \"run-credentials-serial\\\\x2dgetty\\\\x40ttyS0.service.mount\", \"run-credentials-systemd\\\\x2djournald.service.mount\", \"run-user-1000.mount\", \"sockets.target\", \"sys-devices-pci0000:00-0000:00:01.1-ata2-host1-target1:0:0-1:0:0:0-block-sr0.device\", \"sys-devices-platform-serial8250-serial8250:0-serial8250:0.1-tty-ttyS1.device\", \"sys-devices-platform-serial8250-serial8250:0-serial8250:0.2-tty-ttyS2.device\", \"sys-devices-platform-serial8250-serial8250:0-serial8250:0.3-tty-ttyS3.device\", \"sys-devices-pnp0-00:03-00:03:0-00:03:0.0-tty-ttyS0.device\", \"sys-devices-virtual-block-loop0.device\", \"sys-devices-virtual-dmi-id.device\", \"sys-devices-virtual-misc-rfkill.device\", \"sys-fs-fuse-connections.mount\", \"sys-kernel-config.mount\", \"sys-kernel-debug.mount\", \"sys-kernel-tracing.mount\", \"sys-module-configfs.device\", \"sys-module-fuse.device\", \"systemd-ask-password.socket\", \"systemd-importd.socket\", \"systemd-journalctl.socket\", \"systemd-machined.socket\", \"systemd-storage-fs.socket\", \"timers.target\", \"tmp.mount\"], \"userUnexpected\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "A unit whose start condition is not met counts as started, because systemd ran its job."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-170/local-access-only",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:13Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "List the network addresses that listen, and the sessions. Expected: The baseline exposes only approved local access. Observed: {\"networkListeners\": [], \"remoteSessions\": 0, \"sessionTerminals\": [\"tty1\", \"ttyS0\"], \"vsockListeners\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-168/requested-administration",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:14Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Ask for root's account state, first as the live user, then with sudo. Expected: Show the requested operation and clear return to the ordinary context. Observed: {\"after\": \"live 1000 /dev/ttyS0\", \"logged\": 1, \"withSudo\": [\"root\", \"L\"], \"withoutSudo\": \"refused\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-168/cancelled-administration",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:16Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Type an administrative command and cancel it with Ctrl-C. Expected: Record no administrative change and return to the local shell. Observed: {\"after\": \"live 1000 /dev/ttyS0\", \"logged\": 0, \"marker\": \"absent\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-165/local-boot-administration-logout",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:20Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Boot without a network, administer with sudo, log out, and get the next login. Expected: The person at the console controls each transition without a remote dependency. Observed: {\"administration\": \"root\", \"firstLogin\": \"live 1000 /dev/ttyS0\", \"newSession\": true, \"nextLogin\": \"live 1000 /dev/ttyS0\", \"passwords\": 0}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-165/account-services-unavailable",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:58:43Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Start with systemd-logind.service and systemd-userdbd.service failing. Expected: Local access needs no account service, so the login and sudo still work. Observed: {\"administration\": \"root\", \"failed\": [\"systemd-logind.service\", \"systemd-userdbd.service\", \"systemd-logind-varlink.socket\", \"systemd-userdbd.socket\"], \"logind\": \"failed\", \"userdbd\": \"failed\", \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-176/optional-service-failed",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:59:05Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Make only NetworkManager fail. Expected: Expose a degraded state while retaining an accessible local terminal. Observed: {\"administration\": \"root\", \"failed\": [\"NetworkManager.service\"], \"state\": \"degraded\", \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-177/injected-unit",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:59:26Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Start one harmless unit that the policy does not know. Expected: Flag the unexpected consumer even if the shell works. Observed: {\"state\": \"running\", \"unexpected\": [\"ferox-injected-marker.service\"], \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-177/injected-user-unit",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_session_test.py",
+      "revision": "2a6f793a3bd60f14b07f467a7aa7e6fdb8b542c0237bce951e5930ee83a3ed93"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T22:59:28Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Run one harmless unit of that name in the live user's manager. Expected: Flag the unexpected consumer even if the shell works. Observed: {\"unexpected\": [\"ferox-injected-marker.service\"], \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  }
+]

@@ -1,4 +1,5 @@
 
 This is the live system. It runs in memory and forgets everything at power-off.
-  Install to a disk:  ferox-install --help
-  Connect to Wi-Fi:   nmtui
+You are the user "live". Put sudo before a command to run it as the administrator.
+  Install to a disk:  sudo ferox-install --help
+  Connect to Wi-Fi:   sudo nmtui

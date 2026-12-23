@@ -18,17 +18,17 @@
     ]
   },
   "recipe": {
-    "revision": "git-sha1:3268283c4dedf671a056658fdec7acc908a713c8",
+    "revision": "git-sha1:9e75d37dcec9c0ff3d88c98981e2043bb57f8df3",
     "operations": [
       {
         "id": "prepare",
         "path": "image/chroot-build.sh",
-        "digest": "sha256:a32042c5225cb87891b8cd0aeae94fce3f1e6be074d6da8569faaba75406bcbe"
+        "digest": "sha256:45db4d429ae395e8ef2ba00b080bbf3b9091bf64c505f00a8d7f010856a5cf77"
       },
       {
         "id": "build",
         "path": "image/chroot-build.sh",
-        "digest": "sha256:a32042c5225cb87891b8cd0aeae94fce3f1e6be074d6da8569faaba75406bcbe"
+        "digest": "sha256:45db4d429ae395e8ef2ba00b080bbf3b9091bf64c505f00a8d7f010856a5cf77"
       }
     ]
   },

@@ -10,6 +10,7 @@
   "host": [
     "awk",
     "blkid",
+    "flock",
     "gpg",
     "python3",
     "sha256sum",

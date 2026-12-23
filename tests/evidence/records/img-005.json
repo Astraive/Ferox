@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "IMG-005",
+  "deliverable": "Candidate receipt check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/img_005.py",
+    "revision": "2cb72610dc562dde9126fb49f1def096cbb08990f419f8205ae033ae6c2c724e"
+  },
+  "cases": [
+    {
+      "id": "whole-result",
+      "role": "reference",
+      "situation": "Check a result against its receipt and the lock it was made from.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "result/ferox-small.iso": "874a9e25acea415e2a71acb868a305d25768f21d1501ed92e315d1b06622610a",
+        "result/packages.lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "expected": "The file is verified, and the locked input record is identified.",
+      "required": {
+        "architecture": "x86_64",
+        "claims": [],
+        "firmware": [
+          "bios",
+          "uefi"
+        ],
+        "lockNamed": true,
+        "problems": []
+      },
+      "observed": {
+        "architecture": "x86_64",
+        "claims": [],
+        "firmware": [
+          "bios",
+          "uefi"
+        ],
+        "lockNamed": true,
+        "problems": [],
+        "status": "prototype; not signed, published or supported"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "altered-results",
+      "role": "contrasting",
+      "situation": "Change one byte of the image; cut it short; use another lock; and let the receipt claim a release.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {
+        "other-lock.json": "b38496e0b1923ac13b94558fba419448d516e717ee8bbf0de60a64f5f4ef4e5d",
+        "result/ferox-small.iso": "874a9e25acea415e2a71acb868a305d25768f21d1501ed92e315d1b06622610a",
+        "result/packages.lock.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      },
+      "expected": "Modified or incomplete files fail verification, and a receipt cannot claim more than a build.",
+      "required": {
+        "changed": [
+          [
+            "changed-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "claim": [
+          [
+            "false-claim",
+            "released"
+          ]
+        ],
+        "cut": [
+          [
+            "incomplete-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "otherLock": [
+          [
+            "other-lock",
+            "inputs.lock.json"
+          ]
+        ]
+      },
+      "observed": {
+        "changed": [
+          [
+            "changed-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "claim": [
+          [
+            "false-claim",
+            "released"
+          ]
+        ],
+        "cut": [
+          [
+            "incomplete-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "otherLock": [
+          [
+            "other-lock",
+            "inputs.lock.json"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up result of a few bytes, with a receipt of the real form. The image workflow runs the same check, scripts/image-contents.py verify, on each built image."
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-174",
+  "deliverable": "Indirect activation map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_174.py",
+    "revision": "7f36306e18f7cb04948469ec6de6ce01ad036b716fcdd52932496384c85a0ece"
+  },
+  "cases": [
+    {
+      "id": "activation-map",
+      "role": "reference",
+      "situation": "List what can start later without being enabled itself.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
+      },
+      "expected": "Every indirectly started unit has a recorded purpose.",
+      "required": {
+        "map": {
+          "cleanup.service": [
+            "cleanup.timer"
+          ],
+          "clock.service": [
+            "bus:org.example.Clock"
+          ],
+          "log.service": [
+            "log.socket"
+          ]
+        },
+        "problems": [],
+        "userMap": {
+          "agent.service": [
+            "agent.socket"
+          ]
+        },
+        "withoutPurpose": []
+      },
+      "observed": {
+        "map": {
+          "cleanup.service": [
+            "cleanup.timer"
+          ],
+          "clock.service": [
+            "bus:org.example.Clock"
+          ],
+          "log.service": [
+            "log.socket"
+          ]
+        },
+        "problems": [],
+        "purposes": {
+          "agent.service": "The key agent.",
+          "cleanup.service": "Removes old files.",
+          "clock.service": "Changes the clock on request.",
+          "log.service": "The log."
+        },
+        "userMap": {
+          "agent.service": [
+            "agent.socket"
+          ]
+        },
+        "withoutPurpose": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "dormant-timer",
+      "role": "contrasting",
+      "situation": "Add a timer that would start an optional background service a day later.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "5a5747ea4cefbbe8be0f13ffe6340e48829d9d1cfd59e60bd47d205bd616af47"
+      },
+      "expected": "Report the unexpected activation route.",
+      "required": {
+        "problems": [
+          {
+            "at": "/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "user-units",
+      "role": "contrasting",
+      "situation": "Enable a timer and a listening socket for the manager of every user who logs in.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "9790d69b0e721a274422949374c2d971a63e2892ae9658debe6a25a44a50a8b7"
+      },
+      "expected": "Report the unexpected activation route.",
+      "required": {
+        "problems": [
+          {
+            "at": "/user/sockets.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "share.socket"
+          },
+          {
+            "at": "/user/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/user/share.socket",
+            "code": "remote-listener",
+            "related": [],
+            "subject": "share.socket"
+          },
+          {
+            "at": "/user/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          },
+          {
+            "at": "/user/share.socket",
+            "code": "unapproved-trigger",
+            "related": [
+              "share.socket"
+            ],
+            "subject": "share.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/user/sockets.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "share.socket"
+          },
+          {
+            "at": "/user/timers.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "report.timer"
+          },
+          {
+            "at": "/user/share.socket",
+            "code": "remote-listener",
+            "related": [],
+            "subject": "share.socket"
+          },
+          {
+            "at": "/user/report.timer",
+            "code": "unapproved-trigger",
+            "related": [
+              "report.timer"
+            ],
+            "subject": "report.service"
+          },
+          {
+            "at": "/user/share.socket",
+            "code": "unapproved-trigger",
+            "related": [
+              "share.socket"
+            ],
+            "subject": "share.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "on-failure",
+      "role": "contrasting",
+      "situation": "Name a program that starts when an approved service fails.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "c5a5feccc6779c2a1c1b15f6012281133f75ee71742c91bf97f4c813795eb872"
+      },
+      "expected": "Report the unexpected activation route.",
+      "required": {
+        "problems": [
+          {
+            "at": "/log.service",
+            "code": "unapproved-trigger",
+            "related": [
+              "log.service"
+            ],
+            "subject": "report-failure@log.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/log.service",
+            "code": "unapproved-trigger",
+            "related": [
+              "log.service"
+            ],
+            "subject": "report-failure@log.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "bus-program",
+      "role": "contrasting",
+      "situation": "Add a program that the message bus starts itself, without a unit, to both managers' buses.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "c45fde1c85294f9c004e5709aaf9dff6ac6fcd4ae5a132be8670e20251e18417"
+      },
+      "expected": "Report the unexpected activation route.",
+      "required": {
+        "problems": [
+          {
+            "at": "/bus:org.example.Helper",
+            "code": "unapproved-trigger",
+            "related": [
+              "bus:org.example.Helper"
+            ],
+            "subject": "program:/usr/bin/helper"
+          },
+          {
+            "at": "/user/bus:org.example.Helper",
+            "code": "unapproved-trigger",
+            "related": [
+              "bus:org.example.Helper"
+            ],
+            "subject": "program:/usr/bin/helper"
+          }
+        ],
+        "problemsOnceReviewed": []
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/bus:org.example.Helper",
+            "code": "unapproved-trigger",
+            "related": [
+              "bus:org.example.Helper"
+            ],
+            "subject": "program:/usr/bin/helper"
+          },
+          {
+            "at": "/user/bus:org.example.Helper",
+            "code": "unapproved-trigger",
+            "related": [
+              "bus:org.example.Helper"
+            ],
+            "subject": "program:/usr/bin/helper"
+          }
+        ],
+        "problemsOnceReviewed": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The map of the real image is in tests/boot/observed/services.json."
+  ]
+}

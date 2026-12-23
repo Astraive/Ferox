@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-170",
+  "deliverable": "Default access surface inventory",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_170.py",
+    "revision": "839baaf3444e9bb54284732f054ff25a9f817616aa7599f33cb5554e3f5b5336"
+  },
+  "cases": [
+    {
+      "id": "local-only",
+      "role": "reference",
+      "situation": "List what starts and what can be triggered in the reviewed tree.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
+      },
+      "expected": "The baseline exposes only approved local access.",
+      "required": {
+        "problems": []
+      },
+      "observed": {
+        "problems": [],
+        "starts": [
+          "basic.target",
+          "cleanup.timer",
+          "getty.target",
+          "getty@tty1.service",
+          "log.socket",
+          "multi-user.target",
+          "network-manager.service",
+          "network.target",
+          "sockets.target",
+          "sysinit.target",
+          "timers.target",
+          "user-sessions.service"
+        ],
+        "triggers": {
+          "cleanup.service": [
+            "cleanup.timer"
+          ],
+          "clock.service": [
+            "bus:org.example.Clock"
+          ],
+          "log.service": [
+            "log.socket"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "remote-shell",
+      "role": "contrasting",
+      "situation": "Enable a socket that offers a remote shell.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "612909bdaa4593aed642d95acb1167279403d37b32fddcd979593603845b3aa9"
+      },
+      "expected": "Flag the activation before packaging.",
+      "required": {
+        "problems": [
+          {
+            "at": "/sockets.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "sshd.socket"
+          },
+          {
+            "at": "/sshd.socket",
+            "code": "remote-listener",
+            "related": [],
+            "subject": "sshd.socket"
+          },
+          {
+            "at": "/sshd.socket",
+            "code": "unapproved-trigger",
+            "related": [
+              "sshd.socket"
+            ],
+            "subject": "sshd@.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/sockets.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "sshd.socket"
+          },
+          {
+            "at": "/sshd.socket",
+            "code": "remote-listener",
+            "related": [],
+            "subject": "sshd.socket"
+          },
+          {
+            "at": "/sshd.socket",
+            "code": "unapproved-trigger",
+            "related": [
+              "sshd.socket"
+            ],
+            "subject": "sshd@.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The inventory of the real image is tests/boot/observed/services.json, and the listening addresses of a running guest are in the receipts beside it."
+  ]
+}

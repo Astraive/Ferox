@@ -40,6 +40,10 @@ FILES = {"id": "live-initramfs-files", "modality": "synthetic",
          "configuration": "The initramfs of the ISO, read and made again on the build machine"}
 
 
+def procedure_revision() -> str:
+    return hashlib.sha256(b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()
+
+
 class Cases:
     """Runs cases and writes a receipt for each. `check` returns why a case failed, or None, and what was seen."""
 
@@ -47,7 +51,6 @@ class Cases:
         self.iso, self.out, self.failed = iso, out, False
         self.revision, self.dirty = repository_state()
         self.subject = {"kind": "image", "identity": iso.name, "sha256": sha256(iso)}
-        self.procedure = hashlib.sha256(b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()
         out.mkdir(parents=True, exist_ok=True)
 
     def run(self, criterion: str, target: dict, limits: list[str], check) -> None:
@@ -61,7 +64,7 @@ class Cases:
         receipt = {
             "schemaVersion": "1.0", "criterionId": criterion, "source": {"revision": self.revision},
             "subject": self.subject, "target": target,
-            "procedure": {"id": PROCEDURE[0], "revision": self.procedure},
+            "procedure": {"id": PROCEDURE[0], "revision": procedure_revision()},
             "observation": {
                 "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "verdict": "Fail" if reason else "Pass",
                 "evidencePointer": run if "GITHUB_RUN_ID" in os.environ else str(self.out), "result": seen,

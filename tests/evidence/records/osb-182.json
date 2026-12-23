@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-182",
+  "deliverable": "Interactive endpoint transcript",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_182.py",
+    "revision": "e1ad6f3db9161581297090a9d719836e499a5ba754718cacdffc361303409b11"
+  },
+  "cases": [
+    {
+      "id": "shell-behind-it",
+      "role": "reference",
+      "situation": "Put a fresh question to a terminal with a shell behind it.",
+      "inputs": {},
+      "outputs": {},
+      "expected": "The response is attributable to an actual shell on that endpoint.",
+      "required": {
+        "accepted": true
+      },
+      "observed": {
+        "accepted": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "echo-only",
+      "role": "contrasting",
+      "situation": "Put it to a terminal that only repeats what is typed, and shows a prompt.",
+      "inputs": {},
+      "outputs": {},
+      "expected": "Reject it as proof of interactive access.",
+      "required": {
+        "accepted": false
+      },
+      "observed": {
+        "accepted": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The peers are a local shell and a loop, not a guest. The answers of the guest's two terminals are in the receipts in tests/boot/observed."
+  ]
+}

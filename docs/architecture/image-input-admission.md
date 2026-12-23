@@ -79,10 +79,10 @@ A proof holds for one object, one signature and one policy revision. It is not s
 1. The [target plan](image-targets.md) and the recipe of the lock are checked first. A build that may not be made asks for nothing.
 2. `acquire` fills `WORK/cache`, which is the only step that uses the network. With `--offline`, everything has to be there.
 3. `admit` makes an input directory for this one build, and every package is searched for programs of another processor.
-4. The bootstrap system, the indexes and pacman's cache come from that directory. `check` runs again right before each stage, and the packages cannot be written during it. pacman checks the signatures once more.
+4. The bootstrap system, the indexes and pacman's cache come from that directory. Its files are read-only. `check` runs again right before each stage, and the packages cannot be written during it. pacman checks the signatures once more.
 5. The prepared build system must hold exactly the locked build packages and the [pinned tools](image-toolchain.md), and the finished image exactly the locked image packages.
 
-A failure at any point leaves the output directory empty. The build receipt names the lock's identity and the digest of `admission.json`.
+A failure at any point, also a full disk, leaves no output directory: [the result appears in one step](clean-builds.md). The build receipt names the lock's identity and the digest of `admission.json`, and counts the objects that were in the store already.
 
 ## Evidence
 
