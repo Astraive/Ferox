@@ -42,7 +42,8 @@ jobs:
         run: |
           mapfile -t scripts < <(git ls-files 'image/*.sh' 'scripts/*.sh' 'tests/*.sh')
           shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install \
-            image/profile/airootfs/etc/initcpio/install/ferox-live image/profile/airootfs/etc/initcpio/hooks/ferox-live
+            image/profile/airootfs/etc/initcpio/install/ferox-live image/profile/airootfs/etc/initcpio/hooks/ferox-live \
+            image/profile/airootfs/usr/lib/ferox/live-started
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
           # Real pacman against the profile's hooks; it can only work as root.
@@ -174,11 +175,17 @@ jobs:
             --work "$RUNNER_TEMP/early-boot" --accel "${{ steps.accelerator.outputs.accel }}" \
             --out "$RUNNER_TEMP/results/early-boot-vm"
 
-      - name: Start with faults in the medium
+      - name: Live root test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 -B tests/boot/live_root_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/live-root-faults"
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/live-root-bios"
+
+      - name: Live root test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_root_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/live-root-uefi"
 
       - name: Install test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -223,7 +230,7 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-faults", "session-bios", "session-uefi",
+          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "session-bios", "session-uefi",
                        "state-bios", "state-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
