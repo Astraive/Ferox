@@ -22,6 +22,7 @@ file_permissions=(
   ["/etc/initcpio/hooks/ferox-live"]="0:0:755"
   ["/etc/sudoers.d"]="0:0:750"
   ["/etc/sudoers.d/10-ferox-live"]="0:0:440"
+  ["/usr/lib/ferox/compare-copy"]="0:0:755"
   ["/usr/lib/ferox/live-started"]="0:0:755"
   ["/usr/local/bin/ferox-install"]="0:0:755"
   ["/usr/local/bin/ferox-status"]="0:0:755"

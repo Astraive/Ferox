@@ -3,11 +3,10 @@
     sudo python3 -B -m unittest discover -s tests/installer -v
 
 Needs root, loop devices, and these commands: mksquashfs, sfdisk, partx, wipefs, mkfs.ext4, mkfs.btrfs,
-mkfs.fat, mkswap, dmsetup. Every run has its own mount namespace with a small stand-in for the live
+mkfs.fat, mkswap, dmsetup, getfattr and what disk_contents.py names. Every run has its own mount namespace with a small stand-in for the live
 system's image; the real installation is tested by vm_install_test.py.
 """
 
-import hashlib
 import os
 from pathlib import Path
 import pty
@@ -15,51 +14,40 @@ import re
 import select
 import shutil
 import struct
+import signal
 import subprocess
+import sys
 import tempfile
+import termios
 import time
 import unittest
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import disk_contents  # noqa: E402
+from disk_contents import command, fingerprint  # noqa: E402
+
 INSTALLER = Path(__file__).resolve().parents[2] / "image/profile/airootfs/usr/local/bin/ferox-install"
 DISK_BYTES = 9 * 1024 ** 3
+CLOSED = "closed"  # an answer that ended the terminal
 SOURCE_FILES = (
-    "usr/share/ferox/live-only.txt", "usr/bin/mkinitcpio", "usr/share/mkinitcpio/hook.preset", "usr/bin/sudo",
+    "usr/share/ferox/live-only.txt", "usr/share/ferox/installed-differences.txt", "usr/lib/ferox/compare-copy",
+    "usr/bin/mkinitcpio", "usr/share/mkinitcpio/hook.preset", "usr/bin/sudo",
     "etc/default/grub", "usr/lib/grub/i386-pc/x", "usr/lib/grub/x86_64-efi/x", "usr/lib/modules/6.0.0/pkgbase",
 )
-# $1: squashfs stand-in, $2: kernel command line to show, the rest: the command.
-IN_NAMESPACE = """
+SECRET = "hunter2"
+# $1: squashfs stand-in, $2: kernel command line to show, $3: a file for what is left behind, the rest: the command.
+# The traps keep this shell alive when its terminal is closed; the installer gets the ordinary signals.
+IN_NAMESPACE = f"""
+trap : HUP INT TERM
 mount -t tmpfs tmpfs /run && mkdir -p /run/archiso/airootfs
 mount -t squashfs -o ro,loop "$1" /run/archiso/airootfs
 if [ -n "$2" ]; then echo "$2" >/run/cmdline; mount --bind /run/cmdline /proc/cmdline; fi
-shift 2; "$@"; status=$?
-if grep -q /run/ferox-install /proc/mounts; then echo "LEFT MOUNTED"; fi
+left=$3; shift 3; "$@"; status=$?
+{{ grep /run/ferox-install /proc/mounts; ls -d /run/ferox-install.*; grep -rl {SECRET} /run; }} >"$left" 2>/dev/null
 exit $status
 """
-
-
-def command(*arguments, **options):
-    return subprocess.run(arguments, check=True, capture_output=True, text=True, **options).stdout
-
-
-def fingerprint(image):
-    """Hash the disk's content. Zeros count by position only, so a sparse disk is quick to compare."""
-    digest = hashlib.sha256()
-    with image.open("rb") as source:
-        end, size = 0, os.fstat(source.fileno()).st_size
-        while end < size:
-            try:
-                start = os.lseek(source.fileno(), end, os.SEEK_DATA)
-            except OSError:  # only a hole is left
-                break
-            end = os.lseek(source.fileno(), start, os.SEEK_HOLE)
-            source.seek(start)
-            for position in range(start, end, 4096):
-                block = source.read(4096)
-                if block.strip(b"\0"):
-                    digest.update(f"{position}:".encode() + block)
-    return size, digest.hexdigest()
-
 
 @unittest.skipUnless(os.geteuid() == 0, "needs root for loop devices")
 class InstallerSafetyTest(unittest.TestCase):
@@ -79,6 +67,7 @@ class InstallerSafetyTest(unittest.TestCase):
     def setUp(self):
         self.work = Path(tempfile.mkdtemp(dir=self.shared))
         self.image = self.work / "disk.img"
+        self.left = self.work / "left"
 
     def attach(self, *options, size=DISK_BYTES):
         """A sparse image as a loop disk."""
@@ -87,6 +76,7 @@ class InstallerSafetyTest(unittest.TestCase):
                 image.truncate(size)
         disk = command("losetup", "--find", "--show", "--partscan", *options, self.image).strip()
         self.addCleanup(subprocess.run, ["losetup", "--detach", disk], check=True)
+        subprocess.run(["partx", "--update", disk], capture_output=True)  # some kernels do not look by themselves
         return disk
 
     def partition(self, disk):
@@ -101,7 +91,7 @@ class InstallerSafetyTest(unittest.TestCase):
 
     def arguments(self, arguments, cmdline=""):
         return ["unshare", "--mount", "--propagation", "private", "sh", "-c", IN_NAMESPACE, "sh",
-                str(self.source), cmdline, str(INSTALLER), *arguments]
+                str(self.source), cmdline, str(self.left), str(INSTALLER), *arguments]
 
     def environment(self, path=""):
         return os.environ | {"FEROX_INSTALL_TEST_LOOP": "1", "LC_ALL": "C.UTF-8", "PATH": path + os.environ["PATH"]}
@@ -109,8 +99,13 @@ class InstallerSafetyTest(unittest.TestCase):
     def install(self, *arguments, cmdline="", stdin="", path=""):
         result = subprocess.run(self.arguments(arguments, cmdline), input=stdin, env=self.environment(path),
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
-        self.assertNotIn("LEFT MOUNTED", result.stdout)
+        self.assert_nothing_left()
         return result.returncode, result.stdout
+
+    def assert_nothing_left(self):
+        """No mount, no working directory and no file with the password."""
+        self.assertEqual(self.left.read_text(), "")
+        self.left.unlink()
 
     def assert_refused(self, disk, reason, cmdline=""):
         before = fingerprint(self.image)
@@ -214,6 +209,10 @@ class InstallerSafetyTest(unittest.TestCase):
                 self.btrfs_set(disk, members)
                 self.assert_refused(disk, "Btrfs filesystem on several disks")
 
+    def test_refuses_an_inactive_raid_member(self):
+        disk_contents.raid_member(self.image, 0)
+        self.assert_refused(self.attach(), r"belongs to a storage set \(linux_raid_member\)")
+
     def test_accepts_btrfs_on_one_disk(self):
         disk = self.attach()
         self.btrfs_set(disk, 1)
@@ -278,12 +277,26 @@ class InstallerSafetyTest(unittest.TestCase):
                 self.assertEqual(self.install(*arguments)[0], 2)
         self.assertEqual(fingerprint(self.image), before)
 
-    def converse(self, disk, answers):
-        """Run the interactive installer on a terminal; answer each question; return status and screen."""
+    def installer_process(self):
+        """The installer itself, below the shell that prepared its namespace."""
+        for path in Path("/proc").glob("[0-9]*/cmdline"):
+            try:
+                words = path.read_bytes().split(b"\0")
+            except OSError:
+                continue
+            if words[1:2] == [str(INSTALLER).encode()]:
+                return int(path.parent.name)
+        self.fail("the installer does not run")
+
+    def converse(self, disk, answers, *options):
+        """Run the interactive installer on a terminal; answer each question; return status and screen.
+
+        An answer is text to type, or a function that gets the terminal and returns the text, or None to type nothing."""
         process, terminal = pty.fork()
         if process == 0:
-            arguments = self.arguments(("--disk", disk, "--install"))
+            arguments = self.arguments(("--disk", disk, "--install", *options))
             os.execvpe(arguments[0], arguments, self.environment())
+        self.echo = None
         screen, answers = "", list(answers)
         deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
@@ -293,42 +306,180 @@ class InstallerSafetyTest(unittest.TestCase):
                 except OSError:  # the terminal closes with the last process on it
                     break
                 screen += data.decode().replace("\r\n", "\n")
+                self.echo = bool(termios.tcgetattr(terminal)[3] & termios.ECHO)
             if answers and re.search(answers[0][0], screen):
                 time.sleep(0.2)  # a password prompt appears just before the echo is off
                 answer = answers.pop(0)[1]
-                os.write(terminal, (answer() if callable(answer) else answer).encode())
+                if callable(answer) and (answer := answer(terminal)) is CLOSED:
+                    break
+                if answer is not None:
+                    os.write(terminal, answer.encode())
         else:
-            os.kill(process, 9)
+            os.kill(process, signal.SIGKILL)
         _, status = os.waitpid(process, 0)
-        os.close(terminal)
+        if self.echo is not None and not screen.endswith(CLOSED):
+            try:
+                os.close(terminal)
+            except OSError:  # an answer has closed it
+                pass
         self.assertEqual(answers, [], screen)
-        self.assertNotIn("LEFT MOUNTED", screen)
+        self.assert_nothing_left()
         return os.waitstatus_to_exitcode(status), screen
 
-    def test_cancelling_leaves_the_disk_untouched(self):
+    def terminate(self, _terminal):
+        os.kill(self.installer_process(), signal.SIGTERM)
+
+    def close_terminal(self, terminal):
+        os.close(terminal)
+        return CLOSED
+
+    def test_every_way_to_cancel_at_every_question(self):
         disk = self.attach()
         before = fingerprint(self.image)
-        name = ("first user: ", "someone\r")
-        passwords = ("Password for someone: ", "hunter2\r"), ("password again: ", "hunter2\r")
-        confirm = "Anything else cancels: "
-        for answers, message in (
-                ([name, *passwords, (confirm, "yes\r")], "Cancelled."),
-                ([name, *passwords, (confirm, disk + "p1\r")], "Cancelled."),
-                ([name, *passwords, (confirm, "\r")], "Cancelled."),
-                ([name, *passwords, (confirm, "\x04")], "Cancelled."),
-                ([name, *passwords, (confirm, "\x03")], ""),
-                ([name, ("Password for someone: ", "\x03")], ""),
-                ([("first user: ", "\x04")], "Cancelled."),
-                ([name, passwords[0], ("password again: ", "other\r")], "passwords differ"),
-                # A space at the end is part of the password.
-                ([name, passwords[0], ("password again: ", "hunter2 \r")], "passwords differ")):
-            with self.subTest(answers=answers):
-                status, screen = self.converse(disk, answers)
-                self.assertNotEqual(status, 0, screen)
-                self.assertIn(message, screen)
+        # Each question, a right answer, and wrong ones with their message.
+        questions = (
+            ("Name of the first user: ", "someone\r", {"Bad Name\r": "cannot be a user name", "root\r": "already used", "\r": "cannot be a user name"}),
+            ("Password for someone: ", f"{SECRET}\r", {"\r": "password is empty"}),
+            # A space at the end is part of the password.
+            ("The same password again: ", f"{SECRET}\r", {"other\r": "passwords differ", f"{SECRET} \r": "passwords differ"}),
+            ("Anything else cancels: ", f"{disk}\r", {"yes\r": "Cancelled.", f"{disk}p1\r": "Cancelled.", "\r": "Cancelled."}))
+        ways = {"end of input": ("\x04", "Cancelled."), "Ctrl-C": ("\x03", ""), "SIGTERM": (self.terminate, ""),
+                "closed terminal": (self.close_terminal, "")}
+        for number, (question, _, wrong) in enumerate(questions):
+            for name, (answer, message) in {**{f"wrong answer {text!r}": (text, told) for text, told in wrong.items()}, **ways}.items():
+                with self.subTest(question=question, way=name):
+                    answers = [(asked, right) for asked, right, _ in questions[:number]]
+                    # An empty password is noticed when it was given twice.
+                    repeat = [("again: ", "\r")] if number == 1 and name.startswith("wrong") else []
+                    status, screen = self.converse(disk, [*answers, (question, answer), *repeat])
+                    self.assertNotEqual(status, 0, screen)
+                    self.assertIn(message, screen)
+                    self.assertNotIn("==>", screen)
+                    self.assertNotIn(SECRET, screen)
+                    self.assertEqual(fingerprint(self.image), before)
+                    if name != "closed terminal":  # nobody can read a last line there
+                        self.assertEqual(screen.rstrip("\n").splitlines()[-1], f"Nothing was written to {disk}.")
+                        self.assertTrue(self.echo, "the terminal still hides what is typed")
+        # The table did not pass because the questions lead nowhere: the right answers start to write.
+        status, screen = self.converse(disk, [(asked, right) for asked, right, _ in questions])
+        self.assertIn(f"==> Partitioning {disk}", screen)
+        self.assertNotEqual(fingerprint(self.image), before)
+
+    # --- the plan --------------------------------------------------------------------------
+
+    def plan(self, disk, *options):
+        status, output = self.install("--disk", disk, "--print-plan", *options)
+        self.assertEqual(status, 0, output)
+        lines = output.splitlines()
+        self.assertEqual(lines.pop(), f"Nothing was written to {disk}.")  # on standard error
+        return lines
+
+    def test_the_same_state_gives_the_same_plan(self):
+        disk = self.attach()
+        command("mkfs.ext4", "-q", "-L", "holiday-photos", self.partition(disk))
+        before = fingerprint(self.image)
+        first = self.plan(disk, "--user", "someone")
+        self.assertEqual(self.plan(disk, "--user", "someone"), first)
+        values = dict(line.split("=", 1) for line in first)
+        self.assertEqual(len(values), len(first))
+        self.assertEqual(first[0], "ferox-install-plan=1")
+        # The same disk, connected again: only what is declared to vary differs.
+        command("losetup", "--detach", disk)
+        command("losetup", "--partscan", disk, str(self.image))
+        subprocess.run(["partx", "--update", disk], capture_output=True)
+        again = dict(line.split("=", 1) for line in self.plan(disk, "--user", "someone"))
+        self.assertEqual({name for name in values if values[name] != again[name]}, set(values["varies"].split()))
+        # The preview shows the plan's values.
+        _, preview = self.install("--disk", disk, "--user", "someone")
+        for name in ("disk.path", "disk.bytes", "now.2.label", "now.signature.1", "layout.3.snapshot", "settings.user",
+                     "settings.hostname", "unchanged"):
+            self.assertIn(values[name], preview)
+        self.assertEqual(fingerprint(self.image), before)
+
+    def test_only_the_plan_of_this_moment_is_carried_out(self):
+        disk = self.attach()
+        before = fingerprint(self.image)
+        plan = self.plan(disk, "--user", "someone")
+        file = self.work / "plan"
+        arguments = ("--disk", disk, "--erase-disk", disk, "--user", "someone", "--password-stdin", "--plan", str(file))
+        for name, changed, message in (
+                ("another version", ["ferox-install-plan=2", *plan[1:]], "has the version 2, and only version 1 is known"),
+                ("no plan", ["hello"], "is not a plan"), ("empty", [], "is not a plan"),
+                ("a line more", [*plan, "settings.extra=1"], "Different: settings.extra"),
+                ("a line less", plan[:-1], "Different: unchanged"),
+                *((f"changed {line.split('=')[0]}", [*plan[:number], line + "1", *plan[number + 1:]],
+                   f"Different: {line.split('=')[0]}\n") for number, line in enumerate(plan) if number)):
+            with self.subTest(name):
+                file.write_text("\n".join(changed) + "\n")
+                status, output = self.install(*arguments, stdin=f"{SECRET}\n")
+                self.assertEqual(status, 1, output)
+                self.assertIn(message, output)
+                self.assertIn(f"Nothing was written to {disk}.", output)
+        self.assertEqual(fingerprint(self.image), before)
+        file.write_text("\n".join(plan) + "\n")
+        _, output = self.install(*arguments, stdin=f"{SECRET}\n")
+        self.assertIn(f"==> Partitioning {disk}", output)
+
+    def test_a_disk_that_changed_since_the_preview_is_not_erased(self):
+        def new_partition(disk):
+            command("mkfs.ext4", "-q", "-L", "new", self.partition(disk))
+
+        def new_file_system(disk):
+            command("mkfs.ext4", "-q", "-F", "-L", "new", disk)
+
+        def only_in_the_table(disk):
+            # The kernel is not told, so it still shows a disk without partitions.
+            command("sfdisk", "--quiet", "--no-reread", "--no-tell-kernel", disk, input="label: gpt\nsize=1GiB\n")
+
+        for change, reason in ((new_partition, "now.2.label"), (new_file_system, "now.1.label"), (only_in_the_table, "now.table")):
+            with self.subTest(change.__name__):
+                self.image = self.work / f"{change.__name__}.img"
+                disk = self.attach()
+                seen = []
+
+                def confirm(_terminal):
+                    change(disk)
+                    command("sync", disk)
+                    seen.append(fingerprint(self.image))
+                    return f"{disk}\r"
+
+                status, screen = self.converse(disk, [
+                    ("first user: ", "someone\r"), ("Password for someone: ", f"{SECRET}\r"),
+                    ("password again: ", f"{SECRET}\r"), ("Anything else cancels: ", confirm)])
+                self.assertEqual(status, 1, screen)
+                self.assertIn(f"{disk} has changed since the preview", screen)
+                self.assertRegex(screen, rf"Different: .*{re.escape(reason)}\b")
                 self.assertIn(f"Nothing was written to {disk}.", screen)
-                self.assertNotIn("hunter2", screen)
+                self.assertEqual(fingerprint(self.image), seen[0])
+
+    # --- what is on a disk --------------------------------------------------------------------
+
+    def test_the_preview_names_what_is_there_and_leaves_it_alone(self):
+        for name, (make, wanted) in disk_contents.DISKS.items():
+            with self.subTest(name):
+                self.image = self.work / f"{name}.img"
+                try:
+                    make(self.image)
+                except disk_contents.Unavailable as error:
+                    self.skipTest(f"Not run: {error}")
+                before = fingerprint(self.image)
+                disk = self.attach()
+                status, output = self.install("--disk", disk)
+                self.assertEqual(status, 0, output)
                 self.assertEqual(fingerprint(self.image), before)
+                if name == "windows" and subprocess.run(["modprobe", "vfat"], capture_output=True).returncode:
+                    self.assertIn("a file system (vfat) that cannot be read", output)  # not called empty either
+                    continue
+                for text in wanted:
+                    self.assertIn(text, output)
+
+    def test_a_mount_would_have_changed_a_disk_that_was_cut_off(self):
+        disk_contents.linux_cut_off(self.image)
+        before = fingerprint(self.image)
+        disk = self.attach()
+        with disk_contents.mounted(f"{disk}p1"):
+            pass
+        self.assertNotEqual(fingerprint(self.image), before)
 
     def test_another_disk_under_the_same_path_is_not_erased(self):
         disk = self.attach()
@@ -339,7 +490,7 @@ class InstallerSafetyTest(unittest.TestCase):
             image.write(b"precious")
         before = fingerprint(other)
 
-        def swap():
+        def swap(_terminal):
             command("losetup", "--detach", disk)
             command("losetup", "--partscan", disk, other)
             return disk + "\r"
@@ -366,6 +517,73 @@ class InstallerSafetyTest(unittest.TestCase):
         self.assertIn(f"The installation did NOT finish. {disk} has been partly written", output)
         self.assertNotIn("Nothing was written", output)
         self.assertNotIn("hunter2", output)
+
+
+@unittest.skipUnless(os.geteuid() == 0, "needs root to give files to other owners")
+class CompareCopyTest(unittest.TestCase):
+    """The comparison of the copied system with the image, on two small trees."""
+
+    OVERLAY = INSTALLER.parents[3]
+    TOOL = OVERLAY / "usr/lib/ferox/compare-copy"
+    LISTS = (OVERLAY / "usr/share/ferox/live-only.txt", OVERLAY / "usr/share/ferox/installed-differences.txt")
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.image, self.disk = Path(directory.name) / "image", Path(directory.name) / "disk"
+        for name in ("usr/bin/less", "usr/bin/nano", "usr/lib/system-systemd\\x2dcryptsetup.slice", "etc/fstab", "version",
+                     "home/live/.bashrc", "proc/ignored", "usr/bin/newuidmap"):
+            disk_contents.write(self.image, name, f"{name}\n")
+        (self.image / "usr/bin/more").symlink_to("less")
+        command("setcap", "cap_setuid+ep", str(self.image / "usr/bin/newuidmap"))
+        command("cp", "--archive", str(self.image), str(self.disk))
+        # What every installation does.
+        shutil.rmtree(self.disk / "home/live")
+        (self.disk / "version").unlink()
+        disk_contents.write(self.disk, "home/anna/.bashrc", "hers\n")
+        disk_contents.write(self.disk, "etc/fstab", "UUID=1 / btrfs\n")
+        (self.disk / "proc/ignored").unlink()
+
+    def compare(self, **environment):
+        return subprocess.run([self.TOOL, self.image, self.disk, *self.LISTS], capture_output=True, text=True,
+                              env=os.environ | environment)
+
+    def test_only_listed_differences_are_silent(self):
+        result = self.compare()
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+        shown = [line.split(":")[0].split("\x1c")[0] for line in self.compare(FEROX_SHOW_EXPECTED="1").stdout.splitlines()]
+        self.assertEqual(shown, ["expected changed /etc/fstab", "expected added /home/anna", "expected added /home/anna/.bashrc",
+                                 "expected missing /home/live", "expected missing /home/live/.bashrc", "expected missing /version"])
+
+    def test_each_other_difference_is_named(self):
+        def change(path, act):
+            return lambda: act(self.disk / path)
+
+        for name, damage, line in (
+                ("one byte", change("usr/bin/less", lambda path: path.write_text("usr/bin/lesS\n")), "changed /usr/bin/less"),
+                ("missing", change("usr/bin/nano", Path.unlink), "missing /usr/bin/nano"),
+                ("owner", change("usr/lib/system-systemd\\x2dcryptsetup.slice", lambda path: os.chown(path, 5, 0)),
+                 "changed /usr/lib/system-systemd\\x2dcryptsetup.slice"),
+                ("mode", change("usr/bin/nano", lambda path: path.chmod(0o4755)), "changed /usr/bin/nano"),
+                ("link", change("usr/bin/more", lambda path: (path.unlink(), path.symlink_to("nano"))), "changed /usr/bin/more"),
+                ("capability", change("usr/bin/newuidmap", lambda path: command("setcap", "-r", str(path))), "changed /usr/bin/newuidmap"),
+                ("more", change("usr/bin/new", Path.touch), "added /usr/bin/new")):
+            with self.subTest(name):
+                shutil.rmtree(self.disk)
+                command("cp", "--archive", str(self.image), str(self.disk))
+                damage()
+                result = self.compare()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual([found.split(":")[0] for found in result.stdout.splitlines()], [line])
+
+    def test_what_cannot_be_read_is_no_agreement(self):
+        broken = self.disk.parent / "bin"
+        broken.mkdir()
+        (broken / "sha256sum").write_text("#!/bin/sh\necho 'Input/output error' >&2\nexit 1\n")
+        (broken / "sha256sum").chmod(0o755)
+        result = self.compare(PATH=f"{broken}:{os.environ['PATH']}")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Input/output error", result.stderr)
 
 
 if __name__ == "__main__":
