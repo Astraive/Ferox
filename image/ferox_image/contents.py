@@ -143,6 +143,13 @@ def reconcile(planned: Mapping[str, dict], packed: Mapping[str, dict]) -> list[D
             for row in inventory.differences(planned, packed)]
 
 
+def check_unpacked(described: Mapping, packed: Path) -> None:
+    """The root that was compared has to come from the very file that is on the medium."""
+    wanted, digest = described["root"]["packing"]["digest"], file_digest(packed)
+    if digest != wanted:
+        raise refuse("other-root", "/root", f"the unpacked root is of {digest}, the medium has {wanted}", subject=packed.name)
+
+
 def without_attributes(rows: Mapping[str, dict], names: Mapping[str, str]) -> tuple[inventory.Inventory, dict[str, list[str]]]:
     """Leave out attributes that the packing is known not to keep. Returns the rest, and which path loses which."""
     kept, lost = {}, {}
