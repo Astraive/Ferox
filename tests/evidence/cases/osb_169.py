@@ -4,12 +4,12 @@ from ferox_image import live_session
 from ferox_image.account_residue import check
 from root_fixture import INPUTS, LIMIT, Lab, found
 
-DECLARED = "u root 0 \"Super User\" /root /usr/bin/bash\ng wheel 998\nu live 1000 \"Live user\" /home/live /bin/bash\nm live wheel\n"
+DECLARED = "u root 0 \"Super User\" /root /usr/bin/bash\ng wheel 998\nu live 1000 \"Live user\" /home/live /bin/bash\nm live wheel\nm root root\n"
 FILES = {
     "usr/lib/sysusers.d/small.conf": DECLARED,
     "etc/passwd": "root:x:0:0:Super User:/root:/usr/bin/bash\nlive:x:1000:1000:Live user:/home/live:/bin/bash\n",
     "etc/shadow": "root:!*:20800::::::\nlive:!*:20800::::::\n", "etc/passwd-": "root:x:0:0:Super User:/root:/usr/bin/bash\n",
-    "etc/group": "root:x:0:\nwheel:x:998:live\nlive:x:1000:\n", "etc/gshadow": "root:!*::\nwheel:!*::live\nlive:!*::\n"}
+    "etc/group": "root:x:0:\nwheel:x:998:live\nlive:x:1000:\n", "etc/gshadow": "root:::root\nwheel:!*::live\nlive:!*::\n"}
 SESSION = "image/live-session.json"
 MARK = "SYNTHETIC-PROVISIONING-MARKER"
 ticket = evidence.Ticket(
@@ -27,7 +27,8 @@ def report(work, **changes) -> dict:
             "printsTheMarker": any(MARK in str(item) for item in problems)}
 
 
-@ticket.reference("Compare the account files of a neutral root with what its packages declare.",
+@ticket.reference("Compare the account files of a neutral root with what its packages declare. The group root has an empty field in "
+                  "gshadow, as in Arch's filesystem package, which admits only members.",
                   expected="Only permitted bootstrap records remain.",
                   require={"found": [], "records": {"passwd": 2, "passwd-": 1, "shadow": 2, "group": 3,
                                                     "gshadow": 3}}, inputs=INPUTS)
