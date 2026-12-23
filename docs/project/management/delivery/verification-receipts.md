@@ -44,6 +44,23 @@ locations use JSON Pointer. For a read or bundled schema error, exit `2`
 means validation did not complete. The examples are synthetic; neither is
 Ferox build, boot, or hardware evidence.
 
+## Read a serial trace
+
+Each start of a virtual machine test keeps `transcript.jsonl`: every byte of the console, what was typed, and at last why the capture ended. That file is the evidence, by its digest. `tests/boot/trace_view.py` makes it readable and names the lines that decide.
+
+```sh
+python3 -B tests/boot/trace_view.py results/boot-bios/transcript.jsonl --receipt results/boot-bios/receipt.json --index index.json
+```
+
+| Outcome | Meaning |
+| --- | --- |
+| `complete` | A shell answered a fresh question, nothing failed, and the capture has its end. Only this one is eligible as evidence of a usable console. |
+| `failed` | The firmware, the loader or the kernel failed, or the guest reset by itself, also after an answer. |
+| `incomplete` | The capture was cut off, or nothing answered. |
+| `blocked` | The trace or its receipt does not say what was observed. |
+
+`--redact` takes a file of reviewed rules, each with a pattern, a word to put there and a reason. A rule that would change a line which decides is refused. The boot test turns a Pass into a Fail when its trace is not complete. The cases are in the record of [VER-003](../../../../tests/evidence/records/ver-003.json).
+
 ## Reproduce the synthetic evidence
 
 The `synthetic-fixture:console-result` pointer names the committed

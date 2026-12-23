@@ -68,6 +68,23 @@
       "disposition": "Kept in this repository.",
       "redistribute": true,
       "consumer": "tests/toolchain/small_medium.py"
+    },
+    "golden-traces": {
+      "class": "generated",
+      "place": "repository",
+      "files": {
+        "tests/boot/traces/bios.jsonl": "sha256:23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "sha256:efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "sha256:e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "sha256:a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "sha256:36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "sha256:f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "source": "Written for Ferox. No computer and no virtual machine made them.",
+      "scope": "What tests/boot/trace_view.py has to say about each kind of end.",
+      "disposition": "Kept in this repository.",
+      "redistribute": true,
+      "consumer": "tests/evidence/cases/ver_003.py"
     }
   }
 }

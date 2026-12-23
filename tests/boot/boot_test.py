@@ -25,6 +25,8 @@ sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs u
 from serial_vm import (CONSOLE, AcceleratorMismatch, SerialClosed, SerialTimeout, SerialVM,
                        VMUnavailable, sha256)
 
+import trace_view
+
 HERE = Path(__file__).resolve().parent
 PROCEDURE = "interactive-shell-over-serial"
 ROOT = HERE.parents[1]
@@ -332,9 +334,9 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
 
 
 def procedure_revision():
-    """sha256 over boot_test.py followed by serial_vm.py, as they are."""
+    """sha256 over boot_test.py followed by serial_vm.py and trace_view.py, as they are."""
     procedure = hashlib.sha256()
-    for name in ("boot_test.py", "serial_vm.py"):
+    for name in ("boot_test.py", "serial_vm.py", "trace_view.py"):
         procedure.update((HERE / name).read_bytes())
     return procedure.hexdigest()
 
@@ -370,7 +372,7 @@ def main(argv=None):
     args = parse_arguments(argv)
     signal.signal(signal.SIGTERM, stop_on_signal)  # leave a receipt when a CI job is cancelled
     args.out.mkdir(parents=True, exist_ok=True)
-    for name in ("receipt.json", "facts.json", "transcript.jsonl"):
+    for name in ("receipt.json", "facts.json", "transcript.jsonl", "trace.txt", "trace-index.json"):
         (args.out / name).unlink(missing_ok=True)  # never leave an earlier run's evidence behind
 
     budgets = dict(BUDGETS[args.accel])
@@ -411,6 +413,12 @@ def main(argv=None):
     reason = reason and redacted(reason, args)
     if (args.out / "transcript.jsonl").exists():
         record["transcriptSha256"] = sha256(args.out / "transcript.jsonl")
+        index, view = trace_view.look((args.out / "transcript.jsonl").read_bytes())
+        (args.out / "trace.txt").write_text(view, encoding="utf-8", errors="backslashreplace")
+        (args.out / "trace-index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
+        print("TRACE " + json.dumps(index))
+        if verdict == "Pass" and not index["eligible"]:
+            verdict, reason = "Fail", f"the trace is {index['outcome']}: {'; '.join(index['problems']) or index['witnesses'][-1]['text']}"
     record |= {"verdict": verdict, "reason": reason, "vm": identity}
     (args.out / "facts.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     receipt = build_receipt(args, record, identity, verdict, reason, revision, dirty)

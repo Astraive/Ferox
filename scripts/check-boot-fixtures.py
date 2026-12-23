@@ -20,7 +20,7 @@ from ferox_image import fixtures  # noqa: E402
 from ferox_image.documents import Refusal, sha256  # noqa: E402
 
 REGISTER = ROOT / "tests/boot/fixtures.json"
-FOLDERS = ("tests/toolchain/fixtures/small-medium",)
+FOLDERS = ("tests/toolchain/fixtures/small-medium", "tests/boot/traces")
 
 
 def in_checkout(name: str) -> str | None:

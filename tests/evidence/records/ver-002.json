@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/ver_002.py",
-    "revision": "a557427cc03e51f9ae4003d4c68b2ea0fea69506fa915d40df67d7871b1c30bc"
+    "revision": "b1a7131b11fc0ebb771fabf505f6b53b0ab297dadf61ae6d3b1dbd9992e01ff3"
   },
   "cases": [
     {
@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Register a loader, a firmware and an image of another distribution, with receipts that call the last two what they are. Read the real register too.",
       "inputs": {
-        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
@@ -36,7 +36,7 @@
         },
         "files": [],
         "registered": {
-          "generated": 1,
+          "generated": 2,
           "reference-distribution": 1,
           "vm-firmware": 3
         }
@@ -50,7 +50,7 @@
         },
         "files": [],
         "registered": {
-          "generated": 1,
+          "generated": 2,
           "reference-distribution": 1,
           "vm-firmware": 3
         }
@@ -62,7 +62,7 @@
       "role": "contrasting",
       "situation": "Change one byte of the loader. In another run, offer the image of the other distribution as an image of Ferox.",
       "inputs": {
-        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
@@ -112,7 +112,7 @@
       "role": "contrasting",
       "situation": "Leave out what the check needs: the checksum of a row, its class, the file itself, and the firmware's row.",
       "inputs": {
-        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",

@@ -66,6 +66,11 @@ if [[ ! -w /dev/kvm ]]; then
 fi
 
 check rerun 0 "$pass" --iso "$out/shell.iso" --firmware bios
+# How each capture ended, by its trace alone.
+for expected in shell-bios:complete shell-uefi:complete noisy-bios:complete banner:incomplete stall:incomplete panic:failed truncated-uefi:failed; do
+  seen=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["outcome"])' "$out/${expected%:*}/trace-index.json")
+  [[ $seen == "${expected#*:}" ]] || { echo "WRONG   the trace of ${expected%:*} is $seen"; bad=1; }
+done
 # One receipt of each kind, for the log.
 for name in shell-bios shell-uefi banner panic other-build; do
   echo "EXAMPLE $name $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$out/$name/receipt.json")"
