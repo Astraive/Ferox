@@ -16,7 +16,7 @@ What has to be in the initramfs for this is in [early boot](early-boot.md).
 | `root` | Mounts it read-only and checks that it is. Changes go to a layer in memory. | `unmountable-root`, `writable-base`, `no-memory-layer` |
 | `handover` | `/init` starts systemd, once. | `missing-init` |
 
-The kernel numbers every device and every change of a medium. So another disc in the same drive is noticed, also when it has the same identity.
+The kernel numbers every device and every change of a medium. So another disc in the same drive is noticed, also when it has the same identity. A drive that cannot be read for a moment is asked again for five seconds.
 
 Changes are limited to 256 MiB, or to `cow_spacesize=`. When the layer is full, writes fail with "No space left on device".
 
