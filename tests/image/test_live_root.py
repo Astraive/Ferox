@@ -1,0 +1,201 @@
+"""The checks of a finished live root, on small made-up roots. The evidence cases cover the ticket's own examples."""
+from dataclasses import replace
+from pathlib import Path
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "image"))
+
+from ferox_image import live_session, root_files  # noqa: E402
+from ferox_image.documents import Refusal, parse_json  # noqa: E402
+from ferox_image.lock import decode as decode_lock  # noqa: E402
+from ferox_image.units import USER, Units  # noqa: E402
+
+POLICY = (ROOT / "image/live-session.json").read_bytes()
+SYSTEM = "usr/lib/systemd/system"
+
+
+class RootCase(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+
+    def write(self, name: str, text: str = "x\n") -> Path:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def link(self, name: str, target: str) -> None:
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(target)
+
+
+class UnitsTest(RootCase):
+    def test_drop_ins_apply_from_the_general_to_the_exact_name(self):
+        self.write(f"{SYSTEM}/a-b@.service", "[Unit]\nAfter=one.target\n[Service]\nExecStart=/old %i\n")
+        self.write(f"{SYSTEM}/service.d/10.conf", "[Unit]\nWants=every.service\n")
+        self.write(f"{SYSTEM}/a-.service.d/20.conf", "[Unit]\nWants=prefix.service\n")
+        self.write(f"{SYSTEM}/a-b@.service.d/30.conf", "[Service]\nExecStart=\nExecStart=/packaged\n")
+        self.write("etc/systemd/system/a-b@.service.d/30.conf",
+                   "[Service]\nExecStart=\nExecStart=/new \\\n# a comment\n  %i\n[Unit]\nAfter=\n")
+        unit = Units(self.root).unit("a-b@x.service")
+        self.assertEqual(unit.values("Service", "ExecStart"), ["/new  x"])
+        self.assertLessEqual({"every.service", "prefix.service"}, unit.wanted)
+        self.assertIn("one.target", unit.after)  # an empty After= takes nothing back
+
+    def test_aliases_masks_and_absent_units(self):
+        self.write(f"{SYSTEM}/broker.service", "[Unit]\nDescription=Bus\n")
+        self.write(f"{SYSTEM}/packaged.service", "[Unit]\nDescription=Packaged\n")
+        self.write(f"{SYSTEM}/empty.service", "")
+        self.link("etc/systemd/system/bus.service", "/usr/lib/systemd/system/broker.service")
+        self.link("etc/systemd/system/packaged.service", "/dev/null")
+        self.write(f"{SYSTEM}/bus.service.wants/helper.service")
+        units = Units(self.root)
+        self.assertEqual(units.canonical("bus.service"), "broker.service")
+        self.assertIn("helper.service", units.unit("broker.service").wanted)
+        self.assertEqual([units.unit(name).state for name in ("packaged.service", "empty.service", "no.service",
+                                                              "dev-ttyS0.device")],
+                         ["masked", "masked", "missing", "runtime"])
+
+    def test_links_in_a_circle_are_refused(self):
+        self.link(f"{SYSTEM}/a.service", "b.service")
+        self.link(f"{SYSTEM}/b.service", "a.service")
+        with self.assertRaisesRegex(Refusal, "link-loop"):
+            Units(self.root)
+
+    def test_a_triggered_unit_brings_its_own_requests(self):
+        self.write(f"{SYSTEM}/default.target", "[Unit]\nWants=a.socket\n")
+        self.write(f"{SYSTEM}/a.socket", "[Socket]\nListenStream=/run/a\nService=b.service\n")
+        self.write(f"{SYSTEM}/b.service", "[Unit]\nWants=c.service\n")
+        self.write(f"{SYSTEM}/c.service", "[Unit]\nDescription=C\n")
+        self.write("usr/lib/udev/rules.d/1.rules",
+                   'ACTION=="add", ENV{SYSTEMD_WANTS}+="d@$name.service"\n'
+                   'KERNEL=="x", RUN+="/usr/bin/systemctl --no-block restart c.service"\n')
+        self.write(f"{SYSTEM}/d@.service", "[Unit]\nDescription=D\n")
+        self.write("usr/share/dbus-1/system-services/x.service", "[D-BUS Service]\nName=x\nExec=/usr/bin/x -d\n")
+        units = Units(self.root)
+        self.assertEqual({name: sources for name, sources in units.indirect(units.started("default.target")).items()
+                          if name != "sysinit.target" and name != "basic.target"},
+                         {"b.service": ["a.socket"], "c.service": ["udev:1.rules"], "d@.service": ["udev:1.rules"],
+                          "program:/usr/bin/x": ["bus:x"]})
+
+    def test_the_last_autologin_counts(self):
+        for options, user in (("--autologin live --autologin root", "root"), ("-a root --autologin=live", "live"), ("", "")):
+            self.write(f"{SYSTEM}/getty@.service", f"[Service]\nExecStart=-/usr/bin/agetty {options} - ${{TERM}}\n")
+            self.assertEqual(live_session.login_user(Units(self.root), "getty@tty1.service"), user)
+
+    def test_the_users_manager_has_its_own_target_and_a_place_in_xdg(self):
+        self.write("usr/lib/systemd/user/main.target", "[Unit]\nDescription=Main\n")
+        self.write("usr/lib/systemd/user/default.target", "[Unit]\nDescription=Default\n")
+        startup = replace(live_session.decode(POLICY).user, targets=frozenset({"default.target"}), starts={}, on_demand={})
+        self.assertEqual(live_session.check_starts(startup, Units(self.root, manager=USER)), [])
+        self.link("etc/xdg/systemd/user/default.target", "/usr/lib/systemd/user/main.target")
+        found = live_session.check_starts(startup, Units(self.root, manager=USER))
+        self.assertEqual([(problem.code, problem.path, problem.subject) for problem in found],
+                         [("default-target", "/user/default.target", "main.target"),
+                          ("unapproved-start", "/user/", "main.target"),
+                          ("reviewed-but-absent", "/user/startup", "default.target")])
+
+
+class PolicyTest(unittest.TestCase):
+    def test_a_unit_needs_a_reason(self):
+        text = POLICY.replace(b'"tmp.mount": "/tmp in memory."', b'"tmp.mount": " "')
+        self.assertNotEqual(text, POLICY)
+        with self.assertRaisesRegex(Refusal, "missing-reason.*tmp.mount"):
+            live_session.decode(text)
+
+    def test_what_a_guest_may_start(self):
+        policy = live_session.decode(POLICY)
+        self.assertEqual(live_session.unexpected(policy.system, [
+            "getty@tty1.service", "getty@tty3.service", "user@1000.service", "dev-sda.device", "session-4.scope",
+            "systemd-coredump@1-2_3.service", "sshd.service", "getty@ttyS1.service"]),
+            ["getty@ttyS1.service", "sshd.service"])
+
+    def test_the_profile_starts_what_the_policy_says(self):
+        overlay = ROOT / "image/profile/airootfs/etc/systemd/system"
+        startup = parse_json(POLICY)["startup"]
+        self.assertEqual((overlay / "default.target").readlink().name, startup["defaultTarget"])
+        for path in overlay.glob("*.wants/*"):
+            self.assertIn(path.name, startup["starts"])
+
+
+class AccountsTest(RootCase):
+    def test_accounts_and_passwords(self):
+        policy = live_session.decode(POLICY)
+        rows = [f"{one.name}:x:{one.uid}:{one.gid}::{one.home}:{one.shell}" for one in policy.identities]
+        self.write("etc/passwd", "\n".join(rows) + "\n")
+        self.write("etc/shadow", "root:*:::::::\nlive:!*:::::::\n")
+        self.assertEqual(live_session.check_accounts(policy, self.root), [])
+        self.write("etc/passwd", "\n".join([*rows, "guest:x:1001:1001::/home/guest:/bin/bash"]) + "\n")
+        self.write("etc/shadow", "root:*:::::::\nlive::::::::\n")
+        self.assertEqual([(problem.code, problem.subject) for problem in live_session.check_accounts(policy, self.root)],
+                         [("account-mismatch", "guest"), ("usable-password", "live")])
+
+    def test_the_home_on_disk(self):
+        policy = live_session.decode(POLICY)
+        live = replace(policy.live_user, uid=os.getuid(), gid=os.getgid())
+        policy = replace(policy, identities=(live,), home={**policy.home, "files": {}})
+        self.write("home/live/.profile").chmod(0o644)
+        (self.root / "home/live").chmod(0o750)
+        found = live_session.check_home(policy, live_session.home_inventory(self.root / "home/live"))
+        self.assertEqual([(problem.code, problem.subject) for problem in found], [("unapproved-home-file", ".profile")])
+
+
+class RootFilesTest(RootCase):
+    GENERATED = {"etc/cache": "a cache"}
+
+    def setUp(self):
+        super().setUp()
+        self.overlay = self.root / "overlay"
+        self.live = self.root / "root"
+        for place in ("overlay", "root"):
+            self.write(f"{place}/etc/own.conf")
+            self.link(f"{place}/etc/off", "/dev/null")
+        self.write("root/usr/bin/tool")
+        self.write("root/etc/cache")
+        self.write("root/var/lib/pacman/local/tool-1-1/desc")
+        self.write("root/var/lib/pacman/local/tool-1-1/files", "%FILES%\nusr/\nusr/bin/tool\n\n%BACKUP%\nother\tx\n")
+        self.generated = {**self.GENERATED, "var/lib/pacman/local/*": "pacman's records"}
+
+    def problems(self) -> list[tuple[str, str]]:
+        return [(problem.code, problem.path) for problem in
+                root_files.check_files(self.live, self.overlay, self.generated)]
+
+    def test_every_file_has_an_origin(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_unknown_changed_missing_and_profile_files_are_named(self):
+        self.write("root/etc/stray")
+        self.write("root/etc/own.conf", "changed\n")
+        (self.live / "etc/off").unlink()
+        self.write("root/var/lib/ferox/profiles/gaming.toml")
+        self.link("root/etc/systemd/system/multi-user.target.wants/ferox-profiled.service", "/x")
+        self.assertEqual(self.problems(), [
+            ("unknown-file", "/etc/stray"),
+            ("profile-state", "/etc/systemd/system/multi-user.target.wants/ferox-profiled.service"),
+            ("profile-state", "/var/lib/ferox/profiles/gaming.toml"),
+            ("missing-file", "/etc/off"), ("changed-file", "/etc/own.conf")])
+
+    def test_packages_are_the_locked_ones(self):
+        lock = decode_lock((ROOT / "image/inputs.lock.json").read_bytes())
+        for package in lock.packages:
+            if package.target == "image" and package.name != "nano":
+                self.write(f"root/var/lib/pacman/local/{package.name}-{package.version}/desc")
+        found = root_files.check_packages(self.live, lock)
+        self.assertEqual([problem.subject for problem in found], ["nano", "tool"])
+
+    def test_no_reviewed_pattern_covers_profile_state(self):
+        for path in ("etc/ferox/profiles/a", "var/lib/ferox/profile.json", "usr/share/ferox/desktop/x"):
+            self.assertRegex(path, f"^(?:{root_files.PROFILE_STATE.pattern})$")
+        for path in ("var/lib/ferox/pacman-keyring-ready", "usr/share/ferox/os-release"):
+            self.assertIsNone(root_files.PROFILE_STATE.fullmatch(path))
+
+
+if __name__ == "__main__":
+    unittest.main()

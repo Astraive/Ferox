@@ -1,0 +1,36 @@
+{
+  "files": {
+    "usr/lib/systemd/system/multi-user.target": "[Unit]\nRequires=basic.target\nAfter=basic.target\n",
+    "usr/lib/systemd/system/basic.target": "[Unit]\nRequires=sysinit.target\nWants=sockets.target timers.target\nAfter=sysinit.target sockets.target timers.target\n",
+    "usr/lib/systemd/system/sysinit.target": "[Unit]\nDescription=Early start\n",
+    "usr/lib/systemd/system/sockets.target": "[Unit]\nDescription=Sockets\n",
+    "usr/lib/systemd/system/timers.target": "[Unit]\nDescription=Timers\n",
+    "usr/lib/systemd/system/getty.target": "[Unit]\nDescription=Logins\n",
+    "usr/lib/systemd/system/network.target": "[Unit]\nDescription=Network programs are running\n",
+    "usr/lib/systemd/system/getty@.service": "[Unit]\nAfter=user-sessions.service\n[Service]\nExecStart=/usr/bin/agetty --autologin live %I\n[Install]\nWantedBy=getty.target\n",
+    "usr/lib/systemd/system/user-sessions.service": "[Unit]\nAfter=network.target\n[Service]\nExecStart=/usr/bin/true\n",
+    "usr/lib/systemd/system/network-manager.service": "[Unit]\nWants=network.target\nBefore=network.target\n[Service]\nExecStart=/usr/bin/true\n",
+    "usr/lib/systemd/system/log.socket": "[Socket]\nListenStream=/run/log.socket\n",
+    "usr/lib/systemd/system/log.service": "[Service]\nExecStart=/usr/bin/true\n",
+    "usr/lib/systemd/system/cleanup.timer": "[Timer]\nOnUnitActiveSec=1d\n",
+    "usr/lib/systemd/system/cleanup.service": "[Service]\nExecStart=/usr/bin/true\n",
+    "usr/share/dbus-1/system-services/org.example.Clock.service": "[D-BUS Service]\nName=org.example.Clock\nExec=/bin/false\nUser=root\nSystemdService=clock.service\n",
+    "usr/lib/systemd/system/clock.service": "[Service]\nExecStart=/usr/bin/true\n",
+    "usr/lib/systemd/user/default.target": "[Unit]\nRequires=basic.target\nAfter=basic.target\n",
+    "usr/lib/systemd/user/basic.target": "[Unit]\nWants=sockets.target timers.target\nAfter=sockets.target timers.target\n",
+    "usr/lib/systemd/user/sockets.target": "[Unit]\nDescription=Sockets\n",
+    "usr/lib/systemd/user/timers.target": "[Unit]\nDescription=Timers\n",
+    "usr/lib/systemd/user/agent.socket": "[Socket]\nListenStream=%t/agent\n",
+    "usr/lib/systemd/user/agent.service": "[Service]\nExecStart=/usr/bin/true\n"
+  },
+  "links": {
+    "etc/systemd/system/default.target": "/usr/lib/systemd/system/multi-user.target",
+    "usr/lib/systemd/system/multi-user.target.wants/getty.target": "../getty.target",
+    "usr/lib/systemd/system/multi-user.target.wants/user-sessions.service": "../user-sessions.service",
+    "etc/systemd/system/multi-user.target.wants/network-manager.service": "/usr/lib/systemd/system/network-manager.service",
+    "etc/systemd/system/getty.target.wants/getty@tty1.service": "/usr/lib/systemd/system/getty@.service",
+    "usr/lib/systemd/system/sockets.target.wants/log.socket": "../log.socket",
+    "usr/lib/systemd/system/timers.target.wants/cleanup.timer": "../cleanup.timer",
+    "etc/systemd/user/sockets.target.wants/agent.socket": "/usr/lib/systemd/user/agent.socket"
+  }
+}
