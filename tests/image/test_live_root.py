@@ -7,12 +7,14 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "image"))
 
-from ferox_image import inventory, live_session, native_root, root_files, root_ledger  # noqa: E402
+from ferox_image import closure, inventory, live_session, native_root, root_files, root_ledger  # noqa: E402
 from ferox_image.documents import Refusal, parse_json  # noqa: E402
+from ferox_image.linkage import Dynamic  # noqa: E402
 from ferox_image.lock import decode as decode_lock  # noqa: E402
 from ferox_image.units import USER, Units  # noqa: E402
 
@@ -103,6 +105,28 @@ class UnitsTest(RootCase):
                          [("default-target", "/user/default.target", "main.target"),
                           ("unapproved-start", "/user/", "main.target"),
                           ("reviewed-but-absent", "/user/startup", "default.target")])
+
+
+class ClosureTest(unittest.TestCase):
+    """The rules of the loader, on what readelf would say. The evidence cases read real headers."""
+    ROWS = {name: {"type": "file", "mode": "0755"} for name in ("usr/lib/a/start", "usr/lib/a/liba.so", "usr/lib/a/libb.so", "usr/bin/other")} | {
+        name: {"type": "directory"} for name in ("usr", "usr/lib", "usr/lib/a", "usr/bin", "etc")}
+
+    def check(self, **asks):
+        programs = {"usr/lib/a/start": Dynamic(None, ("liba.so", "libb.so"), ("$ORIGIN",)), "usr/lib/a/liba.so": Dynamic(None, (), ()),
+                    "usr/lib/a/libb.so": Dynamic(None, ("liba.so",), ()), **asks}
+        with mock.patch.object(closure, "read", return_value=(programs, {})), \
+                mock.patch.object(closure.linkage, "loader_directories", return_value=()):
+            return [(item.subject, item.related) for item in closure.check(self.root, self.ROWS, {})[1]]
+
+    root = Path("/nowhere")
+
+    def test_a_library_that_is_loaded_already_is_found_again(self):
+        self.assertEqual(self.check(), [])
+
+    def test_another_program_that_loads_only_the_second_library_lacks_the_first(self):
+        other = Dynamic(None, ("libb.so",), ("/usr/lib/a",))
+        self.assertEqual(self.check(**{"usr/bin/other": other}), [("usr/bin/other", ("liba.so", "/usr/lib/a/libb.so"))])
 
 
 class PolicyTest(unittest.TestCase):

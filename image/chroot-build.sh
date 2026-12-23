@@ -60,7 +60,7 @@ root() {
 payload() {
     local initramfs identity
     identity="$(<"$base/medium-identity")"
-    # xorriso would begin the medium. Its arguments are kept for the next stage.
+    # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
     # shellcheck disable=SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
     export -f xorriso
@@ -80,7 +80,7 @@ payload() {
     unsquashfs -quiet -no-progress -dest unpacked work/iso/ferox/x86_64/airootfs.sfs
     mkdir partition
     mcopy -s -Q -i work/efiboot.img '::*' partition/
-    author -print-size | tee print-size.log | grep --only-matching --extended-regexp '^[0-9]+$' >blocks.txt
+    author -print-size | grep --only-matching --extended-regexp '^[0-9]+$' >blocks.txt
 }
 
 # author [OPTION]: write the medium with mkarchiso's own arguments, and with the times and the identity that it does not set.
@@ -90,7 +90,7 @@ author() {
     mapfile -d '' -t given <xorriso.arguments
     [[ "${given[0]}" == -no_rc ]] || { echo "mkarchiso calls xorriso in another way than before" >&2; return 1; }
     identity="$(<"$base/medium-identity")"
-    xorriso -no_rc -volume_date all_file_dates "=${SOURCE_DATE_EPOCH:?}" \
+    command xorriso -no_rc -volume_date all_file_dates "=${SOURCE_DATE_EPOCH:?}" \
         -volume_date uuid "${identity//-/}" "${given[@]:1}" "$@"
 }
 
