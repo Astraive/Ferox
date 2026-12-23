@@ -54,7 +54,7 @@ What the running system is made of:
                   `- /run/archiso/bootmnt   ISO 9660, read-only
 ```
 
-The kernel numbers every device and every change of a medium. So another disc in the same drive is noticed, also when it has the same identity.
+The kernel numbers every device and every change of a medium. So another disc in the same drive is noticed, also when it has the same identity. A drive that cannot be read for a moment is asked again for five seconds.
 
 When the layer for changes is full, writes fail with "No space left on device".
 
