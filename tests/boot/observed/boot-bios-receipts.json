@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "BOOT-KVM/serial",
     "source": {
-      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86_64-qemu-bios-kvm-optical",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "interactive-shell-over-serial",
-      "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+      "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
     },
     "observation": {
-      "capturedAt": "2026-12-23T15:21:56Z",
+      "capturedAt": "2026-12-23T18:45:33Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, transcript.jsonl sha256 ee69b04342b0ff9861b8fa1c7e12d96c69af1053e3ba1624e45b3191387ef9c2",
-      "result": "Interactive shell proven: prompt at 18.4 s, exact answer at 18.7 s on attempt 1. os-release ID: ferox. systemd state: running. Failed units: none. Network links: lo. Default target, desktop sessions and profiles: multi-user.target. The ISO is the image of build 726e066f891baee9e1e6042d0dd1aeaf, from commit a718fc7dca9bcef040549e45122f0924506d72c6.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, transcript.jsonl sha256 2fe7e97c73055d2c13fac04bcb6dc1ead12a0b2fc50c0a8fee5e44c350b52e32",
+      "result": "Interactive shell proven: prompt at 23.8 s, exact answer at 24.1 s on attempt 1. os-release ID: ferox. systemd state: running. Failed units: none. Network links: lo. Default target, desktop sessions and profiles: multi-user.target. The ISO is the image of build 0ce1ed301654ccde6bb0eb6b2ebb03dc, from commit 92936a728a29619d8df478e02003c407713cb37a.",
       "limitations": [
         "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
         "The QEMU version and machine are those of the host, not an owner-approved target."

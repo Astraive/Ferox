@@ -2,8 +2,8 @@
  "kind": "ferox-comparison",
  "schemaVersion": 1,
  "ticket": "BRG-003",
- "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
- "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+ "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+ "revision": "92936a728a29619d8df478e02003c407713cb37a",
  "target": "x86-64-qemu-bios-kvm-optical",
  "bootGeneration": {
   "notApplicable": "A live image has no boot generations. The identity of the image and the boot ID name the start."
@@ -18,10 +18,10 @@
  "cases": {
   "control": {
    "observation": {
-    "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
-    "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+    "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+    "revision": "92936a728a29619d8df478e02003c407713cb37a",
     "target": "x86-64-qemu-bios-kvm-optical",
-    "bootId": "06a9faa3-4ac5-4ed8-93f0-9e1f96b0b14c",
+    "bootId": "39ef47fc-b744-4147-b788-6dc8ee4aa452",
     "seen": {
      "prompt": true,
      "medium": "sr0",
@@ -86,8 +86,8 @@
       "profile  none selected"
      ],
      "network": 0,
-     "imageOfTheBootEntry": "d270cb082e91a2c2007d558a2828367bc1e3c2ef1c4927d3d12c36c3d1f3ee6c",
-     "endBootId": "06a9faa3-4ac5-4ed8-93f0-9e1f96b0b14c",
+     "imageOfTheBootEntry": "7322c5edabf6592f18297fe2fc6db2507c0c3504fd303e82239998e91bfe4d2b",
+     "endBootId": "39ef47fc-b744-4147-b788-6dc8ee4aa452",
      "end": "guest-shutdown"
     }
    },
@@ -99,10 +99,10 @@
   },
   "negative": {
    "observation": {
-    "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
-    "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+    "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+    "revision": "92936a728a29619d8df478e02003c407713cb37a",
     "target": "x86-64-qemu-bios-kvm-optical",
-    "bootId": "bf5d25c0-2137-48ce-bea8-01fff340257d",
+    "bootId": "3ef05dc8-108c-4d58-a16e-02a139749353",
     "seen": {
      "prompt": true,
      "medium": "sr0",
@@ -174,8 +174,8 @@
       "profile  none selected"
      ],
      "network": 0,
-     "imageOfTheBootEntry": "d270cb082e91a2c2007d558a2828367bc1e3c2ef1c4927d3d12c36c3d1f3ee6c",
-     "endBootId": "bf5d25c0-2137-48ce-bea8-01fff340257d",
+     "imageOfTheBootEntry": "7322c5edabf6592f18297fe2fc6db2507c0c3504fd303e82239998e91bfe4d2b",
+     "endBootId": "3ef05dc8-108c-4d58-a16e-02a139749353",
      "end": "guest-shutdown"
     }
    },
