@@ -52,8 +52,25 @@ def withheld(work):
     return {name: [one["verdict"], one["reasons"]] for name, one in seen.items()}
 
 
-@ticket.contrasting("Count three failed connections and one datagram in the kernel's table, with no network card in the guest.",
-                    expected="Attempts count, not only what was sent.", require={"attempts": 4}, inputs=(SEEN,))
+def tables(four: str = "", six: str = "") -> int:
+    """The attempts in the kernel's tables, after a change of the zeros in one of them."""
+    text = ("Ip: InReceives OutNoRoutes\nIp: 0 0\nTcp: ActiveOpens PassiveOpens\nTcp: 0 0\nUdp: InDatagrams OutDatagrams\nUdp: 0 0\n"
+            "Ip6OutNoRoutes                  \t0\nUdp6OutDatagrams                \t0\n")
+    for change in filter(None, (four, six)):
+        name = change.split()[0]
+        text = "".join(f"{change}\n" if line.startswith(f"{name} ") and line.endswith("0") else f"{line}\n" for line in text.splitlines())
+    return network_attempts(text)
+
+
+@ticket.contrasting(
+    "Count in the kernel's tables what a guest without a network card tried: three connections over IPv4, one over IPv6, and one "
+    "datagram over IPv6. Then leave the table of IPv6 out.",
+    expected="Attempts count for both versions of IP, not only what was sent. A table that is missing is no zero.", require={
+        "quiet": 0, "ipv4": 3, "connectionOverIpv6": 1, "datagramOverIpv6": 1, "withoutTheTable": "refused"}, inputs=(SEEN,))
 def failed_attempts(work):
-    return {"attempts": network_attempts("Ip: InReceives OutNoRoutes\nIp: 0 3\nTcp: ActiveOpens PassiveOpens\nTcp: 0 0\n"
-                                         "Udp: InDatagrams OutDatagrams\nUdp: 0 1\n")}
+    try:
+        without = network_attempts("Ip: InReceives OutNoRoutes\nIp: 0 0\nTcp: ActiveOpens\nTcp: 0\nUdp: OutDatagrams\nUdp: 0\n")
+    except KeyError:
+        without = "refused"
+    return {"quiet": tables(), "ipv4": tables(four="Ip: 0 3"), "connectionOverIpv6": tables(six="Ip6OutNoRoutes 1"),
+            "datagramOverIpv6": tables(six="Udp6OutDatagrams 1"), "withoutTheTable": without}
