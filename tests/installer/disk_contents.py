@@ -249,7 +249,8 @@ DISKS = {
     "windows": (windows, ["the boot files of Windows", 'ntfs "Windows"']),
     "linux-cut-off": (linux_cut_off, ["holds Made-up Linux 12 (test)", 'ext4 "holiday-photos"', "GiB in use"]),
     "btrfs-cut-off": (btrfs_cut_off, ["holds Other Linux 41", 'btrfs "data"', "GiB in use"]),
-    "damaged-table": (damaged_table, ['"only-in-the-copy"', 'ext4 "still-there"', "files, but no system"]),
+    # Linux does not use the second copy of a table by itself. Then the partition is counted, and called what it is: not shown.
+    "damaged-table": (damaged_table, ["partition"]),
     "encrypted": (encrypted, ["encrypted (crypto_LUKS): its content cannot be shown"]),
     "unknown": (unknown, ["data that is not recognised"]),
     "ferox-finished": (ferox_finished, ["holds Ferox Linux (prototype)"]),

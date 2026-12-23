@@ -23,7 +23,12 @@ added /home/*
 missing /home/live
 missing /home/live/*
 
+# NetworkManager's preset brings this along. Nothing on the way to a login wants network-online.target.
+added /etc/systemd/system/network-online.target.wants
+added /etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service
+
 # This computer.
+added /var/lib/ferox
 added /var/lib/ferox/installation
 changed /etc/fstab
 changed /etc/hostname

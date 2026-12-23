@@ -472,6 +472,8 @@ class InstallerSafetyTest(unittest.TestCase):
                     continue
                 for text in wanted:
                     self.assertIn(text, output)
+                if name == "damaged-table":  # partx has read the second copy for the kernel
+                    self.assertIn('ext4 "still-there"', output)
 
     def test_a_mount_would_have_changed_a_disk_that_was_cut_off(self):
         disk_contents.linux_cut_off(self.image)

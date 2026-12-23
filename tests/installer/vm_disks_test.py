@@ -126,17 +126,26 @@ def contents(cases):
     images = {name: image for name, image in images.items() if image}
     before = {name: fingerprint(image) for name, image in images.items()}
     cases.disks = f"disks {', '.join(images)}"
-    seen, said = {}, {}
+    seen, said, inside = {}, {}, {}
     with cases.boot("contents", disks=tuple(images.values())) as vm:
         here = Installer(cases, vm)
         disks = here.disks()
         for number, name in enumerate(images):
+            digest = f"sha256sum <{disks[number]}"
+            first = here.ask(digest, 300) if name == "damaged-table" else ""
             status, output = here.run(f"ferox-install --disk {disks[number]}", 180)
+            if first:
+                inside = {"damagedTableSameInside": here.ask(f"blockdev --flushbufs {disks[number]}; {digest}", 300) == first}
             wanted = [*DISKS[name][1], *(["holds Windows"] if name == "windows" else [])]
+            if name == "damaged-table":
+                # UEFI has repaired the first copy before Linux started; a BIOS does not look at it.
+                wanted = (['"only-in-the-copy"', 'ext4 "still-there"', "files, but no system"] if cases.args.firmware == "uefi"
+                          else ["a partition table that the kernel does not follow. Partitions in the table: 1"])
             seen[name] = {"status": status, "missing": [text for text in wanted if text not in output]}
             said[name] = [line.strip() for line in output.splitlines() if line.startswith("      ")][:4]
         here.power_off()
     changed = [name for name, image in images.items() if fingerprint(image) != before[name]]
+    repaired = [name for name in changed if name == "damaged-table" and cases.args.firmware == "uefi"]
     cases.case("INS-010/contents", "Preview prepared disks with Windows, two Linux systems, Ferox in four states, an encrypted disk, "
                "unknown data and nothing.",
                expected="The text names what was prepared, and calls encrypted and unknown content neither empty nor blank.",
@@ -144,7 +153,11 @@ def contents(cases):
                limits=[f"Not run, because it could not be prepared: {', '.join(absent)}"] if absent else ())
     cases.case("INS-007/contents", "Compare these disks with what they held before, two of them with a journal that waits to be replayed "
                "and one with a damaged partition table.",
-               expected="The digests agree.", require={"changed": []}, observed={"changed": changed, "disks": sorted(images)})
+               expected="The digests agree.", require={"changed": [], "damagedTableSameInside": True},
+               observed={"changed": [name for name in changed if name not in repaired], "repairedByTheFirmware": repaired, **inside,
+                         "disks": sorted(images)},
+               limits=("UEFI (OVMF) writes the first copy of a damaged partition table again before anything of Ferox runs. That disk is "
+                       "compared inside the guest, before and after the preview.",) if repaired else ())
     for image in images.values():
         image.unlink()
     cases.disks = ""
@@ -195,7 +208,8 @@ def connections(cases):
         for number, name in enumerate(names):
             result = here.install(disks[number])
             results[name] = {"status": result["status"], "left": result["left"], "finished": bool(re.search(FINISHED, result["output"])),
-                             "said": result["output"].splitlines()[-3:]}
+                             "said": result["output"].splitlines()[-3:] if result["status"] == 0 else last_reason(result["output"])[-12:]
+                             or result["output"].splitlines()[-3:]}
         here.power_off()
 
     bios = cases.args.firmware == "bios"
