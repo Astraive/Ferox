@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Register a loader, a firmware and an image of another distribution, with receipts that call the last two what they are. Read the real register too.",
       "inputs": {
-        "tests/boot/fixtures.json": "43a961b25d3d788eff054f1963088f0548eadbe32882fb16619ffb595e54699e"
+        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
@@ -62,7 +62,7 @@
       "role": "contrasting",
       "situation": "Change one byte of the loader. In another run, offer the image of the other distribution as an image of Ferox.",
       "inputs": {
-        "tests/boot/fixtures.json": "43a961b25d3d788eff054f1963088f0548eadbe32882fb16619ffb595e54699e"
+        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
@@ -112,7 +112,7 @@
       "role": "contrasting",
       "situation": "Leave out what the check needs: the checksum of a row, its class, the file itself, and the firmware's row.",
       "inputs": {
-        "tests/boot/fixtures.json": "43a961b25d3d788eff054f1963088f0548eadbe32882fb16619ffb595e54699e"
+        "tests/boot/fixtures.json": "12a188e3fb604a1d0e9cdedd526f0326c2f501af5629fef5cadfca07f1c5a779"
       },
       "outputs": {
         "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
