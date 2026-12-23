@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/ver_003.py",
-    "revision": "6bcc4cffb5a337af91256673e867b8a9240871be08995e8349b74d9671fa64f9"
+    "revision": "af04e386f95a5b449098b48671ef15050ba64df682db158f775608524c11c6fe"
   },
   "cases": [
     {
@@ -395,6 +395,126 @@
           "uefi-stopped": true
         },
         "sameCapture": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "damaged-records",
+      "role": "contrasting",
+      "situation": "Damage the third record of a complete trace: the time as text, as null, and as no number; the content as null, as a number, and with a character that no terminal can send; the name of the session as a list; and a list in place of the record.",
+      "inputs": {
+        "tests/boot/traces/bios.jsonl": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "outputs": {},
+      "expected": "Each is a damaged record of an incomplete trace, and none ends the check itself.",
+      "required": {
+        "seen": {
+          "content-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-number": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-surrogate": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "session-list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-nan": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-text": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ]
+        }
+      },
+      "observed": {
+        "seen": {
+          "content-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-number": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-surrogate": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "session-list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-nan": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-text": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ]
+        }
       },
       "verdict": "Pass"
     }
