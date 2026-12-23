@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "IMG-003/reviewed-root",
     "source": {
-      "revision": "4240139f7aa1a04e4c0aa93368b1d52f2fa22bf6"
+      "revision": "72ca4a00b7c6681de8a26fa802ebf649b44f283b"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "3e2c2ece955edd90a043d071f83c91fc2f808feb099ff2435c8af9090444b233"
+      "sha256": "c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4"
     },
     "target": {
       "id": "live-root-files",
@@ -20,9 +20,9 @@
       "revision": "84cba313d85d719a4b64a75573de4f4be1d45544bd3fbfd5204552496259e834"
     },
     "observation": {
-      "capturedAt": "2026-12-23T08:19:49Z",
+      "capturedAt": "2026-12-23T10:12:16Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51283351152, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51304227060, attempt 1, job log",
       "result": "189 packages, 48348 files; system units: 109 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand; 51710 paths with an owner, 9126 links, 2172 programs and libraries, 11 owners, 284 records of accounts. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages, files, links, owners, attributes and libraries: 0.",
       "limitations": [
         "The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."
@@ -33,12 +33,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-201/staged-root",
     "source": {
-      "revision": "4240139f7aa1a04e4c0aa93368b1d52f2fa22bf6"
+      "revision": "72ca4a00b7c6681de8a26fa802ebf649b44f283b"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "3e2c2ece955edd90a043d071f83c91fc2f808feb099ff2435c8af9090444b233"
+      "sha256": "c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4"
     },
     "target": {
       "id": "live-root-files",
@@ -50,9 +50,9 @@
       "revision": "84cba313d85d719a4b64a75573de4f4be1d45544bd3fbfd5204552496259e834"
     },
     "observation": {
-      "capturedAt": "2026-12-23T08:19:54Z",
+      "capturedAt": "2026-12-23T10:12:24Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51283351152, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51304227060, attempt 1, job log",
       "result": "live reached bash 5.3.20(1)-release without a desktop, and 29 commands started. The root itself is unchanged: true.",
       "limitations": [
         "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
@@ -64,12 +64,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-201/missing-command",
     "source": {
-      "revision": "4240139f7aa1a04e4c0aa93368b1d52f2fa22bf6"
+      "revision": "72ca4a00b7c6681de8a26fa802ebf649b44f283b"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "3e2c2ece955edd90a043d071f83c91fc2f808feb099ff2435c8af9090444b233"
+      "sha256": "c96e9689581c9598409a57655b905c7375dab1b184f3b5bb186c01d54633c4f4"
     },
     "target": {
       "id": "live-root-files",
@@ -81,9 +81,9 @@
       "revision": "84cba313d85d719a4b64a75573de4f4be1d45544bd3fbfd5204552496259e834"
     },
     "observation": {
-      "capturedAt": "2026-12-23T08:19:57Z",
+      "capturedAt": "2026-12-23T10:12:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51283351152, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51304227060, attempt 1, job log",
       "result": "With /usr/bin/less taken away in the overlay. Not ready: /commands: missing-command: is not on the search path (less). The root itself is unchanged: true.",
       "limitations": [
         "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
