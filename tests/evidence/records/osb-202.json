@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_202.py",
-    "revision": "f60fbde9e300413b15040cb8ab775aecb2255f29d4f380f28fb452f1759d28f7"
+    "revision": "daca20e0b85a6ab637ba2a5c821cdb22f4af89ce2f1bb9152ed248a1acdaa926"
   },
   "cases": [
     {
@@ -313,6 +313,60 @@
           }
         ],
         "frozen": null
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reviewed-change",
+      "role": "reference",
+      "situation": "Let the build add an account to a packaged file, as the review allows.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "c272e69043080b27fd6a8cd169d7f11475c16ca8c3ab235b33ac83dc96361300"
+      },
+      "expected": "The change has a reason.",
+      "required": {
+        "found": []
+      },
+      "observed": {
+        "found": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "open-mode",
+      "role": "contrasting",
+      "situation": "Let the same file also be writable for everybody.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "7a8d77109b347b91525ea8441430d7385efdb63e83d7e159067a697635ca0ac0"
+      },
+      "expected": "The review of its bytes does not excuse its mode.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "package-delta",
+            "related": [
+              "mode"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "package-delta",
+            "related": [
+              "mode"
+            ]
+          }
+        ]
       },
       "verdict": "Pass"
     }

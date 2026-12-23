@@ -14,6 +14,8 @@ from .lock import Lock, Package
 
 RECORD = ".MTREE"
 AGREED = ("mode", "owner", "group")  # what the packages that share a directory have to say alike
+# What everything else in the image stands on: the accounts, the C library with its loader, the shell and the first program.
+CORE = ("/etc/passwd", "/usr/bin/bash", "/usr/lib/ld-linux-x86-64.so.2", "/usr/lib/libc.so.6", "/usr/lib/systemd/systemd")
 Contributions = dict[str, dict[str, dict]]  # path: package: what it declares
 
 
@@ -159,7 +161,7 @@ def shared_directories(contributed: Contributions, agreed: Mapping[str, Mapping]
 
 
 def shared_files(contributed: Contributions, approved: Mapping[str, str]) -> dict[str, dict]:
-    """Every other path of several packages. It needs an approval, and then the same content in each of them."""
+    """Every other path of several packages. It needs an approval, and then the same content, owner and mode in each."""
     rows, found = {}, []
     for path, by in contributed.items():
         if len(by) < 2 or all(row["type"] == "directory" for row in by.values()):
@@ -172,6 +174,10 @@ def shared_files(contributed: Contributions, approved: Mapping[str, str]) -> dic
         elif len(set(said.values())) > 1:
             found.append(Diagnostic("different-content", f"/{path}", "its approval is for one content", subject=path,
                                     related=related))
+        elif len({tuple(row[key] for key in AGREED) for row in by.values()}) > 1:
+            found.append(
+                Diagnostic("different-metadata", f"/{path}", "its approval is for one owner and mode", subject=path,
+                           related=tuple(f"{name}: {row['mode']} {row['owner']}:{row['group']}" for name, row in by.items())))
         else:
             rows[path] = {"packages": list(by), "content": next(iter(said.values())), "reason": approved[path]}
     found += [Diagnostic("unneeded-approval", f"/{path}", "no two packages have it", subject=path)
@@ -191,6 +197,17 @@ def locked_owner(contributed: Contributions, lock: Lock, path: str, target: str 
     if package is None:
         raise refuse("unlocked-owner", path, "its package is not in the input lock", subject=path, related=tuple(by))
     return f"{package.key} {package.version} {package.digest}"
+
+
+def lookups(contributed: Contributions, lock: Lock, commands: Iterable[str]) -> tuple[dict[str, str], list[Diagnostic]]:
+    """The locked package, version and digest of each core file and each command, or why there is none."""
+    rows, found = {}, []
+    for path in sorted({*CORE, *commands}):
+        try:
+            rows[path] = locked_owner(contributed, lock, path)
+        except Refusal as refusal:
+            found += refusal.diagnostics
+    return rows, found
 
 
 def record_digests(records: Mapping[str, bytes]) -> dict[str, str]:

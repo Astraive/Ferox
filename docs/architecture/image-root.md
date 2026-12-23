@@ -8,7 +8,7 @@
 
 - Every package that the profile's list needs gets one step, after the packages that it needs itself. A package that nothing mandatory needs stops the build.
 - A directory of several packages keeps all of them in the record. They have to agree on its owner and mode, or [root-files.json](../../image/root-files.json) has to decide.
-- A file of two packages is refused, unless it is approved there and the same in both. The last one never wins by being last.
+- A file of two packages is refused, unless it is approved there and has the same content, owner and mode in both. The last one never wins by being last.
 
 pacman then installs the packages with their signatures. An unverified file stops it before it writes the first one, and the root of a stopped build is deleted with its job.
 
@@ -18,14 +18,15 @@ pacman then installs the packages with their signatures. An unverified file stop
 
 - pacman installed a package twice, without a step, or before one that it needs;
 - a path is from no package, not in the profile and from no step of the build that `root-files.json` names with its producer and its purpose, empty directories included;
-- the profile takes the place of a packaged file without a review, or a packaged file is not as its package made it;
+- the profile takes the place of a packaged file without a review, or a packaged file is not as its package made it. A review names the properties that may differ, such as the bytes and the time of `/etc/passwd`, and excuses no other;
+- the package, version and digest behind a core file or a command cannot be named from the records in the root and the input lock;
 - a link leads to something that the root does not have. Links are followed in the inventory of the root, so a file of the building computer never counts;
 - a number owns a path and the guest has no name for it, or a path has an extended attribute that is not reviewed with its value;
 - a program or a library asks for a library or an interpreter that the root does not have. The finding names the command;
-- an account, a member, a password or a personal file is there that no package or profile declares. The finding names the file and the line, never the content;
+- an account, a member, a password or a personal file is there that no package or profile declares, a name has two records, or a password field is empty. An empty one in `/etc/passwd` opens the account, whatever `/etc/shadow` says. The finding names the file and the line, never the content;
 - one of the checks of the [live session](live-session.md), the [live state](live-state.md) or the [live terminal](live-terminal.md) fails.
 
-The ledger with the owner of every path, the links, the libraries, and the sheet of packages, commands and services is in `contents.json.gz` of the result.
+The ledger with the owner of every path, the locked package behind each core file and command, the links, the libraries, and the sheet of packages, commands and services is in `contents.json.gz` of the result.
 
 Then everything that the build wrote gets the time of its source, and the inventory is frozen. A second run of this step finds nothing to do. With any finding it does not touch the root.
 
@@ -47,7 +48,7 @@ Then everything that the build wrote gets the time of its source, and the invent
 
 - the staged root is not the frozen one any more;
 - the packed root, unpacked again, differs from the frozen inventory in a path, a byte, an owner, a mode, a time, a link or an attribute, or has another number of files. The one known loss is access control lists, as [clean builds](clean-builds.md) says; or
-- the writer is another version, its own list of options has one that nobody reviewed, or the superblock does not say what the review says.
+- the writer is another version, its own list of options has one that nobody reviewed, mkarchiso called it with another option than the review has, or the superblock does not say what the review says.
 
 The build receipt has the fingerprint of the settings and the digests before and after.
 

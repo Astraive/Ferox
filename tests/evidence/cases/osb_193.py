@@ -42,6 +42,18 @@ def approved_but_different(work):
     return {"codes": [item["code"] for item in refused], "refused": refused}
 
 
+@ticket.contrasting("Approve the file, and then let one of them bring it with another mode.",
+                    expected="The approval does not choose a mode either.",
+                    require={"codes": ["different-metadata"],
+                             "related": ["bash: 0644 0:0", "glibc: 0666 0:0"]}, inputs=INPUTS)
+def approved_but_open(work):
+    def edit(data):
+        both("common\n", "common\n")(data)
+        data["packages"]["glibc"]["files"][PLACE]["mode"] = "0666"
+    refused = evidence.refusals(lambda: shared_files(Lab(work, edit).contributed, APPROVED))
+    return {"codes": [item["code"] for item in refused], "related": [text for item in refused for text in item["related"]]}
+
+
 @ticket.contrasting("Take the review of /etc/issue away, a packaged file whose place the profile takes.",
                     expected="The profile does not win silently either.",
                     require={"found": [{"code": "implicit-replacement", "at": "/etc/issue",

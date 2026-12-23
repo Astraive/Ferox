@@ -3,10 +3,11 @@
 image/packed-root.json holds the decision and the settings. See docs/architecture/image-root.md.
 """
 from collections.abc import Iterable, Mapping
+import itertools
 import re
 
 from . import contents, inventory
-from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, sha256
+from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, refuse, sha256
 from .lock import Fields
 
 ORIGINS = ("profile", "mkarchiso", "default")
@@ -61,6 +62,16 @@ def decide(policy: Mapping, options: Mapping[str, str]) -> dict:
 def option_names(help_text: str) -> list[str]:
     """The options that the writer itself says it has."""
     return sorted(set(re.findall(r"^\s*(-(?:X[a-z]|[a-z])[A-Za-z0-9-]*)", help_text, re.MULTILINE)))
+
+
+def call(arguments: str) -> list[str]:
+    """The options of the writer's call, from its arguments with a null byte after each. One root goes into one new file."""
+    words = arguments.split("\0")[:-1]
+    places = list(itertools.takewhile(lambda word: not word.startswith("-"), words))
+    if len(places) != 2 or not places[1].endswith("/airootfs.sfs"):
+        raise refuse("other-call", "/writer", "was not told to pack one root into one file", subject="mksquashfs",
+                     related=tuple(places))
+    return words[2:]
 
 
 def fingerprint(policy: Mapping, version: str, help_text: str, command: Iterable[str], header: Mapping) -> dict:
