@@ -87,12 +87,17 @@ Units that are wished for (`Wants=`) may be absent or fail; units that are requi
 
 A login does wait until NetworkManager has started or failed, as on every systemd system, but never for a connection.
 
+## The zero-profile baseline
+
+The image has to be usable without a selected profile, a desktop, an account or a remote step ([VER-004](https://github.com/Astraive/Ferox/issues/134)). [zero_profile.py](../../image/ferox_image/zero_profile.py) judges that part by part from what one offline start of the ISO shows: files of a profile, the default target and the started units, what was typed before the prompt, the network addresses that listen, and one administrative read with `sudo`. A part whose observation is absent is "Not run", and so are all of them when the image, the revision or the target is not named exactly.
+
 ## Check it
 
 ```sh
 python3 -B scripts/record-evidence.py --check OSB-165 OSB-166 OSB-167 OSB-170 OSB-171 OSB-172 OSB-173 OSB-174 OSB-175
 sudo python3 -B scripts/check-live-root.py ROOT     # ROOT: the unpacked airootfs.sfs of an ISO
 python3 -B tests/boot/live_session_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/session-bios
+python3 -B tests/boot/live_baseline_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/baseline-bios
 ```
 
 The records use made-up unit trees. [tests/boot/observed](../../tests/boot/observed) holds the receipts of the virtual machine test, each with its ISO digest and run. After a change of the packages or the profile, read what the build reports, decide on each unit, account or file, and write the reason into the policy.

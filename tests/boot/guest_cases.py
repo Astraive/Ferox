@@ -29,6 +29,7 @@ from serial_vm import (CONSOLE, LIVE_PROMPT, AcceleratorMismatch, SerialTimeout,
                        sha256)
 
 HERE = Path(__file__).resolve().parent
+LIVE_SYSTEM = ("systemd", "airootfs overlay")  # the first program and the root of the live system
 QUIET = "export SYSTEMD_COLORS=0 SYSTEMD_PAGER="  # systemd's tools: plain text, without a pager
 
 
@@ -39,6 +40,7 @@ class Cases:
         self.slow = 1 if args.accel == "kvm" else 8  # emulation is many times slower
         self.receipts = []
         self.identity = {}
+        self.route = "optical"  # how the machine reaches the ISO
         self.iso_sha256 = sha256(args.iso)
 
     def boot(self, name, **options):
@@ -48,13 +50,27 @@ class Cases:
         self.identity = vm.identity
         return vm
 
+    def shell_identity(self, vm, prompt=LIVE_PROMPT):
+        """Ask the shell behind a prompt, and then what it runs on: a shell of the initramfs can show the same prompt."""
+        answer = vm.challenge(prompt, 300 * self.slow)
+        _, seen = vm.run("cat /proc/1/comm; awk '$2 == \"/\" { print $1, $3 }' /proc/mounts", prompt, 60 * self.slow)
+        program, root = seen.splitlines()
+        return answer, {"answered": answer.expected, "firstProgram": program, "root": root,
+                        "liveSystem": (program, root) == LIVE_SYSTEM}
+
     def log_in(self, vm):
-        """Wait for the live user's shell, prove that it answers, and let the start finish."""
-        answer = vm.challenge(LIVE_PROMPT, 300 * self.slow)
+        """Wait for the live user's shell, prove that it answers from the live root, and let the start finish."""
+        answer, seen = self.shell_identity(vm)
+        if not seen["liveSystem"]:
+            raise SerialTimeout(f"the shell that answers is not the live system's: {seen}")
+        self.settle(vm)
+        return answer
+
+    def settle(self, vm):
+        """Let the start finish, and keep what it still says out of the answers."""
         vm.run("sudo -n dmesg -n 1", LIVE_PROMPT, 60 * self.slow)  # keep kernel messages out of the answers
         vm.run(QUIET, LIVE_PROMPT, 60 * self.slow)
         vm.run("timeout 150 systemctl is-system-running --wait >/dev/null", LIVE_PROMPT, 180 * self.slow)
-        return answer
 
     def run(self, vm, command, timeout=60):
         return vm.run(command, LIVE_PROMPT, timeout * self.slow)
@@ -95,7 +111,7 @@ class Cases:
             "source": {"revision": revision},
             "subject": {"kind": "image", "identity": self.args.iso.name, "sha256": self.iso_sha256},
             "target": {
-                "id": f"x86-64-qemu-{self.args.firmware}-{self.args.accel}-optical", "modality": "vm",
+                "id": f"x86-64-qemu-{self.args.firmware}-{self.args.accel}-{self.route}", "modality": "vm",
                 "configuration": f"x86_64 QEMU {identity.get('qemu', 'not started')}, "
                                  f"machine {identity.get('machine', 'not started')}, "
                                  f"accelerator {identity.get('accelerator', 'not started')}, "

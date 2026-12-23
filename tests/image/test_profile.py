@@ -73,7 +73,7 @@ class ProfileTest(unittest.TestCase):
     def test_microcode_is_loaded_early(self):
         hooks = re.search(r"^HOOKS=\((.*)\)$", (OVERLAY / "etc/mkinitcpio.conf.d/archiso.conf").read_text(), re.M)
         # "autodetect" would fit the build machine only. "ferox-live" adds the microcode; test_early_boot.py reads it.
-        self.assertEqual(hooks[1].split(), ["base", "udev", "archiso", "ferox-live"])
+        self.assertEqual(hooks[1].split(), ["base", "udev", "ferox-live"])
         self.assertIn("add_file_early - /kernel/x86/microcode/GenuineIntel.bin",
                       (OVERLAY / "etc/initcpio/install/ferox-live").read_text())
 
@@ -100,6 +100,7 @@ class SafeDefaultsTest(unittest.TestCase):
             "systemd-loop@.service": "/dev/null",
             "dbus-org.freedesktop.nm-dispatcher.service": "/usr/lib/systemd/system/NetworkManager-dispatcher.service",
             "multi-user.target.wants/NetworkManager.service": "/usr/lib/systemd/system/NetworkManager.service",
+            "sysinit.target.wants/ferox-live-started.service": "/usr/lib/systemd/system/ferox-live-started.service",
             "multi-user.target.wants/ferox-pacman-keyring.service":
                 "/usr/lib/systemd/system/ferox-pacman-keyring.service",
         })
@@ -107,7 +108,7 @@ class SafeDefaultsTest(unittest.TestCase):
     def test_presets_start_little(self):
         self.assertEqual(lines(OVERLAY / "etc/systemd/system-preset/10-ferox.preset"),
                          ["enable getty@.service", "enable NetworkManager.service",
-                          "enable ferox-pacman-keyring.service", "disable *"])
+                          "enable ferox-live-started.service", "enable ferox-pacman-keyring.service", "disable *"])
 
     def test_nothing_waits_for_the_network(self):
         for path in overlay_files():

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_122.py",
-    "revision": "7f541577bce45589b2aae61916232d3036486eb8bd89c0701bab4bbac52e6e46"
+    "revision": "dd7ee1593247969d87c92e5341e412681daa6b3622ff5335567816cd4a01a21b"
   },
   "cases": [
     {
@@ -20,14 +20,14 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Its interpreter and dependency chain resolve within the archive.",
       "required": {
-        "entries": 19,
+        "entries": 15,
         "init": {
           "interpreter": [
             "/usr/bin/ash"
@@ -40,7 +40,7 @@
         }
       },
       "observed": {
-        "entries": 19,
+        "entries": 15,
         "init": {
           "interpreter": [
             "/usr/bin/ash"
@@ -52,7 +52,7 @@
           }
         },
         "tree": {
-          "hooks/archiso": {
+          "hooks/ferox-live": {
             "interpreter": [
               "/usr/bin/ash"
             ],
@@ -90,23 +90,7 @@
               "libc.so.6": "/usr/lib/libc.so.6"
             }
           },
-          "usr/bin/blockdev": {
-            "interpreter": [],
-            "runtime": {
-              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "libc.so.6": "/usr/lib/libc.so.6"
-            }
-          },
           "usr/bin/busybox": {
-            "interpreter": [],
-            "runtime": {
-              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "libc.so.6": "/usr/lib/libc.so.6"
-            }
-          },
-          "usr/bin/dmsetup": {
             "interpreter": [],
             "runtime": {
               "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
@@ -131,23 +115,7 @@
               "libc.so.6": "/usr/lib/libc.so.6"
             }
           },
-          "usr/bin/lsblk": {
-            "interpreter": [],
-            "runtime": {
-              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "libc.so.6": "/usr/lib/libc.so.6"
-            }
-          },
           "usr/bin/mount": {
-            "interpreter": [],
-            "runtime": {
-              "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
-              "libc.so.6": "/usr/lib/libc.so.6"
-            }
-          },
-          "usr/bin/openssl": {
             "interpreter": [],
             "runtime": {
               "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
@@ -222,8 +190,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -261,8 +229,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

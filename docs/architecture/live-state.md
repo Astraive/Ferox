@@ -12,7 +12,7 @@ This is the write policy of the live medium ([SYS-008](https://github.com/Astrai
 
 The live user owns `/home/live`, and shell history goes there. Services write to `/run`, `/var/lib` and `/var/cache`. With `sudo`, a person may change everything else too; it is still only memory.
 
-There is no persistent storage. Ferox does not look for any, and it leaves other disks alone: a disk with a file system named `home` is neither mounted nor read for settings.
+There is no persistent storage. Ferox does not look for any, and it leaves other disks alone. The start reads the first blocks of each to [find its own medium](live-root.md), but a disk with a file system named `home` is neither mounted nor read for settings.
 
 ## Identity
 
@@ -33,7 +33,7 @@ sudo journalctl -b >messages.txt
 
 ## Check it
 
-A build stops when a unit or a `tmpfiles.d` line names a place that the policy does not list, or when the log's limit differs. A `tmpfiles.d` line that only makes a directory on the way to a listed place, such as `/var`, is no finding.
+A build stops when a unit or a `tmpfiles.d` line names a place that the policy does not list, or when the log's limit differs. A `tmpfiles.d` line that only makes a directory on the way to a listed place, such as `/var`, is no finding, unless it would change that directory's mode or owner or empty it by age.
 
 ```sh
 python3 -B scripts/record-evidence.py --check OSB-159 OSB-160

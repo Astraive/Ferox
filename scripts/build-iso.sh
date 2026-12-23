@@ -217,6 +217,8 @@ echo "used: $(du --summarize --block-size=M "$inputs" "$root" "$result"/{work,ou
 [[ -f "$result/out/$iso" ]] || die "the medium stage did not write $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
 tool image-medium finished "$result/out/$iso" "$iso_tree" --image "$result/work/efiboot.img" --job "$job"
+tool check-image iso "$result/out/$iso" >"$job/boot-paths.json"
+echo "both boot loaders lead to the same kernel, initramfs and root"
 part="$(tool build-job staged "$output")"
 # It is beside the output, so on the same disk. A full disk or a stop here leaves no result.
 tool image-contents describe --iso "$result/out/$iso" --frozen "$result/frozen.json.gz" --ledger "$result/root-ledger.json" \

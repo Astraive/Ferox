@@ -31,7 +31,7 @@ from serial_vm import SerialTimeout, SerialVM, VMUnavailable, sha256  # noqa: E4
 
 CHECK = ROOT / "scripts/check-early-boot.py"
 PROCEDURE = ("tests/boot/early_boot_test.py", "tests/boot/serial_vm.py", "tests/image/remake_initramfs.sh",
-             "scripts/check-early-boot.py", "image/early-boot.json", "image/ferox_image/early_boot.py",
+             "scripts/check-early-boot.py", "scripts/check-image.py", "image/ferox_image/boot_path.py", "image/early-boot.json", "image/ferox_image/early_boot.py",
              "image/ferox_image/initramfs.py", "image/ferox_image/modules.py")
 EARLY_PROMPT = r"\[rootfs [^\]]*\]# "
 FIRST_LINE = r"\[ +0\.000000\](?:\[ *T\d+\])? Linux version ([^\n]+)\n"
@@ -150,6 +150,20 @@ def files(cases: Cases, work: Path) -> None:
                       f"{len(report['directories'])} directories are 0755 and 0:0. /{report['entry']['entry']} is "
                       f"{report['entry']['mode']}, {report['entry']['digest']}.")
 
+    def shared_payload():
+        paths = json.loads(run(sys.executable, "-B", ROOT / "scripts/check-image.py", "iso", cases.iso))["paths"]
+        shared, routes = paths["shared"], []
+        for name, route in paths["routes"].items():
+            entry, loader = route["entries"][0], route["loader"]
+            routes.append(f"{name}: catalog sector {loader['sector']}, {loader['asset']} {loader['digest']}, entry "
+                          f"{entry['label']}, {entry['kernel']['path']}, {entry['initramfs'][0]['path']}, consoles "
+                          f"{' '.join(entry['consoles'])}")
+        own = shared["initramfs"] == [report["initramfs"]] and shared["kernel"] == f"sha256:{sha256(work / 'vmlinuz-linux')}"
+        return (None if own else "the loaders start other files than the ones looked at here"), (
+            f"Both routes start the kernel {shared['kernel']}, the initramfs {shared['initramfs'][0]} and {shared['root']} of the "
+            f"medium {shared['medium']}. " + "; ".join(routes) + ". Started: " + paths["started"])
+
+    cases.run("BLD-013/shared-payload", FILES, limits, shared_payload)
     cases.run("SYS-002/early-needs", FILES, limits, needs)
     cases.run("SYS-003/early-modules-and-firmware", FILES, limits, modules)
     cases.run("OSB-121/contents", FILES, limits, contents)
@@ -171,7 +185,7 @@ def files(cases: Cases, work: Path) -> None:
     def changed():
         both = [initramfs.read_archive(path.read_bytes()).segments for path in (shipped, remade / "changed.img")]
         found = [item for before, after in zip(*both, strict=True) for item in initramfs.compare(before[1], after[1])]
-        reason = None if [item.subject for item in found] == ["usr/bin/lsblk"] and \
+        reason = None if [item.subject for item in found] == ["usr/bin/losetup"] and \
             found[0].message == "mode 0755 became 0700" else "not exactly the changed entry was reported"
         return reason, (f"Reported: {'; '.join(map(str, found))}. Archives sha256 {sha256(shipped)} and "
                         f"{sha256(remade / 'changed.img')}")
@@ -261,7 +275,7 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
         guest.run("dmesg -n 1", EARLY_PROMPT)
         _, line = guest.run("cat /proc/cmdline", EARLY_PROMPT)
         _, running = guest.run("uname -rv", EARLY_PROMPT)
-        names = ("init", "hooks/archiso", "config", "usr/bin/busybox")
+        names = ("init", "hooks/ferox-live", "config", "usr/bin/busybox")
         _, listed = guest.run("sha256sum " + " ".join(f"/{name}" for name in names), EARLY_PROMPT)
         expected = [f"{hashlib.sha256(members[name].content).hexdigest()}  /{name}" for name in names]
         seen.append(f"It runs {running}; its command line names both digests, and its /{', /'.join(names)} have the digests "
