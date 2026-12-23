@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/brg_003.py",
-    "revision": "a45ead099d664535875cf3863b46bc1bc017242091e5a23d43e78a6ccf926b2a"
+    "revision": "fe222f3a6e0bbfc9b9df92a750dbf5ac8fbf0ba7c68fabcd1bdabc6c6c90d0da"
   },
   "cases": [
     {
@@ -37,7 +37,7 @@
     {
       "id": "something-there",
       "role": "contrasting",
-      "situation": "Attach a volume of an optional provider that nothing uses. In other starts, leave its program, a selected profile, or a package of another version in the root.",
+      "situation": "Attach a volume of an optional provider that nothing uses, for which systemd has a device unit. In other starts, leave its program, a selected profile, or a package of another version in the root.",
       "inputs": {
         "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
       },
@@ -63,6 +63,13 @@
           "reached the prompt",
           [
             "programs of an optional part: scud"
+          ]
+        ],
+        "unit": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "units of an optional part: scud.socket"
           ]
         ],
         "volume": [
@@ -93,6 +100,13 @@
           "reached the prompt",
           [
             "programs of an optional part: scud"
+          ]
+        ],
+        "unit": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "units of an optional part: scud.socket"
           ]
         ],
         "volume": [
