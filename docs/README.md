@@ -4,8 +4,8 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 
 - [Product Vision](product/vision.md)
 - [Ecosystem Architecture](architecture/ecosystem-architecture.md)
-- [Proposed boot and recovery evidence matrix](architecture/target-contract/boot-and-recovery-evidence-matrix.md)
-- [Proposed host and package contract v1](architecture/host-package-transaction-boundary.md): who approves, applies and recovers a package change.
+- [Boot and recovery evidence matrix](architecture/target-contract/boot-and-recovery-evidence-matrix.md)
+- [Host and package contract v1](architecture/host-package-transaction-boundary.md): who approves, applies and recovers a package change.
 - [Profile Catalog](profiles/profile-catalog.md)
 - [Naming conventions](standards/naming-conventions.md)
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
