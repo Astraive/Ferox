@@ -74,7 +74,7 @@ def fitting_rows(rows: dict[str, list[str]], receipt: dict) -> list[str]:
 def without_row(rows: dict[str, list[str]], receipts: list[tuple[str, dict]]) -> list[str]:
     """Receipts of an installation or a restore whose machine and disks are not those of exactly one row."""
     return [f"{name}: fits {len(fitting)} rows of the F2 targets, not one" for name, receipt in receipts
-            if receipt["criterionId"] in ("INSTALL-VM", "RESTORE-VM") and len(fitting := fitting_rows(rows, receipt)) != 1]
+            if receipt.get("criterionId") in ("INSTALL-VM", "RESTORE-VM") and len(fitting := fitting_rows(rows, receipt)) != 1]
 
 
 def firmware_of(receipt: dict) -> str | None:
