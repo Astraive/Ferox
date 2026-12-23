@@ -1,8 +1,10 @@
 # Ferox–Scud host package transaction boundary
 
-**FND-003 | Proposed contract v1 | Paper evidence, pending independent review**
+**FND-003 | Contract v1 | Status: roles accepted.** The project owner accepted its division of roles on 23 December 2026: Scud chooses and applies packages, Ferox approves changes and decides about recovery ([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)). The rest is a reviewed specification. An independent paper review on 16 December 2026 found nothing that blocks it ([review](https://github.com/Astraive/Ferox/pull/150#issuecomment-7786531349)).
 
-This decision record addresses [Ferox #7](https://github.com/Astraive/Ferox/issues/7). It defines what Ferox needs to approve and recover a package transaction. It does not choose a wire format, CLI, adapter implementation, checkpoint technology, or storage layout. It does not authorize live writes or pass the F0 gate.
+This decision record addresses [Ferox #7](https://github.com/Astraive/Ferox/issues/7). It defines what Ferox needs to approve and recover a package transaction. It does not choose a wire format, CLI, adapter implementation, checkpoint technology, or storage layout. It does not authorize live writes or pass the F0 gate. No part of it is implemented: the first image has no Scud, and its packages are managed with pacman.
+
+Version 1 settles who decides what: Scud chooses and applies packages, Ferox approves the plan and decides about host recovery, and each root's own package manager keeps its inventory. A change of these responsibilities needs a v2 and a new decision. Names, formats and commands stay open. The tests of a real transaction belong to [F3](../project/management/planning/milestones.md#f3--package-integration--updates).
 
 ## Responsibilities
 
@@ -55,6 +57,6 @@ Start with fixture `H0` and `U0`: both `jq` variants absent; no `jq` intents, se
 
 For either interruption, an active native lock, contradictory state, unknown ownership, missing journal/checkpoint, insufficient recovery coverage, or an unexpected host effect stops further mutation of the affected scope. Preserve evidence and user data, report exactly what remains uncertain, and require an approved repair plan. Do not mark a root restored without comparing inventory, intent, and the checkpoint's declared components. Report each root independently; a multi-root request is not an atomic cross-root commit.
 
-**Review evidence:** Read across the two plans and compare before/after ownership and writes at each transition. This table demonstrates the proposed decisions on paper only. Native transactions, checkpoint restore, and actual guest/host behavior are **not run**; maintainer and independent acceptance remain pending.
+**Review evidence:** Read across the two plans and compare before/after ownership and writes at each transition. This table demonstrates the proposed decisions on paper only. Native transactions, checkpoint restore, and actual guest/host behavior are **not run**.
 
 **Sources:** [Ferox ownership boundaries](ecosystem-architecture.md#boundaries), [Ferox composition rules](../product/vision.md#42-composition-rules), and Scud's pinned [ownership](https://github.com/Astraive/Scud/blob/0a659a872a055dfb8fb2dac3a3b6d55bcd40286e/docs/architecture/package-management-architecture.md#7-dependency-ownership-and-conflicts), [transaction lifecycle](https://github.com/Astraive/Scud/blob/0a659a872a055dfb8fb2dac3a3b6d55bcd40286e/docs/architecture/package-management-architecture.md#9-installation-and-transaction-lifecycle), and [recovery](https://github.com/Astraive/Scud/blob/0a659a872a055dfb8fb2dac3a3b6d55bcd40286e/docs/architecture/package-management-architecture.md#14-updates-rollback-and-repair) design sections.
