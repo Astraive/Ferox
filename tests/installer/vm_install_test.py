@@ -7,7 +7,7 @@ One run on one firmware and accelerator:
      with it from outside (compare_installed.py, which needs sudo)
   3. boot the target alone, log in as the new user and inspect the installed system
   4. boot the same disk with the other firmware
-  5. change the system, restore the first snapshot by the documented manual steps, and compare
+  5. change the system, restore the first snapshot with ferox-restore, and compare
      after a reboot on the first firmware
 
 Writes receipt.json (INSTALL-VM), restore-receipt.json (RESTORE-VM), facts.json and one directory
@@ -45,13 +45,7 @@ TARGET_BYTES = 12 * GIB
 SENTINEL_BYTES = 64 * 1024 ** 2
 LIVE_ONLY = "/usr/share/ferox/live-only.txt"
 SNAPSHOT = "/.snapshots/installed"
-# The manual steps of the restore guide, in its order. Keep the two the same.
-RESTORE_STEPS = (
-    "mount -o subvolid=5 UUID=$(findmnt -no UUID /) /mnt",
-    "mv /mnt/@ /mnt/@broken",
-    "btrfs subvolume snapshot /mnt/@snapshots/installed /mnt/@",
-    "umount /mnt",
-)
+RESTORE = "ferox-restore --snapshot installed --restore --confirm installed"
 
 
 class CheckFailed(Exception):
@@ -294,8 +288,7 @@ class InstallTest:
             self.old_root_id = self.ask(vm, "btrfs inspect-internal rootid /")
             self.ask(vm, f"echo {self.home_nonce} >/home/{USER}/sentinel")
             self.ask(vm, "echo changed >>/etc/issue && echo new >/etc/ferox-restore-test && rm /etc/motd")
-            for command in RESTORE_STEPS:
-                self.ask(vm, command, 120)
+            self.ask(vm, RESTORE, 300)
             self.stop(vm, "reboot", "guest-reset")
 
     def after_restore(self):
@@ -358,8 +351,8 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
         "The virtual machine configuration is a proposal, not an owner-approved target.",
     ]
     if criterion == "RESTORE-VM":
-        limitations.append("A manual restore of the root subvolume on a disk that still boots. The EFI partition, "
-                           "package and ownership records and a damaged system are not covered.")
+        limitations.append("A restore of the first snapshot on a disk that still boots. vm_restore_test.py covers packages, "
+                           "boot code, power cuts and systems that do not start.")
     if args.subject_kind == "fixture":
         limitations.append("The subject is a stand-in that exercises the installer and this test. It is not Ferox.")
     if dirty:

@@ -9,6 +9,7 @@ the one that the boot and recovery evidence matrix names, and each of its two F1
 receipt of an installation or a restore has to fit exactly one of its F2 rows, with the disks.
 Exit status 1 when something does not agree. Eligible is not accepted: that is the reviewer's decision.
 """
+from hashlib import sha256
 from importlib import util
 from pathlib import Path
 import argparse
@@ -36,10 +37,11 @@ def procedures() -> dict[str, str]:
     live_root = util.module_from_spec(spec)
     spec.loader.exec_module(live_root)
     guests = [*sorted((ROOT / "tests/boot").glob("live_*_test.py")),
-              *(ROOT / f"tests/installer/vm_{name}_test.py" for name in ("disks", "interrupted"))]
+              *(ROOT / f"tests/{name}_test.py" for name in ("installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
     return {boot_test.PROCEDURE: boot_test.procedure_revision(), vm_install_test.PROCEDURE: vm_install_test.procedure_revision(),
             live_root.PROCEDURE[0]: live_root.procedure_revision(),
             early_boot_test.PROCEDURE[0]: early_boot_test.procedure_revision(),
+            "preserve_check.py": sha256((ROOT / "tests/recovery/preserve_check.py").read_bytes()).hexdigest(),
             **{path.name: guest_cases.procedure_revision(path) for path in guests}}
 
 

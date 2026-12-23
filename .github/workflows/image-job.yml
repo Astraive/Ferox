@@ -43,7 +43,8 @@ jobs:
         run: |
           mapfile -t scripts < <(git ls-files 'image/*.sh' 'scripts/*.sh' 'tests/*.sh')
           shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install \
-            image/profile/airootfs/usr/local/bin/ferox-status \
+            image/profile/airootfs/usr/local/bin/ferox-restore image/profile/airootfs/usr/local/bin/ferox-status \
+            image/profile/airootfs/etc/grub.d/* image/profile/airootfs/etc/profile.d/*.sh image/profile/airootfs/etc/initcpio/install/ferox-snapshot \
             image/profile/airootfs/etc/initcpio/install/ferox-live image/profile/airootfs/etc/initcpio/hooks/ferox-live \
             image/profile/airootfs/usr/lib/ferox/live-started image/profile/airootfs/usr/lib/ferox/compare-copy
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
@@ -54,6 +55,7 @@ jobs:
           sudo python3 -B -m unittest discover -s tests/image -p test_build_iso.py
           # The installer's preview and refusals, on loop devices.
           sudo python3 -B -m unittest discover -s tests/installer
+          sudo "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/recovery
 
       - name: Choose the accelerator
         id: accelerator
@@ -335,7 +337,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [disks, interrupted]
+        part: [disks, interrupted, restore]
     name: installer, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -350,7 +352,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
             qemu-system-x86 qemu-utils ovmf seabios \
-            btrfs-progs cryptsetup-bin dosfstools e2fsprogs fdisk mtools ntfs-3g
+            btrfs-progs cryptsetup-bin dosfstools e2fsprogs fdisk mtools ntfs-3g \
+            grub-efi-amd64-bin grub-pc-bin zstd
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
@@ -380,7 +383,14 @@ jobs:
       - name: Build the ISO
         run: |
           sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+          if [[ "$PART" == restore ]]; then
+            sudo python3 -B scripts/admit-image-inputs.py admit --store "$RUNNER_TEMP/work/cache" --output "$RUNNER_TEMP/inputs"
+            python3 -B tests/recovery/make_packages.py --packages "$RUNNER_TEMP/inputs/packages" --out "$RUNNER_TEMP/packages.img"
+            sudo rm -rf "$RUNNER_TEMP/inputs"
+          fi
           sudo rm -rf "$RUNNER_TEMP/work"
+        env:
+          PART: ${{ matrix.part }}
 
       - name: Prepare disks with something on them
         if: ${{ matrix.part == 'disks' }}
@@ -392,9 +402,13 @@ jobs:
           PART: ${{ matrix.part }}
         run: |
           options=()
-          [[ "$PART" != disks ]] || options=(--contents "$RUNNER_TEMP/contents")
+          test="tests/installer/vm_${PART}_test.py"
+          case "$PART" in
+            disks) options=(--contents "$RUNNER_TEMP/contents") ;;
+            restore) options=(--packages "$RUNNER_TEMP/packages.img") test=tests/recovery/vm_restore_test.py ;;
+          esac
           for firmware in bios uefi; do
-            python3 -B "tests/installer/vm_${PART}_test.py" --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            python3 -B "$test" --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
               --firmware "$firmware" --accel "$ACCEL" --memory 3072 --out "$RUNNER_TEMP/results/$PART-$firmware" "${options[@]}" \
               >"$RUNNER_TEMP/$firmware.log" 2>&1 &
             started[$!]="$firmware"
