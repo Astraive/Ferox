@@ -248,10 +248,11 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
 
     def target(name: str, guest: SerialVM, devices: str) -> dict:
         identity = guest.identity
+        firmware = ", ".join(f"{Path(path).name} sha256 {digest}" for path, digest in identity.get("firmwareFiles", {}).items())
         return {"id": f"x86_64-qemu-direct-{accel}-{name}", "modality": "vm",
                 "configuration": f"QEMU {identity.get('qemu', 'not started')}, machine {identity.get('machine', '')}, "
                                  f"accelerator {identity.get('accelerator', '')}, direct start of vmlinuz-linux sha256 "
-                                 f"{digests['ferox.kernel']}{devices}, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"}
+                                 f"{digests['ferox.kernel']}{devices}, firmware before it: {firmware or 'not started'}, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"}
 
     def observe(name: str, guest: SerialVM, devices: str, check) -> None:
         seen: list[str] = []

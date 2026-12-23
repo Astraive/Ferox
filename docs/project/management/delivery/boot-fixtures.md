@@ -18,7 +18,7 @@ python3 -B scripts/check-boot-fixtures.py --runner    # also the firmware of thi
 ```
 
 - `tests/boot/check-harness.sh` runs it with the firmware, the stand-ins that it made, and the receipts about them. A stand-in with another byte, and one that was offered as an image of Ferox, have to be refused.
-- `scripts/check-evidence.py` accepts no receipt about an image that was seen with unregistered firmware or is about a fixture.
+- `scripts/check-evidence.py` accepts no receipt about an image that was seen with unregistered firmware, that names no firmware of its virtual machine, or that is about a fixture.
 
 A stand-in differs from run to run, because Ubuntu updates the kernel in it. `make-fixture.sh` therefore writes a small register beside each one, with the version and the digest of the kernel. The harness prints it as a `LINEAGE` line.
 
