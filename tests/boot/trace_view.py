@@ -19,6 +19,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 
@@ -45,14 +46,25 @@ class Refused(Exception):
     """A rule or a file that cannot be used."""
 
 
+def whole(row: object) -> bool:
+    """Has it what every record has, each in its own type? Only the names may be absent, which `events` reports."""
+    if not isinstance(row, dict) or type(row.get("t")) not in (int, float) or not math.isfinite(row["t"]):
+        return False
+    if not all(isinstance(row.get(name), str) for name in ("content", "direction")):
+        return False
+    row["content"].encode("utf-8", "surrogateescape")  # raises a ValueError for what no terminal can have sent
+    return all(isinstance(row.get(name), str | None) for name in ("session", "console"))
+
+
 def events(data: bytes) -> tuple[list[dict], list[str]]:
     """The records of a trace, and what is wrong with them. A record that is cut off is no record."""
     rows, wrong = [], []
     for number, line in enumerate(data.splitlines(keepends=True), 1):
         try:
             row = json.loads(line)
-            float(row["t"]), str(row["content"]), row["direction"]  # what every record has
-        except (ValueError, KeyError, TypeError):
+            if not whole(row):
+                raise ValueError("no record")
+        except (ValueError, OverflowError, RecursionError):
             wrong.append(f"record {number} is cut off or damaged")
             continue
         if not line.endswith(b"\n"):

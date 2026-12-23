@@ -95,3 +95,22 @@ def redaction(work):
             refused[name] = True
     return {"named": "live@" in view, "redacted": index["redacted"], "outcome": index["outcome"],
             "sameCapture": index["capture"] == plain["capture"], "refused": refused}
+
+
+@ticket.contrasting(
+    "Damage the third record of a complete trace: the time as text, as null, and as no number; the content as null, as a number, and with "
+    "a character that no terminal can send; the name of the session as a list; and a list in place of the record.",
+    expected="Each is a damaged record of an incomplete trace, and none ends the check itself.", require={
+        "seen": {name: ["incomplete", ["record 3 is cut off or damaged"]] for name in (
+            "time-text", "time-null", "time-nan", "content-null", "content-number", "content-surrogate", "session-list", "list")}
+    }, inputs=TRACES)
+def damaged_records(work):
+    lines = (work / "bios.jsonl").read_text(encoding="utf-8").splitlines(keepends=True)
+    row, seen = json.loads(lines[2]), {}
+    for name, record in {
+        "time-text": row | {"t": "1.0"}, "time-null": row | {"t": None}, "time-nan": row | {"t": float("nan")},
+        "content-null": row | {"content": None}, "content-number": row | {"content": 7}, "content-surrogate": row | {"content": "\ud800"},
+        "session-list": row | {"session": [row["session"]]}, "list": [row]}.items():
+        index, _ = trace_view.look("".join([*lines[:2], json.dumps(record) + "\n", *lines[3:]]).encode())
+        seen[name] = [index["outcome"], index["problems"]]
+    return {"seen": seen}
