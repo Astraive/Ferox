@@ -90,8 +90,8 @@ root() {
 }
 
 payload() {
-    local initramfs identity
-    identity="$(<"$base/medium-identity")"
+    local initramfs identity image
+    read -r identity image <"$base/medium-identity"
     # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
     # shellcheck disable=SC2317,SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
@@ -112,6 +112,8 @@ payload() {
 
     # mkarchiso names this mark after the date. The medium has an identity of its own, which the boot entries have already.
     mv --no-target-directory -- work/iso/boot/*.uuid "work/iso/boot/$identity.uuid"
+    # sha512sum passes over a comment. The start compares it with what the boot entry asks for.
+    echo "# image $image" >>work/iso/ferox/x86_64/airootfs.sha512
 
     # The packed root and the EFI partition are unpacked again, so that they can be compared with what they were made from.
     unsquashfs -quiet -no-progress -dest unpacked work/iso/ferox/x86_64/airootfs.sfs
@@ -128,7 +130,7 @@ author() {
     local identity
     mapfile -d '' -t given <xorriso.arguments
     [[ "${given[0]}" == -no_rc ]] || { echo "mkarchiso calls xorriso in another way than before" >&2; return 1; }
-    identity="$(<"$base/medium-identity")"
+    read -r identity _ <"$base/medium-identity"
     command xorriso -no_rc -volume_date all_file_dates "=${SOURCE_DATE_EPOCH:?}" \
         -volume_date uuid "${identity//-/}" "${given[@]:1}" "$@"
 }

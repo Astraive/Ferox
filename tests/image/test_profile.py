@@ -50,7 +50,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(len(found), 2)
         for options in found:
             self.assertTrue(options.endswith(f" {CONSOLES}"), options)
-            self.assertIn("archisosearchuuid=%ARCHISO_UUID%", options)
+            self.assertIn("archisosearchuuid=%ARCHISO_UUID% ferox.image=%FEROX_IMAGE%", options)
 
     def test_boot_menus_do_not_wait_long(self):
         self.assertIn("TIMEOUT 30", (PROFILE / "syslinux/syslinux.cfg").read_text().splitlines())  # tenths

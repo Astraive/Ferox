@@ -294,13 +294,16 @@ def resolve(medium: Medium, row: Row, entry: Entry, content: Callable[[str], byt
                                     f"{'absent' if data is None else 'empty'}", subject=row.id))
     if entry.kernel in files and identify(content(entry.kernel)) != ("uefi", row.architecture):
         found.append(Diagnostic("mismatched-kernel", entry.kernel, f"is no kernel for {row.architecture}", subject=row.id))
-    values = {name: entry.values(name) for name in ("archisosearchuuid", "archisobasedir")}
+    values = {name: entry.values(name) for name in ("archisosearchuuid", "archisobasedir", "ferox.image")}
     found += [Diagnostic("repeated-parameter", f"/entries/{entry.label}", f"names {len(given)} values for {name}",
                          subject=row.id, related=tuple(given)) for name, given in values.items() if len(given) > 1]
-    identity, base = (given[-1] if given else None for given in values.values())  # /init takes the last one, too
+    identity, base, image = (given[-1] if given else None for given in values.values())  # /init takes the last one, too
     if identity != medium.identity:
         found.append(Diagnostic("stale-identity", f"/entries/{entry.label}", f"looks for the medium {identity}, and this one is "
                                 f"{medium.identity}", subject=row.id, related=(str(identity),)))
+    if image is None or not re.fullmatch("[0-9a-f]{64}", image):
+        found.append(Diagnostic("missing-image", f"/entries/{entry.label}", "does not say which image its root belongs to",
+                                subject=row.id))
     root = f"/{base}/{row.architecture}/airootfs.sfs"
     if root not in medium.files:
         found.append(Diagnostic("broken-reference", root, f"the entry {entry.label} needs this root", subject=row.id))
@@ -308,16 +311,19 @@ def resolve(medium: Medium, row: Row, entry: Entry, content: Callable[[str], byt
         raise Refusal(found)
     return {"label": entry.label, "kernel": {"path": entry.kernel, "digest": files[entry.kernel]},
             "initramfs": [{"path": name, "digest": files[name]} for name in entry.initramfs],
-            "modules": {name: files[name] for name in entry.modules}, "medium": identity, "root": root,
+            "modules": {name: files[name] for name in entry.modules}, "medium": identity, "root": root, "image": image,
             "consoles": re.findall(r"\bconsole=(\S+)", entry.options)}
 
 
-def root_record(medium: Medium, root: str) -> str:
-    """The digest of the packed root, which has to be the one that the start compares it with."""
+def root_record(medium: Medium, root: str, image: str) -> str:
+    """The digest of the packed root. It and the image have to be the ones that the start compares with this record."""
     name = root.removesuffix(".sfs") + ".sha512"
     written = medium.content(name)
     if not written:
         raise refuse("missing-record", name, "the start needs this digest of the packed root", subject=root)
+    if (named := re.findall(rb"^# image (.*)$", written, re.MULTILINE)) != [image.encode()]:
+        raise refuse("other-image", name, "names another image than the boot entries, so the start would stop", subject=root,
+                     related=tuple(item.decode("utf-8", "replace") for item in named))
     place = medium.files[root]
     with medium.iso.open("rb") as stream:
         stream.seek(place["start"])
@@ -341,12 +347,12 @@ def follow(medium: Medium, rows: Iterable[Row]) -> dict:
         if not entries:
             raise refuse("broken-reference", "/entries", "the loader has no entry", subject=row.id)
         routes[row.id] = {"loader": loader, "entries": [resolve(medium, row, entry, content) for entry in entries]}
-    started = {(entry["kernel"]["digest"], tuple(item["digest"] for item in entry["initramfs"]), entry["root"], entry["medium"]):
+    started = {(entry["kernel"]["digest"], tuple(item["digest"] for item in entry["initramfs"]), entry["root"], entry["medium"], entry["image"]):
                f"{row} ({entry['label']})" for row, route in routes.items() for entry in route["entries"]}
     if len(started) > 1:
         raise refuse("diverging-routes", "/entries", f"{' and '.join(started.values())} start different kernels, initramfs "
                      "files or roots", subject="payload", related=tuple(started.values()))
-    (kernel, initramfs, root, identity), = started
+    (kernel, initramfs, root, identity, image), = started
     return {"routes": routes, "shared": {"kernel": kernel, "initramfs": list(initramfs), "root": root,
-                                          "rootDigest": root_record(medium, root), "medium": identity},
+                                          "rootDigest": root_record(medium, root, image), "medium": identity, "image": image},
             "started": "nothing: only a boot test shows a start"}
