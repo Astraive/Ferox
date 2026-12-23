@@ -132,8 +132,9 @@ for case in data["cases"]:
 The last three are negative input checks, not claims that corresponding
 runs happened. A paper match in this table grants no real **Pass**.
 
-**Independent planning reviewer:** pending; reproduce the matched and
-optical-only classifications at the exact reviewed revision and record a
-dated decision or hold. **Remaining decision owner:** Ferox project owner
+**Independent planning reviewer:** approved this study on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/272#issuecomment-7808430512)).
+The [matrix](boot-and-recovery-evidence-matrix.md#what-f1-does-not-need)
+asks only for the optical route in F1. **Remaining decision owner:** Ferox project owner
 for required transport coverage, firmware scope and any exclusion. A
 recommendation and synthetic match are not gate sign-off or support claims.

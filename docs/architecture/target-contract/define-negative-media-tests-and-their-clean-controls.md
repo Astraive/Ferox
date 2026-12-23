@@ -47,7 +47,8 @@ Record the expected and reported last stage, distinct session/run and
 artifact identities, source linkage, and result for each observation.
 The VM verifier owns the record; an independent planning reviewer records
 the exact revisions, a dated verdict for each case, and any dissent.
-The independent reviewer has not yet recorded a decision. The project owner
+An independent reviewer approved this study on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/277#issuecomment-7810646959)). The project owner
 still decides whether to adopt this protocol and target.
 
 | Case | Only distinction from the reference | Planning verdict |
