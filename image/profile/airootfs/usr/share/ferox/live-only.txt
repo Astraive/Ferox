@@ -11,8 +11,11 @@
 /etc/systemd/system/getty@.service.d/ferox-live-autologin.conf
 /etc/systemd/system/rescue.service.d/ferox-live-shell.conf
 /etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf
+/etc/systemd/system/sysinit.target.wants/ferox-live-started.service
 /etc/systemd/system/systemd-firstboot.service
 /etc/systemd/system/systemd-loop@.service
+/usr/lib/ferox/live-started
+/usr/lib/systemd/system/ferox-live-started.service
 /usr/lib/sysusers.d/ferox-live.conf
 /usr/lib/tmpfiles.d/ferox-live.conf
 /usr/share/ferox/live-only.txt

@@ -1,0 +1,13 @@
+# Live medium only. See docs/architecture/live-root.md in the Ferox repository.
+[Unit]
+Description=Say that the live root has started
+DefaultDependencies=no
+ConditionPathExists=/run/initramfs/live-root
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/ferox/live-started
+
+[Install]
+WantedBy=sysinit.target

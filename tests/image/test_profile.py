@@ -100,6 +100,7 @@ class SafeDefaultsTest(unittest.TestCase):
             "systemd-loop@.service": "/dev/null",
             "dbus-org.freedesktop.nm-dispatcher.service": "/usr/lib/systemd/system/NetworkManager-dispatcher.service",
             "multi-user.target.wants/NetworkManager.service": "/usr/lib/systemd/system/NetworkManager.service",
+            "sysinit.target.wants/ferox-live-started.service": "/usr/lib/systemd/system/ferox-live-started.service",
             "multi-user.target.wants/ferox-pacman-keyring.service":
                 "/usr/lib/systemd/system/ferox-pacman-keyring.service",
         })
@@ -107,7 +108,7 @@ class SafeDefaultsTest(unittest.TestCase):
     def test_presets_start_little(self):
         self.assertEqual(lines(OVERLAY / "etc/systemd/system-preset/10-ferox.preset"),
                          ["enable getty@.service", "enable NetworkManager.service",
-                          "enable ferox-pacman-keyring.service", "disable *"])
+                          "enable ferox-live-started.service", "enable ferox-pacman-keyring.service", "disable *"])
 
     def test_nothing_waits_for_the_network(self):
         for path in overlay_files():
