@@ -16,6 +16,7 @@ for variant in shell noisy imposter login banner echo stall panic; do
   "$here/make-fixture.sh" "$out/$variant.iso" "$variant"
 done
 digest=$(sha256sum < "$out/shell.iso")
+for made in "$out"/*.lineage.json; do echo "LINEAGE $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$made")"; done
 # The kernel starts, but the end of the medium, with part of the files on it, is gone.
 head -c 8M "$out/shell.iso" > "$out/truncated.iso"
 printf 'fixture\n' > "$out/password.txt"
@@ -69,5 +70,18 @@ check rerun 0 "$pass" --iso "$out/shell.iso" --firmware bios
 for name in shell-bios shell-uefi banner panic other-build; do
   echo "EXAMPLE $name $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$out/$name/receipt.json")"
 done
+# What was used is what is registered, and its receipts say that it is a fixture.
+fixtures() { python3 "$here/../../scripts/check-boot-fixtures.py" --runner --made "$out"/*.lineage.json --receipts "$@"; }
+mapfile -t honest < <(grep -l '"kind": "fixture"' "$out"/*/receipt.json)
+fixtures "${honest[@]}" || { echo "WRONG   a fixture is not the registered one"; bad=1; }
+# Two stand-ins above were offered as an image of Ferox. Then one gets another byte.
+if said=$(fixtures "$out/not-ferox/receipt.json" 2>&1) || [[ $said != *fixture-as-ferox* ]]; then
+  echo "WRONG   a stand-in passed for Ferox: $said"; bad=1
+fi
+printf 'x' >> "$out/echo.iso"
+if said=$(fixtures "${honest[@]}" 2>&1) || [[ $said != *altered-fixture* ]]; then
+  echo "WRONG   an altered stand-in was accepted: $said"; bad=1
+fi
+echo "FIXTURES $(python3 "$here/../../scripts/check-boot-fixtures.py" --runner)"
 [[ $(sha256sum < "$out/shell.iso") == "$digest" ]] || { echo "WRONG   the good medium changed"; bad=1; }
 exit $bad

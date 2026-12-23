@@ -4,7 +4,7 @@
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
-is in this checkout. Exit status 1 when one does not. Eligible is not accepted: that is the reviewer's decision.
+is in this checkout, and to have been seen with registered firmware. Exit status 1 when one does not. Eligible is not accepted: that is the reviewer's decision.
 """
 from importlib import util
 from pathlib import Path
@@ -20,7 +20,7 @@ import boot_test  # noqa: E402
 import early_boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
-from ferox_image import candidate  # noqa: E402
+from ferox_image import candidate, fixtures  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
@@ -49,6 +49,8 @@ def main() -> int:
         print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
         return 1
     good, found = candidate.eligible(wanted, [(str(path), json.loads(path.read_bytes())) for path in args.receipts])
+    register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
+    found += [problem for path in args.receipts for problem in fixtures.misused(register, json.loads(path.read_bytes()))]
     for problem in found:
         print(f"ERROR: {problem}", file=sys.stderr)
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")

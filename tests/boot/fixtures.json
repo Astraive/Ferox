@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-boot-fixtures",
+  "fixtures": {
+    "seabios": {
+      "class": "vm-firmware",
+      "place": "runner",
+      "files": {
+        "bios-256k.bin": "sha256:1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735"
+      },
+      "source": "SeaBIOS, package seabios of Ubuntu 24.04",
+      "scope": "The firmware of the BIOS machine.",
+      "disposition": "Installed from the distribution's signed archive for each run. Not kept, not in any result.",
+      "redistribute": false,
+      "consumer": "tests/boot/serial_vm.py"
+    },
+    "ovmf": {
+      "class": "vm-firmware",
+      "place": "runner",
+      "files": {
+        "OVMF_CODE_4M.fd": "sha256:ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083"
+      },
+      "source": "EDK II, package ovmf of Ubuntu 24.04",
+      "scope": "The firmware of the UEFI machine, without Secure Boot.",
+      "disposition": "Installed from the distribution's signed archive for each run. Not kept, not in any result.",
+      "redistribute": false,
+      "consumer": "tests/boot/serial_vm.py"
+    },
+    "ovmf-variables": {
+      "class": "vm-firmware",
+      "place": "runner",
+      "files": {
+        "OVMF_VARS_4M.fd": "sha256:5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e"
+      },
+      "source": "EDK II, package ovmf of Ubuntu 24.04",
+      "scope": "The empty variable store that each UEFI machine gets a copy of.",
+      "disposition": "Installed from the distribution's signed archive for each run. Not kept, not in any result.",
+      "redistribute": false,
+      "consumer": "tests/boot/serial_vm.py"
+    },
+    "harness-stand-ins": {
+      "class": "reference-distribution",
+      "place": "repository",
+      "files": {
+        "tests/boot/make-fixture.sh": "sha256:46759a645b10495bbf853e1afb3222223dfa938b878662d0521e532b87429745"
+      },
+      "source": "This script, with the kernel package that Ubuntu 24.04's linux-image-generic names, its busybox and bash, and GRUB. Each medium gets a file with the package's version and the digests.",
+      "scope": "Calibrates the boot harness: good stand-ins have to pass, broken ones have to fail. Its receipts have the subject kind fixture.",
+      "disposition": "Made for each run and deleted with the runner.",
+      "redistribute": false,
+      "consumer": "tests/boot/check-harness.sh"
+    },
+    "small-medium": {
+      "class": "generated",
+      "place": "repository",
+      "files": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "sha256:65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "sha256:2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "sha256:d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "sha256:b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "sha256:de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "sha256:4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "sha256:443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "tests/toolchain/fixtures/small-medium/clock.c": "sha256:59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a"
+      },
+      "source": "Written for Ferox. The loaders are fillers without a program.",
+      "scope": "The files of small media for the cases with the pinned build tools. Nothing here can start.",
+      "disposition": "Kept in this repository.",
+      "redistribute": true,
+      "consumer": "tests/toolchain/small_medium.py"
+    }
+  }
+}
