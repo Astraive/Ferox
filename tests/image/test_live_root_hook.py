@@ -12,17 +12,18 @@ OTHER = "vda vda 1 131072 ext4 1234 FEROX"
 
 
 class HookTest(unittest.TestCase):
-    def hook(self, inventories: list[list[str]], script: str) -> str:
+    def hook(self, inventories: list[list[str]], script: str, options: tuple[str, ...] = ()) -> str:
         """Run a script with the hook's functions. Each look at the devices gives the next of the inventories."""
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             for number, rows in enumerate(inventories, 1):
                 (work / f"inventory.{number}").write_text("".join(f"{row}\n" for row in rows))
+            (work / "settings").write_text("".join(f"{option}\n" for option in options))
             setup = f"""
                 . {HOOK}
-                record={work}/record devices={work}/devices archisosearchuuid={IDENTITY}
+                record={work}/record devices={work}/devices settings={work}/settings identity={IDENTITY}
                 udevadm() {{ :; }}
-                getarg() {{ echo "$2"; }}
+                getarg() {{ value="$(grep -s "^$1=" "$settings" | tail -1)"; value="${{value#*=}}"; echo "${{value:-$2}}"; }}
                 sleep() {{ :; }}
                 inventory() {{ echo x >>{work}/looks; cat "{work}/inventory.$(grep -c x {work}/looks)"; }}
             """
@@ -46,6 +47,26 @@ class HookTest(unittest.TestCase):
                 out = self.hook([[STICK, PARTITION], rows], "find_medium && still_there && echo SAME")
                 self.assertRegex(out, rf"STOP at medium: {code}: ")
                 self.assertNotIn("SAME", out)
+
+    def test_a_boot_entry_asks_for_one_root(self):
+        medium, folder = f"archisosearchuuid={IDENTITY}", "archisobasedir=ferox"
+        request = f"options: the request is the medium {IDENTITY} with the root /ferox/"
+        for options, says in (
+                ((medium, folder), request),
+                ((medium, "archisobasedir=/ferox/", medium), request),
+                ((medium, folder, "cow_label=STORE"), "options: cow_label=STORE has no effect"),
+                ((folder,), "STOP at options: missing-selector: the boot entry has no archisosearchuuid="),
+                ((medium, "archisosearchuuid=2001-01-01-00-00-00-00", folder), "STOP at options: conflicting-selectors: "),
+                ((medium, folder, "archisobasedir=other"), "STOP at options: conflicting-selectors: "),
+                ((medium, folder, "archisolabel=FEROX"), "STOP at options: conflicting-selectors: "),
+                ((medium, folder, "root=/dev/sda1"), "STOP at options: conflicting-selectors: "),
+                (("archisosearchuuid=y", folder), "STOP at options: invalid-selector: "),
+                ((medium, "archisobasedir=../ferox"), "STOP at options: invalid-selector: "),
+                ((medium, folder, "verify=y"), "STOP at options: unsupported-option: ")):
+            with self.subTest(options):
+                out = self.hook([], "read_request && echo READ", options)
+                self.assertIn(says, out)
+                self.assertEqual("READ" in out, "STOP" not in says)
 
 
 if __name__ == "__main__":

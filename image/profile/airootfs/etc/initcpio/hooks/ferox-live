@@ -8,6 +8,7 @@
 
 record=/run/initramfs/live-root  # what this hook found and decided; the live session can read it
 devices=/run/initramfs/live-devices
+settings=/tmp/cmdline  # where /init keeps the kernel's command line, one option on each line
 medium=/run/archiso/bootmnt
 memory=/run/archiso/cowspace
 base=/run/archiso/airootfs
@@ -17,8 +18,9 @@ run_hook() {
     mount_handler=mount_live_root
 }
 
+# Each line names the start and the attempt that it belongs to, for example "live-root 3a4c8b5f.1 medium: ...".
 note() {
-    echo "live-root: $*" | tee -a "$record"
+    echo "live-root $(cut -c 1-8 /proc/sys/kernel/random/boot_id).$attempt $*" | tee -a "$record"
 }
 
 # args: stage, code, sentence
@@ -43,25 +45,50 @@ mount_live_root() {
 }
 
 live_root() {
-    read_options && find_medium && open_medium && find_payload && check_payload && check_format && still_there && mount_root "$1"
+    attempt=$((attempt + 1))  # /init reads this file again for every step, so it is not set above
+    note "entry: attempt $attempt of the start $(cat /proc/sys/kernel/random/boot_id)"
+    read_request && find_medium && open_medium && find_payload && check_payload && check_format && still_there \
+        && mount_root "$1" && check_init "$1"
 }
 
-# Options of archiso's own hook that this one does not have. Leaving them out must not go unnoticed: whoever asks for a
-# store on a disk would lose the work at power-off, and whoever asks for a signature check would not get one.
-read_options() {
+# What the boot entry asks for, as one request: the identity of the medium, and the place of the packed root on it. Two
+# answers to either question stop the start before a device is looked at.
+read_request() {
     local name value
     [ "$(getarg verify n)" = n ] \
         || refuse options unsupported-option "verify=$(getarg verify) asks for a signature check, and there is none" || return 1
-    for name in cow_device cow_label cow_persistent cow_directory cow_chunksize checksum archisodevice archisolabel; do
+    for name in archisosearchuuid archisobasedir; do
+        value="$(grep "^$name=" "$settings" | sort -u | paste -s -d ' ')"
+        case "$value" in
+            '') refuse options missing-selector "the boot entry has no $name="; return 1 ;;
+            *" $name="*) refuse options conflicting-selectors "the boot entry says $value"; return 1 ;;
+        esac
+    done
+    identity="$(getarg archisosearchuuid)" folder="$(getarg archisobasedir)"
+    for name in archisodevice archisolabel root; do
+        value="$(getarg "$name")"
+        [ -z "$value" ] || refuse options conflicting-selectors \
+            "the boot entry says $name=$value and archisosearchuuid=$identity" || return 1
+    done
+    folder="${folder#/}" folder="${folder%/}"
+    echo "$identity" | grep -Eqx '[0-9]{4}(-[0-9]{2}){6}' \
+        || refuse options invalid-selector "archisosearchuuid=$identity is no identity of a medium" || return 1
+    echo "$folder" | grep -Eqx '[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*' \
+        || refuse options invalid-selector "archisobasedir=$folder is no directory of a medium" || return 1
+    wanted_root="/$folder/$(uname -m)/airootfs.sfs"
+    note "options: the request is the medium $identity with the root $wanted_root"
+    # Archiso's options for a store on a disk. Whoever asks for one would lose the work at power-off, so say it.
+    for name in cow_device cow_label cow_persistent cow_directory cow_chunksize checksum; do
         value="$(getarg "$name")"
         [ -z "$value" ] || note "options: $name=$value has no effect"
     done
 }
 
 # A line for each disk, disc and partition: disk, name, sequence number, sectors, type, UUID, label; "-" for none. The
-# kernel gives another sequence number when a device, or the medium in it, is another one.
+# kernel gives another sequence number when a device, or the medium in it, is another one. The type is "partitioned" for a
+# disk that holds only partitions, "unresolved" when nothing on the device says what it is, and "unreadable".
 inventory() {
-    local path name disk probed
+    local path name disk probed type
     for path in /sys/class/block/*; do
         path="$(readlink -f "$path")"
         name="${path##*/}" disk="${path##*/}"
@@ -69,8 +96,11 @@ inventory() {
         if [ -e "$path/partition" ]; then disk="${path%/*}" disk="${disk##*/}"; fi
         if dd if="/dev/$name" of=/dev/null bs=2048 count=1 2>/dev/null; then
             probed="$(blkid --probe --output export "/dev/$name" 2>/dev/null)"
-            echo "$disk $name $(cat "/sys/class/block/$disk/diskseq") $(cat "$path/size")" \
-                "$(property TYPE) $(property UUID) $(property LABEL)"
+            type="$(property TYPE)"
+            [ "$type" != - ] || [ "$(property PTTYPE)" = - ] || type=partitioned
+            [ "$type" != - ] || type=unresolved
+            echo "$disk $name $(cat "/sys/class/block/$disk/diskseq") $(cat "$path/size") $type $(property UUID)" \
+                "$(property LABEL)"
         else
             echo "$disk $name - 0 unreadable - -"
         fi
@@ -87,25 +117,32 @@ property() {
 # names at the end. A disk and its first partition can both show the same file system. The last name is used, so that
 # the disk itself stays free.
 look() {
-    udevadm settle
+    udevadm settle --timeout=5
     inventory >"$devices"
-    # shellcheck disable=SC2154  # /init makes variables of the kernel's command line.
-    found="$(awk -v uuid="$archisosearchuuid" '
+    found="$(awk -v uuid="$identity" '
         $5 == "iso9660" && $6 == uuid { line[$1] = $1 " " $3 " " $6; names[$1] = names[$1] " " $2 }
         END { for (disk in line) print line[disk] names[disk] }' "$devices")"
 }
 
+uptime() {
+    cut -d . -f 1 /proc/uptime
+}
+
 find_medium() {
-    local waited=0 limit
+    local began limit waited=0
     limit="$(getarg rootdelay 30)"
-    attempt=$((attempt + 1))  # /init reads this file again for every step, so it is not set above
-    note "attempt $attempt of the start $(cat /proc/sys/kernel/random/boot_id), looking for the identity $archisosearchuuid"
+    case "$limit" in *[!0-9]*) limit=30 ;; esac
+    began="$(uptime)"
     look
-    while [ -z "$found" ] && [ "$waited" -lt "$limit" ]; do
-        sleep 1
-        waited=$((waited + 1))
-        look
-    done
+    if [ -z "$found" ]; then
+        note "medium: not there yet, waiting for at most $limit seconds"
+        while [ -z "$found" ] && [ "$waited" -lt "$limit" ]; do
+            sleep 1
+            look
+            waited=$(($(uptime) - began))
+        done
+        [ -z "$found" ] || note "medium: there after $waited of at most $limit seconds"
+    fi
     while read -r disk name _ sectors type uuid label; do
         note "device $name of $disk: $sectors sectors, $type, identity $uuid, label $label"
     done <"$devices"
@@ -124,7 +161,8 @@ find_medium() {
 only_one() {
     case "$(echo "$found" | grep -c .)" in
         1) ;;
-        0) refuse medium no-medium "no candidate: none of $(grep -c . "$devices") devices has this identity" ;;
+        0) refuse medium no-medium \
+            "no candidate within $limit seconds: none of $(grep -c . "$devices") devices has the identity $identity" ;;
         *) refuse medium ambiguous-medium \
             "$(echo "$found" | cut -d ' ' -f 1 | sort | paste -s -d ' ') have the same identity. None is used. Leave one of them" ;;
     esac
@@ -159,11 +197,10 @@ open_medium() {
 }
 
 find_payload() {
-    # shellcheck disable=SC2154
-    payload="$medium/$archisobasedir/$(uname -m)/airootfs.sfs"
-    [ -f "$payload" ] || refuse payload missing-payload "the medium on $device fits, but it has no ${payload#"$medium"}" || return 1
+    payload="$medium$wanted_root"
+    [ -f "$payload" ] || refuse payload missing-payload "the medium on $device fits, but it has no $wanted_root" || return 1
     size="$(stat -c %s "$payload")"
-    note "payload: ${payload#"$medium"} on $device, $size bytes"
+    note "payload: $wanted_root of the medium $identity on $device, $size bytes"
 }
 
 # How many bytes a SquashFS says it has.
@@ -222,7 +259,7 @@ check_format() {
 }
 
 mount_root() {
-    local newroot="$1" loop state
+    local newroot="$1" state
     loop="$(losetup --find --show --read-only -- "$payload")" \
         && mount --mkdir -t squashfs -o x-initrd.mount,ro "$loop" "$base" \
         || refuse root unmountable-root "the kernel did not mount the packed root" || return 1
@@ -239,14 +276,60 @@ mount_root() {
         && mkdir -p "$memory/upperdir" "$memory/workdir" \
         && mount -t overlay -o "x-initrd.mount,lowerdir=$base,upperdir=$memory/upperdir,workdir=$memory/workdir" \
             airootfs "$newroot" \
+        && [ "$(awk -v place="$memory" '$2 == place { print $3 }' /proc/mounts)" = tmpfs ] \
         || refuse root no-memory-layer "changes cannot be kept in memory, and nothing else may take them" || return 1
-    note "root: changes go to $size of memory over it"
+    note "root: changes go to $memory, $size of memory over $base"
     case "$payload" in /run/archiso/copytoram/*) umount "$medium" ;; esac
 }
 
+# Where a path of the new root leads there. A link can start at the root, which is still this initramfs.
+in_root() {
+    local real
+    real="$(readlink -f "${1}$2")"
+    case "$real" in "$1"/*) ;; /*) real="$(readlink -f "${1}$real")" ;; esac
+    echo "$real"
+}
+
+# What a file has to be started with: a program names its loader in its header, a script its interpreter after "#!".
+started_with() {
+    local file="$1" rows table row=0
+    case "$(hexdump -v -n 4 -e '4/1 "%02x"' "$file")" in
+        7f454c46)
+            rows="$(hexdump -v -s 56 -n 2 -e '1/2 "%u"' "$file")"
+            table="$(hexdump -v -s 32 -n 4 -e '1/4 "%u"' "$file")"  # where the program headers begin, 56 bytes for each
+            while [ "$row" -lt "$rows" ]; do
+                # shellcheck disable=SC2046  # ten numbers: the type is the first, the place the third, the length the ninth
+                set -- $(hexdump -v -s $((table + 56 * row)) -n 40 -e '10/4 "%u "' "$file")
+                if [ "$1" = 3 ]; then
+                    dd if="$file" bs=1 skip="$3" count=$(($9 - 1)) 2>/dev/null
+                    return
+                fi
+                row=$((row + 1))
+            done
+            ;;
+        2321*) head -n 1 "$file" | sed 's/^#! *//; s/[ \t].*//' ;;
+    esac
+}
+
+# The first program, and everything that it has to be started with, have to be in the new root. Without the loader the
+# kernel would only say that it found no first program, and end.
+check_init() {
+    local next chain="" file
+    init="$(getarg init /sbin/init)"
+    next="$init"
+    while [ -n "$next" ]; do
+        file="$(in_root "$1" "$next")"
+        if [ ! -f "$file" ] || [ ! -x "$file" ]; then
+            [ "$chain" ] || refuse init missing-init "the root has no $init that can be started" || return 1
+            refuse init incomplete-root "$init needs $next, and the root has none that can be started"
+            return 1
+        fi
+        chain="$chain${chain:+, needs }$next (${file#"$1"})"
+        next="$(started_with "$file")"
+    done
+    note "init: $chain"
+}
+
 run_latehook() {
-    # /init looks for the first program after this, says that it is absent, and leaves a shell.
-    # shellcheck disable=SC2154
-    [ -x "/sysroot$init" ] || refuse handover missing-init "the root has no $init that can be started" || return 0
-    note "handover: attempt $attempt of the start $(cat /proc/sys/kernel/random/boot_id), to $init on $device"
+    note "handover: to $init of the root $loop"
 }
