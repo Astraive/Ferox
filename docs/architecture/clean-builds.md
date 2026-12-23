@@ -44,8 +44,8 @@ The receipt of such a build says `"resumed": true`. It never counts as a clean b
 | Property | Rule |
 | --- | --- |
 | Order | The bytes of the names, under every locale. Names that differ only in case or in how a letter is composed stay apart. |
-| Times | Files of the repository get `SOURCE_DATE_EPOCH`. `mksquashfs` replaces every later time in the root with it. Earlier ones, those of the packages, stay. |
-| The medium | Every file and directory of the ISO has `SOURCE_DATE_EPOCH`, by a command for xorriso in `image/chroot-build.sh`. |
+| Times | Files of the repository get `SOURCE_DATE_EPOCH`, and so does everything in the root with a later time, before it is packed. Earlier ones, those of the packages, stay. |
+| The medium | Every file and directory of the ISO has `SOURCE_DATE_EPOCH`, by a command for xorriso in `image/chroot-build.sh`. The date of the volume itself holds the medium's [identity](image-medium.md). |
 | Left out | `ldconfig` keeps the inode numbers and times of libraries in a file that no program needs. A hook of the profile deletes it. |
 | Owner | Files of the repository belong to the guest's root, by the number in [live-session.json](../../image/live-session.json). A name that the guest does not have is refused; the builder's accounts are not looked at. |
 | Mode | Files of the repository get 0644, or 0755 for programs and directories. The caller's umask has no effect. |
@@ -54,13 +54,13 @@ Files of packages are never normalized. The build compares each one with its pac
 
 ## What is in the image
 
-[media-layout.json](../../image/media-layout.json) is the plan of the medium: one packed root, the files for starting, and records. A build stops when
+The [root](image-root.md) and the [medium](image-medium.md) are each reviewed before the next step uses them. [media-layout.json](../../image/media-layout.json) is the plan of the medium: one packed root, the files for starting, and records. A build stops when
 
 - the medium lacks a planned file or has another one, or a second packed root;
 - a boot entry looks for its medium by a device or a label, or by another identity than this medium's; or
 - the packed root, unpacked again, differs from the one it was made from in a path, a byte, an owner, a mode, a time or an attribute. The one known loss is access control lists, which squashfs does not have; `contents.json.gz` names the paths, and systemd-tmpfiles sets the lists again at each start.
 
-The result holds `contents.json.gz` with every path of the root, the digests of the boot files and the data of the medium.
+The result holds `contents.json.gz` with every path of the root and its owner, the digests of the boot files and the data of the medium.
 
 ```sh
 python3 scripts/image-contents.py verify build/image       # the files against the receipt, the receipt against the lock

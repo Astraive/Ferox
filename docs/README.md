@@ -16,6 +16,8 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Image targets](architecture/image-targets.md): what an image may be planned for, and how other requests are refused.
 - [Image toolchain](architecture/image-toolchain.md): the pinned tools of the build root, and how to check them.
 - [Image input admission](architecture/image-input-admission.md): how the locked files are found, verified and handed to a build.
+- [The root of the image](architecture/image-root.md): why every path is there, and how the root is tried, frozen and packed.
+- [The medium](architecture/image-medium.md): its identity, its files and their places, planned and read back.
 - [Clean builds](architecture/clean-builds.md): how builds stay apart, what they normalize, and how two of them are compared.
 - [Redistribution ledger](architecture/redistribution-ledger.md): what an image passes on, and what still needs a review.
 - [Kernel baseline](architecture/kernel-baseline.md): which kernel the first image uses, where it comes from and what it is for.

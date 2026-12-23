@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-225",
+  "deliverable": "Authored media read-back",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_225.py",
+    "revision": "4cad79cfe8ccc71cb2e2e5f6e49cab51babeacce1bfb23fbe28616fcddc7b6e6"
+  },
+  "cases": [
+    {
+      "id": "second-reader",
+      "role": "reference",
+      "situation": "Compare the tree, the places and the digests of the finished medium with the plan, and let bsdtar list and read it too.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Every required file is readable at its declared identity.",
+      "required": {
+        "differences": [],
+        "readable": 4,
+        "secondReader": true
+      },
+      "observed": {
+        "differences": [],
+        "names": [
+          ".",
+          "EFI",
+          "EFI/BOOT",
+          "EFI/BOOT/BOOTx64.EFI",
+          "boot",
+          "boot/2026-01-02-10-20-30-40.uuid",
+          "boot/syslinux",
+          "boot/syslinux/boot.cat",
+          "boot/syslinux/isolinux.bin",
+          "boot/syslinux/syslinux.cfg",
+          "loader",
+          "loader/entries",
+          "loader/entries/01-small.conf",
+          "small",
+          "small/version",
+          "small/x86_64",
+          "small/x86_64/airootfs.sfs"
+        ],
+        "readable": 4,
+        "secondReader": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "clipped",
+      "role": "contrasting",
+      "situation": "Clip the last half of the EFI partition from a copy. Its catalog and its files can still be read.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Report the incomplete extent even if the catalog is readable.",
+      "required": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "refused": [
+          [
+            "incomplete-extent",
+            "EFI system partition"
+          ]
+        ]
+      },
+      "observed": {
+        "catalog": [
+          "bios",
+          "uefi"
+        ],
+        "files": 8,
+        "refused": [
+          [
+            "incomplete-extent",
+            "EFI system partition"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Written by xorriso, read by Ferox's own reader and by bsdtar. The kernel's reader opens the real medium in the tests with a virtual machine."
+  ]
+}

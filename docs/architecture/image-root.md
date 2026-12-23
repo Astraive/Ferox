@@ -1,0 +1,64 @@
+# The root of the image
+
+`scripts/build-iso.sh` makes the root in three steps: it installs the locked packages, reviews what is there, and packs exactly that. This page says what each step accepts.
+
+## Before anything is unpacked
+
+`image-root.py plan` reads the file lists of the admitted packages.
+
+- Every package that the profile's list needs gets one step, after the packages that it needs itself. A package that nothing mandatory needs stops the build.
+- A directory of several packages keeps all of them in the record. They have to agree on its owner and mode, or [root-files.json](../../image/root-files.json) has to decide.
+- A file of two packages is refused, unless it is approved there and the same in both. The last one never wins by being last.
+
+pacman then installs the packages with their signatures. An unverified file stops it before it writes the first one, and the root of a stopped build is deleted with its job.
+
+## The review
+
+`image-root.py review` reads the staged root and stops the build when
+
+- pacman installed a package twice, without a step, or before one that it needs;
+- a path is from no package, not in the profile and from no step of the build that `root-files.json` names with its producer and its purpose, empty directories included;
+- the profile takes the place of a packaged file without a review, or a packaged file is not as its package made it;
+- a link leads to something that the root does not have. Links are followed in the inventory of the root, so a file of the building computer never counts;
+- a number owns a path and the guest has no name for it, or a path has an extended attribute that is not reviewed with its value;
+- a program or a library asks for a library or an interpreter that the root does not have. The finding names the command;
+- an account, a member, a password or a personal file is there that no package or profile declares. The finding names the file and the line, never the content;
+- one of the checks of the [live session](live-session.md), the [live state](live-state.md) or the [live terminal](live-terminal.md) fails.
+
+The ledger with the owner of every path, the links, the libraries, and the sheet of packages, commands and services is in `contents.json.gz` of the result.
+
+Then everything that the build wrote gets the time of its source, and the inventory is frozen. A second run of this step finds nothing to do. With any finding it does not touch the root.
+
+`image-root.py start` logs the live user in to the staged root, under a layer in memory, without network, and starts each command of [live-terminal.json](../../image/live-terminal.json). No kernel or service of the image runs there. The virtual machine tests do that.
+
+## The packed root
+
+[packed-root.json](../../image/packed-root.json) has the format and why it was chosen, and every setting of `mksquashfs`.
+
+| Format | Early reader | Keeps | |
+| --- | --- | --- | --- |
+| SquashFS, zstd | in the kernel and the initramfs | all that the root needs, but no access control lists | selected |
+| SquashFS, xz | the same | the same | eligible; slower |
+| EROFS, zstd | in the kernel, not in the initramfs | access control lists too | eligible; another start and installer |
+| SquashFS, lzma | none in Linux | | excluded, whatever its size |
+| tar, zstd | none: no file system | | excluded |
+
+`image-root.py packed` stops the build when
+
+- the staged root is not the frozen one any more;
+- the packed root, unpacked again, differs from the frozen inventory in a path, a byte, an owner, a mode, a time, a link or an attribute, or has another number of files. The one known loss is access control lists, as [clean builds](clean-builds.md) says; or
+- the writer is another version, its own list of options has one that nobody reviewed, or the superblock does not say what the review says.
+
+The build receipt has the fingerprint of the settings and the digests before and after.
+
+## Evidence
+
+On small roots, with the same code: [OSB-190](../../tests/evidence/records/osb-190.json), [OSB-192](../../tests/evidence/records/osb-192.json), [OSB-193](../../tests/evidence/records/osb-193.json), [OSB-194](../../tests/evidence/records/osb-194.json), [OSB-195](../../tests/evidence/records/osb-195.json), [OSB-196](../../tests/evidence/records/osb-196.json), [OSB-197](../../tests/evidence/records/osb-197.json), [OSB-198](../../tests/evidence/records/osb-198.json), [OSB-199](../../tests/evidence/records/osb-199.json), [OSB-202](../../tests/evidence/records/osb-202.json), [OSB-204](../../tests/evidence/records/osb-204.json), [OSB-210](../../tests/evidence/records/osb-210.json), [OSB-169](../../tests/evidence/records/osb-169.json), [SYS-012](../../tests/evidence/records/sys-012.json), [OSB-211](../../tests/evidence/records/osb-211.json), [OSB-218](../../tests/evidence/records/osb-218.json).
+
+With the pinned build tools: [OSB-191](../../tests/toolchain/records/osb-191.json), [OSB-208](../../tests/toolchain/records/osb-208.json), [OSB-209](../../tests/toolchain/records/osb-209.json), [OSB-212](../../tests/toolchain/records/osb-212.json), [OSB-213](../../tests/toolchain/records/osb-213.json), [OSB-214](../../tests/toolchain/records/osb-214.json).
+
+Of a real image: the [reviewed root and its first start](../../tests/boot/observed/live-root-receipts.json), and the packed root read in a virtual machine, with [BIOS](../../tests/boot/observed/payload-bios-receipts.json) and [UEFI](../../tests/boot/observed/payload-uefi-receipts.json).
+
+## Limits
+
+Libraries that a program opens by itself while it runs are not seen. A review says why something is there; it does not say that it is safe. The sizes of the other formats were not measured.
