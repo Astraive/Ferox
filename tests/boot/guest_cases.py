@@ -39,6 +39,7 @@ class Cases:
         self.slow = 1 if args.accel == "kvm" else 8  # emulation is many times slower
         self.receipts = []
         self.identity = {}
+        self.route = "optical"  # how the machine reaches the ISO
         self.iso_sha256 = sha256(args.iso)
 
     def boot(self, name, **options):
@@ -95,7 +96,7 @@ class Cases:
             "source": {"revision": revision},
             "subject": {"kind": "image", "identity": self.args.iso.name, "sha256": self.iso_sha256},
             "target": {
-                "id": f"x86-64-qemu-{self.args.firmware}-{self.args.accel}-optical", "modality": "vm",
+                "id": f"x86-64-qemu-{self.args.firmware}-{self.args.accel}-{self.route}", "modality": "vm",
                 "configuration": f"x86_64 QEMU {identity.get('qemu', 'not started')}, "
                                  f"machine {identity.get('machine', 'not started')}, "
                                  f"accelerator {identity.get('accelerator', 'not started')}, "
