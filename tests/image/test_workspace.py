@@ -34,7 +34,7 @@ class WorkspaceTest(unittest.TestCase):
     def test_a_whole_stage_needs_no_more_space(self):
         lock = decode((ROOT / "image/inputs.lock.json").read_bytes())
         working = [set(workspace.worksheet(lock, completed=list(workspace.STAGES)[:count])["working"]) for count in range(4)]
-        self.assertEqual([len(rows) for rows in working], [7, 6, 5, 0])
+        self.assertEqual([len(rows) for rows in working], [8, 7, 6, 0])
         self.assertEqual(working[0] - working[2], {"inputs still to fetch", "build system"})
         # A disk that is too small for a whole build can still be large enough for the rest of one.
         fresh, rest = (workspace.worksheet(lock, completed=done) for done in ((), ("inputs", "prepare")))

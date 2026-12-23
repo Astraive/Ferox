@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-219",
+  "deliverable": "ISO asset ownership map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_219.py",
+    "revision": "d11b8c55d30da3da33a1e72c011446e38aa3a16943b899addc1ec9e9b33bedd9"
+  },
+  "cases": [
+    {
+      "id": "whole-tree",
+      "role": "reference",
+      "situation": "Map the files of the medium and of its EFI partition, and follow both boot entries.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Every mandatory asset has an expected owner and consumer.",
+      "required": {
+        "entries": {
+          "/boot/syslinux/syslinux.cfg": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ],
+          "/loader/entries/01-ferox.conf": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ],
+          "partition/loader/entries/01-ferox.conf": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ]
+        },
+        "withoutOwner": []
+      },
+      "observed": {
+        "entries": {
+          "/boot/syslinux/syslinux.cfg": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ],
+          "/loader/entries/01-ferox.conf": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ],
+          "partition/loader/entries/01-ferox.conf": [
+            "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/boot/x86_64/initramfs-linux.img"
+          ]
+        },
+        "map": {
+          "/EFI/BOOT/BOOTIA32.EFI": {
+            "consumer": "nobody",
+            "owner": "systemd"
+          },
+          "/EFI/BOOT/BOOTx64.EFI": {
+            "consumer": "a USB drive made by copying the files",
+            "owner": "systemd"
+          },
+          "/boot/2026-12-15-10-20-30-40.uuid": {
+            "consumer": "the initramfs",
+            "owner": "mkarchiso"
+          },
+          "/boot/grub/grubenv": {
+            "consumer": "nobody",
+            "owner": "mkarchiso"
+          },
+          "/boot/syslinux/a.c32": {
+            "consumer": "syslinux",
+            "owner": "syslinux"
+          },
+          "/boot/syslinux/hdt/a": {
+            "consumer": "nobody",
+            "owner": "mkarchiso"
+          },
+          "/boot/syslinux/isohdpfx.bin": {
+            "consumer": "xorriso, for the first sector",
+            "owner": "syslinux"
+          },
+          "/boot/syslinux/isolinux.bin": {
+            "consumer": "BIOS",
+            "owner": "syslinux"
+          },
+          "/boot/syslinux/lpxelinux.0": {
+            "consumer": "nobody",
+            "owner": "syslinux"
+          },
+          "/boot/syslinux/memdisk": {
+            "consumer": "nobody",
+            "owner": "syslinux"
+          },
+          "/boot/syslinux/syslinux.cfg": {
+            "consumer": "syslinux",
+            "leadsTo": [
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/ferox/boot/x86_64/initramfs-linux.img"
+            ],
+            "owner": "the profile"
+          },
+          "/ferox/boot/x86_64/initramfs-linux.img": {
+            "consumer": "syslinux",
+            "owner": "mkinitcpio"
+          },
+          "/ferox/boot/x86_64/vmlinuz-linux": {
+            "consumer": "syslinux",
+            "owner": "linux"
+          },
+          "/ferox/grubenv": {
+            "consumer": "nobody",
+            "owner": "mkarchiso"
+          },
+          "/ferox/pkglist.x86_64.txt": {
+            "consumer": "people",
+            "owner": "mkarchiso"
+          },
+          "/ferox/version": {
+            "consumer": "people",
+            "owner": "mkarchiso"
+          },
+          "/ferox/x86_64/airootfs.sfs": {
+            "consumer": "the initramfs",
+            "owner": "mksquashfs"
+          },
+          "/ferox/x86_64/airootfs.sha512": {
+            "consumer": "the initramfs",
+            "owner": "mkarchiso"
+          },
+          "/loader/entries/01-ferox.conf": {
+            "consumer": "a USB drive made by copying the files",
+            "leadsTo": [
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/ferox/boot/x86_64/initramfs-linux.img"
+            ],
+            "owner": "the profile"
+          },
+          "/loader/loader.conf": {
+            "consumer": "a USB drive made by copying the files",
+            "owner": "the profile"
+          },
+          "partition/EFI/BOOT/BOOTIA32.EFI": {
+            "consumer": "nobody",
+            "owner": "systemd"
+          },
+          "partition/EFI/BOOT/BOOTx64.EFI": {
+            "consumer": "UEFI",
+            "owner": "systemd"
+          },
+          "partition/ferox/boot/x86_64/initramfs-linux.img": {
+            "consumer": "systemd-boot",
+            "owner": "mkinitcpio"
+          },
+          "partition/ferox/boot/x86_64/vmlinuz-linux": {
+            "consumer": "systemd-boot",
+            "owner": "linux"
+          },
+          "partition/loader/entries/01-ferox.conf": {
+            "consumer": "systemd-boot",
+            "leadsTo": [
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/ferox/boot/x86_64/initramfs-linux.img"
+            ],
+            "owner": "the profile"
+          },
+          "partition/loader/loader.conf": {
+            "consumer": "systemd-boot",
+            "owner": "the profile"
+          }
+        },
+        "withoutOwner": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-initramfs",
+      "role": "contrasting",
+      "situation": "Leave the initramfs out, once on the medium and once in the partition.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Report the unsatisfied loader input before authoring.",
+      "required": {
+        "partition": [
+          [
+            "unsatisfied-input",
+            "partition/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "systemd-boot"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "partition/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "partition/loader/entries/01-ferox.conf"
+            ]
+          ]
+        ],
+        "tree": [
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "syslinux"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "/boot/syslinux/syslinux.cfg"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "/loader/entries/01-ferox.conf"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "partition": [
+          [
+            "unsatisfied-input",
+            "partition/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "systemd-boot"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "partition/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "partition/loader/entries/01-ferox.conf"
+            ]
+          ]
+        ],
+        "tree": [
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "syslinux"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "/boot/syslinux/syslinux.cfg"
+            ]
+          ],
+          [
+            "unsatisfied-input",
+            "/ferox/boot/x86_64/initramfs-linux.img",
+            [
+              "/loader/entries/01-ferox.conf"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, the kernel, the initramfs and the root are short stand-ins; the layout and the boot entries are the image's own. Every build does the same with the real files, before and after xorriso writes them."
+  ]
+}

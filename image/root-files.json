@@ -1,6 +1,7 @@
 {
   "schemaVersion": 2,
   "generated": {
+    ".": {"by": "mkarchiso", "why": "the top directory"},
     "etc/.pwd.lock": {"by": "systemd-sysusers", "why": "its lock"},
     "etc/ca-certificates/extracted/*": {"by": "update-ca-trust", "why": "the certificates in the forms that programs read"},
     "etc/group-": {"by": "systemd-sysusers", "why": "its backup"},
@@ -26,7 +27,26 @@
     "var/lib/dbus/machine-id": {"by": "systemd-tmpfiles", "why": "link to /etc/machine-id"},
     "var/lib/pacman/local/*": {"by": "pacman", "why": "its record of the installed packages"},
     "var/lib/systemd/catalog/database": {"by": "journalctl", "why": "message catalog"},
-    "version": {"by": "mkarchiso", "why": "the version of the image"}
+    "version": {"by": "mkarchiso", "why": "the version of the image"},
+    "etc/audisp": {"by": "systemd-tmpfiles", "why": "empty; for audit's plugins"},
+    "etc/audit/plugins.d": {"by": "systemd-tmpfiles", "why": "the same"},
+    "etc/audit/rules.d": {"by": "systemd-tmpfiles", "why": "empty; for audit's rules"},
+    "root/.ssh": {"by": "systemd-tmpfiles", "why": "empty, for whoever installs keys; none is there"},
+    "var/cache/ldconfig": {"by": "ldconfig", "why": "empty; the profile's hook deletes its notes"},
+    "var/cache/man": {"by": "systemd-tmpfiles", "why": "the index of manuals, made later"},
+    "var/cache/private": {"by": "systemd-tmpfiles", "why": "state of services with a number of their own; empty"},
+    "var/lib/private": {"by": "systemd-tmpfiles", "why": "the same"},
+    "var/log/private": {"by": "systemd-tmpfiles", "why": "the same"},
+    "var/lib/lastlog": {"by": "systemd-tmpfiles", "why": "empty; records of logins"},
+    "var/lib/libuuid": {"by": "systemd-tmpfiles", "why": "empty; the clock of uuidd"},
+    "var/lib/machines": {"by": "systemd-tmpfiles", "why": "empty; containers"},
+    "var/lib/portables": {"by": "systemd-tmpfiles", "why": "empty; portable services"},
+    "var/lib/systemd/coredump": {"by": "systemd-tmpfiles", "why": "empty; crashes"},
+    "var/lib/systemd/ephemeral-trees": {"by": "systemd-tmpfiles", "why": "empty; copies for short-lived services"},
+    "var/lib/systemd/network": {"by": "systemd-tmpfiles", "why": "empty; leases"},
+    "var/lib/systemd/pstore": {"by": "systemd-tmpfiles", "why": "empty; what a crashed kernel said"},
+    "var/lib/tpm2-tss/system/keystore": {"by": "systemd-tmpfiles", "why": "empty; keys of a TPM"},
+    "var/log/audit": {"by": "systemd-tmpfiles", "why": "empty; the log of audit"}
   },
   "changed": {
     "boot/intel-ucode.img": "mkarchiso empties /boot; the installer's copy is in /usr/share/ferox/live",
@@ -40,10 +60,34 @@
     "usr/lib/os-release": "Ferox's own, put back by the profile's pacman hook",
     "var/log/journal": "given to the journal's group by systemd-tmpfiles"
   },
-  "replaced": {},
+  "replaced": {
+    "etc/issue": "The text before a login says Ferox and how to log in.",
+    "etc/pacman.d/mirrorlist": "The one server is the archive of the pinned snapshot, so that an installed system starts from the same packages."
+  },
   "sharedFiles": {},
   "sharedDirectories": {},
   "links": {},
-  "attributes": {},
-  "programs": {}
+  "attributes": {
+    "usr/bin/newgidmap": {"why": "cap_setgid, from the shadow package: maps groups for user namespaces.", "values": {"security.capability": "0100000240000000000000000000000000000000"}},
+    "usr/bin/newuidmap": {"why": "cap_setuid, the same for users.", "values": {"security.capability": "0100000280000000000000000000000000000000"}},
+    "var/lib/tpm2-tss/system/keystore": {"why": "Members of tss may write there. The medium does not keep it; see media-layout.json.", "values": {"system.posix_acl_default": "0200000001000700ffffffff04000700ffffffff08000700cc03000010000700ffffffff20000500ffffffff"}},
+    "var/log/journal": {"why": "adm and wheel may read the log. The medium does not keep it; see media-layout.json.", "values": {"system.posix_acl_access": "0200000001000700ffffffff04000500ffffffff08000500e603000008000500e703000010000500ffffffff20000500ffffffff", "system.posix_acl_default": "0200000001000700ffffffff04000500ffffffff08000500e603000008000500e703000010000500ffffffff20000500ffffffff"}}
+  },
+  "programs": {
+    "usr/bin/arpd": "An optional part of iproute2 with a Berkeley DB; no command of the image needs it.",
+    "usr/bin/event_rpcgen.py": "A tool for developers from libevent, in Python.",
+    "usr/bin/grub-mkfont": "Makes fonts for a graphical GRUB; the installer uses none.",
+    "usr/bin/grub-mount": "Mounts what GRUB can read; the installer does not use it.",
+    "usr/bin/gxditview": "groff's viewer for X; the image has no desktop.",
+    "usr/bin/xtotroff": "groff's font converter for X.",
+    "usr/bin/memusagestat": "Draws a picture of glibc's memory profile.",
+    "usr/bin/pcsc-spy": "A tool for developers from pcsclite, in Python.",
+    "usr/bin/pinentry-gnome3": "The password question on GNOME; pinentry-curses works on a console.",
+    "usr/bin/pinentry-gtk": "The same on another desktop.",
+    "usr/bin/pinentry-qt": "The same on another desktop.",
+    "usr/bin/psl-make-dafsa": "A tool for developers from libpsl, in Python.",
+    "usr/bin/routel": "Shows routes in another layout, in Python; \"ip route\" is there.",
+    "usr/share/doc/util-linux/getopt-example.tcsh": "An example in the documentation.",
+    "usr/lib/python3.14/site-packages/libmount/*": "util-linux's module for Python, which the image does not have."
+  }
 }

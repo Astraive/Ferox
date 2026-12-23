@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-211",
+  "deliverable": "Payload format decision table",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_211.py",
+    "revision": "1d422dd1c1403b092030f67b202d81151d6a4921303cdcbc37c4459da975b746"
+  },
+  "cases": [
+    {
+      "id": "decision",
+      "role": "reference",
+      "situation": "Compare five formats with the readers of the start's kernel and with what the root has to keep.",
+      "inputs": {
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/packed-root.json": "ad2aa583ee02ec9fe720f6c30c758e5852894b8c0321d14ad83b18e91edef000"
+      },
+      "outputs": {},
+      "expected": "Record a reviewed selection or unresolved requirement.",
+      "required": {
+        "eligible": [
+          "squashfs-zstd",
+          "squashfs-xz",
+          "erofs-zstd"
+        ],
+        "excluded": {
+          "squashfs-lzma": [
+            "Linux has none"
+          ],
+          "tar-zstd": [
+            "Linux has none"
+          ]
+        },
+        "selected": "squashfs-zstd"
+      },
+      "observed": {
+        "eligible": [
+          "squashfs-zstd",
+          "squashfs-xz",
+          "erofs-zstd"
+        ],
+        "excluded": {
+          "squashfs-lzma": [
+            "Linux has none"
+          ],
+          "tar-zstd": [
+            "Linux has none"
+          ]
+        },
+        "reason": "The kernel of the start reads it, it keeps everything that the root needs, and it unpacks fast. Sizes were not measured, and none would outweigh the first two.",
+        "selected": "squashfs-zstd",
+        "table": {
+          "erofs-zstd": {
+            "eligible": true,
+            "loses": [],
+            "missingReader": [],
+            "note": "Would keep access control lists too. The start's module list, its hook and the installer know only squashfs, so a change is a decision of its own.",
+            "size": null
+          },
+          "squashfs-lzma": {
+            "eligible": false,
+            "loses": [],
+            "missingReader": [
+              "Linux has none"
+            ],
+            "note": "mksquashfs can write it. No Linux kernel reads it.",
+            "size": null
+          },
+          "squashfs-xz": {
+            "eligible": true,
+            "loses": [],
+            "missingReader": [],
+            "note": "Usually smaller, and several times slower to pack and to read.",
+            "size": null
+          },
+          "squashfs-zstd": {
+            "eligible": true,
+            "loses": [],
+            "missingReader": [],
+            "note": "Fast to unpack. Loses access control lists; media-layout.json names them. The start and the installer read it already.",
+            "size": null
+          },
+          "tar-zstd": {
+            "eligible": false,
+            "loses": [],
+            "missingReader": [
+              "Linux has none"
+            ],
+            "note": "No file system: the start would have to unpack all of it into memory first.",
+            "size": null
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "smaller-without-a-reader",
+      "role": "contrasting",
+      "situation": "Offer a format of half the size that only a module outside of Linux can read, and select it.",
+      "inputs": {
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "image/packed-root.json": "ad2aa583ee02ec9fe720f6c30c758e5852894b8c0321d14ad83b18e91edef000"
+      },
+      "outputs": {
+        "offered.json": "303fc557855174f4e2029f5b6886126841399fd54fbcbbbd4901baaefcc1c830"
+      },
+      "expected": "Exclude it despite its size advantage.",
+      "required": {
+        "eligible": false,
+        "refused": [
+          {
+            "code": "ineligible-format",
+            "path": "/selected",
+            "related": [
+              "CONFIG_DWARFS_FS"
+            ],
+            "subject": "dwarfs-zstd"
+          }
+        ],
+        "smallest": "dwarfs-zstd"
+      },
+      "observed": {
+        "eligible": false,
+        "refused": [
+          {
+            "code": "ineligible-format",
+            "path": "/selected",
+            "related": [
+              "CONFIG_DWARFS_FS"
+            ],
+            "subject": "dwarfs-zstd"
+          }
+        ],
+        "sizes": {
+          "dwarfs-zstd": 500,
+          "squashfs-zstd": 1000
+        },
+        "smallest": "dwarfs-zstd"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The readers are those of the reviewed kernel configuration. What each format keeps is from its documentation; a build shows it for the selected one, by unpacking.",
+    "The sizes of the other formats were not measured, so the table names none.",
+    "The review of the decision itself is the reviewer's."
+  ]
+}

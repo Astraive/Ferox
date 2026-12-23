@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-195",
+  "deliverable": "Native ownership lookup receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_195.py",
+    "revision": "86d942d0a98f34e2310a73aec36d9f2c059948c9235729b82f9b69fd29f8ce71"
+  },
+  "cases": [
+    {
+      "id": "core-files",
+      "role": "reference",
+      "situation": "Look up the owners of four core files.",
+      "inputs": {
+        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Lookups identify the exact admitted native package.",
+      "required": {
+        "owners": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libdisk.so.1": "image:core/diskio 4-1 sha256:0000000000000000000000000000000000000000000000000000000000000005"
+        }
+      },
+      "observed": {
+        "owners": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libdisk.so.1": "image:core/diskio 4-1 sha256:0000000000000000000000000000000000000000000000000000000000000005"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-record",
+      "role": "contrasting",
+      "situation": "Remove the record of one package and keep its files.",
+      "inputs": {
+        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Report the orphan rather than assigning it to the nearest package.",
+      "required": {
+        "ledger": [
+          {
+            "at": "/usr/lib/libdisk.so.1",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "refused": [
+          {
+            "code": "orphan",
+            "path": "/usr/lib/libdisk.so.1",
+            "related": [],
+            "subject": "/usr/lib/libdisk.so.1"
+          }
+        ]
+      },
+      "observed": {
+        "ledger": [
+          {
+            "at": "/usr/lib/libdisk.so.1",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "refused": [
+          {
+            "code": "orphan",
+            "path": "/usr/lib/libdisk.so.1",
+            "related": [],
+            "subject": "/usr/lib/libdisk.so.1"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The lock rows of the made-up packages have made-up digests. In a build, the records in the root have to be the lists of files inside the admitted packages, byte for byte, and pacman reads the same records in the live system."
+  ]
+}

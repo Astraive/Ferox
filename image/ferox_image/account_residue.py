@@ -60,6 +60,10 @@ def lines(root: Path, name: str) -> Iterator[tuple[int, dict[str, str]]]:
             yield number, dict(zip(FIELDS[name.rstrip("-")], line.split(":")))
 
 
+def holds_something(path: Path) -> bool:
+    return any(path.iterdir()) if path.is_dir() and not path.is_symlink() else path.is_symlink() or path.stat().st_size > 0
+
+
 def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
     """The number of approved records in each account file, and everything that is not one."""
     approved, counts, found = template(root), {}, []
@@ -78,11 +82,11 @@ def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
                 add(name, number, "usable-password", "password", "the field is not locked")
             elif len(row["password"].lstrip("!*x")) > 0:
                 add(name, number, "password-leftover", "password", "is locked, but still holds something")
-            if kind == "passwd" and row["description"] != approved.descriptions[row["name"]]:
+            if kind == "passwd" and row["description"] not in ("", approved.descriptions[row["name"]]):
                 add(name, number, "changed-record", "description", "is not the declared one")
             members = {member for part in ("members", "administrators") for member in row.get(part, "").split(",") if member}
             if not members <= approved.members.get(row["name"], set()):
                 add(name, number, "unapproved-member", "members", "holds a member that nobody declares")
     found += [Diagnostic("personal-data", f"/{path.relative_to(root).as_posix()}", "belongs to one computer or person, and the image is for all")
-              for pattern in PERSONAL for path in sorted(root.glob(pattern)) if path.is_symlink() or not path.is_file() or path.stat().st_size]
+              for pattern in PERSONAL for path in sorted(root.glob(pattern)) if holds_something(path)]
     return counts, found

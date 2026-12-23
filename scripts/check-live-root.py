@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/boot")]
 
 from boot_test import repository_state  # noqa: E402
-from ferox_image import first_start, inventory, live_session, live_terminal, root_files  # noqa: E402
+from ferox_image import contents, first_start, inventory, live_session, live_terminal, root_files  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import sha256  # noqa: E402
@@ -29,7 +29,8 @@ PROCEDURE = ("scripts/check-live-root.py", "image/ferox_image/live_session.py", 
              "image/ferox_image/live_state.py", "image/ferox_image/live_terminal.py", "image/ferox_image/units.py",
              "image/ferox_image/account_residue.py", "image/ferox_image/closure.py", "image/ferox_image/first_start.py",
              "image/ferox_image/native_root.py", "image/ferox_image/root_ledger.py",
-             "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/root-files.json")
+             "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/media-layout.json",
+             "image/root-files.json")
 WITHOUT = "usr/bin/less"  # a command of image/live-terminal.json that nothing at the login needs
 
 
@@ -86,7 +87,8 @@ def main() -> int:
     if bool(args.iso) != bool(args.out):
         parser.error("--iso and --out belong together")
     policy = live_session.decode((ROOT / "image/live-session.json").read_bytes())
-    ledger, found = root_files.review(ROOT / "image", args.root)
+    layout = contents.read_layout((ROOT / "image/media-layout.json").read_bytes())
+    ledger, found = root_files.review(ROOT / "image", args.root, lost=layout["root"]["notKept"])
     problems = list(map(str, found))
     table = {"system": live_session.service_states(policy.system, live_session.units_of(policy, args.root)),
              "user": live_session.service_states(policy.user, live_session.user_units_of(policy, args.root))}

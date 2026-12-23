@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-222",
+  "deliverable": "Boot payload index",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_222.py",
+    "revision": "c551ecda5495b5b38682270f781ffda3380b4ff8cb3cd69a95b73db88ca20075"
+  },
+  "cases": [
+    {
+      "id": "staged-files",
+      "role": "reference",
+      "situation": "Index the staged kernel, initramfs, root and boot files.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Each mapped identity resolves to the intended media object.",
+      "required": {
+        "matches": [
+          "/ferox/boot/x86_64/vmlinuz-linux",
+          "/ferox/boot/x86_64/initramfs-linux.img",
+          "/ferox/x86_64/airootfs.sfs",
+          "partition/ferox/boot/x86_64/vmlinuz-linux",
+          "partition/ferox/boot/x86_64/initramfs-linux.img"
+        ],
+        "stale": []
+      },
+      "observed": {
+        "index": {
+          "files": {
+            "/EFI/BOOT/BOOTIA32.EFI": "sha256:cb8829d7d06408b5847de128592c0509ad3abb7c9c1ee6bda9ac3101b814abd6",
+            "/EFI/BOOT/BOOTx64.EFI": "sha256:992d7af4eff877da556e0099751171d6b6ac75e112e3c8c5ff6a6c9ea8e86a1f",
+            "/boot/syslinux/a.c32": "sha256:854675614618dd553b99e9b33de5b0bbedc9bbd74218f6ccbda9a28f0bba5446",
+            "/boot/syslinux/hdt/a": "sha256:bd6a1081aff770d37d7b6044772f32520d53ad9d46c6ded21662e16e4d7d8754",
+            "/boot/syslinux/isohdpfx.bin": "sha256:71d153eda28fc7e8511c1d80720917ec3161c0ca149a5780939a44f55e0b3061",
+            "/boot/syslinux/isolinux.bin": "sha256:32fe5a6668a50a7b2c9de5231c5dcb78039ccfdf1a16187b562252fbc86f0bcd",
+            "/boot/syslinux/lpxelinux.0": "sha256:8cd2fc6bda4c52d40e4ccf13ec93386da7cd9d58332b0adf3082c0941d81d6fa",
+            "/boot/syslinux/memdisk": "sha256:9878854fad7177bdfe48442920e93be5bd4d571094330c3d31a676950526586f",
+            "/boot/syslinux/syslinux.cfg": "sha256:dd8a82d091e54a13c89927ad3938de031096c8d32b32174f2905a9c67f3ff25e",
+            "/ferox/boot/x86_64/initramfs-linux.img": "sha256:9752c38a9065f7646ffaac3621d1fa2f7dbe726c7e12e511eac7fdb14d4e2a24",
+            "/ferox/boot/x86_64/vmlinuz-linux": "sha256:6923dd1bc0460082c5d55a831908c24a282860b7f1cd6c2b79cf1bc8857c639c",
+            "/ferox/x86_64/airootfs.sfs": "sha256:0ce1c447599bde73ab0aa81ac7830f7f943f055d8f5f87f44f860bbfab39c5d3",
+            "/loader/entries/01-ferox.conf": "sha256:c18d7826a846a66c17e61956a39e7625e6d342d532b053a6a2633acba14c1745",
+            "/loader/loader.conf": "sha256:1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "partition/EFI/BOOT/BOOTIA32.EFI": "sha256:cb8829d7d06408b5847de128592c0509ad3abb7c9c1ee6bda9ac3101b814abd6",
+            "partition/EFI/BOOT/BOOTx64.EFI": "sha256:992d7af4eff877da556e0099751171d6b6ac75e112e3c8c5ff6a6c9ea8e86a1f",
+            "partition/ferox/boot/x86_64/initramfs-linux.img": "sha256:9752c38a9065f7646ffaac3621d1fa2f7dbe726c7e12e511eac7fdb14d4e2a24",
+            "partition/ferox/boot/x86_64/vmlinuz-linux": "sha256:6923dd1bc0460082c5d55a831908c24a282860b7f1cd6c2b79cf1bc8857c639c",
+            "partition/loader/entries/01-ferox.conf": "sha256:c18d7826a846a66c17e61956a39e7625e6d342d532b053a6a2633acba14c1745",
+            "partition/loader/loader.conf": "sha256:1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb"
+          },
+          "identity": "2026-12-15-10-20-30-40"
+        },
+        "matches": [
+          "/ferox/boot/x86_64/vmlinuz-linux",
+          "/ferox/boot/x86_64/initramfs-linux.img",
+          "/ferox/x86_64/airootfs.sfs",
+          "partition/ferox/boot/x86_64/vmlinuz-linux",
+          "partition/ferox/boot/x86_64/initramfs-linux.img"
+        ],
+        "stale": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "replaced-kernel",
+      "role": "contrasting",
+      "situation": "Replace the staged kernel after the index was made, and take the root away.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Detect the stale entry before authoring.",
+      "required": {
+        "stale": [
+          [
+            "stale-entry",
+            "/ferox/boot/x86_64/vmlinuz-linux"
+          ],
+          [
+            "stale-entry",
+            "/ferox/x86_64/airootfs.sfs"
+          ]
+        ]
+      },
+      "observed": {
+        "stale": [
+          [
+            "stale-entry",
+            "/ferox/boot/x86_64/vmlinuz-linux"
+          ],
+          [
+            "stale-entry",
+            "/ferox/x86_64/airootfs.sfs"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, the kernel, the initramfs and the root are short stand-ins; the layout and the boot entries are the image's own. Every build does the same with the real files, before and after xorriso writes them.",
+    "After writing, a build reads the same files back from the ISO and compares their digests with the index."
+  ]
+}

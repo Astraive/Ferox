@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-202",
+  "deliverable": "Full root reconciliation",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_202.py",
+    "revision": "4aa9ae8768141abe0a01598a5ab2c9a70538883764b433a7efeb1ab2ccceb6c0"
+  },
+  "cases": [
+    {
+      "id": "every-path",
+      "role": "reference",
+      "situation": "Compare all paths of the small root with the native and the generated inventories.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Every item has an owner and a reason for inclusion.",
+      "required": {
+        "by": {
+          "build": 4,
+          "holds": 5,
+          "packages": 29,
+          "profile": 2
+        },
+        "found": [],
+        "without": []
+      },
+      "observed": {
+        "by": {
+          "build": 4,
+          "holds": 5,
+          "packages": 29,
+          "profile": 2
+        },
+        "found": [],
+        "ledger": {
+          ".": {
+            "by": "build",
+            "producer": "mkarchiso",
+            "why": "the top directory"
+          },
+          "bin": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "etc": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "etc/group": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "etc/hostname": {
+            "by": "profile"
+          },
+          "etc/issue": {
+            "by": "profile",
+            "instead": [
+              "filesystem"
+            ],
+            "why": "The system's own name."
+          },
+          "etc/ld.so.cache": {
+            "by": "build",
+            "producer": "ldconfig",
+            "why": "library cache"
+          },
+          "etc/passwd": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "etc/systemd": {
+            "by": "holds",
+            "path": "etc/systemd/system"
+          },
+          "etc/systemd/system": {
+            "by": "holds",
+            "path": "etc/systemd/system/multi-user.target.wants"
+          },
+          "etc/systemd/system/multi-user.target.wants": {
+            "by": "holds",
+            "path": "etc/systemd/system/multi-user.target.wants/console.service"
+          },
+          "etc/systemd/system/multi-user.target.wants/console.service": {
+            "by": "build",
+            "producer": "systemctl preset",
+            "why": "the login"
+          },
+          "lib64": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "run": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "usr": {
+            "by": "packages",
+            "names": [
+              "bash",
+              "diskio",
+              "disktools",
+              "filesystem",
+              "glibc"
+            ]
+          },
+          "usr/bin": {
+            "by": "packages",
+            "names": [
+              "bash",
+              "disktools",
+              "filesystem"
+            ]
+          },
+          "usr/bin/bash": {
+            "by": "packages",
+            "names": [
+              "bash"
+            ]
+          },
+          "usr/bin/check-disk": {
+            "by": "packages",
+            "names": [
+              "disktools"
+            ]
+          },
+          "usr/bin/resize-disk": {
+            "by": "packages",
+            "names": [
+              "disktools"
+            ]
+          },
+          "usr/bin/sh": {
+            "by": "packages",
+            "names": [
+              "bash"
+            ]
+          },
+          "usr/lib": {
+            "by": "packages",
+            "names": [
+              "diskio",
+              "disktools",
+              "filesystem",
+              "glibc"
+            ]
+          },
+          "usr/lib/ld-linux-x86-64.so.2": {
+            "by": "packages",
+            "names": [
+              "glibc"
+            ]
+          },
+          "usr/lib/libc.so.6": {
+            "by": "packages",
+            "names": [
+              "glibc"
+            ]
+          },
+          "usr/lib/libdisk.so.1": {
+            "by": "packages",
+            "names": [
+              "diskio"
+            ]
+          },
+          "usr/lib/systemd": {
+            "by": "packages",
+            "names": [
+              "disktools"
+            ]
+          },
+          "usr/lib/systemd/system": {
+            "by": "packages",
+            "names": [
+              "disktools"
+            ]
+          },
+          "usr/lib/systemd/system/check-disk.timer": {
+            "by": "packages",
+            "names": [
+              "disktools"
+            ]
+          },
+          "usr/lib64": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "usr/share": {
+            "by": "packages",
+            "names": [
+              "bash",
+              "glibc"
+            ]
+          },
+          "usr/share/licenses": {
+            "by": "packages",
+            "names": [
+              "bash",
+              "glibc"
+            ]
+          },
+          "usr/share/licenses/bash": {
+            "by": "packages",
+            "names": [
+              "bash"
+            ]
+          },
+          "usr/share/licenses/glibc": {
+            "by": "packages",
+            "names": [
+              "glibc"
+            ]
+          },
+          "usr/share/licenses/glibc/COPYING": {
+            "by": "packages",
+            "names": [
+              "glibc"
+            ]
+          },
+          "var": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "var/lib": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "var/lib/pacman": {
+            "by": "holds",
+            "path": "var/lib/pacman/local"
+          },
+          "var/lib/pacman/local": {
+            "by": "holds",
+            "path": "var/lib/pacman/local/ALPM_DB_VERSION"
+          },
+          "var/lib/pacman/local/ALPM_DB_VERSION": {
+            "by": "build",
+            "producer": "pacman",
+            "why": "its records"
+          },
+          "var/log": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          },
+          "var/run": {
+            "by": "packages",
+            "names": [
+              "filesystem"
+            ]
+          }
+        },
+        "without": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "scratch-file",
+      "role": "contrasting",
+      "situation": "Leave a scratch file in the root.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "39c5a5a9e81c38606dcd2c21de81325c381b0c8ded70ad2adceee6d55022935b"
+      },
+      "expected": "Return its path and prevent candidate classification.",
+      "required": {
+        "found": [
+          {
+            "at": "/var/log/scratch.txt",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "frozen": null
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/var/log/scratch.txt",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "frozen": null
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings."
+  ]
+}

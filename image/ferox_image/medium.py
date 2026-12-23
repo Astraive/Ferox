@@ -64,7 +64,8 @@ def asset_map(layout: Mapping, files: Mapping[str, Path], partition: Mapping[str
     """Every file of the medium and of its EFI partition with its owner and its consumer, before anything is written.
 
     A planned file that is absent stops the build by the consumer that would miss it. So does a boot entry whose kernel or
-    initramfs is not beside it: the BIOS loader reads the medium, the UEFI loader only its partition.
+    initramfs is not beside it: the BIOS loader reads the medium, the UEFI loader only its partition, or the medium when
+    somebody made it by copying the files.
     """
     rows, found = {}, []
     planned = {**{pattern: ("", row) for part in ("boot", "records") for pattern, row in layout[part].items()},
@@ -81,7 +82,7 @@ def asset_map(layout: Mapping, files: Mapping[str, Path], partition: Mapping[str
                              related=(row["consumer"],)) for pattern, (_, row) in plan.items()
                   if row["owner"] != "xorriso" and not any(fnmatchcase(name, pattern) for name in names)]
         for name, path in names.items():
-            if re.fullmatch(r"/loader/entries/.+\.conf", name) if place else name.endswith("/syslinux.cfg"):
+            if re.fullmatch(r"/loader/entries/.+\.conf", name) or not place and name.endswith("/syslinux.cfg"):
                 rows[f"{place}{name}"]["leadsTo"] = targets = references(name, path.read_text(encoding="utf-8"))
                 found += [Diagnostic("unsatisfied-input", f"{place}{target}", f"is not there, and the entry {name} names it",
                                      subject=target, related=(f"{place}{name}",)) for target in targets if target not in names]

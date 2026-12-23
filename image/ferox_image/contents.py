@@ -12,6 +12,7 @@ from . import inventory, iso_layout
 from .acquire import file_digest
 from .documents import Diagnostic, Refusal, parse_json, refuse
 from .lock import Fields
+from .root_ledger import PROFILE_STATE
 
 BLOCK = 1 << 20
 SQUASHFS = b"hsqs"
@@ -47,6 +48,19 @@ def read_layout(data: bytes) -> dict:
     if found:
         raise Refusal(found)
     return top.value
+
+
+def check_policy(layout: Mapping, rows: Mapping[str, dict]) -> dict:
+    """One root without a profile is all that is approved: no second one in the layout, and no trace of a choice in the first."""
+    first = layout["root"]["path"]
+    ending = first[first.rindex("."):]
+    roots = [first, *(name for part in ("boot", "records") for name in layout[part] if name.endswith(ending))]
+    profiles = [path for path in rows if PROFILE_STATE.fullmatch(path)]
+    if found := [*(Diagnostic("unapproved-edition", "/roots", "a second root would be another edition", subject=name, related=(first,))
+                   for name in roots[1:]),
+                 *(Diagnostic("unapproved-edition", f"/{path}", "is the state of an optional profile", subject=path) for path in profiles)]:
+        raise Refusal(found)
+    return {"roots": roots, "profiles": profiles}
 
 
 def check_layout(layout: Mapping, files: Mapping[str, Mapping[str, int]], iso: Path) -> dict[str, str]:
@@ -185,6 +199,7 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
     policy = layout["root"]
     if (root["compression"], root["blockSize"]) != (policy["compression"], policy["blockSize"]):
         raise refuse("other-packing", "/root", f"is {root['compression']} in blocks of {root['blockSize']}", subject="root")
+    check_policy(layout, packed)
     planned, lost = without_attributes(inventory.normalized(built, epoch), policy["notKept"])
     if problems := reconcile(planned, packed):
         raise Refusal(problems)

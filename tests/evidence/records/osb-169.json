@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-169",
+  "deliverable": "Account residue report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_169.py",
+    "revision": "d8bcf1f7d49abf16249c27e71f250f3be86414f21395ca4e57d298987eb12440"
+  },
+  "cases": [
+    {
+      "id": "neutral-root",
+      "role": "reference",
+      "situation": "Compare the account files of a neutral root with what its packages declare.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "dc3f2626fee70962276b579c8c1f8c65e937d912614a1245eee4a2c0fec06d6f"
+      },
+      "expected": "Only permitted bootstrap records remain.",
+      "required": {
+        "found": [],
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 2,
+          "passwd-": 1,
+          "shadow": 2
+        }
+      },
+      "observed": {
+        "found": [],
+        "lines": [],
+        "printsTheMarker": false,
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 2,
+          "passwd-": 1,
+          "shadow": 2
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "marker",
+      "role": "contrasting",
+      "situation": "Put a fixed marker into the places where a setup leaves something: a password behind a lock, a description, a member, an account of its own, and a key in the home of root.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "ac0a45cebce65267737785c78a8268baef106487aed5f7783d361784eb43837e"
+      },
+      "expected": "Reject its inclusion without printing sensitive values.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "unapproved-record",
+            "related": [
+              "name"
+            ]
+          },
+          {
+            "at": "/etc/passwd-",
+            "code": "changed-record",
+            "related": [
+              "description"
+            ]
+          },
+          {
+            "at": "/etc/shadow",
+            "code": "password-leftover",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/group",
+            "code": "unapproved-member",
+            "related": [
+              "members"
+            ]
+          },
+          {
+            "at": "/root/.ssh",
+            "code": "personal-data",
+            "related": []
+          }
+        ],
+        "printsTheMarker": false
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "unapproved-record",
+            "related": [
+              "name"
+            ]
+          },
+          {
+            "at": "/etc/passwd-",
+            "code": "changed-record",
+            "related": [
+              "description"
+            ]
+          },
+          {
+            "at": "/etc/shadow",
+            "code": "password-leftover",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/group",
+            "code": "unapproved-member",
+            "related": [
+              "members"
+            ]
+          },
+          {
+            "at": "/root/.ssh",
+            "code": "personal-data",
+            "related": []
+          }
+        ],
+        "lines": [
+          "line 3",
+          "line 1",
+          "line 2",
+          "line 2",
+          null
+        ],
+        "printsTheMarker": false,
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 3,
+          "passwd-": 1,
+          "shadow": 2
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "usable-password",
+      "role": "contrasting",
+      "situation": "Give the live user a password that works.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "58c15d049c07a3f53dd3b03ab274611327b77ce7ad3bdc0682b8c0177a2c7959"
+      },
+      "expected": "Reject it without printing it.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/shadow",
+            "code": "usable-password",
+            "related": [
+              "password"
+            ]
+          }
+        ],
+        "lines": [
+          "line 2"
+        ],
+        "printsTheMarker": false
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/shadow",
+            "code": "usable-password",
+            "related": [
+              "password"
+            ]
+          }
+        ],
+        "lines": [
+          "line 2"
+        ],
+        "printsTheMarker": false,
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 2,
+          "passwd-": 1,
+          "shadow": 2
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The marker is a fixed word that means nothing. A secret inside a file of a package is not looked for."
+  ]
+}

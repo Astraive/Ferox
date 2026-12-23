@@ -1,0 +1,91 @@
+"""OSB-191: pacman fills an empty root with verified packages, and with an unverified one it writes none of them."""
+from pathlib import Path
+import shutil
+import subprocess
+
+import evidence
+from ferox_image import inventory, lock, native_root, root_ledger
+
+LOCK, CONFIGURATION = "image/inputs.lock.json", "image/profile/pacman.conf"
+CACHE, INDEXES = Path("/var/cache/pacman/pkg"), Path("/var/lib/pacman/sync")
+WANTED = ("glibc",)
+OWN = {"generated": {name: {"by": "pacman", "why": "its database, its log and its cache"} for name in (
+    ".", "etc/pacman.d", "var/lib/pacman*", "var/log/pacman.log", "var/cache/pacman*")}, "replaced": {}}
+ticket = evidence.Ticket(
+    "OSB-191", "Root extraction ledger",
+    limits=("Five locked packages with their real signatures, without hooks and install scripts. The build of an image installs all of them in the "
+            "same way, from the same admitted files, and makes the same comparison with all of its paths.",
+            "Admission refuses such a file before that; its own records show it."))
+
+
+def approved(work) -> dict[str, lock.Package]:
+    packages = {package.name: package for package in lock.decode((work / "inputs.lock.json").read_bytes()).packages if package.target == "image"}
+    names = list(WANTED)
+    for name in names:
+        names += [need for need in packages[name].requires if need not in names]
+    return {name: packages[name] for name in names}
+
+
+def pacman(work, root: Path, cache: Path, *arguments) -> subprocess.CompletedProcess:
+    """As pacstrap calls it: another root with a database of its own, and signatures required."""
+    (root / "var/lib/pacman/sync").mkdir(parents=True)
+    for index in INDEXES.glob("*.db"):
+        shutil.copyfile(index, root / "var/lib/pacman/sync" / index.name)
+    text = (work / "pacman.conf").read_text(encoding="utf-8")
+    (work / "used.conf").write_text("\n".join(line for line in text.splitlines() if line.strip() != "CheckSpace") + "\n")
+    (work / "hooks").mkdir(exist_ok=True)
+    return subprocess.run(["pacman", "--root", root, "--dbpath", root / "var/lib/pacman", "--cachedir", cache, "--config", work / "used.conf",
+                           "--gpgdir", "/etc/pacman.d/gnupg", "--hookdir", work / "hooks", "--logfile", root / "var/log/pacman.log", "--noscriptlet",
+                           "--noconfirm", *arguments], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
+
+
+def staged(work, change=lambda cache: None, files: bool = False) -> dict:
+    root, cache, packages = work / "root", work / "cache", approved(work)
+    (root / "var/log").mkdir(parents=True)
+    cache.mkdir()
+    for package in packages.values():
+        shutil.copyfile(CACHE / package.filename, cache / package.filename)
+    change(cache)
+    done = pacman(work, root, cache, *(("-U", *(cache / package.filename for package in packages.values())) if files else ("-S", *WANTED)))
+    plan = native_root.plan(packages.values(), WANTED)
+    contributed = native_root.contributions({name: native_root.record(CACHE / package.filename) for name, package in packages.items()})
+    rows = inventory.take(root)
+    ledger, problems = root_ledger.account(rows, contributed, (), OWN)
+    present = [path for path in contributed if path in rows and rows[path]["type"] != "directory"]
+    result = {
+        "installed": done.returncode == 0, "steps": [step["package"] for step in plan["steps"]],
+        "order": [str(item) for item in native_root.check_order(plan["steps"], {name: package.requires for name, package in packages.items()},
+                                                                native_root.installed_order(done.stdout))],
+        "declaredPaths": len(contributed), "presentFiles": len(present), "missing": sum(path not in rows for path in contributed),
+        "differences": [str(item) for item in inventory.package_deltas({path: next(iter(by.values())) for path, by in contributed.items()}, rows)][:10],
+        "withoutOwner": [str(item) for item in problems], "libc": ledger.get("usr/lib/libc.so.6", {}).get("names"),
+        "says": sorted(reason for reason in ("missing required signature", "invalid or corrupted package") if reason in done.stdout + done.stderr)}
+    for path in (root, cache, work / "hooks"):
+        shutil.rmtree(path)
+    return result
+
+
+@ticket.reference("Install glibc and the four packages it needs into an empty root, from the admitted files.",
+                  expected="All declared files appear with their recorded owners.",
+                  require={"installed": True, "order": [], "missing": 0, "differences": [], "withoutOwner": [], "libc": ["glibc"],
+                           "steps": ["image:core/iana-etc", "image:core/filesystem", "image:core/linux-api-headers", "image:core/tzdata", "image:core/glibc"]},
+                  inputs=(LOCK, CONFIGURATION))
+def verified_set(work):
+    return staged(work)
+
+
+@ticket.contrasting("Change one byte in the middle of one of the five files.", expected="Stop staging without exposing a complete root.",
+                    require={"installed": False, "presentFiles": 0, "says": ["invalid or corrupted package"]}, inputs=(LOCK, CONFIGURATION))
+def changed_archive(work):
+    def change(cache):
+        file = cache / approved(work)["tzdata"].filename
+        data = bytearray(file.read_bytes())
+        data[len(data) // 2] ^= 1
+        file.write_bytes(data)
+    return staged(work, change)
+
+
+@ticket.contrasting("Offer the same good files without their signatures.", expected="Stop staging without exposing a complete root.",
+                    require={"installed": False, "presentFiles": 0, "says": ["missing required signature"]}, inputs=(LOCK, CONFIGURATION))
+def unsigned_archives(work):
+    return staged(work, files=True)
