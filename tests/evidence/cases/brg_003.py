@@ -30,17 +30,21 @@ def bare(work):
 
 
 @ticket.contrasting(
-    "Attach a volume of an optional provider that nothing uses. In other starts, leave its program, a selected profile, or "
+    "Attach a volume of an optional provider that nothing uses, for which systemd has a device unit. In other starts, leave its program, a selected profile, or "
     "a package of another version in the root.", expected="Disqualified, by what was there. The start itself is not called a failure.",
     require={
         "volume": ["disqualified", "reached the prompt", ["another volume is attached: vda, ext4, label SCUD_PAYLOAD"]],
+        "unit": ["disqualified", "reached the prompt", ["units of an optional part: scud.socket"]],
         "program": ["disqualified", "reached the prompt", ["programs of an optional part: scud"]],
         "profile": ["disqualified", "reached the prompt", ["a selected profile: /etc/ferox/profile"]],
         "package": ["disqualified", "reached the prompt", ["nano is 9-1 with 0 altered files, the lock has 8-1"]]
     }, inputs=(SEEN,))
 def something_there(work):
+    def attach(item):
+        item["seen"]["volumes"].append({"name": "vda", "type": "ext4", "label": "SCUD_PAYLOAD"})
+        item["seen"]["units"].append("dev-disk-by\\x2dlabel-SCUD_PAYLOAD.device")
     return {
-        "volume": short(judged(work, lambda item: item["seen"]["volumes"].append({"name": "vda", "type": "ext4", "label": "SCUD_PAYLOAD"}))),
+        "volume": short(judged(work, attach)), "unit": short(judged(work, lambda item: item["seen"]["units"].append("scud.socket"))),
         "program": short(judged(work, lambda item: item["seen"]["programs"].append("scud"))),
         "profile": short(judged(work, lambda item: item["seen"]["files"].append("/etc/ferox/profile"))),
         "package": short(judged(work, lambda item: item["seen"]["package"].update(version="9-1")))}

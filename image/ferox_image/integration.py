@@ -69,7 +69,9 @@ def witness(observation: Mapping, locked: Mapping[str, str]) -> dict:
         reasons.append("the observations are of two starts")
     reasons += [f"another volume is attached: {row['name']}, {row['type'] or 'no file system'}, label {row['label'] or 'none'}"
                 for row in seen["volumes"] if row["name"] != seen["medium"]]
-    reasons += [f"{kind} of an optional part: {name}" for kind in ("programs", "units", "files") for name in seen[kind] if NAMES.search(name)]
+    # systemd names a device unit after the label of each volume. That is the volume above once more, and no part's own unit.
+    reasons += [f"{kind} of an optional part: {name}" for kind in ("programs", "units", "files") for name in seen[kind]
+                if NAMES.search(name) and not (kind == "units" and name.endswith(".device"))]
     reasons += [f"a selected profile: {name}" for name in seen["files"] if PROFILE_STATE.fullmatch(name.lstrip("/"))]
     name, version = seen["package"]["name"], seen["package"]["version"]
     if locked.get(name) != version or seen["package"]["altered"]:
