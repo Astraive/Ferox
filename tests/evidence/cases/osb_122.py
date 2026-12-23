@@ -9,7 +9,7 @@ ticket = evidence.Ticket("OSB-122", "Early executable dependency tree", limits=(
 
 @ticket.reference("Read every program and script of the archive.",
                   expected="Its interpreter and dependency chain resolve within the archive.",
-                  require={"entries": 19,
+                  require={"entries": 15,
                            "init": {"interpreter": ["/usr/bin/ash"], "runtime": {
                                "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
                                "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2", "libc.so.6": "/usr/lib/libc.so.6"}}},

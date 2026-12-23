@@ -2,5 +2,6 @@
 # itself beyond a login prompt and the network manager; enable the rest yourself.
 enable getty@.service
 enable NetworkManager.service
+enable ferox-live-started.service
 enable ferox-pacman-keyring.service
 disable *

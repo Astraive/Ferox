@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -53,24 +53,6 @@
             "path": "kernel/drivers/cdrom/cdrom.ko.zst",
             "stored": "sha256:50364936e4160efe1d763d28523d755c90486b708a553e94a46d92da56f8e1b1",
             "unpacked": "sha256:4e3401a4879d0840d985e0099f13ba940b26f43896b35387ee53b7fb5c12ae47"
-          },
-          "dm_bufio": {
-            "encoding": "zstd",
-            "path": "kernel/drivers/md/dm-bufio.ko.zst",
-            "stored": "sha256:1c3e2b4c4245ee9409ec7bc751430d1e9d7570693573763a11f78aef7aa68170",
-            "unpacked": "sha256:4de95db654fbe9b68e898cac2c579c02329aa6a2a401193f53244f35812e1d09"
-          },
-          "dm_mod": {
-            "encoding": "zstd",
-            "path": "kernel/drivers/md/dm-mod.ko.zst",
-            "stored": "sha256:a3e334c44a44a43747fcdb5e0ae1d33859470e12e4fd46fd0c8ed1e5f2d4c83e",
-            "unpacked": "sha256:835973e7450ec7a0231cf4e77cd933554f3f81ccf41d1d7a2bcd9617c19ba92a"
-          },
-          "dm_snapshot": {
-            "encoding": "zstd",
-            "path": "kernel/drivers/md/dm-snapshot.ko.zst",
-            "stored": "sha256:2e3a3efec8b17524efc5cd9a3708f670810302c0b331240e3a745c70488475ff",
-            "unpacked": "sha256:d0f069886f5053afeeadfc50bc2a3a1ef17d450ce1b7461093d8c27b1e48ca3b"
           },
           "isofs": {
             "encoding": "zstd",
@@ -209,8 +191,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

@@ -1,0 +1,14 @@
+{
+  "image": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "revision": "0000000000000000000000000000000000000000",
+  "target": "synthetic-guest",
+  "seen": {
+    "ferox": ["/usr/share/ferox/os-release", "/var/lib/ferox/pacman-keyring-ready"],
+    "defaultTarget": "multi-user.target",
+    "started": ["NetworkManager.service", "getty@tty1.service", "multi-user.target", "serial-getty@ttyS0.service"],
+    "login": {"user": "live", "terminal": "/dev/ttyS0", "typed": 0},
+    "interfaces": ["lo"],
+    "listeners": [],
+    "rootAccount": ["root", "L"]
+  }
+}

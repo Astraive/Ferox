@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -35,9 +35,6 @@
         "modules": {
           "ata_piix": "kernel/drivers/ata/ata_piix.ko.zst",
           "cdrom": "kernel/drivers/cdrom/cdrom.ko.zst",
-          "dm_bufio": "kernel/drivers/md/dm-bufio.ko.zst",
-          "dm_mod": "kernel/drivers/md/dm-mod.ko.zst",
-          "dm_snapshot": "kernel/drivers/md/dm-snapshot.ko.zst",
           "isofs": "kernel/fs/isofs/isofs.ko.zst",
           "loop": "kernel/drivers/block/loop.ko.zst",
           "overlay": "kernel/fs/overlayfs/overlay.ko.zst",
@@ -72,8 +69,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -111,8 +108,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -127,6 +124,36 @@
           "stale-lookup"
         ],
         "refused": [
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_bufio"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_mod"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.dep.bin",
+            "related": [],
+            "subject": "dm_snapshot"
+          },
           {
             "code": "stale-lookup",
             "path": "/modules.dep.bin",
@@ -156,6 +183,12 @@
             "path": "/modules.dep.bin",
             "related": [],
             "subject": "example_wifi"
+          },
+          {
+            "code": "stale-lookup",
+            "path": "/modules.alias.bin",
+            "related": [],
+            "subject": "dm_mod"
           }
         ]
       },

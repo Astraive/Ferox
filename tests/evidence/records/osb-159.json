@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_159.py",
-    "revision": "25c298a65fa4d9b1b498ac8b92f6d233b610695f61c06c5b00f59c1fccd82721"
+    "revision": "d3035a68c7261f908be97226e0dbd9a99d82f2462fb51b4cc0cd3363e8e48704"
   },
   "cases": [
     {
@@ -163,6 +163,53 @@
             "code": "unmapped-writer",
             "related": [],
             "subject": "tmpfiles.d/clean.conf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "changed-parent",
+      "role": "contrasting",
+      "situation": "Let tmpfiles.d give an existing parent of listed places another mode, and empty another one by age. A third line repeats the mode that its directory has.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
+      },
+      "outputs": {
+        "used-root.json": "2a21ef81ee5c2bfb7e5e78f6c639c08c38b6eb200d44197c54819d042e49d937"
+      },
+      "expected": "Report the two that change something.",
+      "required": {
+        "problems": [
+          {
+            "at": "/opt",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/changes.conf"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/changes.conf"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/opt",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/changes.conf"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/changes.conf"
           }
         ]
       },

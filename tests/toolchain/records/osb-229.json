@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-229",
+  "deliverable": "BIOS catalog inspection",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_229.py",
+    "revision": "934bd51c7bde9baaf98971cc7c5429be0a4384b8947ebc3c2dc19621560c928e"
+  },
+  "cases": [
+    {
+      "id": "planned-extent",
+      "role": "reference",
+      "situation": "Read the catalog entry with its loading parameters, and look up the loader in the media tree.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The catalog points to its planned loader extent.",
+      "required": {
+        "asset": "/boot/syslinux/isolinux.bin",
+        "catalogSector": true,
+        "emulation": false,
+        "loadSectors": 4
+      },
+      "observed": {
+        "asset": "/boot/syslinux/isolinux.bin",
+        "catalogSector": true,
+        "emulation": false,
+        "entry": {
+          "bootable": true,
+          "emulation": false,
+          "loadSectors": 4,
+          "platform": "bios",
+          "sector": 75
+        },
+        "extent": {
+          "bytes": 4096,
+          "start": 153600
+        },
+        "loadSectors": 4
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "extent-outside",
+      "role": "contrasting",
+      "situation": "Set the extent outside the medium.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Reject the reference before lab launch.",
+      "required": {
+        "refused": [
+          {
+            "code": "outside-medium",
+            "path": "/catalog",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "outside-medium",
+            "path": "/catalog",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there."
+  ]
+}

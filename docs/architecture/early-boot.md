@@ -1,6 +1,6 @@
 # From the kernel to the live root
 
-The packed root lies on the boot medium. Whatever helps with finding and opening it has to be built into the kernel or lie in the initramfs; a copy inside the root comes too late. This page is about that part of the start: the [early boot policy](../../image/early-boot.json), and how a build is held to it ([SYS-002](https://github.com/Astraive/Ferox/issues/127), [SYS-003](https://github.com/Astraive/Ferox/issues/128)).
+The packed root lies on the boot medium. Whatever helps with finding and opening it has to be built into the kernel or lie in the initramfs; a copy inside the root comes too late. How the root is found and checked is in [live root](live-root.md). This page is about what that part of the start needs: the [early boot policy](../../image/early-boot.json), and how a build is held to it ([SYS-002](https://github.com/Astraive/Ferox/issues/127), [SYS-003](https://github.com/Astraive/Ferox/issues/128)).
 
 It covers the live medium. An installed system makes an initramfs of its own.
 
@@ -35,8 +35,6 @@ A build checks that
 - exactly these modules are packed, each byte for byte the file of the reviewed kernel build, whatever the directory is called;
 - every module they name is there, and the kernel can unpack them itself;
 - the lookup files lead to every packed module and to nothing else.
-
-`dm-snapshot` and two modules below it are packed only because archiso's own hook adds them. Nothing uses them.
 
 ## Firmware
 

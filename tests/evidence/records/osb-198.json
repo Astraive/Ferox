@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Join the owners of the small root, one directory of the journal's service among them, to the guest's accounts.",
       "inputs": {
-        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
@@ -46,7 +46,7 @@
       "role": "contrasting",
       "situation": "Give a required directory to number 4242.",
       "inputs": {
-        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {

@@ -41,12 +41,12 @@ def shell_not_executable(work):
 
 @ticket.contrasting("Remove the executable bit of a hook. /init passes over such a hook without a word.",
                     expected="Report the hook.",
-                    require={"refused": [{"code": "missing-command", "path": "/hooks~1archiso", "subject": "hooks/archiso",
+                    require={"refused": [{"code": "missing-command", "path": "/hooks~1ferox-live", "subject": "hooks/ferox-live",
                                           "related": []}]}, inputs=INPUTS)
 def hook_not_executable(work):
     lab = open_lab(work)
     members = lab.members()
-    members["hooks/archiso"] = replace(members["hooks/archiso"], mode=0o100644)
+    members["hooks/ferox-live"] = replace(members["hooks/ferox-live"], mode=0o100644)
     return {"refused": evidence.refusals(lambda: check_commands(archive(members), programs(members), lab.policy.commands))}
 
 

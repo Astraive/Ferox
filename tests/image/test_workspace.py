@@ -14,7 +14,7 @@ from ferox_image.lock import decode  # noqa: E402
 
 # As the kernel writes it: a blank as \040, every letter as its own bytes, and a name that is no UTF-8.
 TABLE = "".join(f"{number} 1 0:5 / {place} rw,relatime - tmpfs none rw\n" for number, place in enumerate((
-    "/", "/tmp/with\\040blank/root/proc", "/tmp/w\u00f6rk/root/m", "/tmp/back\\134slash"), 20)).encode() \
+    "/", "/tmp/with\\040blank/root/proc", "/tmp/w\u00f6rk/root/m", "/tmp/back\\134slash", "/tmp/cr\rx/root/m"), 20)).encode() \
     + b"30 1 0:5 / /tmp/bad\xff/m rw - tmpfs none rw\n"
 
 
@@ -25,7 +25,7 @@ class WorkspaceTest(unittest.TestCase):
     def test_a_mount_is_found_below_any_path(self):
         table = self.directory / "mountinfo"
         table.write_bytes(TABLE)
-        for path in ("/tmp/with blank/root", "/tmp/w\u00f6rk/root", "/tmp/w\u00f6rk/root/m", "/tmp/back\\slash",
+        for path in ("/tmp/with blank/root", "/tmp/w\u00f6rk/root", "/tmp/w\u00f6rk/root/m", "/tmp/back\\slash", "/tmp/cr\rx/root",
                      os.fsdecode(b"/tmp/bad\xff")):
             self.assertTrue(workspace.mounted(Path(path), table), path)
         for path in ("/tmp/with", "/tmp/w\u00f6rk/roo", "/tmp/work"):

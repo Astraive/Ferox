@@ -47,22 +47,18 @@
     "init": {"source": "usr/lib/initcpio/init", "text": "#!/usr/bin/ash\n. /init_functions\n"},
     "init_functions": {"source": "usr/lib/initcpio/init_functions", "text": "msg() { echo \"$@\"; }\n"},
     "hooks/udev": {"source": "usr/lib/initcpio/hooks/udev", "text": "#!/usr/bin/ash\nrun_hook() { udevadm trigger; }\n"},
-    "hooks/archiso": {"source": "usr/lib/initcpio/hooks/archiso", "text": "#!/usr/bin/ash\nrun_hook() { mount_handler=archiso; }\n"},
+    "hooks/ferox-live": {"source": "etc/initcpio/hooks/ferox-live", "text": "#!/usr/bin/ash\nrun_hook() { mount_handler=mount_live_root; }\n"},
     "usr/lib/udev/hwdb.bin": {"source": "usr/lib/udev/hwdb.bin", "text": "made-up properties"},
     "usr/lib/udev/rules.d/60-block.rules": {"source": "usr/lib/udev/rules.d/60-block.rules", "text": "SUBSYSTEM==\"block\"\n"},
     "usr/lib/os-release": {"source": "usr/share/ferox/os-release", "text": "ID=ferox\n"}
   },
-  "generated": {"config": "HOOKS=\"udev archiso\"\n", "etc/ld.so.conf": "", "etc/ld.so.cache": "", "etc/fstab": "", "VERSION": "", "buildconfig": "", "early_cpio": ""},
+  "generated": {"config": "HOOKS=\"udev ferox-live\"\n", "etc/ld.so.conf": "", "etc/ld.so.cache": "", "etc/fstab": "", "VERSION": "", "buildconfig": "", "early_cpio": ""},
   "programs": {
     "usr/bin/busybox": {"source": "usr/lib/initcpio/busybox", "needs": ["libc.so.6"]},
     "usr/bin/kmod": {"needs": ["libzstd.so.1", "libc.so.6"]},
     "usr/bin/blkid": {"needs": ["libc.so.6"]},
-    "usr/bin/blockdev": {"needs": ["libc.so.6"]},
-    "usr/bin/dmsetup": {"needs": ["libc.so.6"]},
     "usr/bin/losetup": {"needs": ["libc.so.6"]},
-    "usr/bin/lsblk": {"needs": ["libc.so.6"]},
     "usr/bin/mount": {"needs": ["libc.so.6"]},
-    "usr/bin/openssl": {"needs": ["libc.so.6"]},
     "usr/bin/switch_root": {"needs": ["libc.so.6"]},
     "usr/bin/systemd-tmpfiles": {"needs": ["libc.so.6"]},
     "usr/bin/udevadm": {"needs": ["libc.so.6"]},
@@ -77,8 +73,10 @@
   },
   "links": {
     "bin": "usr/bin", "lib": "usr/lib", "lib64": "usr/lib", "sbin": "usr/bin", "usr/lib64": "lib", "usr/sbin": "bin",
-    "usr/bin/ash": "busybox", "usr/bin/awk": "busybox", "usr/bin/env": "busybox", "usr/bin/grep": "busybox", "usr/bin/install": "busybox", "usr/bin/ln": "busybox", "usr/bin/mkdir": "busybox", "usr/bin/mountpoint": "busybox", "usr/bin/readlink": "busybox",
-    "usr/bin/rm": "busybox", "usr/bin/rmdir": "busybox", "usr/bin/sh": "busybox", "usr/bin/sleep": "busybox", "usr/bin/stat": "busybox", "usr/bin/tail": "busybox", "usr/bin/uname": "busybox",
+    "usr/bin/ash": "busybox", "usr/bin/awk": "busybox", "usr/bin/cat": "busybox", "usr/bin/cp": "busybox", "usr/bin/cut": "busybox", "usr/bin/dd": "busybox",
+    "usr/bin/env": "busybox", "usr/bin/grep": "busybox", "usr/bin/head": "busybox", "usr/bin/hexdump": "busybox", "usr/bin/ln": "busybox", "usr/bin/mkdir": "busybox",
+    "usr/bin/paste": "busybox", "usr/bin/readlink": "busybox", "usr/bin/rm": "busybox", "usr/bin/sed": "busybox", "usr/bin/sh": "busybox", "usr/bin/sha512sum": "busybox",
+    "usr/bin/sleep": "busybox", "usr/bin/sort": "busybox", "usr/bin/stat": "busybox", "usr/bin/tail": "busybox", "usr/bin/tee": "busybox", "usr/bin/uname": "busybox",
     "usr/lib/systemd/systemd-udevd": "../../bin/udevadm", "usr/bin/modprobe": "kmod", "usr/lib/libzstd.so.1": "libzstd.so.1.6.0", "var/run": "../run"
   }
 }

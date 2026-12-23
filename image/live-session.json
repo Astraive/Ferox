@@ -54,6 +54,7 @@
       "dev-mqueue.mount": "POSIX message queues.",
       "dirmngr@etc-pacman.d-gnupg.socket": "pacman's keyring programs, started when pacman-key asks one of them.",
       "dm-event.socket": "Wakes the device-mapper monitor when a snapshot or mirror needs it.",
+      "ferox-live-started.service": "Says on the console that the root which the initramfs handed over to runs.",
       "ferox-pacman-keyring.service": "Makes this machine's own pacman keyring.",
       "getty@tty1.service": "The login on the first screen console.",
       "gpg-agent-browser@etc-pacman.d-gnupg.socket": "pacman's keyring programs, started when pacman-key asks one of them.",
