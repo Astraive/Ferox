@@ -1,0 +1,8 @@
+{"t": 0.4, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "\u001b[2J\u001b[1;1HISOLINUX 6.04  Copyright\r\n\u001b[7m Ferox Linux live (x86_64, BIOS) \u001b[0m\r"}
+{"t": 3.5, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "\n[    0.000000] Linux version 7.3.8 (small@trace)\r\n[    0.512000] Run /init as init process\r\n"}
+{"t": 5.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "live-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected\r\nlive-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0\r\n\r\nWelcome to \u001b[1;33mFerox Linux\u001b[0m!\r\n\r\n[\u001b[0;32m  OK  \u001b[0m] Reached target \u001b[0;1;39mMulti-User System\u001b[0m.\r\n"}
+{"t": 7.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "ferox login: live (automatic login)\r\n\u001b[?2004h[live@ferox ~]$ "}
+{"t": 7.5, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "tx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r"}
+{"t": 7.6, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r\nFEROX-0123456789abcdef:408\r\n\u001b[?2004h[live@ferox ~]$ "}
+{"t": 8.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "note", "content": "checkpoint: challenge-response"}
+{"t": 8.2, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "end", "content": "stopped by the test"}

@@ -5,6 +5,7 @@ name: Check the boot test harness
       - tests/boot/boot_test.py
       - tests/boot/serial_vm.py
       - tests/boot/check-harness.sh
+      - tests/boot/trace_view.py
       - tests/boot/make-fixture.sh
       - tests/boot/fixtures.json
       - tests/toolchain/fixtures/small-medium/**

@@ -1,0 +1,5 @@
+{"t": 0.2, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "[live@ferox ~]$ "}
+{"t": 0.6, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "tx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r"}
+{"t": 0.7, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r\nFEROX-0123456789abcdef:408\r\n\u001b[?2004h[live@ferox ~]$ "}
+{"t": 1.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "keyboard", "content": "uname -r\n"}
+{"t": 1.4, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "end", "content": "guest-shutdown"}

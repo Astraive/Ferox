@@ -52,7 +52,7 @@ def claims(rows, *offered) -> list[list]:
     "the real register too.",
     expected="Every file is the registered one, and keeps its class.", require={
         "files": [], "claims": [], "classes": {"firmware": "vm-firmware", "loader": "generated", "reference": "reference-distribution"},
-        "registered": {"generated": 1, "reference-distribution": 1, "vm-firmware": 3}
+        "registered": {"generated": 2, "reference-distribution": 1, "vm-firmware": 3}
     }, inputs=(REGISTER,))
 def registered(work):
     rows, real = register(work), fixtures.decode((work / "fixtures.json").read_bytes())
