@@ -43,6 +43,15 @@ class MatrixTargetsTest(unittest.TestCase):
                               "QEMU 9.0.0, machine pc-i440fx-9.0, accelerator kvm, direct start of vmlinuz-linux, 2 vCPU"):
             self.assertEqual(CHECK.other_machine(self.targets, receipt(configuration)), [])
 
+    def test_each_firmware_needs_a_compared_receipt(self):
+        def said(firmware, form="accelerator kvm"):
+            emulator, machine, _, *files = self.targets[firmware]
+            return firmware, receipt(f"x86_64 {emulator}, {machine}, {form}, firmware {firmware} [{', '.join(files)}], 2 vCPU")
+        self.assertEqual(CHECK.other_machines(self.targets, [said("bios"), said("uefi")]), [])
+        missing = "no receipt could be compared with BOOT-KVM-UEFI of the matrix"
+        self.assertEqual(CHECK.other_machines(self.targets, [said("bios")]), [missing])
+        self.assertEqual(CHECK.other_machines(self.targets, [said("bios"), said("uefi", "accel=kvm")]), [missing])
+
     def test_an_incomplete_table_is_refused(self):
         for text in (TEXT.replace("| `BOOT-KVM-UEFI` |", "| UEFI |"), TEXT.replace("`machine pc-q35-8.2`, ", "")):
             with self.assertRaises(ValueError):
