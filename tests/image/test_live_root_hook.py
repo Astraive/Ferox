@@ -1,4 +1,5 @@
 """Parts of the initramfs hook that finds the live medium, with recorded inventories. The starts are in tests/boot/live_root_test.py."""
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -88,7 +89,7 @@ class HookTest(unittest.TestCase):
         for name, comment, says in (
                 ("same", f"# image {IMAGE}", f"payload: /r/airootfs.sfs of the medium {IDENTITY} on /dev/sr0, 5 bytes, of the image {IMAGE}"),
                 ("other", f"# image {'b' * 64}", f"STOP at payload: other-root: /r/airootfs.sfs is the root of the image {'b' * 64}"),
-                ("nameless", "", "STOP at payload: other-root: /r/airootfs.sfs is the root of the image that nothing names, and"),
+                ("nameless", "", "bytes, of the image that is not known\n"),
                 ("both", f"# image {IMAGE}\n# image {'b' * 64}", "STOP at payload: other-root: ")):
             with self.subTest(name), tempfile.TemporaryDirectory() as directory:
                 (Path(directory) / "r").mkdir()
@@ -96,6 +97,20 @@ class HookTest(unittest.TestCase):
                 (Path(directory) / "r/airootfs.sha512").write_text(f"{'c' * 128}  airootfs.sfs\n{comment}\n")
                 self.assertIn(says, self.hook(
                     [], f"medium={directory} wanted_root=/r/airootfs.sfs device=/dev/sr0 image={IMAGE}; find_payload"))
+
+    def test_a_root_without_an_image_is_not_used(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, record = Path(directory) / "airootfs.sfs", Path(directory) / "airootfs.sha512"
+            root.write_text("root\n")
+            digest = hashlib.sha512(root.read_bytes()).hexdigest()
+            for name, text, says in (
+                    ("whole", f"{digest}  airootfs.sfs\n# image {IMAGE}\n", f"contents: 5 bytes with the recorded digest sha512:{digest}"),
+                    ("nameless", f"{digest}  airootfs.sfs\n", "STOP at contents: missing-record: "),
+                    ("altered", f"{'c' * 128}  airootfs.sfs\n", "STOP at contents: wrong-payload: "), ("empty", "", "STOP at contents: missing-record: ")):
+                with self.subTest(name):
+                    record.write_text(text)
+                    self.assertIn(says, self.hook([], f"medium={directory} wanted_root=/airootfs.sfs device=/dev/sr0 image={IMAGE}\n"
+                                                  "find_payload && check_payload", ("copytoram=n",)))
 
     def test_init_waits_for_no_device_of_the_command_line(self):
         self.assertEqual(self.hook([], 'root=/dev/sda1; run_hook; echo "<$root> $mount_handler"'), "<> mount_live_root\n")
