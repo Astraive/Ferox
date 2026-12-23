@@ -41,7 +41,7 @@ All lines are also in `/run/initramfs/live-root`, in the shell and in the runnin
 python3 -B tests/boot/live_root_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/live-root-faults
 ```
 
-The test starts the ISO's kernel and initramfs directly, once with an intact medium and then with one fault each: no medium, a clone, a drive that is unplugged, another disc, and copies whose packed root is absent, cut, altered or of another format. A disk with a look-alike root is attached every time and must not change.
+The test starts the ISO's kernel and initramfs directly, once with an intact medium and then with one fault each: no medium, a clone, a drive that is unplugged, another disc, and copies whose packed root is absent, cut, altered or of another format. A disk with a look-alike root is attached every time and must not change. The [observed receipts](../../tests/image/observed/live-root-faults-receipts.json) name the ISO and the workflow run.
 
 ## Limits
 
