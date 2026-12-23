@@ -116,17 +116,16 @@ def parse_mtree(data: bytes) -> Inventory:
             row = {"type": kinds[values["type"]], "mode": f"{int(values['mode'], 8):04o}",
                    "owner": int(values["uid"]), "group": int(values["gid"]), "time": int(float(values["time"]))}
             if row["type"] == "link":
-                row["target"] = _unescaped(values["link"])
+                row["target"] = unescaped(values["link"].encode())
             elif row["type"] == "file":
                 row["digest"] = "sha256:" + values["sha256digest"]
-            result[_unescaped(name[2:])] = row
+            result[unescaped(name[2:].encode())] = row
     return result
 
 
-def _unescaped(name: str) -> str:
-    """mtree(5) writes blanks and other bytes as a backslash and three octal digits."""
-    raw = re.sub(rb"\\([0-7]{3})", lambda match: bytes([int(match[1], 8)]), name.encode("utf-8"))
-    return os.fsdecode(raw)
+def unescaped(name: bytes) -> str:
+    """mtree(5) and the kernel's mount table write blanks and some other bytes as a backslash and three octal digits."""
+    return os.fsdecode(re.sub(rb"\\([0-7]{3})", lambda match: bytes([int(match[1], 8)]), name))
 
 
 def package_deltas(declared: Mapping[str, dict], present: Mapping[str, dict]) -> list[Diagnostic]:

@@ -2,13 +2,16 @@
 """The bookkeeping of scripts/build-iso.sh: its environment, directories, boundaries and result.
 
     build-job.py environment host|stage               the whole environment, as NAME=VALUE with a null byte after each
-    build-job.py preflight --work DIR --output DIR    refuse paths, file systems and disks that will not do
-    build-job.py open --work DIR [--resume]           print the job directory, then its whole stages
+    build-job.py preflight --work DIR --output DIR [--resume]
+                                                      refuse paths, file systems and disks that will not do
+    build-job.py open --work DIR --output DIR [--resume]
+                                                      print the job directory, then its whole stages
     build-job.py complete JOB STAGE                   record that a stage is whole
     build-job.py place SOURCE DESTINATION             copy a tree of this repository with fixed owner, modes and times
     build-job.py staged OUTPUT                        make the private directory in which a result is collected
     build-job.py promote PART OUTPUT                  give a whole result its name
 """
+from collections.abc import Iterable
 from pathlib import Path
 import argparse
 import os
@@ -21,7 +24,7 @@ sys.path.insert(0, str(ROOT / "image"))
 from ferox_image import environment, staging, workspace  # noqa: E402
 from ferox_image.documents import Refusal, parse_json, refuse  # noqa: E402
 from ferox_image.live_session import decode as read_session  # noqa: E402
-from ferox_image.lock import decode as read_lock  # noqa: E402
+from ferox_image.lock import Lock, decode as read_lock  # noqa: E402
 
 RESULT = ("ferox-0.1.0-alpha.1-x86_64.iso", "packages.lock.json", "licenses.txt", "contents.json.gz", "build-receipt.json")
 
@@ -49,18 +52,25 @@ def preflight(args) -> None:
     areas = workspace.lay_out(ROOT, args.work, args.output)
     for name, path in areas.items():
         print(f"{name}: {path}")
-    sheet = workspace.worksheet(lock, areas["work"] / "cache")
-    for use, rows in sheet.items():
-        print(f"{use}: {sum(rows.values()) // workspace.MIB} MiB (" + ", ".join(
-            f"{name} {size // workspace.MIB}" for name, size in rows.items()) + ")")
-    workspace.check_capacity(sheet, areas["work"], areas["output"])
+    if not args.resume:  # a stopped job already holds some of it, so open_job looks again once it knows what
+        check_space(lock, areas["work"], areas["output"])
     areas["work"].mkdir(parents=True, exist_ok=True)
     print("file system: " + ", ".join(workspace.probe(areas["work"])) + " are kept")
+
+
+def check_space(lock: Lock, work: Path, output: Path, completed: Iterable[str] = ()) -> None:
+    sheet = workspace.worksheet(lock, work / "cache", completed)
+    for use, rows in sheet.items():
+        tell(f"{use}: {sum(rows.values()) // workspace.MIB} MiB (" + ", ".join(
+            f"{name} {size // workspace.MIB}" for name, size in rows.items()) + ")")
+    workspace.check_capacity(sheet, work, output)
 
 
 def open_job(args) -> None:
     lock = read_lock((ROOT / "image/inputs.lock.json").read_bytes())
     job = workspace.open_job(args.work.resolve(), workspace.components(ROOT, lock), args.resume, tell)
+    if args.resume:
+        check_space(lock, args.work.resolve(), args.output.resolve(), job.completed)
     print(job.directory)
     print(*job.completed)
 
@@ -85,9 +95,11 @@ def main() -> int:
     command = commands.add_parser("preflight")
     command.add_argument("--work", type=Path, required=True)
     command.add_argument("--output", type=Path, required=True)
+    command.add_argument("--resume", action="store_true")
     command.set_defaults(run=preflight)
     command = commands.add_parser("open")
     command.add_argument("--work", type=Path, required=True)
+    command.add_argument("--output", type=Path, required=True)
     command.add_argument("--resume", action="store_true")
     command.set_defaults(run=open_job)
     command = commands.add_parser("complete")

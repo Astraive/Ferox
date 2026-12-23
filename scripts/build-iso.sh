@@ -39,8 +39,11 @@ unset FEROX_BUILD
 remove_tree() {
     local tree="$1"
     [[ -n "$tree" && -d "$tree" && ! -L "$tree" ]] || return 0
-    if awk -v tree="$tree" '$5 == tree || index($5, tree "/") == 1 { found = 1 } END { exit !found }' \
-        /proc/self/mountinfo; then
+    # The kernel writes blanks and backslashes of a path as octal numbers.
+    local place="${tree//\\/\\134}"
+    place="${place// /\\040}" place="${place//$'\t'/\\011}" place="${place//$'\n'/\\012}"
+    if place="$place" awk '$5 == ENVIRON["place"] || index($5, ENVIRON["place"] "/") == 1 { found = 1 }
+        END { exit !found }' /proc/self/mountinfo; then
         echo "build-iso: something is still mounted in $tree; leaving it alone" >&2
         return 0
     fi
@@ -121,18 +124,19 @@ records check-recipe
 echo "the recipe is the locked one, and every boot mode is an approved target"
 
 step "Checking the workspace"
-tool build-job preflight --work "$work" --output "$output"
+options=()
+((!resume)) || options=(--resume)
+tool build-job preflight --work "$work" --output "$output" "${options[@]}"
 work="$(cd -- "$work" && pwd -P)"
 cache="$work/cache"
 if ((resume)); then
     exec {turn}>"$work/resume.lock"
     flock --nonblock "$turn" || die "another build with --resume uses $work"
 fi
-options=()
-((!resume)) || options=(--resume)
-opened="$(tool build-job open --work "$work" "${options[@]}")"  # the directory, then the stages that are whole
+opened="$(tool build-job open --work "$work" --output "$output" "${options[@]}")"  # the directory, then the stages that are whole
 job="${opened%%$'\n'*}"
-completed="${opened#*$'\n'}"
+completed=''
+[[ "$opened" != *$'\n'* ]] || completed="${opened#*$'\n'}"
 printf '%s\n' "$plan" >"$job/plan.json"
 epoch="$(tool build-job environment stage | sed -z -n 's/^SOURCE_DATE_EPOCH=//p' | tr -d '\0')"
 snapshot="$(records get snapshot.date)"
@@ -190,8 +194,9 @@ airootfs="$result/work/x86_64/airootfs"
 records check-root "$airootfs"
 part="$(tool build-job staged "$output")"
 # It is beside the output, so on the same disk. A full disk or a stop here leaves no result.
-tool image-contents describe --iso "$result/out/$iso" --built "$airootfs" --unpacked "$result/unpacked" \
-    --epoch "$epoch" --output "$part/contents.json.gz"
+tool image-contents describe --iso "$result/out/$iso" --built "$airootfs" \
+    --packed "$result/work/iso/ferox/x86_64/airootfs.sfs" --unpacked "$result/unpacked" --epoch "$epoch" \
+    --output "$part/contents.json.gz"
 cp --reflink=auto -- "$result/out/$iso" "$part/"
 records lock --indexes "$inputs/index" --cache "$inputs/packages" \
     --image-list "$result/work/iso/ferox/pkglist.x86_64.txt" --environment-list "$result/environment.txt" \
