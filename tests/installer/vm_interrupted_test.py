@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import secrets
 import sys
+import time
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -17,7 +18,7 @@ sys.path[:0] = [str(HERE.parents[1] / "tests/boot"), str(HERE)]
 from guest_cases import main  # noqa: E402
 from install_cases import (FINISHED, HEALTHY, PROCESS, STAGES, UNFINISHED, Installer, blank, log_in, slug, start,  # noqa: E402
                            stopped_at, what_starts)  # noqa: E402
-from serial_vm import ROOT_PROMPT, sha256  # noqa: E402
+from serial_vm import ROOT_PROMPT, SerialTimeout, sha256  # noqa: E402
 
 AFTER = "after the last step"
 SAME = r"^(ferox-installation|image|disk|layout|settings)\b"  # the lines of the record that do not name this one disk
@@ -38,7 +39,9 @@ def power_cuts(cases):
             here = Installer(cases, vm)
             vm.settle()
             vm.send(here.command("/dev/vda") + "\r")
-            vm.cut_at(FINISHED if stage == AFTER else rf"^==> {re.escape(stage)}[^\n]*\n", 600 * cases.slow, delay)
+            line = FINISHED if stage == AFTER else rf"^==> {re.escape(stage)}[^\n]*\n"
+            if UNFINISHED in vm.cut_at(f"{line}|{re.escape(UNFINISHED)}", 600 * cases.slow, delay)[0]:
+                raise SerialTimeout(f"the installation stopped before {stage!r}: {vm.text()[-1500:]}")
         starts, screen = what_starts(cases, target, f"start-{slug(stage)}")
         left[stage] = target
         wanted = ["a login"] if stage == AFTER else ["the note that the installation did not finish", "no system", "grub rescue> ", "grub> "]
@@ -91,7 +94,14 @@ def signals(cases):
     target = blank(cases.args.out / "target.img")
     with cases.boot("signals", disks=(target, other)) as vm:
         here = Installer(cases, vm)
-        for number, (stage, delay) in enumerate(STAGES.items()):
+        # Three steps take less time than a person needs to press a key. One command of each waits here before it starts.
+        here.ask(r"""mkdir -p /run/slow
+printf '%s\n' '#!/bin/sh' 'sleep 3' 'exec /usr/bin/mkfs.fat "$@"' >/run/slow/mkfs.fat
+printf '%s\n' '#!/bin/sh' 'case "$*" in *" snapshot "*) sleep 3;; esac' 'exec /usr/bin/btrfs "$@"' >/run/slow/btrfs
+printf '%s\n' '#!/bin/sh' 'case "$*" in *.snapshots*) ;; *) sleep 3;; esac' 'exec /usr/bin/mv "$@"' >/run/slow/mv
+chmod +x /run/slow/*""")
+        command = f"PATH=/run/slow:$PATH {here.command('/dev/vda')}"
+        for stage, delay in STAGES.items():
             for way in ("Ctrl-C", "SIGTERM"):
                 vm.settle()
                 if way == "SIGTERM":
@@ -99,11 +109,11 @@ def signals(cases):
                     here.ask(f"rm -f /tmp/log; (until grep -qs '==> {stage}' /tmp/log; do sleep 0.05; done; sleep {delay}; "
                              f"pkill -TERM --oldest --full {PROCESS}) >/dev/null 2>&1 & disown")
                     vm.settle()
-                    vm.send(f"{here.command('/dev/vda')} > >(tee /tmp/log) 2>&1; s=$?; sleep 1; echo \"ended with $s.\"\r")
+                    vm.send(f"{command} > >(tee /tmp/log) 2>&1; s=$?; sleep 1; echo \"ended with $s.\"\r")
                 else:
-                    vm.send(f"{here.command('/dev/vda')}; echo \"ended with $?.\"\r")
+                    vm.send(f"{command}; echo \"ended with $?.\"\r")
                     vm.expect(rf"^==> {re.escape(stage)}[^\n]*\n", 600 * cases.slow, consume=False)
-                    vm.settle(quiet=delay or 0.01, limit=max(delay, 0.05))
+                    time.sleep(delay)
                     vm.send("\x03")
                 # Ctrl-C can end the whole line in the shell, too.
                 if way == "Ctrl-C":
