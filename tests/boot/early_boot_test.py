@@ -25,7 +25,7 @@ ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "image")]
 
 from boot_test import repository_state  # noqa: E402
-from ferox_image import initramfs  # noqa: E402
+from ferox_image import boot_path, initramfs  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from serial_vm import SerialTimeout, SerialVM, VMUnavailable, sha256  # noqa: E402
 
@@ -233,7 +233,10 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
     digests = {"ferox.kernel": sha256(kernel), "ferox.initramfs": sha256(archive)}
     version = re.search(rb"\d[\w.-]* \(\S+@\S+\) #[^\0]+", kernel.read_bytes())[0].decode()
     members = initramfs.read_archive(archive.read_bytes()).members
-    label = run("/usr/sbin/blkid", "--probe", "--match-tag", "UUID", "--output", "value", cases.iso).strip()
+    # The two identities that a boot entry of this ISO asks for.
+    medium = boot_path.Medium.open(cases.iso)
+    entry, = boot_path.syslinux_entries(medium.content("/boot/syslinux/syslinux.cfg").decode())
+    request = " ".join(f"{name}={entry.values(name)[0]}" for name in ("archisobasedir", "archisosearchuuid", "ferox.image"))
     wait = 120 if accel == "kvm" else 900
     limits = ["QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
               "One observation in a virtual machine; not evidence about physical hardware or speed."]
@@ -245,10 +248,11 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
 
     def target(name: str, guest: SerialVM, devices: str) -> dict:
         identity = guest.identity
+        firmware = ", ".join(f"{Path(path).name} sha256 {digest}" for path, digest in identity.get("firmwareFiles", {}).items())
         return {"id": f"x86_64-qemu-direct-{accel}-{name}", "modality": "vm",
                 "configuration": f"QEMU {identity.get('qemu', 'not started')}, machine {identity.get('machine', '')}, "
                                  f"accelerator {identity.get('accelerator', '')}, direct start of vmlinuz-linux sha256 "
-                                 f"{digests['ferox.kernel']}{devices}, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"}
+                                 f"{digests['ferox.kernel']}{devices}, firmware before it: {firmware or 'not started'}, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"}
 
     def observe(name: str, guest: SerialVM, devices: str, check) -> None:
         seen: list[str] = []
@@ -311,7 +315,7 @@ def vm(cases: Cases, work: Path, accel: str) -> None:
 
     observe("early-marker", machine("early-marker", "break=premount", initramfs=archive), with_archive, early_marker)
     observe("no-initramfs", machine("no-initramfs", ""), ", no initramfs", no_initramfs)
-    observe("usb-drive", machine("usb-drive", f"archisobasedir=ferox archisosearchuuid={label} break=postmount",
+    observe("usb-drive", machine("usb-drive", f"{request} break=postmount",
                                  initramfs=archive, iso=cases.iso, usb=True),
             f"{with_archive}, the ISO as a USB drive on qemu-xhci, writes discarded", usb_drive)
 

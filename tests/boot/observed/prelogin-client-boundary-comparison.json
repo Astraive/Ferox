@@ -1,0 +1,199 @@
+{
+ "kind": "ferox-comparison",
+ "schemaVersion": 1,
+ "ticket": "BRG-002",
+ "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+ "revision": "92936a728a29619d8df478e02003c407713cb37a",
+ "target": "x86-64-qemu-bios-kvm-direct",
+ "bootGeneration": {
+  "notApplicable": "A live image has no boot generations. The identity of the image and the boot ID name the start."
+ },
+ "nativeInventory": {
+  "identity": "sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c",
+  "packages": 189
+ },
+ "providerCalls": {
+  "control": {
+   "scud": 1,
+   "glint": 1
+  },
+  "negative": {
+   "scud": 1,
+   "glint": 1
+  },
+  "earlyClient": {
+   "scud": 2,
+   "glint": 1
+  }
+ },
+ "cases": {
+  "control": {
+   "observation": {
+    "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+    "revision": "92936a728a29619d8df478e02003c407713cb37a",
+    "target": "x86-64-qemu-bios-kvm-direct",
+    "bootId": "aa4dcece-9119-4cd7-b602-947dfe90e705",
+    "seen": {
+     "prompt": true,
+     "promptSeconds": 18.2,
+     "atPrompt": {
+      "calls": {
+       "scud": [],
+       "glint": []
+      },
+      "network": 0
+     },
+     "beforeQuery": {
+      "calls": {
+       "scud": [],
+       "glint": []
+      },
+      "network": 0
+     },
+     "answers": {
+      "scud": "unavailable: /usr/local/bin/scud ended with status 69: not set up",
+      "glint": "unavailable: /usr/local/bin/glint ended with status 69: not set up"
+     },
+     "querySeconds": 0.4,
+     "afterQuery": {
+      "calls": {
+       "scud": [
+        "timeout of session-3.scope"
+       ],
+       "glint": [
+        "timeout of session-3.scope"
+       ]
+      },
+      "network": 0
+     },
+     "startedByQuery": [],
+     "said": [
+      "pacman   available: 189 packages",
+      "scud     unavailable: /usr/local/bin/scud ended with status 69: not set up",
+      "glint    unavailable: /usr/local/bin/glint ended with status 69: not set up",
+      "profile  none selected"
+     ]
+    }
+   },
+   "judged": {
+    "verdict": "Pass",
+    "reasons": []
+   }
+  },
+  "negative": {
+   "observation": {
+    "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+    "revision": "92936a728a29619d8df478e02003c407713cb37a",
+    "target": "x86-64-qemu-bios-kvm-direct",
+    "bootId": "c2f2e435-62d7-4af4-baba-bef5df59e306",
+    "seen": {
+     "prompt": true,
+     "promptSeconds": 18.2,
+     "atPrompt": {
+      "calls": {
+       "scud": [],
+       "glint": []
+      },
+      "network": 0
+     },
+     "beforeQuery": {
+      "calls": {
+       "scud": [],
+       "glint": []
+      },
+      "network": 0
+     },
+     "answers": {
+      "scud": "unavailable: /usr/local/bin/scud did not answer within 5 seconds",
+      "glint": "unavailable: /usr/local/bin/glint did not answer within 5 seconds"
+     },
+     "querySeconds": 10.4,
+     "afterQuery": {
+      "calls": {
+       "scud": [
+        "timeout of session-3.scope"
+       ],
+       "glint": [
+        "timeout of session-3.scope"
+       ]
+      },
+      "network": 0
+     },
+     "startedByQuery": [],
+     "said": [
+      "pacman   available: 189 packages",
+      "scud     unavailable: /usr/local/bin/scud did not answer within 5 seconds",
+      "glint    unavailable: /usr/local/bin/glint did not answer within 5 seconds",
+      "profile  none selected"
+     ]
+    }
+   },
+   "judged": {
+    "verdict": "Pass",
+    "reasons": []
+   }
+  },
+  "earlyClient": {
+   "observation": {
+    "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+    "revision": "92936a728a29619d8df478e02003c407713cb37a",
+    "target": "x86-64-qemu-bios-kvm-direct",
+    "bootId": "29663882-76c2-401a-bb13-d944bfa2e4f4",
+    "seen": {
+     "prompt": true,
+     "promptSeconds": 20.5,
+     "atPrompt": {
+      "calls": {
+       "scud": [
+        "systemd of serial-getty@ttyS0.service"
+       ],
+       "glint": []
+      },
+      "network": 1
+     },
+     "beforeQuery": {
+      "calls": {
+       "scud": [
+        "systemd of serial-getty@ttyS0.service"
+       ],
+       "glint": []
+      },
+      "network": 1
+     },
+     "answers": {
+      "scud": "unavailable: /usr/local/bin/scud ended with status 69: not set up",
+      "glint": "unavailable: /usr/local/bin/glint ended with status 69: not set up"
+     },
+     "querySeconds": 0.4,
+     "afterQuery": {
+      "calls": {
+       "scud": [
+        "systemd of serial-getty@ttyS0.service",
+        "timeout of session-3.scope"
+       ],
+       "glint": [
+        "timeout of session-3.scope"
+       ]
+      },
+      "network": 1
+     },
+     "startedByQuery": [],
+     "said": [
+      "pacman   available: 189 packages",
+      "scud     unavailable: /usr/local/bin/scud ended with status 69: not set up",
+      "glint    unavailable: /usr/local/bin/glint ended with status 69: not set up",
+      "profile  none selected"
+     ]
+    }
+   },
+   "judged": {
+    "verdict": "Fail",
+    "reasons": [
+     "early client: systemd of serial-getty@ttyS0.service asked scud before the login was done",
+     "1 attempts to use the network, atPrompt",
+     "1 attempts to use the network, beforeQuery"
+    ]
+   }
+  }
+ }
+}

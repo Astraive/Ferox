@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-184/shell-startup",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -17,12 +17,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:01Z",
+      "capturedAt": "2026-12-23T18:59:31Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Start a login shell with an empty environment and trace the files that it reads. Expected: Initialization uses only declared local files. Observed: {\"libraries\": [\"/usr/lib/libreadline.so.8\", \"/usr/lib/libc.so.6\", \"/usr/lib/libncursesw.so.6\"], \"read\": [\"/etc/bash.bashrc\", \"/etc/locale.conf\", \"/etc/profile\", \"/etc/profile.d/70-systemd-shell-extra.sh\", \"/etc/profile.d/80-systemd-osc-context.sh\", \"/etc/profile.d/debuginfod.sh\", \"/etc/profile.d/gpm.sh\", \"/etc/profile.d/locale.sh\", \"/etc/profile.d/perlbin.sh\", \"/home/live/.bash_profile\", \"/home/live/.bashrc\"], \"shell\": \"/bin/bash\", \"undeclared\": []}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -33,12 +33,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-185/essential-commands",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -47,13 +47,13 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:01Z",
+      "capturedAt": "2026-12-23T18:59:31Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Look up each essential command in a login shell with an empty environment. Expected: Required utilities resolve inside approved guest locations. Observed: {\"elsewhere\": [], \"table\": {\"bash\": \"/usr/bin/bash\", \"cat\": \"/usr/bin/cat\", \"cp\": \"/usr/bin/cp\", \"ferox-install\": \"/usr/local/bin/ferox-install\", \"find\": \"/usr/bin/find\", \"grep\": \"/usr/bin/grep\", \"ip\": \"/usr/bin/ip\", \"journalctl\": \"/usr/bin/journalctl\", \"less\": \"/usr/bin/less\", \"ls\": \"/usr/bin/ls\", \"lsblk\": \"/usr/bin/lsblk\", \"man\": \"/usr/bin/man\", \"mkdir\": \"/usr/bin/mkdir\", \"mount\": \"/usr/bin/mount\", \"mv\": \"/usr/bin/mv\", \"nano\": \"/usr/bin/nano\", \"nmtui\": \"/usr/bin/nmtui\", \"pacman\": \"/usr/bin/pacman\", \"passwd\": \"/usr/bin/passwd\", \"poweroff\": \"/usr/bin/poweroff\", \"ps\": \"/usr/bin/ps\", \"reboot\": \"/usr/bin/reboot\", \"rm\": \"/usr/bin/rm\", \"sed\": \"/usr/bin/sed\", \"sudo\": \"/usr/bin/sudo\", \"systemctl\": \"/usr/bin/systemctl\", \"tar\": \"/usr/bin/tar\", \"timedatectl\": \"/usr/bin/timedatectl\", \"umount\": \"/usr/bin/umount\"}}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Look up each essential command in a login shell with an empty environment. Expected: Required utilities resolve inside approved guest locations. Observed: {\"elsewhere\": [], \"table\": {\"bash\": \"/usr/bin/bash\", \"cat\": \"/usr/bin/cat\", \"cp\": \"/usr/bin/cp\", \"ferox-install\": \"/usr/local/bin/ferox-install\", \"ferox-status\": \"/usr/local/bin/ferox-status\", \"find\": \"/usr/bin/find\", \"grep\": \"/usr/bin/grep\", \"ip\": \"/usr/bin/ip\", \"journalctl\": \"/usr/bin/journalctl\", \"less\": \"/usr/bin/less\", \"ls\": \"/usr/bin/ls\", \"lsblk\": \"/usr/bin/lsblk\", \"man\": \"/usr/bin/man\", \"mkdir\": \"/usr/bin/mkdir\", \"mount\": \"/usr/bin/mount\", \"mv\": \"/usr/bin/mv\", \"nano\": \"/usr/bin/nano\", \"nmtui\": \"/usr/bin/nmtui\", \"pacman\": \"/usr/bin/pacman\", \"passwd\": \"/usr/bin/passwd\", \"poweroff\": \"/usr/bin/poweroff\", \"ps\": \"/usr/bin/ps\", \"reboot\": \"/usr/bin/reboot\", \"rm\": \"/usr/bin/rm\", \"sed\": \"/usr/bin/sed\", \"sudo\": \"/usr/bin/sudo\", \"systemctl\": \"/usr/bin/systemctl\", \"tar\": \"/usr/bin/tar\", \"timedatectl\": \"/usr/bin/timedatectl\", \"umount\": \"/usr/bin/umount\"}}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
       ]
@@ -63,12 +63,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-011/offline-defaults",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -77,12 +77,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:03Z",
+      "capturedAt": "2026-12-23T18:59:34Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Use help and ordinary file commands as the live user, without a network. Expected: Usable shell behavior does not demand online time or account configuration. Observed: {\"clock\": \"2026\", \"files\": \"a b one\\nthree\\ndone\", \"help\": true, \"manual\": true, \"synchronized\": \"no\", \"timeZone\": \"UTC\", \"user\": \"1000\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -93,12 +93,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-186/approved-locale",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -107,12 +107,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:05Z",
+      "capturedAt": "2026-12-23T18:59:35Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Print text with accents, a euro sign and quotes, and one error message. Expected: Representative prompts and diagnostics are legible. Observed: {\"charset\": \"UTF-8\", \"diagnostic\": \"ls: cannot access '/nö': No such file or directory\", \"language\": \"C.UTF-8\", \"text\": \"Grüße, naïve café, 5 €: „ok“ ✓\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -123,12 +123,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-186/unavailable-locale",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -137,12 +137,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:07Z",
+      "capturedAt": "2026-12-23T18:59:37Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Ask for the language xx_XX.UTF-8, which the image does not have. Expected: The documented fallback keeps the prompt usable without fetching data. Observed: {\"answer\": true, \"diagnostic\": \"ls: cannot access '/none': No such file or directory\", \"explanation\": \"locale: Cannot set LC_CTYPE to default locale: No such file or directory\", \"language\": \"xx_XX.UTF-8\", \"text\": \"Grüße, naïve café, 5 €: „ok“ ✓\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -153,12 +153,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-188/corrected-line",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -167,12 +167,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:08Z",
+      "capturedAt": "2026-12-23T18:59:38Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Type a line, take back two letters, correct them and submit it. Expected: The received input matches the corrected line. Observed: {\"corrected\": true, \"terminal\": \"vt220\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -183,12 +183,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-188/unknown-terminal",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -197,12 +197,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:09Z",
+      "capturedAt": "2026-12-23T18:59:40Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Do the same with a terminal type that the image does not know, and open an editor. Expected: Preserve a plain readable mode or state the unsupported endpoint. Observed: {\"corrected\": true, \"editor\": \"ncurses: cannot initialize terminal type ($TERM=\\\"ferox-unknown\\\"); exiting\", \"editorSaysWhy\": true, \"pager\": \"bin\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -213,12 +213,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-178/one-endpoint",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -227,12 +227,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:11Z",
+      "capturedAt": "2026-12-23T18:59:41Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Follow the serial console from the kernel to the login and the capture. Expected: Each resolves to the same approved terminal or recorded transition. Observed: {\"capture\": \"ttyS0\", \"consoles\": [\"tty0\", \"ttyS0\"], \"kernel\": \"ttyS0\", \"login\": \"/dev/ttyS0\", \"mainConsole\": \"ttyS0\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -243,12 +243,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-179/serial-framing",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -257,13 +257,13 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:11Z",
+      "capturedAt": "2026-12-23T18:59:41Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Compare the speed and framing of both ends, and decode everything received from the kernel's first line on. Expected: The captured text decodes without replacement characters. Observed: {\"capture\": \"ttyS0,115200n8\", \"characters\": 17172, \"firmwareReplacementCharacters\": 2, \"framing\": \"n8\", \"kernelTextSeen\": true, \"replacementCharacters\": 0, \"speed\": \"115200\"}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Compare the speed and framing of both ends, and decode everything received from the kernel's first line on. Expected: The captured text decodes without replacement characters. Observed: {\"capture\": \"ttyS0,115200n8\", \"characters\": 17361, \"firmwareReplacementCharacters\": 0, \"framing\": \"n8\", \"kernelTextSeen\": true, \"replacementCharacters\": 0, \"speed\": \"115200\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU passes bytes on whatever the speed is, so this shows matching settings, not a line's timing.",
@@ -275,12 +275,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-182/two-interactive-terminals",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -289,12 +289,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:16Z",
+      "capturedAt": "2026-12-23T18:59:48Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Put a fresh question to each terminal, and have it name itself. Expected: The response is attributable to an actual shell on that endpoint. Observed: {\"screen\": \"tty1\", \"serial\": \"ttyS0\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -305,12 +305,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-180/both-consoles",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -319,12 +319,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:16Z",
+      "capturedAt": "2026-12-23T18:59:48Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Give the machine both declared consoles. Expected: Document the primary interactive route and secondary output. Observed: {\"decision\": {\"alsoInteractive\": [\"tty1\"], \"interactive\": \"ttyS0\", \"state\": \"primary\"}, \"mainConsole\": \"ttyS0\", \"screen\": \"tty1\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -335,12 +335,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-181/primary-present",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -349,12 +349,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:38:16Z",
+      "capturedAt": "2026-12-23T18:59:48Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Start with the primary endpoint available. Expected: The intended terminal handles input. Observed: {\"terminal\": \"/dev/ttyS0\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -365,12 +365,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-181/primary-absent",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -379,12 +379,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:39:10Z",
+      "capturedAt": "2026-12-23T19:00:42Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Start a machine without a serial port. Expected: Use only the documented alternative or produce an explicit blocked row. Observed: {\"decision\": {\"alsoInteractive\": [], \"interactive\": \"tty1\", \"state\": \"alternative\"}, \"present\": [\"tty0\"], \"screen\": \"tty1\", \"serialLogin\": \"inactive\", \"serialText\": 0}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -395,12 +395,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-010/wrong-outlet",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-uefi-kvm-optical",
@@ -409,12 +409,12 @@
     },
     "procedure": {
       "id": "live_terminal_test.py",
-      "revision": "e845c83d24b53481e99653867a95597050a4ca72f95e4aaae1339cc0f4b16196"
+      "revision": "61da6a15316dbd5b8e0230c35c77dd5dfa131d959b0523f632ff6a2ab017ef8b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:34Z",
+      "capturedAt": "2026-12-23T19:02:06Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Connect the capture to the second serial port, while the system uses the first. Expected: An incompatible configuration reports the missing usable console, although the system started. Observed: {\"present\": [\"tty0\", \"ttyS0\"], \"screen\": \"tty1\", \"serialLogin\": \"active\", \"shellOnTheCapture\": false, \"systemStarted\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",

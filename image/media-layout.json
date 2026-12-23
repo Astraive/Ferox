@@ -24,7 +24,7 @@
   },
   "records": {
     "/boot/*.uuid": {"use": "The mark by which the initramfs knows its medium.", "owner": "mkarchiso", "consumer": "the initramfs"},
-    "/ferox/x86_64/airootfs.sha512": {"use": "The digest of the packed root, which the initramfs can check.", "owner": "mkarchiso", "consumer": "the initramfs"},
+    "/ferox/x86_64/airootfs.sha512": {"use": "The digest of the packed root and the image that it belongs to, which the initramfs checks.", "owner": "mkarchiso", "consumer": "the initramfs"},
     "/boot/grub/grubenv": {"use": "The version again, where GRUB would look for it. mkarchiso adds it.", "owner": "mkarchiso", "consumer": "nobody"},
     "/ferox/grubenv": {"use": "The same.", "owner": "mkarchiso", "consumer": "nobody"},
     "/ferox/pkglist.x86_64.txt": {"use": "The packages of the root.", "owner": "mkarchiso", "consumer": "people"},

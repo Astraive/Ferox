@@ -13,6 +13,7 @@
 
 ROOT is build/work/x86_64/airootfs of a build. All but plan need root.
 """
+from collections import Counter
 from pathlib import Path
 import argparse
 import gzip
@@ -90,6 +91,9 @@ def review(args) -> None:
                                              tables)
     write(args.ledger, ledger)
     print("\n".join(f"{path} is of {owner}" for path, owner in owners.items()))
+    boot, inputs = ledger["roles"]["boot"], Counter(row["role"] for row in ledger["roles"]["inputs"].values())
+    print(f"the start needs {len(boot['packages'])} packages, {boot['identity']}, and none of the "
+          f"{len(ledger['roles']['optional'])} optional ones; inputs: " + ", ".join(f"{count} {role}" for role, count in sorted(inputs.items())))
     args.frozen.write_bytes(gzip.compress(inventory.encode(frozen), 1, mtime=0))
     print(
         f"{len(frozen)} paths, each with an owner and a reason; {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "

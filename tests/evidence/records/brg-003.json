@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BRG-003",
+  "deliverable": "Bare boot witness comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/brg_003.py",
+    "revision": "fe222f3a6e0bbfc9b9df92a750dbf5ac8fbf0ba7c68fabcd1bdabc6c6c90d0da"
+  },
+  "cases": [
+    {
+      "id": "bare",
+      "role": "reference",
+      "situation": "Judge a start with only its own medium, whose packages are those of the lock.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Absent, for this start and this image.",
+      "required": {
+        "boot": "reached the prompt",
+        "reasons": [],
+        "verdict": "absent"
+      },
+      "observed": {
+        "boot": "reached the prompt",
+        "reasons": [],
+        "verdict": "absent"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "something-there",
+      "role": "contrasting",
+      "situation": "Attach a volume of an optional provider that nothing uses, for which systemd has a device unit. In other starts, leave its program, a selected profile, or a package of another version in the root.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Disqualified, by what was there. The start itself is not called a failure.",
+      "required": {
+        "package": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "nano is 9-1 with 0 altered files, the lock has 8-1"
+          ]
+        ],
+        "profile": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "a selected profile: /etc/ferox/profile"
+          ]
+        ],
+        "program": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "programs of an optional part: scud"
+          ]
+        ],
+        "unit": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "units of an optional part: scud.socket"
+          ]
+        ],
+        "volume": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "another volume is attached: vda, ext4, label SCUD_PAYLOAD"
+          ]
+        ]
+      },
+      "observed": {
+        "package": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "nano is 9-1 with 0 altered files, the lock has 8-1"
+          ]
+        ],
+        "profile": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "a selected profile: /etc/ferox/profile"
+          ]
+        ],
+        "program": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "programs of an optional part: scud"
+          ]
+        ],
+        "unit": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "units of an optional part: scud.socket"
+          ]
+        ],
+        "volume": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "another volume is attached: vda, ext4, label SCUD_PAYLOAD"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld",
+      "role": "contrasting",
+      "situation": "Take the digest of the image or the list of volumes away, and join the observations of two starts.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Not run, or disqualified. A gap never counts as absence.",
+      "required": {
+        "image": [
+          "Not run",
+          "not judged",
+          [
+            "no exact image"
+          ]
+        ],
+        "twoStarts": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "the observations are of two starts"
+          ]
+        ],
+        "volumes": [
+          "Not run",
+          "not judged",
+          [
+            "volumes was not observed"
+          ]
+        ]
+      },
+      "observed": {
+        "image": [
+          "Not run",
+          "not judged",
+          [
+            "no exact image"
+          ]
+        ],
+        "twoStarts": [
+          "disqualified",
+          "reached the prompt",
+          [
+            "the observations are of two starts"
+          ]
+        ],
+        "volumes": [
+          "Not run",
+          "not judged",
+          [
+            "volumes was not observed"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The observations are made up. Those of the real image are in the receipts BRG-003 and in tests/boot/observed/bare-boot-witness-comparison.json, and the same code judged them."
+  ]
+}

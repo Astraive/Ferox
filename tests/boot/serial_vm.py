@@ -6,7 +6,8 @@
         vm.send("poweroff\r")
         vm.wait_exit(120)
 
-`out_dir` receives transcript.jsonl (every RX/TX event in order, timed from launch),
+`out_dir` receives transcript.jsonl (every RX/TX event in order, timed from launch, and at last why the capture ended;
+trace_view.py makes it readable),
 serial.raw (exact RX bytes), serial.log (the cleaned text that patterns see),
 firmware-debug.log, qemu.log and qemu-command.json.
 """
@@ -200,7 +201,7 @@ class SerialChannel:
                 self._raw.flush()
                 self._log.write(text)
                 self._log.flush()
-                self._record(now, "rx", data.decode("utf-8", "backslashreplace"))
+                self._record(now, "rx", data.decode("utf-8", "surrogateescape"))  # keeps every byte
                 self._last_rx = now
                 if text:
                     self._pieces.append(text)
@@ -215,7 +216,8 @@ class SerialChannel:
         with self._changed:
             self._record(time.monotonic(), "note", content)
 
-    def close(self):
+    def close(self, reason="closed"):
+        """End the capture. Its last record says why, so that a trace which was cut off can be told from a whole one."""
         try:
             self._sock.shutdown(socket.SHUT_RDWR)
         except OSError:
@@ -223,6 +225,7 @@ class SerialChannel:
         self._reader.join(5)
         self._sock.close()
         with self._changed:
+            self._record(time.monotonic(), "end", reason)
             for stream in (self._trace, self._raw, self._log):
                 stream.close()
 
@@ -569,6 +572,7 @@ class SerialVM(SerialChannel):
         self._qmp.execute("cont")
 
     def __exit__(self, *_exception):
+        ended = "stopped by the test" if self._process.poll() is None else self._ended_by() or "power cut"
         if self._process.poll() is None:
             self._process.terminate()
             try:
@@ -576,7 +580,7 @@ class SerialVM(SerialChannel):
             except subprocess.TimeoutExpired:
                 self._process.kill()
                 self._process.wait()
-        self.close()
+        self.close(ended)
         if self._qmp:
             self._qmp.close()
         if self._vars:
@@ -614,6 +618,15 @@ class SerialVM(SerialChannel):
         self._process.kill()
         self._process.wait()
 
+    def _ended_by(self):
+        """QEMU's word for how the guest ended, if it did so itself."""
+        if self._qmp:
+            self._qmp.drain()
+            for event in self._qmp.events:
+                if event.get("event") == "SHUTDOWN":
+                    self.exit_reason = event["data"]["reason"]
+        return self.exit_reason
+
     def firmware_log(self):
         """What the firmware wrote to its debug port (SeaBIOS only; release OVMF is silent)."""
         try:
@@ -630,8 +643,5 @@ class SerialVM(SerialChannel):
             status = self._process.wait(timeout)
         except subprocess.TimeoutExpired:
             raise SerialTimeout(f"the guest did not stop within {timeout:.0f} s; {self.tail()}") from None
-        self._qmp.drain()
-        for event in self._qmp.events:
-            if event.get("event") == "SHUTDOWN":
-                self.exit_reason = event["data"]["reason"]
+        self._ended_by()
         return status

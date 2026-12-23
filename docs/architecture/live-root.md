@@ -10,12 +10,15 @@ What has to be in the initramfs for this is in [early boot](early-boot.md).
 | --- | --- |
 | `archisosearchuuid=` | The identity of the medium, for example `2026-12-15-00-00-00-00`. Needed. |
 | `archisobasedir=` | The directory of the packed root on the medium. The root is `/ferox/x86_64/airootfs.sfs` there. Needed. |
+| `ferox.image=` | The identity of the image that the packed root belongs to, 64 hexadecimal digits. Needed. |
 | `rootdelay=` | How many seconds to wait for the medium, 30 if not given. |
 | `copytoram=` | `y` or `n`: copy the packed root to memory first, or not. |
 | `cow_spacesize=` | How much memory changes may take, 256 MiB if not given. |
 | `break=medium` | Open a shell after the medium was selected. |
 
-The hook makes one request of the first two, and prints it. The start stops before it looks at any device when one of them is absent, has two different values or is no identity or directory, and when `root=`, `archisodevice=` or `archisolabel=` names a root in another way.
+The hook makes one request of the first three, and prints it. The start stops before it looks at any device when one of them is absent, has two different values or is no identity or directory, and when `root=`, `archisodevice=` or `archisolabel=` names a root in another way. mkinitcpio's own `/init` would first wait for the device that `root=` names. The hook takes the name from it before that, so that the start stops at once.
+
+A build knows the identity of its image before it packs the root: it is the digest of everything that goes into the build ([the medium](image-medium.md)). Both boot entries have it, and so does the record beside the packed root, `airootfs.sha512`, as a comment under the digest. The hook compares the two before it reads the root.
 
 ## Stages
 
@@ -24,8 +27,8 @@ The hook makes one request of the first two, and prints it. The start stops befo
 | `entry` | Counts the attempts of this start. | |
 | `options` | Reads the boot entry. | `missing-selector`, `conflicting-selectors`, `invalid-selector`, `unsupported-option` |
 | `medium` | Reads the start of every disk, disc and partition, and lists them. What the kernel makes itself, such as loop and device-mapper devices, is left out. Exactly one has to be an ISO 9660 volume with the identity from the boot entry. Names of the same disk count once. The order of the devices and their labels do not matter. It then looks again before it opens the medium, and once more before it mounts the root. | `no-medium`, `ambiguous-medium`, `medium-lost`, `medium-replaced`, `unreadable-medium` |
-| `payload` | Looks for the packed root at its one place on that medium. | `missing-payload` |
-| `contents` | Reads the packed root to its end, and compares it with the SHA-512 digest beside it. | `incomplete-payload`, `wrong-payload`, `missing-record` |
+| `payload` | Looks for the packed root at its one place on that medium, and compares the image that its record names with the boot entry. | `missing-payload`, `other-root` |
+| `contents` | Reads the packed root to its end, and compares it with the SHA-512 digest beside it. That record has to name the image too. | `incomplete-payload`, `wrong-payload`, `missing-record` |
 | `format` | Accepts SquashFS only. | `unsupported-format` |
 | `root` | Mounts it read-only and checks that it is. Changes go to a layer in memory. | `unmountable-root`, `writable-base`, `no-memory-layer` |
 | `init` | Finds the first program in the mounted root, and what it has to be started with. | `missing-init`, `incomplete-root` |
@@ -86,7 +89,7 @@ All lines are also in `/run/initramfs/live-root`, in the shell and in the runnin
 ## Check it
 
 ```sh
-python3 -B tests/boot/live_root_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/live-root-faults
+python3 -B tests/boot/live_root_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/live-root-bios
 ```
 
 The test starts the ISO's kernel and initramfs directly, once with an intact medium and then with one fault each, such as no medium, a clone, a late or unplugged drive, another disc, a damaged packed root, or a root without a program loader. A disk with a look-alike root is attached every time and must not change. The observed receipts for [BIOS](../../tests/image/observed/live-root-bios-receipts.json) and [UEFI](../../tests/image/observed/live-root-uefi-receipts.json) name the ISO and the workflow run.
@@ -94,9 +97,9 @@ The test starts the ISO's kernel and initramfs directly, once with an intact med
 ## Limits
 
 - A medium that a tool for several systems on one stick offers through device-mapper is not found. The start then stops with `no-medium`.
-- The boot entry names the packed root by its place, not by its digest. The digest is read from the medium.
+- The boot entry names the packed root by its place and by the image, not by its digest. The digest of the root is only known after the initramfs is made, and is read from the medium.
 - The seconds of `rootdelay=` cannot cut short a drive that answers a read only after a long time.
-- The digest lies on the same medium. It shows damage and mix-ups. It does not show who made the medium.
-- The [identity of a medium](image-medium.md) has 8,640,000 values for each package snapshot. Two media with different images can rarely have the same one, and both attached are then ambiguous.
+- The digest and the name of the image lie on the same medium. They show damage and mix-ups. They do not show who made the medium.
+- The identity of a medium has 8,640,000 values for each package snapshot. Two media with different images can rarely have the same one, and both attached are ambiguous. With the other one alone, the start stops at `payload`.
 - A clone that appears after the last look is not noticed.
 - Seen in virtual machines only.

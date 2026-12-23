@@ -1,0 +1,41 @@
+#!/usr/bin/bash
+# Says which optional parts of Ferox this system has, and asks them now. Nothing asks them before: no service, no login shell.
+#
+#   ferox-status
+#
+# It changes nothing, starts no service and uses no network. A part that does not answer within 5 seconds is left alone. The
+# exit status is 0 when everything could be looked at, whatever was found.
+set -uo pipefail
+
+case "${1-}" in
+    '') ;;
+    -h | --help | --version) sed -n '2,7s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit 0 ;;
+    *) echo "ferox-status takes no arguments" >&2; exit 2 ;;
+esac
+
+# part NAME WHAT: an optional program, by its command.
+part() {
+    local program said status=0
+    if ! program="$(type -P "$1")"; then
+        printf '%-8s unavailable: %s is not on this system\n' "$1" "$2"
+        return
+    fi
+    said="$(timeout --kill-after=1 5 "$program" --version </dev/null 2>&1)" || status=$?
+    said="${said%%$'\n'*}"
+    case "$status" in
+        0) printf '%-8s available: %s\n' "$1" "$said" ;;
+        124 | 137) printf '%-8s unavailable: %s did not answer within 5 seconds\n' "$1" "$program" ;;
+        *) printf '%-8s unavailable: %s ended with status %s: %s\n' "$1" "$program" "$status" "$said" ;;
+    esac
+}
+
+shopt -s nullglob
+packages=(/var/lib/pacman/local/*/desc)
+printf '%-8s available: %s packages\n' pacman "${#packages[@]}"
+part scud 'the package engine'
+part glint 'the desktop customization'
+if [[ -e /etc/ferox/profile ]]; then
+    printf '%-8s selected: %s\n' profile "$(tr -s '[:space:]' ' ' </etc/ferox/profile)"
+else
+    printf '%-8s none selected\n' profile
+fi

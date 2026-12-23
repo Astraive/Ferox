@@ -19,7 +19,8 @@ CASES = {
         "OSB-130/no-initramfs", "OSB-130/usb-drive"},
 }
 LIVE_ROOT = {
-    "OSB-129/suppressed", "OSB-129/whole-trace", "OSB-131/one-request", "OSB-131/two-selectors", "OSB-132/blank-drive",
+    "OSB-129/suppressed", "OSB-129/whole-trace", "OSB-131/named-root", "OSB-131/one-request", "OSB-131/other-image",
+    "OSB-131/two-images", "OSB-131/two-selectors", "OSB-132/blank-drive",
     "OSB-132/both-orders", "OSB-133/same-label", "OSB-133/two-names", "OSB-134/in-time", "OSB-134/too-late",
     "OSB-135/expected-label", "OSB-135/similar-label", "OSB-136/named-payload", "OSB-136/only-on-the-neighbour",
     "OSB-137/other-bytes", "OSB-137/recorded-digest", "OSB-138/read-only-base", "OSB-138/writable-mount",

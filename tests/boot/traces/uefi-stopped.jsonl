@@ -1,0 +1,3 @@
+{"t": 1.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "BdsDxe: loading Boot0001 \"UEFI QEMU DVD-ROM\"\r\nBdsDxe: failed to load Boot0001 \"UEFI QEMU DVD-ROM\": Not Found\r\n"}
+{"t": 31.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "BdsDxe: No bootable option or device was found.\r\n"}
+{"t": 60.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "end", "content": "stopped by the test"}

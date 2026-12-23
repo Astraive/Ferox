@@ -1,0 +1,160 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-002/uncalled",
+    "source": {
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-direct",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_integration_test.py",
+      "revision": "f5620a1cba85eddd9833282b9bcdcd9b61ee5b5e8afa1d84f6b9df11726fdaa9"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T19:16:36Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Put stand-ins that count their callers into the root, log in, and then run ferox-status. Expected: All counters read zero through login. The explicit query reports unavailable without starting a service. Observed: {\"afterQuery\": {\"calls\": {\"glint\": [\"timeout of session-3.scope\"], \"scud\": [\"timeout of session-3.scope\"]}, \"network\": 0}, \"answers\": {\"glint\": \"unavailable: /usr/local/bin/glint ended with status 69: not set up\", \"scud\": \"unavailable: /usr/local/bin/scud ended with status 69: not set up\"}, \"asked\": {\"glint\": 1, \"scud\": 1}, \"atPrompt\": {\"calls\": {\"glint\": [], \"scud\": []}, \"network\": 0}, \"beforeQuery\": {\"calls\": {\"glint\": [], \"scud\": []}, \"network\": 0}, \"prompt\": true, \"promptSeconds\": 19.2, \"querySeconds\": 0.4, \"reasons\": [], \"said\": [\"pacman   available: 189 packages\", \"scud     unavailable: /usr/local/bin/scud ended with status 69: not set up\", \"glint    unavailable: /usr/local/bin/glint ended with status 69: not set up\", \"profile  none selected\"], \"startedByQuery\": [], \"verdict\": \"Pass\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU loaded the kernel and the initramfs itself. No firmware or boot loader of the ISO was used.",
+        "The calls were counted by stand-ins for both commands, in the memory layer over the unchanged packed root. A client that would look for them in another way, such as by a socket that no document names yet, is not counted. The network counter has TCP connections and UDP datagrams over IPv4 and IPv6, and no raw packets."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-002/late-answer",
+    "source": {
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-direct",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_integration_test.py",
+      "revision": "f5620a1cba85eddd9833282b9bcdcd9b61ee5b5e8afa1d84f6b9df11726fdaa9"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T19:16:36Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "The same, and the stand-ins answer only after 60 seconds. Expected: The prompt does not wait for them, and the query gives up after 5 seconds each. Observed: {\"afterQuery\": {\"calls\": {\"glint\": [\"timeout of session-3.scope\"], \"scud\": [\"timeout of session-3.scope\"]}, \"network\": 0}, \"answers\": {\"glint\": \"unavailable: /usr/local/bin/glint did not answer within 5 seconds\", \"scud\": \"unavailable: /usr/local/bin/scud did not answer within 5 seconds\"}, \"asked\": {\"glint\": 1, \"scud\": 1}, \"atPrompt\": {\"calls\": {\"glint\": [], \"scud\": []}, \"network\": 0}, \"beforeQuery\": {\"calls\": {\"glint\": [], \"scud\": []}, \"network\": 0}, \"gaveUp\": true, \"prompt\": true, \"promptSeconds\": 19.1, \"querySeconds\": 10.4, \"reasons\": [], \"said\": [\"pacman   available: 189 packages\", \"scud     unavailable: /usr/local/bin/scud did not answer within 5 seconds\", \"glint    unavailable: /usr/local/bin/glint did not answer within 5 seconds\", \"profile  none selected\"], \"startedByQuery\": [], \"verdict\": \"Pass\", \"waited\": false}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU loaded the kernel and the initramfs itself. No firmware or boot loader of the ISO was used.",
+        "The calls were counted by stand-ins for both commands, in the memory layer over the unchanged packed root. A client that would look for them in another way, such as by a socket that no document names yet, is not counted. The network counter has TCP connections and UDP datagrams over IPv4 and IPv6, and no raw packets."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-002/early-client",
+    "source": {
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-direct",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_integration_test.py",
+      "revision": "f5620a1cba85eddd9833282b9bcdcd9b61ee5b5e8afa1d84f6b9df11726fdaa9"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T19:16:36Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Let the login itself ask scud, and try a TCP connection over IPv6, before it opens. Expected: The counters name the early client, the failed connection is counted, and both are regressions. Observed: {\"atPrompt\": {\"calls\": {\"glint\": [], \"scud\": [\"systemd of serial-getty@ttyS0.service\"]}, \"network\": 1}, \"called\": true, \"connectionCounted\": true, \"named\": true, \"reasons\": [\"early client: systemd of serial-getty@ttyS0.service asked scud before the login was done\", \"1 attempts to use the network, atPrompt\", \"1 attempts to use the network, beforeQuery\"], \"verdict\": \"Fail\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU loaded the kernel and the initramfs itself. No firmware or boot loader of the ISO was used.",
+        "The calls were counted by stand-ins for both commands, in the memory layer over the unchanged packed root. A client that would look for them in another way, such as by a socket that no document names yet, is not counted. The network counter has TCP connections and UDP datagrams over IPv4 and IPv6, and no raw packets."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-003/absent",
+    "source": {
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_integration_test.py",
+      "revision": "f5620a1cba85eddd9833282b9bcdcd9b61ee5b5e8afa1d84f6b9df11726fdaa9"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T19:17:40Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Start the ISO without any other volume, look for optional parts, check one native package, and shut down. Expected: The package agrees with the input lock, and nothing optional is in this very start. Observed: {\"boot\": \"reached the prompt\", \"bootId\": \"4e038e1d-b6d7-40a2-bbe8-1680fbe4def6\", \"end\": \"guest-shutdown\", \"endBootId\": \"4e038e1d-b6d7-40a2-bbe8-1680fbe4def6\", \"imageOfTheBootEntry\": \"7322c5edabf6592f18297fe2fc6db2507c0c3504fd303e82239998e91bfe4d2b\", \"inventory\": {\"identity\": \"sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c\", \"packages\": 189}, \"medium\": \"sr0\", \"mounts\": [\"/dev/sr0   /run/archiso/bootmnt\", \"/dev/loop0 /run/archiso/airootfs\"], \"network\": 0, \"package\": {\"altered\": 0, \"checked\": \"warning: database file for 'core' does not exist (use '-Sy' to download)\\nwarning: database file for 'extra' does not exist (use '-Sy' to download)\\nnano: 192 total files\", \"name\": \"nano\", \"version\": \"9.3-1\"}, \"packageOfTheLock\": \"9.3-1\", \"programs\": [], \"prompt\": true, \"reasons\": [], \"status\": [\"pacman   available: 189 packages\", \"scud     unavailable: the package engine is not on this system\", \"glint    unavailable: the desktop customization is not on this system\", \"profile  none selected\"], \"units\": [], \"verdict\": \"absent\", \"volumes\": [{\"label\": \"FEROX_010A1\", \"name\": \"sr0\", \"type\": \"iso9660\"}]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "Names are looked for, so an optional part under another name would only show as an unlocked package or file.",
+        "Files are looked for in the root file system, and not in /run, /dev or another mount. The volumes, mounts, programs and units are listed for themselves."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-003/extra-volume",
+    "source": {
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_integration_test.py",
+      "revision": "f5620a1cba85eddd9833282b9bcdcd9b61ee5b5e8afa1d84f6b9df11726fdaa9"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T19:17:40Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "The same with a disk that is labelled SCUD_PAYLOAD. Expected: Not evidence of absence, by the name of the volume. The start itself is as good as before. Observed: {\"boot\": \"reached the prompt\", \"end\": \"guest-shutdown\", \"reasons\": [\"another volume is attached: vda, ext4, label SCUD_PAYLOAD\"], \"verdict\": \"disqualified\", \"volumes\": [{\"label\": \"FEROX_010A1\", \"name\": \"sr0\", \"type\": \"iso9660\"}, {\"label\": \"SCUD_PAYLOAD\", \"name\": \"vda\", \"type\": \"ext4\"}]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  }
+]

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/ver_004.py",
-    "revision": "4a6829ce7a81746eb8fcc658f61cbfcf3f4a2b8c7d541d1cbd32465c33a2fea1"
+    "revision": "d871d92aa6cf9afcc973df65c2dff21a33bf81df765a024d032aa149f0da9055"
   },
   "cases": [
     {
@@ -159,6 +159,31 @@
         "local-console": "Pass",
         "no-desktop": "Pass",
         "no-remote-step": "Fail: the guest was not offline, it had lo, enp0s2",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "repository-first",
+      "role": "contrasting",
+      "situation": "Start the units that refresh the package lists and choose mirrors, without a wait for the network.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Only the affected part fails.",
+      "required": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: asks a repository: pacman-sync.service, reflector.service",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: asks a repository: pacman-sync.service, reflector.service",
         "zero-profiles": "Pass"
       },
       "verdict": "Pass"

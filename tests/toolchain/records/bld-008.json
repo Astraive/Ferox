@@ -119,7 +119,7 @@
       "role": "reference",
       "situation": "Fill an EFI partition by the recipe's own function, from one directory that was filled in two orders.",
       "inputs": {
-        "image/chroot-build.sh": "6b71b06aade7e55da381f1cbb16c7f92dd38a03169f58e1d786fa1c0e4650829"
+        "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a"
       },
       "outputs": {
         "one/loader/entries/00.conf": "822a1ccde0d47de8e010ec22700e8b77d29d6227adfffd5344407a276b99764b",
@@ -187,7 +187,7 @@
       "role": "contrasting",
       "situation": "Copy the loader's files into the partition in another order than that of their names.",
       "inputs": {
-        "image/chroot-build.sh": "6b71b06aade7e55da381f1cbb16c7f92dd38a03169f58e1d786fa1c0e4650829"
+        "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a"
       },
       "outputs": {
         "work/iso/EFI/BOOT/BOOTIA32.EFI": "7fa8e1be410dc1e2260a6badb76ae0598e202f043d13d45f1dad2ebb386d4201",

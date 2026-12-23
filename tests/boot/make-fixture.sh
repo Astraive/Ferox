@@ -12,7 +12,7 @@
 #
 # Needs: apt (for the distribution's signed kernel package, unpacked but not installed), bash,
 # busybox-static, cpio, grub-mkrescue with the i386-pc and x86_64-efi modules, xorriso, mtools.
-# FEROX_FIXTURE_CACHE keeps the kernel between runs.
+# OUTPUT.iso.lineage.json then says where it comes from. FEROX_FIXTURE_CACHE keeps the kernel between runs.
 set -euo pipefail
 
 output=${1:?usage: make-fixture.sh OUTPUT.iso [variant]}
@@ -27,11 +27,13 @@ trap 'rm -rf "$work"' EXIT
 cache=${FEROX_FIXTURE_CACHE:-$work/cache}
 mkdir -p "$cache"
 
-if [[ ! -s $cache/vmlinuz ]]; then
+if [[ ! -s $cache/vmlinuz || ! -s $cache/kernel-package ]]; then
   package=$(apt-cache depends linux-image-generic | sed -n 's/^ *Depends: \(linux-image-[0-9].*\)/\1/p')
   mkdir "$work/deb"
   (cd "$work/deb" && apt-get -qq -o APT::Sandbox::User=root download "$package")
   dpkg-deb -x "$work"/deb/*.deb "$work/kernel"
+  # shellcheck disable=SC2016  # dpkg-deb's own words
+  dpkg-deb --show --showformat '${Package} ${Version}' "$work"/deb/*.deb > "$cache/kernel-package"
   install -m 644 "$work"/kernel/boot/vmlinuz-* "$cache/vmlinuz"
 fi
 
@@ -119,4 +121,17 @@ menuentry "FIXTURE $variant (not Ferox)" {
 }
 END
 grub-mkrescue --quiet -o "$output" "$work/iso" -- -volid FEROX_FIXTURE
+# Where it comes from, for scripts/check-boot-fixtures.py.
+python3 - "$output" "$variant" "$cache" "${BASH_SOURCE[0]}" <<'END'
+import hashlib, json, pathlib, sys
+output, variant, cache, script = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3]), sys.argv[4]
+digest = lambda path: "sha256:" + hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+pathlib.Path(output + ".lineage.json").write_text(json.dumps({"schemaVersion": 1, "kind": "ferox-boot-fixtures", "fixtures": {
+    f"stand-in {variant}": {
+        "class": "reference-distribution", "place": "beside", "files": {pathlib.Path(output).name: digest(output)},
+        "source": f"make-fixture.sh {digest(script)} with the Ubuntu package {(cache / 'kernel-package').read_text()}, whose "
+                  f"kernel is {digest(cache / 'vmlinuz')}",
+        "scope": "Calibrates the boot harness. It is not Ferox.", "disposition": "Deleted with the runner.",
+        "redistribute": False, "consumer": "tests/boot/check-harness.sh"}}}, indent=2) + "\n")
+END
 echo "$output: FIXTURE $variant"

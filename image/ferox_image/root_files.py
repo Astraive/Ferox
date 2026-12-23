@@ -5,7 +5,8 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 import os
 
-from . import account_residue, closure, inventory, live_session, live_state, live_terminal, lock as input_lock, native_root, root_ledger
+from . import (account_residue, closure, inventory, live_session, live_state, live_terminal, lock as input_lock, native_root, roles,
+               root_ledger)
 from .documents import Diagnostic, Refusal, parse_json, pointer
 from .lock import Fields, Lock
 from .native_root import Contributions
@@ -184,10 +185,11 @@ def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None,
     terminal = live_terminal.decode((image / "live-terminal.json").read_bytes())
     units = live_session.units_of(policy, root)
     residue, wrong = account_residue.check(root)
-    ledger, found = reconcile(root, inventory.take(root) if rows is None else rows, image / "profile/airootfs",
-                              decode((image / "root-files.json").read_bytes()), lost)
+    rows = inventory.take(root) if rows is None else rows
+    ledger, found = reconcile(root, rows, image / "profile/airootfs", decode((image / "root-files.json").read_bytes()), lost)
+    ledger["roles"], optional = roles.report(**roles.of_root(image, root, rows, ledger["programs"]["needs"], inputs, policy))
     return ledger | {"accounts": residue}, [
-                    *live_session.check(policy, root), *wrong,
+                    *live_session.check(policy, root), *wrong, *optional,
                     *live_state.check_writers(state, *live_state.writers(units)),
                     *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
                     *live_terminal.check_commands(terminal, root),

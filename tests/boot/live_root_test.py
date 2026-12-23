@@ -32,6 +32,7 @@ EARLY_PROMPT = r"\[rootfs [^\]]*\]# "
 RECORD, DEVICES = "/run/initramfs/live-root", "/run/initramfs/live-devices"
 HOOK = "image/profile/airootfs/etc/initcpio/hooks/ferox-live"
 LABEL, OTHER = "FEROX_010A1", "2001-01-01-00-00-00-00"  # the label of the ISO, and an identity that it does not have
+OTHER_IMAGE = "0" * 64
 STAGES = ["entry", "options", "medium", "payload", "contents", "format", "root", "init", "handover", "started"]
 PAYLOAD, DIGEST = "/ferox/x86_64/airootfs.sfs", "/ferox/x86_64/airootfs.sha512"
 UPPER, LOWER = "/run/archiso/cowspace/upperdir", "/run/archiso/airootfs"
@@ -52,7 +53,7 @@ class Lab:
         for name in ("vmlinuz-linux", "initramfs-linux.img"):
             (self.work / name).write_bytes(self.read(f"/ferox/boot/x86_64/{name}"))
         options = re.search(r"^options\s+(.+)$", self.read("/loader/entries/01-ferox.conf").decode(), re.MULTILINE)[1]
-        self.uuid = re.search(r"archisosearchuuid=(\S+)", options)[1]
+        self.uuid, self.image = (re.search(rf"{name}=(\S+)", options)[1] for name in ("archisosearchuuid", "ferox.image"))
         self.command = f"{options} loglevel=3 rootdelay=5"  # shorter than the usual 30 seconds
         tree = self.work / "tree/ferox/x86_64"
         tree.mkdir(parents=True)
@@ -218,16 +219,20 @@ def intact_medium(cases):
              {"starts": [start], "stages": STAGES, "handover": "confirmed"}, console)
         case("OSB-131/one-request", "Start with the boot entry of the ISO.",
              "Return one normalized request containing both identities.",
-             {"request": f"options: the request is the medium {lab.uuid} with the root {PAYLOAD}"},
-             {"request": having(first, "options:"), "bootEntry": lab.command},
-             (*DIRECT, "The root is named by its place on the medium. Its digest is read there, see OSB-137."))
+             {"request": f"options: the request is the medium {lab.uuid} with the root {PAYLOAD} of the image {lab.image}",
+              "recordBesideTheRoot": lab.image, "compared": True},
+             {"request": having(first, "options:"), "bootEntry": lab.command,
+              "recordBesideTheRoot": lab.read(DIGEST).decode().partition("# image ")[2].strip(),
+              "compared": payload.endswith(f", of the image {lab.image}")},
+             (*DIRECT, "The identity of the image is made of the inputs of its build. The digest of the packed root is only known "
+                       "later and is read from the medium, see OSB-137."))
         case("OSB-143/one-medium", "Attach the ISO as a USB drive beside two unrelated disks.",
              "Inventory records one eligible medium.", {"eligible": ["sda"], "unrelated": ["vda", "vdb"]},
              {"eligible": sorted({row[0] for row in media}),
               "unrelated": sorted({row[0] for row in before} - {row[0] for row in media}), "devices": before})
         case("OSB-135/similar-label", f"Attach a disk labelled {LABEL[:-1]}2 beside the ISO, whose label is {LABEL}. Both have a root "
              "at the same place.", "Only the approved medium proceeds to payload lookup.",
-             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes", "mountedDisks": ["/dev/sda1"],
+             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes, of the image {lab.image}", "mountedDisks": ["/dev/sda1"],
               "similar": f"{LABEL[:-1]}2"},
              {"payload": payload, "mountedDisks": from_disks, "similar": whole_disks(before)["vdb"][-1]})
         aliases = {"names": ["sda", "sda1"], "selected": "medium: sda is the only candidate, with the names sda sda1. Using "
@@ -247,10 +252,10 @@ def intact_medium(cases):
               "stops": count(lines, "STOP")})
         case("OSB-136/named-payload", "Resolve the packed root within the selected medium.",
              "Capture its inventory identity before mounting.",
-             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes", "beforeMount": True},
+             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes, of the image {lab.image}", "beforeMount": True},
              {"payload": payload, "beforeMount": lines.index(payload) < lines.index(root)})
         case("OSB-147/named-payload", "Look for the packed root on the selected medium.", "The expected payload is located.",
-             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes"}, {"payload": payload})
+             {"payload": f"payload: {PAYLOAD} of the medium {lab.uuid} on /dev/sda1, {size} bytes, of the image {lab.image}"}, {"payload": payload})
         damage_only = (*DIRECT, "The digest it is compared with lies on the same medium, so it shows damage only.")
         recorded = f"contents: {size} bytes with the recorded digest sha512:{digest}"
         case("OSB-137/recorded-digest", "Read the digest from the record beside the packed root, and the root to its end.",
@@ -449,6 +454,14 @@ def boot_entries(cases):
              "Give the boot entry a second identity.", "options: conflicting-selectors",
              f"the boot entry says archisosearchuuid={OTHER} archisosearchuuid={lab.uuid}", append=f"archisosearchuuid={OTHER}",
              iso=lab.iso, also=untouched, more={"devicesListed": "no"})
+        stop(cases, lab, "two-images", {"OSB-131/two-images": "Stop before device enumeration and report the conflict."},
+             "Give the boot entry the root of a second image.", "options: conflicting-selectors",
+             f"the boot entry says ferox.image={OTHER_IMAGE} ferox.image={lab.image}|the boot entry says ferox.image={lab.image} "
+             f"ferox.image={OTHER_IMAGE}", append=f"ferox.image={OTHER_IMAGE}", iso=lab.iso, also=untouched, more={"devicesListed": "no"})
+        stop(cases, lab, "named-root", {"OSB-131/named-root": "Stop before device enumeration and report the conflict."},
+             "Let the boot entry also name a root by a device that does not exist.", "options: conflicting-selectors",
+             "the boot entry says root=/dev/nvme9n1p2 and archisosearchuuid=", append="root=/dev/nvme9n1p2", iso=lab.iso, also=lambda vm: {
+                 **untouched(vm), "waitedForIt": "Waiting" in vm.text()}, more={"devicesListed": "no", "waitedForIt": False})
         stop(cases, lab, "signature", {"SYS-005/signature-check": "Say that there is no such check, before any device is read."},
              "Ask for the signature check of archiso's own hook.", "options: unsupported-option",
              "verify=y asks for a signature check, and there is none", append="verify=y", iso=lab.iso, also=untouched,
@@ -512,6 +525,13 @@ def payload_faults(cases):
             everywhere(stream, struct.pack("<I", size) + struct.pack(">I", size),
                        struct.pack("<I", 1 << 20) + struct.pack(">I", 1 << 20), head)
 
+        def other_image(stream):
+            """The record of another image: the digest fits, and the name does not."""
+            stream.seek(written["start"])
+            text = stream.read(written["bytes"])
+            stream.seek(written["start"])
+            stream.write(text.replace(lab.image.encode(), OTHER_IMAGE.encode()))
+
         def altered(stream):
             stream.seek(place["start"] + place["bytes"] // 2)
             byte = stream.read(1)[0]
@@ -534,6 +554,10 @@ def payload_faults(cases):
                     "OSB-147/no-payload": "Report the absent payload while retaining the successful volume match."},
                  "Take only the packed root's name off a copy. The unrelated disk has a file of that name.", "payload: missing-payload",
                  f"the medium on /dev/sr0 fits, but it has no {PAYLOAD}"),
+                ("other-image", other_image, {
+                    "OSB-131/other-image": "Refuse a root that belongs to another image than the boot entry asks for."},
+                 "Let the record beside the packed root of a copy name another image.", "payload: other-root",
+                 f"{PAYLOAD} is the root of the image {OTHER_IMAGE}, and the boot entry asks for the image {lab.image}"),
                 ("cut-medium", cut, {"OSB-148/cut-medium": incomplete}, "Cut a copy in the middle of the packed root.", "contents: incomplete-payload",
                  "/dev/sr0 stopped giving data before the end of the packed root"),
                 ("short-file", short, {"OSB-148/short-file": incomplete}, "Let the directory of a copy name only 1 MiB of the packed root.",

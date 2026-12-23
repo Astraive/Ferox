@@ -28,8 +28,8 @@
   },
   "searchPath": ["/usr/local/sbin", "/usr/local/bin", "/usr/bin"],
   "commands": [
-    "bash", "cat", "cp", "ferox-install", "find", "grep", "ip", "journalctl", "less", "ls", "lsblk", "man", "mkdir",
-    "mount", "mv", "nano", "nmtui", "pacman", "passwd", "poweroff", "ps", "reboot", "rm", "sed", "sudo", "systemctl",
+    "bash", "cat", "cp", "ferox-install", "ferox-status", "find", "grep", "ip", "journalctl", "less", "ls", "lsblk", "man",
+    "mkdir", "mount", "mv", "nano", "nmtui", "pacman", "passwd", "poweroff", "ps", "reboot", "rm", "sed", "sudo", "systemctl",
     "tar", "timedatectl", "umount"
   ],
   "consoles": {

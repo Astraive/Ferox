@@ -26,13 +26,14 @@ class ProfileTest(unittest.TestCase):
     def test_profiledef(self):
         script = 'source "$1"; for v in iso_name iso_version iso_label install_dir arch pacman_conf ' \
                  'airootfs_image_type; do echo "$v=${!v}"; done; echo "modes=${bootmodes[*]}"; ' \
-                 'echo "installer=${file_permissions[/usr/local/bin/ferox-install]}"'
+                 'echo "installer=${file_permissions[/usr/local/bin/ferox-install]}"; ' \
+                 'echo "status=${file_permissions[/usr/local/bin/ferox-status]}"'
         result = subprocess.run(["bash", "-euc", f"declare -A file_permissions; {script}", "profile",
                                  PROFILE / "profiledef.sh"], check=True, capture_output=True, text=True)
         self.assertEqual(dict(line.split("=", 1) for line in result.stdout.splitlines()), {
             "iso_name": "ferox", "iso_version": "0.1.0-alpha.1", "iso_label": "FEROX_010A1", "install_dir": "ferox",
             "arch": "x86_64", "pacman_conf": "pacman.conf", "airootfs_image_type": "squashfs",
-            "modes": "bios.syslinux uefi.systemd-boot", "installer": "0:0:755"})
+            "modes": "bios.syslinux uefi.systemd-boot", "installer": "0:0:755", "status": "0:0:755"})
 
     def test_build_script_uses_the_profile_names(self):
         script = (ROOT / "scripts/build-iso.sh").read_text()
@@ -50,7 +51,7 @@ class ProfileTest(unittest.TestCase):
         self.assertEqual(len(found), 2)
         for options in found:
             self.assertTrue(options.endswith(f" {CONSOLES}"), options)
-            self.assertIn("archisosearchuuid=%ARCHISO_UUID%", options)
+            self.assertIn("archisosearchuuid=%ARCHISO_UUID% ferox.image=%FEROX_IMAGE%", options)
 
     def test_boot_menus_do_not_wait_long(self):
         self.assertIn("TIMEOUT 30", (PROFILE / "syslinux/syslinux.cfg").read_text().splitlines())  # tenths

@@ -1,0 +1,526 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "VER-003",
+  "deliverable": "Normalized serial traces",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/ver_003.py",
+    "revision": "af04e386f95a5b449098b48671ef15050ba64df682db158f775608524c11c6fe"
+  },
+  "cases": [
+    {
+      "id": "golden-traces",
+      "role": "reference",
+      "situation": "Normalize a start with BIOS, one with UEFI, one whose firmware finds nothing to start, one that resets after an answer and shows its login twice, one whose last record is cut off, and a usable console.",
+      "inputs": {
+        "tests/boot/traces/bios.jsonl": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "outputs": {
+        "bios.txt": "3a3f488a53d94054cc6eba2f46fbf3346d108d5472c1ecf051b1dd984f5935f8",
+        "reset.txt": "51eac37c74a4144cb81c4d582c901ed596c5fc6f6a6cd84c94730b6d3271d8dc",
+        "truncated.txt": "195532a7feda75184a9c33c1dd6fbc382d1ff10c70dcb7cde28344ac5c7cfd99",
+        "uefi-stopped.txt": "9e76bb5c7c21d7185a05b020e678e09077f09c155e76ae311e92a45781fdc536",
+        "uefi.txt": "961514130696233f3838a0ada966a97b5155ca15582773c7258be63cf3fb2563",
+        "usable-console.txt": "493d3f55de2202a3c3a3ac459c851d49130c67fae99675c9eaf27f653da9b436"
+      },
+      "expected": "Each keeps its own end. Only the whole ones with an answer are eligible.",
+      "required": {
+        "capturesUnchanged": true,
+        "eligible": [
+          "bios",
+          "uefi",
+          "usable-console"
+        ],
+        "escapes": false,
+        "seen": {
+          "bios": [
+            "complete",
+            "stopped by the test",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "reset": [
+            "failed",
+            "guest-reset",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "truncated": [
+            "incomplete",
+            null,
+            []
+          ],
+          "uefi": [
+            "complete",
+            "stopped by the test",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "uefi-stopped": [
+            "failed",
+            "stopped by the test",
+            [
+              "firmware-stopped",
+              "firmware-stopped",
+              "ended"
+            ]
+          ],
+          "usable-console": [
+            "complete",
+            "guest-shutdown",
+            [
+              "answer",
+              "ended"
+            ]
+          ]
+        },
+        "silences": {
+          "uefi": [
+            "12.5 seconds without output"
+          ]
+        },
+        "wholeLetter": true
+      },
+      "observed": {
+        "captures": {
+          "bios": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+          "reset": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+          "truncated": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+          "uefi": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+          "uefi-stopped": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+          "usable-console": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+        },
+        "capturesUnchanged": true,
+        "eligible": [
+          "bios",
+          "uefi",
+          "usable-console"
+        ],
+        "escapes": false,
+        "seen": {
+          "bios": [
+            "complete",
+            "stopped by the test",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "reset": [
+            "failed",
+            "guest-reset",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "truncated": [
+            "incomplete",
+            null,
+            []
+          ],
+          "uefi": [
+            "complete",
+            "stopped by the test",
+            [
+              "answer",
+              "ended"
+            ]
+          ],
+          "uefi-stopped": [
+            "failed",
+            "stopped by the test",
+            [
+              "firmware-stopped",
+              "firmware-stopped",
+              "ended"
+            ]
+          ],
+          "usable-console": [
+            "complete",
+            "guest-shutdown",
+            [
+              "answer",
+              "ended"
+            ]
+          ]
+        },
+        "silences": {
+          "uefi": [
+            "12.5 seconds without output"
+          ]
+        },
+        "views": {
+          "bios": [
+            "     0.400  ",
+            "     0.400  ISOLINUX 6.04  Copyright",
+            "     0.400   Ferox Linux live (x86_64, BIOS) ",
+            "     3.500  [    0.000000] Linux version 7.3.8 (small@trace)",
+            "     3.500  [    0.512000] Run /init as init process",
+            "     5.000  live-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected",
+            "     5.000  live-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0",
+            "     5.000  ",
+            "     5.000  Welcome to Ferox Linux!",
+            "     5.000  ",
+            "     5.000  [  OK  ] Reached target Multi-User System.",
+            "     7.000  ferox login: live (automatic login)",
+            "     7.000  [live@ferox ~]$ printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     7.500  == typed: printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     7.600  FEROX-0123456789abcdef:408",
+            "     7.600  [live@ferox ~]$ ",
+            "     8.000  == note: checkpoint: challenge-response",
+            "     8.200  == END: stopped by the test"
+          ],
+          "reset": [
+            "     0.400  ",
+            "     0.400  ISOLINUX 6.04  Copyright",
+            "     0.400   Ferox Linux live (x86_64, BIOS) ",
+            "     3.500  [    0.000000] Linux version 7.3.8 (small@trace)",
+            "     3.500  [    0.512000] Run /init as init process",
+            "     5.000  live-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected",
+            "     5.000  live-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0",
+            "     5.000  ",
+            "     5.000  Welcome to Ferox Linux!",
+            "     5.000  ",
+            "     5.000  [  OK  ] Reached target Multi-User System.",
+            "     7.000  ferox login: live (automatic login)",
+            "     7.000  [live@ferox ~]$ ",
+            "     7.100  ferox login: live (automatic login)",
+            "     7.100  [live@ferox ~]$ printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     7.500  == typed: printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     7.600  FEROX-0123456789abcdef:408",
+            "     7.600  [live@ferox ~]$ ",
+            "     9.000  [    9.100000] watchdog: BUG: soft lockup",
+            "     9.000  [    9.200000] reboot: Restarting system",
+            "     9.300  == END: guest-reset"
+          ],
+          "truncated": [
+            "     0.400  ",
+            "     0.400  ISOLINUX 6.04  Copyright",
+            "     0.400   Ferox Linux live (x86_64, BIOS) ",
+            "     3.500  [    0.000000] Linux version 7.3.8 (small@trace)",
+            "     3.500  [    0.512000] Run /init as init process",
+            "     5.000  live-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected",
+            "     5.000  live-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0",
+            "     5.000  ",
+            "     5.000  Welcome to Ferox Linux!",
+            "     5.000  ",
+            "     5.000  [  OK  ] Reached target Multi-User System.",
+            "     7.000  ferox login: live (automatic login)",
+            "     7.000  [live@ferox ~]$ ",
+            "     7.500  == typed: printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\""
+          ],
+          "uefi": [
+            "     1.000  ",
+            "     1.000  BdsDxe: loading Boot0001 \"UEFI QEMU DVD-ROM\"",
+            "     1.000  BdsDxe: starting Boot0001 \"UEFI QEMU DVD-ROM\"",
+            "     4.000  [    0.000000] Linux version 7.3.8 (small@trace)",
+            "     4.000  [    0.512000] Run /init as init process",
+            "    16.500  == silence: 12.5 seconds without output",
+            "    16.500  [   12.400000] sr 0:0:0:0: Unité optique",
+            "    16.700  live-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected",
+            "    16.700  live-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0",
+            "    16.700  ",
+            "    16.700  Welcome to Ferox Linux!",
+            "    16.700  ",
+            "    16.700  [  OK  ] Reached target Multi-User System.",
+            "    18.000  [live@ferox ~]$ printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "    18.400  == typed: printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "    18.500  FEROX-0123456789abcdef:408",
+            "    18.500  [live@ferox ~]$ ",
+            "    19.000  == END: stopped by the test"
+          ],
+          "uefi-stopped": [
+            "     1.000  BdsDxe: loading Boot0001 \"UEFI QEMU DVD-ROM\"",
+            "     1.000  BdsDxe: failed to load Boot0001 \"UEFI QEMU DVD-ROM\": Not Found",
+            "    31.000  == silence: 30.0 seconds without output",
+            "    31.000  BdsDxe: No bootable option or device was found.",
+            "    60.000  == END: stopped by the test"
+          ],
+          "usable-console": [
+            "     0.200  [live@ferox ~]$ printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     0.600  == typed: printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"",
+            "     0.700  FEROX-0123456789abcdef:408",
+            "     0.700  [live@ferox ~]$ ",
+            "     1.000  == typed on the keyboard: uname -r",
+            "     1.400  == END: guest-shutdown"
+          ]
+        },
+        "wholeLetter": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld-identity",
+      "role": "contrasting",
+      "situation": "Take the digest of the subject, the target, or the check out of the receipt beside a complete trace. Give it the receipt of another trace. Take the name of the session out of the trace.",
+      "inputs": {
+        "tests/boot/traces/bios.jsonl": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "outputs": {},
+      "expected": "Blocked, with what is missing. The trace fills no gap.",
+      "required": {
+        "criterionId": [
+          "blocked",
+          [
+            "the receipt has no criterion"
+          ]
+        ],
+        "other": [
+          "blocked",
+          [
+            "the receipt is not about this trace"
+          ]
+        ],
+        "session": [
+          "blocked",
+          [
+            "the trace does not say which capture it is",
+            "the records do not all name one session"
+          ]
+        ],
+        "subject": [
+          "blocked",
+          [
+            "the receipt has no subject digest"
+          ]
+        ],
+        "target": [
+          "blocked",
+          [
+            "the receipt has no target"
+          ]
+        ],
+        "whole": [
+          "complete",
+          []
+        ]
+      },
+      "observed": {
+        "criterionId": [
+          "blocked",
+          [
+            "the receipt has no criterion"
+          ]
+        ],
+        "other": [
+          "blocked",
+          [
+            "the receipt is not about this trace"
+          ]
+        ],
+        "session": [
+          "blocked",
+          [
+            "the trace does not say which capture it is",
+            "the records do not all name one session"
+          ]
+        ],
+        "subject": [
+          "blocked",
+          [
+            "the receipt has no subject digest"
+          ]
+        ],
+        "target": [
+          "blocked",
+          [
+            "the receipt has no target"
+          ]
+        ],
+        "whole": [
+          "complete",
+          []
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "redaction",
+      "role": "contrasting",
+      "situation": "Redact the name of the user by a rule with a reason. Then use rules that would also change a failure of the firmware, the answer, and the end.",
+      "inputs": {
+        "tests/boot/traces/bios.jsonl": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "outputs": {},
+      "expected": "The first one changes only the view. The others are refused, because they would hide what decides.",
+      "required": {
+        "named": false,
+        "outcome": "complete",
+        "redacted": {
+          "a name": 4
+        },
+        "refused": {
+          "bios": true,
+          "reset": true,
+          "uefi-stopped": true
+        },
+        "sameCapture": true
+      },
+      "observed": {
+        "named": false,
+        "outcome": "complete",
+        "redacted": {
+          "a name": 4
+        },
+        "refused": {
+          "bios": true,
+          "reset": true,
+          "uefi-stopped": true
+        },
+        "sameCapture": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "damaged-records",
+      "role": "contrasting",
+      "situation": "Damage the third record of a complete trace: the time as text, as null, and as no number; the content as null, as a number, and with a character that no terminal can send; the name of the session as a list; and a list in place of the record.",
+      "inputs": {
+        "tests/boot/traces/bios.jsonl": "23b3febbbc2637e2e6df8937133a28914363c809f44939dafc833a118ba307de",
+        "tests/boot/traces/reset.jsonl": "efd7519d8b5158cb1489bdbf0b481a72f8bf38b742f4b56803adadf288b1712d",
+        "tests/boot/traces/truncated.jsonl": "e2b531abebe823b60bbf1a1f766cbe99ffc20bf410e60e1fd80843b7e8f5855d",
+        "tests/boot/traces/uefi-stopped.jsonl": "a78c11ae3661234ec059a14c62dbd92c2b77d1799b2808e4790c249d1b2950aa",
+        "tests/boot/traces/uefi.jsonl": "36bb60c8be1e00003226b6bdcd2fc73e36c9d29710a1afa537aec5b755a6ea6d",
+        "tests/boot/traces/usable-console.jsonl": "f459f4b8615328ea5ae4b1cf204320f81db1b0c38d608c8c38fe3e9b0f19dbfc"
+      },
+      "outputs": {},
+      "expected": "Each is a damaged record of an incomplete trace, and none ends the check itself.",
+      "required": {
+        "seen": {
+          "content-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-number": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-surrogate": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "session-list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-nan": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-text": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ]
+        }
+      },
+      "observed": {
+        "seen": {
+          "content-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-number": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "content-surrogate": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "session-list": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-nan": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-null": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ],
+          "time-text": [
+            "incomplete",
+            [
+              "record 3 is cut off or damaged"
+            ]
+          ]
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up traces in the form that tests/boot/serial_vm.py writes, with escape sequences, CR LF, and a letter whose bytes came in two records. tests/boot/boot_test.py applies the same code to every real one, and passes none that is not complete.",
+    "The view is for reading. Evidence is the trace itself, by its digest."
+  ]
+}

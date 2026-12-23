@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-input-roles",
+  "optional": {
+    "scud": {"role": "optional Scud integration", "packages": ["scud", "scud-*"], "why": "The default package engine of an installed system. pacman is the native one, and is enough for the first image."},
+    "glint": {"role": "optional Glint integration", "packages": ["glint", "glint-*"], "why": "Customizes a desktop, and the first image has none."}
+  }
+}

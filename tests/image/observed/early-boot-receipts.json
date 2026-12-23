@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "BLD-013/shared-payload",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:41Z",
+      "capturedAt": "2026-12-23T19:02:14Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Both routes start the kernel sha256:bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, the initramfs sha256:38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54 and /ferox/x86_64/airootfs.sfs of the medium 2026-12-15-07-25-55-99. x86_64-bios: catalog sector 109, /boot/syslinux/isolinux.bin sha256:f2d364f51c90a4a99be010981e6a1b27a5e65c4f4f7009448604896783158c43, entry ferox, /ferox/boot/x86_64/vmlinuz-linux, /ferox/boot/x86_64/initramfs-linux.img, consoles tty0 ttyS0,115200; x86_64-uefi: catalog sector 377344, /efi/boot/bootx64.efi sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035, entry 01-ferox.conf, /ferox/boot/x86_64/vmlinuz-linux, /ferox/boot/x86_64/initramfs-linux.img, consoles tty0 ttyS0,115200. Started: nothing: only a boot test shows a start",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Both routes start the kernel sha256:bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, the initramfs sha256:7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a and /ferox/x86_64/airootfs.sfs of the medium 2026-12-15-10-18-02-03. x86_64-bios: catalog sector 109, /boot/syslinux/isolinux.bin sha256:f2d364f51c90a4a99be010981e6a1b27a5e65c4f4f7009448604896783158c43, entry ferox, /ferox/boot/x86_64/vmlinuz-linux, /ferox/boot/x86_64/initramfs-linux.img, consoles tty0 ttyS0,115200; x86_64-uefi: catalog sector 377344, /efi/boot/bootx64.efi sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035, entry 01-ferox.conf, /ferox/boot/x86_64/vmlinuz-linux, /ferox/boot/x86_64/initramfs-linux.img, consoles tty0 ttyS0,115200. Started: nothing: only a boot test shows a start",
       "limitations": [
         "The files were read, and nothing was started."
       ]
@@ -33,12 +33,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-002/early-needs",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -47,13 +47,13 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:41Z",
+      "capturedAt": "2026-12-23T19:02:14Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "initramfs sha256:38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54, release 7.3.8-arch1-1: every need of x86_64-qemu-bios-kvm-optical, x86_64-qemu-uefi-kvm-optical is built in or in the initramfs before its first use, in 9 stages. Transports: optical-pc (required) through ata_piix [kernel/drivers/ata/ata_piix.ko.zst], sr_mod [kernel/drivers/scsi/sr_mod.ko.zst], isofs [kernel/fs/isofs/isofs.ko.zst]; optical-q35 (required) through ahci [built in], sr_mod [kernel/drivers/scsi/sr_mod.ko.zst], isofs [kernel/fs/isofs/isofs.ko.zst]; usb-drive (proposed) through xhci_pci [built in], xhci_pci_renesas [kernel/drivers/usb/host/xhci-pci-renesas.ko.zst], usb_storage [kernel/drivers/usb/storage/usb-storage.ko.zst], uas [kernel/drivers/usb/storage/uas.ko.zst], sd_mod [built in], isofs [kernel/fs/isofs/isofs.ko.zst]; usb-special-drive (proposed) through ums_realtek [kernel/drivers/usb/storage/ums-realtek.ko.zst], ums_usbat [kernel/drivers/usb/storage/ums-usbat.ko.zst], ums_sddr09 [kernel/drivers/usb/storage/ums-sddr09.ko.zst], ums_sddr55 [kernel/drivers/usb/storage/ums-sddr55.ko.zst], ums_alauda [kernel/drivers/usb/storage/ums-alauda.ko.zst], ums_datafab [kernel/drivers/usb/storage/ums-datafab.ko.zst], ums_jumpshot [kernel/drivers/usb/storage/ums-jumpshot.ko.zst], ums_cypress [kernel/drivers/usb/storage/ums-cypress.ko.zst], ums_freecom [kernel/drivers/usb/storage/ums-freecom.ko.zst], ums_isd200 [kernel/drivers/usb/storage/ums-isd200.ko.zst], ums_onetouch [kernel/drivers/usb/storage/ums-onetouch.ko.zst], ums_karma [kernel/drivers/usb/storage/ums-karma.ko.zst], sd_mod [built in], isofs [kernel/fs/isofs/isofs.ko.zst]. Root squashfs with zstd, CONFIG_SQUASHFS_ZSTD set. Consoles approved from the kernel's first message: ttyS0, tty0.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "initramfs sha256:7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a, release 7.3.8-arch1-1: every need of x86_64-qemu-bios-kvm-optical, x86_64-qemu-uefi-kvm-optical is built in or in the initramfs before its first use, in 9 stages. Transports: optical-pc (required) through ata_piix [kernel/drivers/ata/ata_piix.ko.zst], sr_mod [kernel/drivers/scsi/sr_mod.ko.zst], isofs [kernel/fs/isofs/isofs.ko.zst]; optical-q35 (required) through ahci [built in], sr_mod [kernel/drivers/scsi/sr_mod.ko.zst], isofs [kernel/fs/isofs/isofs.ko.zst]; usb-drive (proposed) through xhci_pci [built in], xhci_pci_renesas [kernel/drivers/usb/host/xhci-pci-renesas.ko.zst], usb_storage [kernel/drivers/usb/storage/usb-storage.ko.zst], uas [kernel/drivers/usb/storage/uas.ko.zst], sd_mod [built in], isofs [kernel/fs/isofs/isofs.ko.zst]; usb-special-drive (proposed) through ums_realtek [kernel/drivers/usb/storage/ums-realtek.ko.zst], ums_usbat [kernel/drivers/usb/storage/ums-usbat.ko.zst], ums_sddr09 [kernel/drivers/usb/storage/ums-sddr09.ko.zst], ums_sddr55 [kernel/drivers/usb/storage/ums-sddr55.ko.zst], ums_alauda [kernel/drivers/usb/storage/ums-alauda.ko.zst], ums_datafab [kernel/drivers/usb/storage/ums-datafab.ko.zst], ums_jumpshot [kernel/drivers/usb/storage/ums-jumpshot.ko.zst], ums_cypress [kernel/drivers/usb/storage/ums-cypress.ko.zst], ums_freecom [kernel/drivers/usb/storage/ums-freecom.ko.zst], ums_isd200 [kernel/drivers/usb/storage/ums-isd200.ko.zst], ums_onetouch [kernel/drivers/usb/storage/ums-onetouch.ko.zst], ums_karma [kernel/drivers/usb/storage/ums-karma.ko.zst], sd_mod [built in], isofs [kernel/fs/isofs/isofs.ko.zst]. Root squashfs with zstd, CONFIG_SQUASHFS_ZSTD set. Consoles approved from the kernel's first message: ttyS0, tty0.",
       "limitations": [
         "The files were read, and nothing was started."
       ]
@@ -63,12 +63,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-003/early-modules-and-firmware",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -77,12 +77,12 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:41Z",
+      "capturedAt": "2026-12-23T19:02:14Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "22 modules of 7.3.8-arch1-1: loop, cdrom, isofs, overlay, squashfs, ata_piix, sr_mod, xhci_pci_renesas, usb_storage, uas, ums_realtek, ums_usbat, ums_sddr09, ums_sddr55, ums_alauda, ums_datafab, ums_jumpshot, ums_cypress, ums_freecom, ums_isd200, ums_onetouch, ums_karma. No other module is packed. Lookup files name 22 modules and nothing absent. Early firmware: kernel/x86/microcode/GenuineIntel.bin for the kernel's microcode loader, from intel-ucode 20261110-1, sha256:0fcb9a2a36b1dceaaff83c2c5096e8296b2556ce10b92ce5bba08bb14611cf48, redistribution unreviewed. Asked for, but in no package: renesas_usb_fw.mem for xhci_pci_renesas. Only in the root: linux-firmware-atheros (438 files, unreviewed), linux-firmware-broadcom (163 files, unreviewed), linux-firmware-intel (857 files, unreviewed), linux-firmware-mediatek (135 files, unreviewed), linux-firmware-realtek (169 files, unreviewed), wireless-regdb (2 files, unreviewed), intel-ucode (157 files, unreviewed).",
       "limitations": [
         "The files were read, and nothing was started."
@@ -93,12 +93,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-121/contents",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -107,13 +107,13 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:41Z",
+      "capturedAt": "2026-12-23T19:02:14Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "290 entries, 31740031 bytes, each with an origin and a consumer. 16 programs and scripts find their interpreter and libraries inside, and 40 commands of the start lead to one of them. 16 directories are 0755 and 0:0. /init is 0755, sha256:62fcc3a904ab68429e90f8caaab4e16c3d34a08230a42dd628739ade0443a953.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "290 entries, 31740243 bytes, each with an origin and a consumer. 16 programs and scripts find their interpreter and libraries inside, and 40 commands of the start lead to one of them. 16 directories are 0755 and 0:0. /init is 0755, sha256:62fcc3a904ab68429e90f8caaab4e16c3d34a08230a42dd628739ade0443a953.",
       "limitations": [
         "The files were read, and nothing was started."
       ]
@@ -123,12 +123,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-127/other-orders",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -137,13 +137,13 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:46Z",
+      "capturedAt": "2026-12-23T19:02:19Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Directory orders 79185d2f72bf243b and 9317ae83a027514e. Archives: ISO sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54, first sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54, second sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Directory orders 79185d2f72bf243b and 9317ae83a027514e. Archives: ISO sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a, first sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a, second sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a",
       "limitations": [
         "The files were read, and nothing was started."
       ]
@@ -153,12 +153,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-127/changed-mode",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -167,13 +167,13 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:46Z",
+      "capturedAt": "2026-12-23T19:02:19Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Reported: /usr~1bin~1losetup: different-member: mode 0755 became 0700 (usr/bin/losetup). Archives sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54 and 52e8e78bfd0c91c53bf8db7a8f4137ba2c5a5b3ff08dbf74427213f1f757c9e3",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Reported: /usr~1bin~1losetup: different-member: mode 0755 became 0700 (usr/bin/losetup). Archives sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a and 6607a789fc87bca17f78f90156b59a56d2d08f228f9a0c6bb69f644426300273",
       "limitations": [
         "The files were read, and nothing was started."
       ]
@@ -183,12 +183,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-128/read-back",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -197,12 +197,12 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:47Z",
+      "capturedAt": "2026-12-23T19:02:20Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "mkinitcpio packed with bsdtar; this repository's own reader found the same types, digests, links, modes and order as in the tree on the disk: 41 directory, 32 executable, 46 file, 178 link",
       "limitations": [
         "The files were read, and nothing was started."
@@ -213,12 +213,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-128/truncated",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "live-initramfs-files",
@@ -227,12 +227,12 @@
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:47Z",
+      "capturedAt": "2026-12-23T19:02:20Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Disposable copies of the ISO's initramfs, whose last entry is var/run. without the compressed end: incomplete-archive, zstd: /*stdin*\\ : Read error (39) : premature end; without the last entry: incomplete-archive, the archive ends 50 bytes too early, after 249 complete entries",
       "limitations": [
         "The files were read, and nothing was started."
@@ -243,27 +243,27 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-130/early-marker",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86_64-qemu-direct-kvm-early-marker",
       "modality": "vm",
-      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, initramfs-linux.img sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
+      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, initramfs-linux.img sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a, firmware before it: bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:55Z",
+      "capturedAt": "2026-12-23T19:02:27Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "First kernel message on the serial port: Linux version 7.3.8-arch1-1 (linux@archlinux) (gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47) #1 SMP PREEMPT_DYNAMIC Sun, 06 Dec 2026 12:15:27 +0000. The shell of the initramfs answered FEROX-9184543f6795932a:240. It runs 7.3.8-arch1-1 #1 SMP PREEMPT_DYNAMIC Sun, 06 Dec 2026 12:15:27 +0000; its command line names both digests, and its /init, /hooks/ferox-live, /config, /usr/bin/busybox have the digests that the reader found in the initramfs",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "First kernel message on the serial port: Linux version 7.3.8-arch1-1 (linux@archlinux) (gcc (GCC) 16.2.1 20260810, GNU ld (GNU Binutils) 2.47) #1 SMP PREEMPT_DYNAMIC Sun, 06 Dec 2026 12:15:27 +0000. The shell of the initramfs answered FEROX-4abe6157db40ce46:726. It runs 7.3.8-arch1-1 #1 SMP PREEMPT_DYNAMIC Sun, 06 Dec 2026 12:15:27 +0000; its command line names both digests, and its /init, /hooks/ferox-live, /config, /usr/bin/busybox have the digests that the reader found in the initramfs",
       "limitations": [
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
         "One observation in a virtual machine; not evidence about physical hardware or speed."
@@ -274,26 +274,26 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-130/no-initramfs",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86_64-qemu-direct-kvm-no-initramfs",
       "modality": "vm",
-      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, no initramfs, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
+      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, no initramfs, firmware before it: bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:40:59Z",
+      "capturedAt": "2026-12-23T19:02:31Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Last stage: the kernel ran and found no first program or root. Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0). No early marker, so early userspace is not reported",
       "limitations": [
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -305,27 +305,27 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-130/usb-drive",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86_64-qemu-direct-kvm-usb-drive",
       "modality": "vm",
-      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, initramfs-linux.img sha256 38c92cb4c8017db426e205179d2f37ae82a73961d58ad8affbb29d123523cf54, the ISO as a USB drive on qemu-xhci, writes discarded, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
+      "configuration": "QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, direct start of vmlinuz-linux sha256 bd29bdc2a71924ae76a60fc7fc5eb1794fb224e6dd8c70bc0b0811c351a79f7c, initramfs-linux.img sha256 7940e9f9a5d3b32cc62a08d238600da8d6d6ee7fcec4acd93582e689678ded1a, the ISO as a USB drive on qemu-xhci, writes discarded, firmware before it: bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735, 2048 MiB, 2 vCPU, serial ttyS0,115200n8"
     },
     "procedure": {
       "id": "tests/boot/early_boot_test.py",
-      "revision": "3c30741320e7e7417a209fd4d4207f2f6e31b4c52826a9efd99df8a99337f1c5"
+      "revision": "45c4986e4f929450b2fb6fc5e34b6f71e360f68f3a8a67eab7961ff92c0cd44b"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:41:06Z",
+      "capturedAt": "2026-12-23T19:02:39Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "The shell after the root was mounted answered FEROX-9570b7e6e6e96b17:5980. Medium: /dev/sda1 /run/archiso/bootmnt iso9660; root: airootfs /sysroot overlay; modules: ata_piix cdrom isofs loop overlay squashfs uas usb_storage",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "The shell after the root was mounted answered FEROX-be4a1e08bb35700f:5168. Medium: /dev/sda1 /run/archiso/bootmnt iso9660; root: airootfs /sysroot overlay; modules: ata_piix cdrom isofs loop overlay squashfs uas usb_storage",
       "limitations": [
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
         "One observation in a virtual machine; not evidence about physical hardware or speed."

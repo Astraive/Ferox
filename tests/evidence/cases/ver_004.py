@@ -60,3 +60,11 @@ def no_observation(work):
                     require=PASS | {"no-remote-step": "Fail: the guest was not offline, it had lo, enp0s2"}, inputs=(SEEN,))
 def with_network(work):
     return verdicts(work, lambda item: item["seen"]["interfaces"].append("enp0s2"))
+
+
+@ticket.contrasting("Start the units that refresh the package lists and choose mirrors, without a wait for the network.",
+                    expected="Only the affected part fails.",
+                    require=PASS | {"no-remote-step": "Fail: asks a repository: pacman-sync.service, reflector.service"},
+                    inputs=(SEEN,))
+def repository_first(work):
+    return verdicts(work, lambda item: item["seen"]["started"].extend(["pacman-sync.service", "reflector.service"]))
