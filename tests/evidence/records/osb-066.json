@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Estimate the space for the image of the committed lock.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "Report both working and retained storage estimates.",
@@ -61,7 +61,7 @@
       "role": "contrasting",
       "situation": "Offer 2 GiB for the work, and in a second try too little on a separate disk for the result.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249",
         "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a",
         "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "94096053ce9feab19d45ab07231fd13d71bd420ab721496d0de8a05d5f1f1031",
         "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b",

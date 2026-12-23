@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Derive the identity twice from one record, and once from a record with another profile.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "Derivation is repeatable without hashing the unfinished ISO.",
@@ -38,7 +38,7 @@
       "observed": {
         "day": "2026-12-15",
         "digits": 16,
-        "identity": "2026-12-15-06-24-32-97",
+        "identity": "2026-12-15-01-18-06-86",
         "otherProfile": true,
         "record": [
           "builder",
@@ -56,7 +56,7 @@
       "role": "contrasting",
       "situation": "Put the digest of the finished ISO, and that of the index of its files, into the record.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "Detect the circular dependency and keep the final hash external.",
