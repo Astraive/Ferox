@@ -77,82 +77,61 @@ The disk gets a Btrfs system that starts on both BIOS and UEFI, also after it mo
 
 ## Restore the system from a snapshot
 
-`ferox-install` ends by taking one read-only snapshot of the finished system,
-`/.snapshots/installed`. Restoring it puts `/` back as it was right after
-installation, including `/etc`, installed packages, the package database, and the
-kernel in `/boot`.
+A snapshot keeps the state of the system at one moment. `ferox-install` ends by taking the first one, `installed`. Take another before a change that you may want to undo:
 
-It does **not** touch:
+```sh
+sudo ferox-restore --take before-update --reason "a new kernel"
+sudo ferox-restore                                      # list them
+sudo ferox-restore --snapshot before-update             # what a restore would do; changes nothing
+sudo ferox-restore --snapshot before-update --restore   # asks for the name, then restores
+```
 
-- `/home` and `/var/log`, which are separate subvolumes and keep their current content;
-- the EFI system partition and the GRUB start code on the disk, which are outside Btrfs.
+Restart after a restore. Until then the computer goes on with the old system.
+
+A restore takes back `/`: programs and their package records, the kernel, `/etc`, accounts and passwords, and service data in `/var/lib`. It does **not** touch `/home`, `/var/log`, the other snapshots or another disk. The preview names the packages, accounts and passwords that would change. [What a restore takes back](../architecture/rollback-boundary.md) has every part and some examples.
 
 A snapshot is on the same disk as the system. It is not a backup.
 
-### From the installed system
+### Undo it, or clean up
 
-Log in, become root with `sudo -i`, then:
-
-```sh
-mount -o subvolid=5 UUID=$(findmnt -no UUID /) /mnt
-mv /mnt/@ /mnt/@broken
-btrfs subvolume snapshot /mnt/@snapshots/installed /mnt/@
-umount /mnt
-reboot
-```
-
-The first command shows the whole Btrfs filesystem, where the running system is the
-subvolume `@`. The next two set it aside and put a writable copy of the snapshot in its
-place. Anything written to `/` between these commands and the restart goes to `@broken`.
-
-### From the Ferox live medium, when the system does not start
-
-Become root with `sudo -i`. Find the Btrfs partition of the installed disk with `lsblk -f`
-(label `ferox`). With `/dev/sdX3` standing for that partition:
+The replaced system is kept under a name such as `replaced-20261224-101500`, which the restore prints. To go back to it, restore that name in the same way. To copy a file out of it:
 
 ```sh
-mount -o subvolid=5 /dev/sdX3 /mnt
-mv /mnt/@ /mnt/@broken
-btrfs subvolume snapshot /mnt/@snapshots/installed /mnt/@
-umount /mnt
-reboot
-```
-
-Remove the medium before the computer starts again.
-
-### Check, then clean up
-
-After the restart, look at the restored system. The old one is still there, so files can be
-copied out of it:
-
-```sh
-sudo mount -o subvolid=5 UUID=$(findmnt -no UUID /) /mnt
-ls /mnt/@broken
-```
-
-To go back to it instead, repeat the steps with the two names swapped: move `@` to another
-name and move `@broken` to `@`.
-
-When nothing in it is needed any more, delete it. This cannot be undone:
-
-```sh
-sudo btrfs subvolume list /mnt        # subvolumes inside @broken, if any, come first
-sudo btrfs subvolume delete /mnt/@broken
+sudo mount -o ro,subvolid=5 UUID=$(findmnt -no UUID /) /mnt
+sudo cp /mnt/@replaced-20261224-101500/etc/example.conf /root/
 sudo umount /mnt
 ```
 
-If the delete reports "Directory not empty", first delete the subvolumes listed below
-`@broken/`, such as `@broken/var/lib/machines`, in the same way.
-
-### Another snapshot
-
-Take one before a change you may want to undo, for example before a system update:
+Nothing is deleted by itself. When you need a snapshot or a replaced system no more, delete it. This cannot be undone:
 
 ```sh
-sudo btrfs subvolume snapshot -r / /.snapshots/before-update
+sudo ferox-restore --delete replaced-20261224-101500
 ```
 
-Then restore with `@snapshots/before-update` in place of `@snapshots/installed`.
+With less than 0.5 GiB free, no snapshot is taken and nothing is restored, because a full disk would stop the running system.
 
-If GRUB itself was updated and installed again after the snapshot, run `grub-install` again
-after a restore, because its start code on the disk and its files in `/boot` should match.
+### When the system does not start
+
+**From the boot menu.** Press `s` in the menu, on the screen or over the serial line, and choose a snapshot. It starts with its own kernel. The snapshot stays as it is: changes outside `/home` and `/var/log` are gone after the restart. The login says which command makes it the current system.
+
+**From the live medium.** Start the Ferox live ISO. Any version will do, because nothing is copied from it:
+
+```sh
+sudo ferox-restore                                   # finds the installed system and lists its snapshots
+sudo ferox-restore --snapshot installed --restore
+```
+
+With several Ferox disks attached, it asks you to name one with `--disk /dev/sdX`. The others are not touched.
+
+A power cut during a restore leaves either the old system or the restored one, never half of one. The next restore clears up what was left over.
+
+### When the boot code does not fit
+
+GRUB's start code is outside the snapshots, and its modules in `/boot` have to be of the same version. A restore takes care of that. It stops only when the start code belongs neither to the snapshot nor to the current system, for example after another system wrote to the EFI partition. If the installed system still starts, install the start code again, with the disk in place of `/dev/sdX`, and then restore:
+
+```sh
+sudo grub-install --target=i386-pc /dev/sdX      # not on a disk with 4096-byte sectors
+sudo grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ferox --no-nvram
+sudo grub-install --target=x86_64-efi --efi-directory=/efi --removable --no-nvram
+```
+
