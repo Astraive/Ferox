@@ -5,12 +5,14 @@ This reads files. It says where a boot loader would look and what lies there, ne
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+import hashlib
 import re
 import struct
 import subprocess
 import tarfile
+import tempfile
 
-from . import contents, iso_layout
+from . import contents, iso_layout, linkage
 from .documents import Diagnostic, Refusal, refuse, sha256
 from .iso_layout import SECTOR
 from .targets import Row
@@ -138,11 +140,11 @@ class Entry:
     kernel: str
     initramfs: tuple[str, ...]
     options: str
-    modules: tuple[str, ...] = ()  # what the loader itself loads for its menu
+    modules: tuple[str, ...] = ()  # what the loader itself loads
     architecture: str | None = None
 
-    def value(self, name: str) -> str | None:
-        return next(iter(re.findall(rf"(?:^|\s){name}=(\S+)", self.options)), None)
+    def values(self, name: str) -> list[str]:
+        return re.findall(rf"(?:^|\s){name}=(\S+)", self.options)
 
 
 def syslinux_entries(text: str) -> list[Entry]:
@@ -212,6 +214,25 @@ class Medium:
         return entry
 
 
+def loader_modules(medium: Medium, folder: str, wanted: Iterable[str]) -> tuple[str, ...]:
+    """The second half of ISOLINUX, what its menu names, and every library that these need."""
+    waiting, found = ["ldlinux.c32", *wanted], []
+    while waiting:
+        module = waiting.pop(0)
+        name = module if module.startswith("/") else f"{folder}/{module}"
+        if name in found:
+            continue
+        found.append(name)
+        if data := medium.content(name):
+            if data[:4] != b"\x7fELF":
+                raise refuse("damaged-module", name, "is no module of the loader")
+            with tempfile.NamedTemporaryFile() as copy:
+                copy.write(data)
+                copy.flush()
+                waiting += linkage.read_dynamic(Path(copy.name)).needed
+    return tuple(found)
+
+
 def bios_route(medium: Medium, row: Row) -> tuple[dict, list[Entry], Callable[[str], bytes | None]]:
     entry = medium.entry(row)
     start = entry["sector"] * SECTOR
@@ -231,8 +252,7 @@ def bios_route(medium: Medium, row: Row) -> tuple[dict, list[Entry], Callable[[s
     text = medium.content(f"{folder}/syslinux.cfg")
     if text is None:
         raise refuse("broken-reference", f"{folder}/syslinux.cfg", "the loader finds no configuration", subject=row.id)
-    entries = [Entry(item.label, item.kernel, item.initramfs, item.options,
-                     tuple(module if module.startswith("/") else f"{folder}/{module}" for module in item.modules))
+    entries = [Entry(item.label, item.kernel, item.initramfs, item.options, loader_modules(medium, folder, item.modules))
                for item in syslinux_entries(text.decode("utf-8", "replace"))]
     return asset | {"sector": entry["sector"], "loadSectors": entry["loadSectors"], "bytes": len(data)}, entries, medium.content
 
@@ -270,11 +290,14 @@ def resolve(medium: Medium, row: Row, entry: Entry, content: Callable[[str], byt
         if data:
             files[name] = sha256(data)
         else:
-            found.append(Diagnostic("broken-reference", name or "/", f"the entry {entry.label} names it, and it is "
+            found.append(Diagnostic("broken-reference", name or "/", f"the entry {entry.label} needs it, and it is "
                                     f"{'absent' if data is None else 'empty'}", subject=row.id))
     if entry.kernel in files and identify(content(entry.kernel)) != ("uefi", row.architecture):
         found.append(Diagnostic("mismatched-kernel", entry.kernel, f"is no kernel for {row.architecture}", subject=row.id))
-    identity, base = entry.value("archisosearchuuid"), entry.value("archisobasedir")
+    values = {name: entry.values(name) for name in ("archisosearchuuid", "archisobasedir")}
+    found += [Diagnostic("repeated-parameter", f"/entries/{entry.label}", f"names {len(given)} values for {name}",
+                         subject=row.id, related=tuple(given)) for name, given in values.items() if len(given) > 1]
+    identity, base = (given[-1] if given else None for given in values.values())  # /init takes the last one, too
     if identity != medium.identity:
         found.append(Diagnostic("stale-identity", f"/entries/{entry.label}", f"looks for the medium {identity}, and this one is "
                                 f"{medium.identity}", subject=row.id, related=(str(identity),)))
@@ -287,6 +310,24 @@ def resolve(medium: Medium, row: Row, entry: Entry, content: Callable[[str], byt
             "initramfs": [{"path": name, "digest": files[name]} for name in entry.initramfs],
             "modules": {name: files[name] for name in entry.modules}, "medium": identity, "root": root,
             "consoles": re.findall(r"\bconsole=(\S+)", entry.options)}
+
+
+def root_record(medium: Medium, root: str) -> str:
+    """The digest of the packed root, which has to be the one that the start compares it with."""
+    name = root.removesuffix(".sfs") + ".sha512"
+    written = medium.content(name)
+    if not written:
+        raise refuse("missing-record", name, "the start needs this digest of the packed root", subject=root)
+    place = medium.files[root]
+    with medium.iso.open("rb") as stream:
+        stream.seek(place["start"])
+        left, digest = place["bytes"], hashlib.sha512()
+        while block := stream.read(min(left, 1 << 20)):
+            digest.update(block)
+            left -= len(block)
+    if written.split()[0] != digest.hexdigest().encode():
+        raise refuse("wrong-record", name, "is the digest of another root, so the start would stop", subject=root)
+    return f"sha512:{digest.hexdigest()}"
 
 
 def follow(medium: Medium, rows: Iterable[Row]) -> dict:
@@ -306,5 +347,6 @@ def follow(medium: Medium, rows: Iterable[Row]) -> dict:
         raise refuse("diverging-routes", "/entries", f"{' and '.join(started.values())} start different kernels, initramfs "
                      "files or roots", subject="payload", related=tuple(started.values()))
     (kernel, initramfs, root, identity), = started
-    return {"routes": routes, "shared": {"kernel": kernel, "initramfs": list(initramfs), "root": root, "medium": identity},
+    return {"routes": routes, "shared": {"kernel": kernel, "initramfs": list(initramfs), "root": root,
+                                          "rootDigest": root_record(medium, root), "medium": identity},
             "started": "nothing: only a boot test shows a start"}

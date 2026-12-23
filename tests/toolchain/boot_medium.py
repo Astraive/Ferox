@@ -1,10 +1,12 @@
 """A small ISO with both boot routes, written by the tools of the image build. The programs are stand-ins with real headers."""
 from collections.abc import Callable
 from pathlib import Path
+import hashlib
 import shutil
 import struct
 import subprocess
 
+from early_fixture import program
 import evidence
 from ferox_image import boot_path, targets
 
@@ -16,6 +18,8 @@ LIMIT = ("The loaders, kernel and initramfs are stand-ins on a small medium. Eve
          "ISO, and the receipt BLD-013/shared-payload has what it found there.")
 IDENTITY, OTHER = "2026-12-15-00-00-00-00", "2026-11-01-00-00-00-00"
 BOOT = "ferox/boot/x86_64"
+ROOT = b"hsqs stand-in for the root"
+MODULES = {"ldlinux.c32": (), "menu.c32": ("libutil.c32",), "libutil.c32": ("libcom32.c32",), "libcom32.c32": ()}
 
 
 def isolinux() -> bytes:
@@ -53,10 +57,12 @@ def write(work: Path, change: Callable[[Path], None] = unchanged, change_efi: Ca
         (tree / BOOT / "initramfs-linux.img").write_bytes(b"initramfs stand-in\n" * 500)
     (disc / "boot/syslinux").mkdir(parents=True)
     (disc / "boot/syslinux/isolinux.bin").write_bytes(isolinux())
-    (disc / "boot/syslinux/menu.c32").write_bytes(b"menu stand-in")
+    for name, needs in MODULES.items():
+        (disc / "boot/syslinux" / name).write_bytes(program(needs, library=True))
     (disc / "boot/syslinux/syslinux.cfg").write_text(filled(work, "syslinux.cfg", identity))
     (disc / "ferox/x86_64").mkdir()
-    (disc / "ferox/x86_64/airootfs.sfs").write_bytes(b"hsqs stand-in for the root")
+    (disc / "ferox/x86_64/airootfs.sfs").write_bytes(ROOT)
+    (disc / "ferox/x86_64/airootfs.sha512").write_text(f"{hashlib.sha512(ROOT).hexdigest()}  airootfs.sfs\n")
     (esp / "EFI/BOOT").mkdir(parents=True)
     (esp / "EFI/BOOT/BOOTx64.EFI").write_bytes(efi(0x8664, b"loader stand-in"))
     (esp / "loader/entries").mkdir(parents=True)

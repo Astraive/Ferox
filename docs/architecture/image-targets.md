@@ -38,13 +38,15 @@ The command reads the policy, the [input lock](image-input-lock.md) and the prof
 `check-image.py iso FILE` shows how each planned firmware would find its loader in a finished ISO, on an optical disc and on a USB drive, and refuses a file that lacks one of these entries. It then follows both ways to their files, as every build does:
 
 - the catalog entry has to lie inside the medium and lead to a loader for that firmware and processor;
-- every file that the loader's entry names has to be there, and the entry has to look for this medium;
+- every file that the loader's entry names has to be there, and for BIOS also `ldlinux.c32` and each library that a module of the loader needs;
+- the entry has to look for this medium, and name it once;
+- the digest beside the packed root has to be that of the root, since the start compares the two;
 - both ways have to end at the same kernel, initramfs and root. The UEFI loader reads copies in its own partition, so the bytes are compared.
 
 This reads files. Only a [boot test](../guides/build-and-boot-the-first-image.md#test-it) shows that something starts.
 
 ## Used by
 
-The [toolchain workflow](../../.github/workflows/check-toolchain.yml) runs `plan`, `root` and `packages` on the real profile, build root and package files. A test keeps the policy, the profile, the lock and the virtual machine tests in agreement. `scripts/build-iso.sh` runs `plan` before it acquires anything, `packages` before it unpacks anything, and `root` before it assembles the image, and stops when one of them refuses. The receipt names the planned rows. Only tests call `iso` and the check that lets a single package in from another root.
+The [toolchain workflow](../../.github/workflows/check-toolchain.yml) runs `plan`, `root` and `packages` on the real profile, build root and package files. A test keeps the policy, the profile, the lock and the virtual machine tests in agreement. `scripts/build-iso.sh` runs `plan` before it acquires anything, `packages` before it unpacks anything, and `root` before it assembles the image, and stops when one of them refuses. The receipt names the planned rows. `iso` runs on the finished file, before it gets its name. Only tests call the check that lets a single package in from another root.
 
 Evidence: [BLD-007](../../tests/evidence/records/bld-007.json), [OSB-029](../../tests/evidence/records/osb-029.json), [OSB-030](../../tests/evidence/records/osb-030.json), [OSB-031](../../tests/evidence/records/osb-031.json), [OSB-032](../../tests/evidence/records/osb-032.json) and [OSB-033](../../tests/evidence/records/osb-033.json).

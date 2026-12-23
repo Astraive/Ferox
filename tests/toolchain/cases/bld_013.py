@@ -2,6 +2,7 @@
 import evidence
 from boot_medium import BOOT, INPUTS, LIMIT, IDENTITY, efi, follow, one, refused, write
 
+PAYLOAD, RECORD = "/ferox/x86_64/airootfs.sfs", "/ferox/x86_64/airootfs.sha512"
 ticket = evidence.Ticket("BLD-013", "Shared payload of both boot routes", limits=(LIMIT,))
 
 
@@ -23,3 +24,13 @@ def same_payload(work):
                                             "x86_64-uefi (01-ferox.conf)")}, inputs=INPUTS)
 def other_kernel(work):
     return refused(work, lambda disc: None, lambda esp: (esp / BOOT / "vmlinuz-linux").write_bytes(efi(0x8664, b"another kernel")))
+
+
+@ticket.contrasting("Pack another root without a new digest beside it, and then leave the digest out.",
+                    expected="The start would stop at this root, so the build stops first.",
+                    require={"other": one("wrong-record", RECORD, PAYLOAD), "absent": one("missing-record", RECORD, PAYLOAD)},
+                    inputs=INPUTS)
+def digest_of_another_root(work):
+    other = refused(work, lambda disc: (disc / PAYLOAD[1:]).write_bytes(b"hsqs another root"))
+    absent = refused(work, lambda disc: (disc / RECORD[1:]).unlink())
+    return {"other": other["refused"], "absent": absent["refused"]}

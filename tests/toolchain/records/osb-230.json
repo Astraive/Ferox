@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_230.py",
-    "revision": "77df618809132fae7e7c702cd3812aedad274e2fbfb7a4d0241ab7b3bf30cb1d"
+    "revision": "55b85c44d5283388fae6d4bb3889b51227937def963257478f25a5adc48eb4c8"
   },
   "cases": [
     {
@@ -57,7 +57,10 @@
           "label": "ferox",
           "medium": "2026-12-15-00-00-00-00",
           "modules": {
-            "/boot/syslinux/menu.c32": "sha256:0e4e2912ad20392b78b4f70f3305bf8e09b72893080abeb252d72f5b398869fc"
+            "/boot/syslinux/ldlinux.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+            "/boot/syslinux/libcom32.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+            "/boot/syslinux/libutil.c32": "sha256:863700ba99122f0548771fc125fb64cba7efa0d86679703147a4a955ff04bb91",
+            "/boot/syslinux/menu.c32": "sha256:233b1382f85c57711bab5c088a66dd13b1174592cd29bab09b523c09b1ab8b17"
           },
           "root": "/ferox/x86_64/airootfs.sfs"
         },
@@ -98,6 +101,46 @@
             "path": "/entries/ferox",
             "related": [
               "2026-11-01-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "two-identities",
+      "role": "contrasting",
+      "situation": "Give the entry a second identity after the first one.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the conflict, although one of the two is right.",
+      "required": {
+        "refused": [
+          {
+            "code": "repeated-parameter",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-12-15-00-00-00-00",
+              "2026-12-15-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "repeated-parameter",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-12-15-00-00-00-00",
+              "2026-12-15-00-00-00-00"
             ],
             "subject": "x86_64-bios"
           }

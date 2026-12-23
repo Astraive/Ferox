@@ -61,7 +61,10 @@
               "label": "ferox",
               "medium": "2026-12-15-00-00-00-00",
               "modules": {
-                "/boot/syslinux/menu.c32": "sha256:0e4e2912ad20392b78b4f70f3305bf8e09b72893080abeb252d72f5b398869fc"
+                "/boot/syslinux/ldlinux.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libcom32.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libutil.c32": "sha256:863700ba99122f0548771fc125fb64cba7efa0d86679703147a4a955ff04bb91",
+                "/boot/syslinux/menu.c32": "sha256:233b1382f85c57711bab5c088a66dd13b1174592cd29bab09b523c09b1ab8b17"
               },
               "root": "/ferox/x86_64/airootfs.sfs"
             }

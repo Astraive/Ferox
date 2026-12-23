@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_231.py",
-    "revision": "825f06b4051495462d6529a64f411267937719a1a9df0cfb1974c5f03864b6c6"
+    "revision": "fcb802092b421914b101f745266d664a84e5f33940d15676cc37de25c1007411"
   },
   "cases": [
     {
@@ -29,13 +29,13 @@
         "initramfs": true,
         "kernel": true,
         "loader": "/boot/syslinux/isolinux.bin",
-        "menu": true
+        "modules": true
       },
       "observed": {
         "initramfs": true,
         "kernel": true,
         "loader": "/boot/syslinux/isolinux.bin",
-        "menu": true,
+        "modules": true,
         "route": {
           "entries": [
             {
@@ -56,7 +56,10 @@
               "label": "ferox",
               "medium": "2026-12-15-00-00-00-00",
               "modules": {
-                "/boot/syslinux/menu.c32": "sha256:0e4e2912ad20392b78b4f70f3305bf8e09b72893080abeb252d72f5b398869fc"
+                "/boot/syslinux/ldlinux.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libcom32.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+                "/boot/syslinux/libutil.c32": "sha256:863700ba99122f0548771fc125fb64cba7efa0d86679703147a4a955ff04bb91",
+                "/boot/syslinux/menu.c32": "sha256:233b1382f85c57711bab5c088a66dd13b1174592cd29bab09b523c09b1ab8b17"
               },
               "root": "/ferox/x86_64/airootfs.sfs"
             }
@@ -140,6 +143,78 @@
           {
             "code": "broken-reference",
             "path": "/boot/syslinux/menu.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-second-half",
+      "role": "contrasting",
+      "situation": "Remove the second half of the loader, without which it stops at once.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the broken reference and keep handoff unverified.",
+      "required": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/ldlinux.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/ldlinux.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-library",
+      "role": "contrasting",
+      "situation": "Remove a library that a library of the menu needs.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the broken reference and keep handoff unverified.",
+      "required": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/libcom32.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/libcom32.c32",
             "related": [],
             "subject": "x86_64-bios"
           }

@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_013.py",
-    "revision": "d3becaed364bbcc2f82f645aa956f0905ce05227253d50e3078b2ec74034537e"
+    "revision": "cfb6a4dcdb6eaa03d5ab0783a7f598e334f170442aada2bf7ef4038076df7d27"
   },
   "cases": [
     {
@@ -50,7 +50,8 @@
           ],
           "kernel": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
           "medium": "2026-12-15-00-00-00-00",
-          "root": "/ferox/x86_64/airootfs.sfs"
+          "root": "/ferox/x86_64/airootfs.sfs",
+          "rootDigest": "sha512:d4e55eee52e20d24a9de954ca11c7b7cb660d0eff98765b3b170e8b33933f17f589b318c929e99a65e418d52502bbd2e867e862f50400e460ec99037374292e6"
         }
       },
       "verdict": "Pass"
@@ -90,6 +91,56 @@
               "x86_64-uefi (01-ferox.conf)"
             ],
             "subject": "payload"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "digest-of-another-root",
+      "role": "contrasting",
+      "situation": "Pack another root without a new digest beside it, and then leave the digest out.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The start would stop at this root, so the build stops first.",
+      "required": {
+        "absent": [
+          {
+            "code": "missing-record",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ],
+        "other": [
+          {
+            "code": "wrong-record",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ]
+      },
+      "observed": {
+        "absent": [
+          {
+            "code": "missing-record",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
+          }
+        ],
+        "other": [
+          {
+            "code": "wrong-record",
+            "path": "/ferox/x86_64/airootfs.sha512",
+            "related": [],
+            "subject": "/ferox/x86_64/airootfs.sfs"
           }
         ]
       },
