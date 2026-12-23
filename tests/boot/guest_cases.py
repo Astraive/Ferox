@@ -41,12 +41,13 @@ class Cases:
         self.receipts = []
         self.identity = {}
         self.route = "optical"  # how the machine reaches the ISO
+        self.disks = ""  # the disks of the machine, in words, where a case is about them
         self.iso_sha256 = sha256(args.iso)
 
     def boot(self, name, **options):
         print(f"--- boot {name} ({self.args.firmware}, {self.args.accel})", flush=True)
-        vm = SerialVM(iso=self.args.iso, firmware=self.args.firmware, accel=self.args.accel,
-                      memory=self.args.memory, out_dir=self.args.out / name, **options)
+        vm = SerialVM(**{"iso": self.args.iso, "firmware": self.args.firmware, "accel": self.args.accel,
+                         "memory": self.args.memory, "out_dir": self.args.out / name, **options})
         self.identity = vm.identity
         return vm
 
@@ -116,7 +117,7 @@ class Cases:
                                  f"machine {identity.get('machine', 'not started')}, "
                                  f"accelerator {identity.get('accelerator', 'not started')}, "
                                  f"firmware {self.args.firmware} [{firmware}], {self.args.memory} MiB, 2 vCPU, "
-                                 f"no network card, serial {CONSOLE}"},
+                                 f"no network card, serial {CONSOLE}{self.disks and f', {self.disks}'}"},
             "procedure": {"id": self.procedure.name, "revision": procedure_revision(self.procedure)},
             "observation": observation,
         }
@@ -129,7 +130,9 @@ class Cases:
 
 def procedure_revision(procedure):
     digest = hashlib.sha256()
-    for path in (procedure, HERE / "guest_cases.py", HERE / "serial_vm.py"):
+    # A test that is not beside this file can share steps with its neighbours, in files named *_cases.py.
+    shared = sorted(path for path in procedure.parent.glob("*_cases.py") if path.parent != HERE)
+    for path in (procedure, *shared, HERE / "guest_cases.py", HERE / "serial_vm.py"):
         digest.update(path.read_bytes())
     return digest.hexdigest()
 
