@@ -78,6 +78,36 @@ A host package transaction has no row yet. F3 adds one before it tests one.
 The studies OSB-009 to OSB-016 use QEMU 10.0.13, `pc-i440fx-10.0` and TCG for
 comparisons on paper. They remain as written; this table names the F1 targets.
 
+## F2 targets
+
+**Proposed.** The owner has not approved these rows, so no run counts as a Pass
+for F2 yet. They use the two [F1 machines](#f1-targets) with more memory and
+with disks, which are image files on the host.
+
+| Row | Machine | Disks |
+| --- | --- | --- |
+| `INSTALL-VM` and `RESTORE-VM`, BIOS | `QEMU 8.2.2`, `machine pc-i440fx-8.2`, `accelerator kvm`, `firmware bios`, `3072 MiB` | `blank 12 GiB raw virtio target`, `64 MiB random sentinel disk` |
+| `INSTALL-VM` and `RESTORE-VM`, UEFI | `QEMU 8.2.2`, `machine pc-q35-8.2`, `accelerator kvm`, `firmware uefi`, `3072 MiB` | `blank 12 GiB raw virtio target`, `64 MiB random sentinel disk` |
+
+The target has sectors of 512 bytes. A receipt fits a row when its target has
+every value in code marks; `scripts/check-evidence.py` refuses an `INSTALL-VM`
+or `RESTORE-VM` receipt that fits no row or two. `PRESERVE-USER-DATA` uses the
+machine and the disks of the run that it judges.
+
+F2 also needs one receipt for each of these, from the same ISO. They are cases
+of the tests and not rows of their own:
+
+| Case | BIOS | UEFI | Reason for an exclusion |
+| --- | --- | --- | --- |
+| NVMe, SATA and USB target, 12 GiB | Needed | Needed | |
+| Target of exactly the smallest size, 8 GiB | Needed | Needed | |
+| Target with sectors of 4096 bytes | Refusal only | Needed | A BIOS, and GRUB's code for it, count in 512 bytes. |
+| A power cut and a signal in each step of an installation | Needed | Needed | |
+| Unsafe, failing and vanishing disks | Needed | Needed | |
+
+A physical computer stays **Not run** in F2. It belongs to F5, and no virtual
+machine stands in for it. Secure Boot is left out for the reason that F1 gives.
+
 ### Limits of every run
 
 Use only the read-only media and explicitly listed scratch images of a run.
@@ -129,8 +159,8 @@ records the accepted reason.
 | `BOOT-UEFI-TCG`: same ISA, separately pinned QEMU machine and OVMF + TCG, fresh variable store. **No gate.** | Actual UEFI optical loading and the same serial checkpoint are captured; firmware digest and Secure Boot state are explicit. | **Not run**; Ferox ISO and OVMF SHA-256 pending. | VM verifier · `BOOT-UEFI-TCG/serial` |
 | `BOOT-KVM-BIOS`: the [machine above](#f1-targets) with SeaBIOS. **F1.** | Logs confirm KVM, the firmware and the optical media; the Ferox serial checkpoint is observed without fallback and before the pinned stop. No GUI, network or persistent storage is needed. | **Not run**; the F1 candidate's SHA-256 pending. | VM verifier · `BOOT-KVM/serial`, target `x86_64-qemu-bios-kvm-optical` |
 | `BOOT-KVM-UEFI`: the [machine above](#f1-targets) with OVMF, a fresh variable store and Secure Boot off. **F1.** | The same as for BIOS, in a run and a receipt of its own. | **Not run**; the F1 candidate's SHA-256 pending. | VM verifier · `BOOT-KVM/serial`, target `x86_64-qemu-uefi-kvm-optical` |
-| `INSTALL-VM`: pinned VM and firmware tuple, read-only Ferox media and a fresh disposable install target. **F2.** | Record the write target and final layout, finish with zero writes outside the target, then detach the live ISO and reach a usable console from the installed system. A live console or installer exit alone cannot pass. | **Not run**; input ISO and installed artifact SHA-256 pending. | Installer verifier · `INSTALL-VM/layout-and-reboot` |
-| `RESTORE-VM`: separately pinned VM tuple, disposable installed state, known recovery input and rollback point. **F2.** | Restore to the identified version/layout, restart from that disk, verify boot choice, system/version and ownership records, and link a passing `PRESERVE-USER-DATA` receipt for the same run. An installer pass or snapshot alone cannot pass restore. | **Not run**; original, rollback set and restored artifact SHA-256 pending. | Recovery verifier · `RESTORE-VM/restore-and-reboot` |
+| `INSTALL-VM`: the [F2 machines](#f2-targets), read-only Ferox media and a fresh disposable install target. **F2.** | Record the write target and final layout, finish with zero writes outside the target, then detach the live ISO and reach a usable console from the installed system. A live console or installer exit alone cannot pass. | **Not run**; input ISO and installed artifact SHA-256 pending. | Installer verifier · `INSTALL-VM/layout-and-reboot` |
+| `RESTORE-VM`: the [F2 machines](#f2-targets), disposable installed state, known recovery input and rollback point. **F2.** | Restore to the identified version/layout, restart from that disk, verify boot choice, system/version and ownership records, and link a passing `PRESERVE-USER-DATA` receipt for the same run. An installer pass or snapshot alone cannot pass restore. | **Not run**; original, rollback set and restored artifact SHA-256 pending. | Recovery verifier · `RESTORE-VM/restore-and-reboot` |
 | `PRESERVE-USER-DATA`: independent verifier for the exact install or restore run, using read-only inspection of synthetic data. **F2.** | Seed known unrelated user files before the run. Compare exact paths, content SHA-256, and expected owner and permissions with the pre-run baseline; check the unrelated region was not overwritten. Record each discrepancy and the source of the baseline. Same author/recovery logs alone cannot attest preservation. | **Not run**; paired run and before/after manifest SHA-256 pending. | Independent data verifier · `PRESERVE-USER-DATA/before-after` |
 | `PHYSICAL-BOOT`: one explicitly approved lab device (record actual model, ISA, firmware-mode, storage and console). **F5.** | Capture that device booting the exact identified Ferox media through its own firmware to its declared console checkpoint. No VM result or different device substitutes for it. | **Not run**; approved device and Ferox media SHA-256 pending. | Hardware verifier · `PHYSICAL-BOOT/device-console` |
 | `PHYSICAL-DEVICE`: capability-specific row for that exact lab device (record hardware revision, firmware and driver versions). **F5.** | Run the named device check and observe its predeclared capability result. A physical boot alone does not demonstrate graphics, networking, storage, power management or any other device capability. | **Not run**; approved device check and Ferox artifact SHA-256 pending. | Hardware verifier · `PHYSICAL-DEVICE/capability` |

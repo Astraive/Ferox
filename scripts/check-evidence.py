@@ -5,7 +5,8 @@
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
 is in this checkout, and to have been seen with registered firmware. A virtual machine with KVM and a firmware has to be
-the one that the boot and recovery evidence matrix names, and each of its two F1 machines needs at least one receipt.
+the one that the boot and recovery evidence matrix names, and each of its two F1 machines needs at least one receipt. A
+receipt of an installation or a restore has to fit exactly one of its F2 rows, with the disks.
 Exit status 1 when something does not agree. Eligible is not accepted: that is the reviewer's decision.
 """
 from importlib import util
@@ -53,6 +54,29 @@ def matrix_targets(text: str) -> dict[str, list[str]]:
     return targets
 
 
+def install_rows(text: str) -> dict[str, list[str]]:
+    """The F2 rows of the matrix for an installation and its restore, by firmware: the values in code marks."""
+    table = text.partition("\n## F2 targets\n")[2].partition("\n#")[0]
+    rows = re.findall(r"^\| `INSTALL-VM` and `RESTORE-VM`, (BIOS|UEFI) \|(.*)$", table, re.MULTILINE)
+    found = {firmware.lower(): re.findall(r"`([^`]+)`", cells) for firmware, cells in rows}
+    if len(rows) != 2 or {len(values) for values in found.values()} != {7}:
+        raise ValueError(f"{MATRIX.name} has no complete table of the F2 targets")
+    return found
+
+
+def fitting_rows(rows: dict[str, list[str]], receipt: dict) -> list[str]:
+    """The F2 rows whose every value is in the receipt's target."""
+    seen = receipt["target"].get("configuration") or ""
+    return [firmware for firmware, values in rows.items()
+            if all(re.search(rf"(?<![\w.]){re.escape(value)}(?=[],) ]|$)", seen) for value in values)]
+
+
+def without_row(rows: dict[str, list[str]], receipts: list[tuple[str, dict]]) -> list[str]:
+    """Receipts of an installation or a restore whose machine and disks are not those of exactly one row."""
+    return [f"{name}: fits {len(fitting)} rows of the F2 targets, not one" for name, receipt in receipts
+            if receipt["criterionId"] in ("INSTALL-VM", "RESTORE-VM") and len(fitting := fitting_rows(rows, receipt)) != 1]
+
+
 def firmware_of(receipt: dict) -> str | None:
     """The firmware of a machine that the matrix has a row for: one with KVM that starts through its firmware."""
     seen = re.search(r", accelerator kvm\b.*, firmware (bios|uefi) \[", receipt["target"].get("configuration") or "")
@@ -89,7 +113,8 @@ def main() -> int:
     good, found = candidate.eligible(wanted, receipts)
     register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
     found += [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
-    found += other_machines(matrix_targets(MATRIX.read_text(encoding="utf-8")), receipts)
+    matrix = MATRIX.read_text(encoding="utf-8")
+    found += other_machines(matrix_targets(matrix), receipts) + without_row(install_rows(matrix), receipts)
     for problem in found:
         print(f"ERROR: {problem}", file=sys.stderr)
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")
