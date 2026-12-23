@@ -332,6 +332,14 @@ class RestoreTest(unittest.TestCase):
         self.assertEqual(self.edit(snapshots).keys(), {"@", "@home", "@log", "@snapshots", "@snapshots/installed"})
         self.assertIn("It is the last snapshot", self.refused(("--delete", "installed"), "needs a terminal"))
 
+    def test_deleting_frees_space(self):
+        self.edit(lambda top: write(top, "@/opt/only-here", os.urandom(100 * 1024 ** 2)))
+        output = self.run_command("--snapshot", "installed", "--restore", "--confirm", "installed")[1]
+        kept = re.search(r"The replaced system is (replaced-\S+)\.", output)[1]
+        used = self.edit(lambda top: int(command("df", "-B1", "--output=used", str(top)).split()[-1]))
+        self.assertEqual(self.run_command("--delete", kept, "--confirm", kept)[0], 0)
+        self.assertLess(self.edit(lambda top: int(command("df", "-B1", "--output=used", str(top)).split()[-1])), used - 90 * 1024 ** 2)
+
     def test_little_space_is_refused(self):
         def fill(top):
             def free():
