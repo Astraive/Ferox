@@ -120,7 +120,9 @@ def restore_across_updates(cases):
         image.truncate(512 * MIB)
     out, firmware = cases.args.out, cases.args.firmware
     other_firmware = "uefi" if firmware == "bios" else "bios"
-    disks = (disk, second, PACKAGES)
+    updates = out / "packages.img"  # a machine wants its images for itself
+    disk_contents.copy(PACKAGES, updates)
+    disks = (disk, second, updates)
     cases.disks = "the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
 
     with installed(cases, disk, "before", disks=disks) as vm:
@@ -251,6 +253,7 @@ grub-install --directory=/mnt/grub/i386-pc --target=i386-pc /dev/vda && umount /
         here = Machine(cases, vm, cases.password)
         in_use, refused = here.run(f"ferox-restore --delete {kept} </dev/null")
         copied = here.ask(f"mount -o ro,subvolid=5 /dev/vda3 /mnt && cp /mnt/@{kept}/etc/ferox-restore-test /root/ && umount /mnt; cat /root/ferox-restore-test")
+        here.do("head -c 100M /dev/urandom >/opt/only-here && sync -f /")
         status, output = here.restore(kept)
         second_kept = kept_name(output)
         # This computer still runs from the system that was just set aside.
@@ -275,7 +278,7 @@ grub-install --directory=/mnt/grub/i386-pc --target=i386-pc /dev/vda && umount /
                observed={"copied": copied, "status": status, "undone": undone, "deleted": deleted, "freed": space[1] > space[0] + 50 * MIB,
                          "bytes": space, "systemsLeft": listing.count("replaced-2"), "after": last, "cancelledDeletion": in_use,
                          "cancelledSaid": refused.splitlines()[-2:], "deletionInUse": [running, "is in use" in running_said]})
-    for path in (disk, second):
+    for path in (disk, second, updates):
         path.unlink()
     cases.disks = ""
 
