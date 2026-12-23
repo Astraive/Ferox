@@ -1,0 +1,9 @@
+{"t": 1.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "\u001b[2J\u001b[01;01HBdsDxe: loading Boot0001 \"UEFI QEMU DVD-ROM\"\r\nBdsDxe: starting Boot0001 \"UEFI QEMU DVD-ROM\"\r\n"}
+{"t": 4.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "[    0.000000] Linux version 7.3.8 (small@trace)\r\n[    0.512000] Run /init as init process\r\n"}
+{"t": 16.5, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "[   12.400000] sr 0:0:0:0: Unit\udcc3"}
+{"t": 16.6, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "\udca9 optique\r"}
+{"t": 16.7, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "\nlive-root 0a1b2c3d.1 medium: opened /dev/sr0, the same as selected\r\nlive-root 0a1b2c3d.1 handover: to /sbin/init of the root /dev/loop0\r\n\r\nWelcome to \u001b[1;33mFerox Linux\u001b[0m!\r\n\r\n[\u001b[0;32m  OK  \u001b[0m] Reached target \u001b[0;1;39mMulti-User System\u001b[0m.\r\n"}
+{"t": 18.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "[live@ferox ~]$ "}
+{"t": 18.4, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "tx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r"}
+{"t": 18.5, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "rx", "content": "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r\nFEROX-0123456789abcdef:408\r\n\u001b[?2004h[live@ferox ~]$ "}
+{"t": 19.0, "session": "5e55104e5e55104e5e55104e5e55104e", "console": "ttyS0,115200n8", "direction": "end", "content": "stopped by the test"}

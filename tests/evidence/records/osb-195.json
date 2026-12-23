@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Look up the owners of four core files. Then ask for all core files and a command, as a build does for its ledger.",
       "inputs": {
-        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
+        "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
@@ -74,7 +74,7 @@
       "role": "contrasting",
       "situation": "Remove the record of one package and keep its files.",
       "inputs": {
-        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
+        "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {

@@ -26,7 +26,24 @@ pacman then installs the packages with their signatures. An unverified file stop
 - an account, a member, a password or a personal file is there that no package or profile declares, a name has two records, or a password field is empty. An empty one in `/etc/passwd` opens the account, whatever `/etc/shadow` says. The finding names the file and the line, never the content;
 - one of the checks of the [live session](live-session.md), the [live state](live-state.md) or the [live terminal](live-terminal.md) fails.
 
-The ledger with the owner of every path, the locked package behind each core file and command, the links, the libraries, and the sheet of packages, commands and services is in `contents.json.gz` of the result.
+## What each input is for
+
+The review also gives every locked input a role and a consumer ([roles.py](../../image/ferox_image/roles.py)):
+
+| Role | Which |
+| --- | --- |
+| boot-critical native artifact | A package that the start needs. The start is followed from the kernel, the hooks in mkinitcpio's `HOOKS`, the declared files of the initramfs, the units that systemd starts by itself with their programs, and the login: to each interpreter and library, to the package of each file, and to the packages that these need. |
+| optional Scud or Glint integration | A package whose name [input-roles.json](../../image/input-roles.json) gives to one of them. The first image has none. |
+| inert payload | Everything else in the image. Its consumer is the package that needs it, or the list of the profile. |
+| build tool | A package of the build system. It is not in the image. |
+
+When the start leads to an optional package, the build stops with `boot-needs-optional` before it packs the root. The finding names the file, such as a boot hook, and what it asks for. A hook counts as soon as mkinitcpio's configuration in the root lists it, also when nobody declared it in [early-boot.json](../../image/early-boot.json). The way out is a native replacement or a new decision, never another role for the package.
+
+`scripts/check-live-root.py` follows the start of a finished image with and without made-up packages of Scud and Glint beside the native ones, and once with one more boot hook, which only Scud's shell could read. Both decisions are in [base-input-split-comparison.json](../../tests/boot/observed/base-input-split-comparison.json), and on a small root in the record of [BRG-001](../../tests/evidence/records/brg-001.json).
+
+## The ledger
+
+The ledger with the owner of every path, the locked package behind each core file and command, the roles of the inputs, the links, the libraries, and the sheet of packages, commands and services is in `contents.json.gz` of the result.
 
 Then everything that the build wrote gets the time of its source, and the inventory is frozen. A second run of this step finds nothing to do. With any finding it does not touch the root.
 

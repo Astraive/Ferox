@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Plan a medium from the sizes of its files and of its EFI partition, with one image that the boot catalog shares with a file.",
       "inputs": {
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5"
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7"
       },
       "outputs": {},
       "expected": "Each required region has an unambiguous owner or reviewed shared extent.",
@@ -85,7 +85,7 @@
       "role": "contrasting",
       "situation": "Let the files reach into the partition, by a size that leaves no room, and let two unrelated regions overlap.",
       "inputs": {
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5"
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7"
       },
       "outputs": {},
       "expected": "Report the exact conflicting range before writing the image.",

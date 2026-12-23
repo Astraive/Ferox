@@ -4,8 +4,9 @@
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
-is in this checkout. A virtual machine with KVM and a firmware has to be the one that the boot and recovery evidence
-matrix names. Exit status 1 when something does not agree. Eligible is not accepted: that is the reviewer's decision.
+is in this checkout, and to have been seen with registered firmware. A virtual machine with KVM and a firmware has to be
+the one that the boot and recovery evidence matrix names, and each of its two F1 machines needs at least one receipt.
+Exit status 1 when something does not agree. Eligible is not accepted: that is the reviewer's decision.
 """
 from importlib import util
 from pathlib import Path
@@ -23,7 +24,7 @@ import boot_test  # noqa: E402
 import early_boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
-from ferox_image import candidate  # noqa: E402
+from ferox_image import candidate, fixtures  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
@@ -51,11 +52,25 @@ def matrix_targets(text: str) -> dict[str, list[str]]:
     return targets
 
 
+def firmware_of(receipt: dict) -> str | None:
+    """The firmware of a machine that the matrix has a row for: one with KVM that starts through its firmware."""
+    seen = re.search(r", accelerator kvm\b.*, firmware (bios|uefi) \[", receipt["target"].get("configuration") or "")
+    return seen and seen[1]
+
+
 def other_machine(targets: dict[str, list[str]], receipt: dict) -> list[str]:
-    """The matrix's values that a receipt lacks. Only a machine with KVM that starts through its firmware has a row."""
+    """The matrix's values that a receipt lacks."""
     seen = receipt["target"].get("configuration") or ""
-    firmware = re.search(r", accelerator kvm\b.*, firmware (bios|uefi) \[", seen)
-    return [value for value in targets[firmware[1]] if not re.search(re.escape(value) + r"(?=[],) ])", seen)] if firmware else []
+    return [value for value in targets.get(firmware_of(receipt), []) if not re.search(re.escape(value) + r"(?=[],) ])", seen)]
+
+
+def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict]]) -> list[str]:
+    """What the receipts of one image say against the matrix. A firmware without any compared receipt is a finding too, so
+    that receipts which describe their machine in another way do not pass unseen."""
+    compared = {firmware_of(receipt) for _, receipt in receipts}
+    return [f"{name}: the matrix has another machine; it says {', '.join(other)}"
+            for name, receipt in receipts if (other := other_machine(targets, receipt))] + [
+        f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if firmware not in compared]
 
 
 def main() -> int:
@@ -71,9 +86,9 @@ def main() -> int:
         return 1
     receipts = [(str(path), json.loads(path.read_bytes())) for path in args.receipts]
     good, found = candidate.eligible(wanted, receipts)
-    targets = matrix_targets(MATRIX.read_text(encoding="utf-8"))
-    found += [f"{name}: the matrix has another machine; it says {', '.join(other)}"
-              for name, receipt in receipts if (other := other_machine(targets, receipt))]
+    register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
+    found += [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
+    found += other_machines(matrix_targets(MATRIX.read_text(encoding="utf-8")), receipts)
     for problem in found:
         print(f"ERROR: {problem}", file=sys.stderr)
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")

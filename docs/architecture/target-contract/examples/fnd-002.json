@@ -58,7 +58,7 @@
     },
     {
       "id": "wrong-accelerator",
-      "row": "BOOT-KVM",
+      "row": "BOOT-KVM-BIOS",
       "attempted": true,
       "expected_accelerator": "kvm",
       "observed_accelerator": "tcg",

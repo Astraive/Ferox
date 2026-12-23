@@ -1,0 +1,31 @@
+{
+  "boundary": {
+    "image": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "revision": "0000000000000000000000000000000000000000",
+    "target": "synthetic-guest",
+    "bootId": "00000000-0000-4000-8000-000000000001",
+    "seen": {
+      "prompt": true,
+      "atPrompt": {"calls": {"scud": [], "glint": []}, "network": 0},
+      "beforeQuery": {"calls": {"scud": [], "glint": []}, "network": 0},
+      "answers": {"scud": "unavailable: the package engine is not on this system", "glint": "unavailable: the desktop customization is not on this system"},
+      "afterQuery": {"calls": {"scud": ["timeout of session-1.scope"], "glint": ["timeout of session-1.scope"]}, "network": 0},
+      "startedByQuery": []
+    }
+  },
+  "locked": {"bash": "5-1", "nano": "8-1"},
+  "witness": {
+    "image": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "revision": "0000000000000000000000000000000000000000",
+    "target": "synthetic-guest",
+    "bootId": "00000000-0000-4000-8000-000000000002",
+    "seen": {
+      "prompt": true, "medium": "sr0",
+      "volumes": [{"name": "sr0", "type": "iso9660", "label": "SMALL"}],
+      "programs": [], "units": [], "files": ["/usr/share/ferox/os-release"],
+      "package": {"name": "nano", "version": "8-1", "altered": 0},
+      "installed": "nano 8-1\nbash 5-1",
+      "endBootId": "00000000-0000-4000-8000-000000000002"
+    }
+  }
+}

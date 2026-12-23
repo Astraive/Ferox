@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "VER-002",
+  "deliverable": "Boot fixture register",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/ver_002.py",
+    "revision": "5fc8280b4dae74bacaf26904547c402155827cee1425552c049cde5146d1cb45"
+  },
+  "cases": [
+    {
+      "id": "registered",
+      "role": "reference",
+      "situation": "Register a loader, a firmware and an image of another distribution, with receipts that call the last two what they are. Read the real register too.",
+      "inputs": {
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
+      },
+      "outputs": {
+        "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
+        "loader.bin": "91693cd6ffefcc741c287bfdb2c37a735d77eb8e621b23e07e07bb9aa36d5e20",
+        "reference.iso": "7d94446eb664351059ef284512fb570b8d399d746490561e86bf66b24bd05827",
+        "register.json": "cbde81061c211d0485b8cbb28f0d6f5a20dfab7fd3ad587cf9c9899e6fe1ebb5"
+      },
+      "expected": "Every file is the registered one, and keeps its class.",
+      "required": {
+        "claims": [],
+        "classes": {
+          "firmware": "vm-firmware",
+          "loader": "generated",
+          "reference": "reference-distribution"
+        },
+        "files": [],
+        "registered": {
+          "generated": 2,
+          "reference-distribution": 1,
+          "vm-firmware": 3
+        }
+      },
+      "observed": {
+        "claims": [],
+        "classes": {
+          "firmware": "vm-firmware",
+          "loader": "generated",
+          "reference": "reference-distribution"
+        },
+        "files": [],
+        "registered": {
+          "generated": 2,
+          "reference-distribution": 1,
+          "vm-firmware": 3
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "substitutions",
+      "role": "contrasting",
+      "situation": "Change one byte of the loader. In another run, offer the image of the other distribution as an image of Ferox.",
+      "inputs": {
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
+      },
+      "outputs": {
+        "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
+        "loader.bin": "49b9d1347e76112bfc90d059e6cc364b860e80237a3cd17159b5bd0f59ecd25a",
+        "reference.iso": "7d94446eb664351059ef284512fb570b8d399d746490561e86bf66b24bd05827",
+        "register.json": "cbde81061c211d0485b8cbb28f0d6f5a20dfab7fd3ad587cf9c9899e6fe1ebb5"
+      },
+      "expected": "Both substitutions are reported, each for itself, and the untouched fixtures keep their class.",
+      "required": {
+        "altered": [
+          [
+            "altered-fixture",
+            "loader"
+          ]
+        ],
+        "alteredClaims": [],
+        "firmware": "vm-firmware",
+        "relabelled": [
+          [
+            "fixture-as-ferox",
+            "/subject"
+          ]
+        ],
+        "relabelledFiles": []
+      },
+      "observed": {
+        "altered": [
+          [
+            "altered-fixture",
+            "loader"
+          ]
+        ],
+        "alteredClaims": [],
+        "firmware": "vm-firmware",
+        "relabelled": [
+          [
+            "fixture-as-ferox",
+            "/subject"
+          ]
+        ],
+        "relabelledFiles": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld",
+      "role": "contrasting",
+      "situation": "Leave out what the check needs: the checksum of a row, its class, the file itself, the firmware's row, and the firmware in a virtual machine's receipt, once with a verdict and once of a machine that was never started.",
+      "inputs": {
+        "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
+      },
+      "outputs": {
+        "firmware.bin": "9e0b2b313e6f2c70d36dd109f0215c61d50b59af5cb2436628cbe475e2961fc7",
+        "reference.iso": "7d94446eb664351059ef284512fb570b8d399d746490561e86bf66b24bd05827",
+        "register.json": "4b9451d6685c3705924d95ecbab200d30f59ae108d867fd23b763556be3e120f"
+      },
+      "expected": "Each gap is reported and closes nothing.",
+      "required": {
+        "checksum": [
+          "missing-checksum"
+        ],
+        "class": [
+          "unknown-provenance"
+        ],
+        "ferox": [
+          "unknown-provenance"
+        ],
+        "file": [
+          [
+            "missing-fixture",
+            "loader"
+          ]
+        ],
+        "firmware": [
+          [
+            "unknown-provenance",
+            "/target/configuration"
+          ]
+        ],
+        "notStarted": [],
+        "unnamed": [
+          [
+            "unknown-provenance",
+            "/target/configuration"
+          ]
+        ]
+      },
+      "observed": {
+        "checksum": [
+          "missing-checksum"
+        ],
+        "class": [
+          "unknown-provenance"
+        ],
+        "ferox": [
+          "unknown-provenance"
+        ],
+        "file": [
+          [
+            "missing-fixture",
+            "loader"
+          ]
+        ],
+        "firmware": [
+          [
+            "unknown-provenance",
+            "/target/configuration"
+          ]
+        ],
+        "notStarted": [],
+        "unnamed": [
+          [
+            "unknown-provenance",
+            "/target/configuration"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three made-up fixtures and receipts. scripts/check-boot-fixtures.py applies the same code to tests/boot/fixtures.json: to the files of the repository, to the firmware of the computer that runs the boot tests, and to their stand-ins and receipts.",
+    "A checksum shows that a file is the registered one. Whether its source may be trusted, or passed on, is what a person wrote into the register."
+  ]
+}

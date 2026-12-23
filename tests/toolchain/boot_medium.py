@@ -17,6 +17,7 @@ INPUTS = (POLICY, *ENTRIES)
 LIMIT = ("The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real "
          "ISO, and the receipt BLD-013/shared-payload has what it found there.")
 IDENTITY, OTHER = "2026-12-15-00-00-00-00", "2026-11-01-00-00-00-00"
+IMAGE = "a" * 64
 BOOT = "ferox/boot/x86_64"
 ROOT = b"hsqs stand-in for the root"
 MODULES = {"ldlinux.c32": (), "menu.c32": ("libutil.c32",), "libutil.c32": ("libcom32.c32",), "libcom32.c32": ()}
@@ -40,7 +41,7 @@ def rows(work: Path) -> tuple[targets.Row, ...]:
 def filled(work: Path, name: str, identity: str) -> str:
     """The profile's boot entry, with its names filled in as mkarchiso does."""
     return ((work / name).read_text().replace("%INSTALL_DIR%", "ferox").replace("%ARCH%", "x86_64")
-            .replace("%ARCHISO_UUID%", identity))
+            .replace("%ARCHISO_UUID%", identity).replace("%FEROX_IMAGE%", IMAGE))
 
 
 def unchanged(_tree: Path) -> None:
@@ -62,7 +63,7 @@ def write(work: Path, change: Callable[[Path], None] = unchanged, change_efi: Ca
     (disc / "boot/syslinux/syslinux.cfg").write_text(filled(work, "syslinux.cfg", identity))
     (disc / "ferox/x86_64").mkdir()
     (disc / "ferox/x86_64/airootfs.sfs").write_bytes(ROOT)
-    (disc / "ferox/x86_64/airootfs.sha512").write_text(f"{hashlib.sha512(ROOT).hexdigest()}  airootfs.sfs\n")
+    (disc / "ferox/x86_64/airootfs.sha512").write_text(f"{hashlib.sha512(ROOT).hexdigest()}  airootfs.sfs\n# image {IMAGE}\n")
     (esp / "EFI/BOOT").mkdir(parents=True)
     (esp / "EFI/BOOT/BOOTx64.EFI").write_bytes(efi(0x8664, b"loader stand-in"))
     (esp / "loader/entries").mkdir(parents=True)

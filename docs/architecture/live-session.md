@@ -89,7 +89,24 @@ A login does wait until NetworkManager has started or failed, as on every system
 
 ## The zero-profile baseline
 
-The image has to be usable without a selected profile, a desktop, an account or a remote step ([VER-004](https://github.com/Astraive/Ferox/issues/134)). [zero_profile.py](../../image/ferox_image/zero_profile.py) judges that part by part from what one offline start of the ISO shows: files of a profile, the default target and the started units, what was typed before the prompt, the network addresses that listen, and one administrative read with `sudo`. A part whose observation is absent is "Not run", and so are all of them when the image, the revision or the target is not named exactly.
+The image has to be usable without a selected profile, a desktop, an account or a remote step ([VER-004](https://github.com/Astraive/Ferox/issues/134)). [zero_profile.py](../../image/ferox_image/zero_profile.py) judges that part by part from what one offline start of the ISO shows: files of a profile, the default target and the started units, what was typed before the prompt, the network addresses that listen, the units that ask a repository, and one administrative read with `sudo`. A part whose observation is absent is "Not run", and so are all of them when the image, the revision or the target is not named exactly.
+
+## Without Scud, Glint and a registry
+
+The image has no Scud and no Glint, and nothing of the start or the login looks for them ([BRG-002](https://github.com/Astraive/Ferox/issues/137), [BRG-003](https://github.com/Astraive/Ferox/issues/138)). The first program that asks is `ferox-status`, when a person runs it after the login:
+
+```text
+pacman   available: 189 packages
+scud     unavailable: the package engine is not on this system
+glint    unavailable: the desktop customization is not on this system
+profile  none selected
+```
+
+It looks for the two commands and asks each one that is there for its version, for 5 seconds at most. It starts no service, uses no network and changes nothing. How the two will offer more than a command is not decided yet.
+
+[live_integration_test.py](../../tests/boot/live_integration_test.py) puts stand-ins for both commands into the root before its first program runs. They count who calls them, and one set answers only after a minute. The kernel's own tables count the TCP connections and UDP datagrams that programs try to send, over IPv4 and IPv6, also those that find no route. Raw packets are not counted. An early client fails the test and is named, and a failed connection over IPv6 before the login is counted. Another start uses the unchanged ISO: it has to have no volume, program, unit, file or profile of an optional part, and exactly the packages of the input lock. With another volume attached, the same start is no evidence of absence, whether the volume was used or not.
+
+The decisions can be repeated from [prelogin-client-boundary-comparison.json](../../tests/boot/observed/prelogin-client-boundary-comparison.json) and [bare-boot-witness-comparison.json](../../tests/boot/observed/bare-boot-witness-comparison.json) with [integration.py](../../image/ferox_image/integration.py).
 
 ## Check it
 
@@ -98,6 +115,7 @@ python3 -B scripts/record-evidence.py --check OSB-165 OSB-166 OSB-167 OSB-170 OS
 sudo python3 -B scripts/check-live-root.py ROOT     # ROOT: the unpacked airootfs.sfs of an ISO
 python3 -B tests/boot/live_session_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/session-bios
 python3 -B tests/boot/live_baseline_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/baseline-bios
+python3 -B tests/boot/live_integration_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/integration-bios
 ```
 
 The records use made-up unit trees. [tests/boot/observed](../../tests/boot/observed) holds the receipts of the virtual machine test, each with its ISO digest and run. After a change of the packages or the profile, read what the build reports, decide on each unit, account or file, and write the reason into the policy.

@@ -2,12 +2,12 @@
   "schemaVersion": "1.0",
   "criterionId": "DEMO-PLANNING-001",
   "source": {
-    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+    "revision": "855088cfe6e07e9a2e13e504709421feac02c9a2"
   },
   "subject": {
     "kind": "fixture",
     "identity": "docs/architecture/target-contract/examples/fnd-002.json",
-    "sha256": "d75327c86e4f4b8a7f9abfae1f024c3fc528b2c2a6623fb38425547b53e77249"
+    "sha256": "3349f950221c9c7be5598fbd7c87e622b8e54f3d54a06ab811a36be765d33721"
   },
   "target": {
     "id": "paper-reference-scope",
@@ -16,10 +16,10 @@
   },
   "procedure": {
     "id": "fnd-002-reference-only-classification",
-    "revision": "3ec59500bfb7ba55fa32f438eebaa727ab975e8a"
+    "revision": "855088cfe6e07e9a2e13e504709421feac02c9a2"
   },
   "observation": {
-    "capturedAt": "2026-12-17T06:58:33Z",
+    "capturedAt": "2026-12-23T18:38:03Z",
     "verdict": "Pass",
     "evidencePointer": "docs/architecture/target-contract/examples/fnd-002.json#reference-only",
     "result": "The planning classification matched: reference guest evidence leaves Ferox not run.",

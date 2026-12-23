@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Look for selected profiles in the layout of the medium and in the finished inventory.",
       "inputs": {
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
@@ -46,11 +46,11 @@
       "role": "contrasting",
       "situation": "Add a second root with a preselected profile to the layout.",
       "inputs": {
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "two-roots.json": "649e859355962a09733853d4e81076c934fed50963f96855c53a764cdfd56d01",
+        "two-roots.json": "cf2b7130ef0aa4bb025fe40331d867e52f7f37661af693c1d772edd2813bd1c3",
         "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
       },
       "expected": "Reject it as an unapproved edition change.",
@@ -85,7 +85,7 @@
       "role": "contrasting",
       "situation": "Leave the state of a selected profile in the one root.",
       "inputs": {
-        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {

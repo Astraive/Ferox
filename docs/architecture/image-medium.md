@@ -8,6 +8,7 @@ A start finds its medium by an identity, not by the name of a device or a label.
 
 - It has the form `YYYY-MM-DD-hh-mm-ss-cc`, because it is stored as the modification date of the volume, where `blkid` shows it as the UUID. The day is that of the package snapshot. The time of day is made of the record's digest and is no time.
 - It is in three places: that date, `archisosearchuuid=` in every boot entry, and the name of the file `/boot/IDENTITY.uuid`.
+- The whole digest of that record is the identity of the image. It is in every boot entry, as `ferox.image=`, and in the record beside the packed root. [The start](live-root.md) compares the two.
 - The digest of the finished ISO cannot be a part of it, because the ISO contains it. A record with that digest, or with one of the index, the partition or the receipt, is refused. The digest stays outside, in the build receipt and `SHA256SUMS`.
 
 There are 8,640,000 identities for one snapshot. Two different builds can have the same one, rarely, and only a computer with both media attached would notice: the start then sees two media.

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BRG-002",
+  "deliverable": "Prelogin client boundary comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/brg_002.py",
+    "revision": "6f0919fe3b080a582e611017086a18ed85d007e46dd31634cd00cde42a60933e"
+  },
+  "cases": [
+    {
+      "id": "quiet-start",
+      "role": "reference",
+      "situation": "Judge a start in which nothing asked for scud or glint until ferox-status did.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "The boundary holds: no early call, no service started, and both parts reported as unavailable.",
+      "required": {
+        "reasons": [],
+        "verdict": "Pass"
+      },
+      "observed": {
+        "reasons": [],
+        "verdict": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "early-clients",
+      "role": "contrasting",
+      "situation": "Let the login ask scud, let a service try the network before the question, and let the question start a service.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Each is a regression, and the early client is named.",
+      "required": {
+        "client": [
+          "Fail",
+          [
+            "early client: systemd of serial-getty@ttyS0.service asked scud before the login was done"
+          ]
+        ],
+        "network": [
+          "Fail",
+          [
+            "2 attempts to use the network, beforeQuery"
+          ]
+        ],
+        "service": [
+          "Fail",
+          [
+            "the question started scud.service"
+          ]
+        ]
+      },
+      "observed": {
+        "client": [
+          "Fail",
+          [
+            "early client: systemd of serial-getty@ttyS0.service asked scud before the login was done"
+          ]
+        ],
+        "network": [
+          "Fail",
+          [
+            "2 attempts to use the network, beforeQuery"
+          ]
+        ],
+        "service": [
+          "Fail",
+          [
+            "the question started scud.service"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld",
+      "role": "contrasting",
+      "situation": "Take the digest of the image, the boot ID or the counters at the prompt out of the observation.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Not run, with what is missing.",
+      "required": {
+        "atPrompt": [
+          "Not run",
+          [
+            "atPrompt was not observed"
+          ]
+        ],
+        "bootId": [
+          "Not run",
+          [
+            "no exact bootId"
+          ]
+        ],
+        "image": [
+          "Not run",
+          [
+            "no exact image"
+          ]
+        ]
+      },
+      "observed": {
+        "atPrompt": [
+          "Not run",
+          [
+            "atPrompt was not observed"
+          ]
+        ],
+        "bootId": [
+          "Not run",
+          [
+            "no exact bootId"
+          ]
+        ],
+        "image": [
+          "Not run",
+          [
+            "no exact image"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "failed-attempts",
+      "role": "contrasting",
+      "situation": "Count in the kernel's tables what a guest without a network card tried: three connections over IPv4, one over IPv6, and one datagram over IPv6. Then leave the table of IPv6 out.",
+      "inputs": {
+        "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
+      },
+      "outputs": {},
+      "expected": "Attempts count for both versions of IP, not only what was sent. A table that is missing is no zero.",
+      "required": {
+        "connectionOverIpv6": 1,
+        "datagramOverIpv6": 1,
+        "ipv4": 3,
+        "quiet": 0,
+        "withoutTheTable": "refused"
+      },
+      "observed": {
+        "connectionOverIpv6": 1,
+        "datagramOverIpv6": 1,
+        "ipv4": 3,
+        "quiet": 0,
+        "withoutTheTable": "refused"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The observations are made up. Those of the real image are in the receipts BRG-002 and in tests/boot/observed/prelogin-client-boundary-comparison.json, and the same code judged them."
+  ]
+}
