@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-213",
+  "deliverable": "Payload generation log",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_213.py",
+    "revision": "d929cfaa11aa2a4035d2eaeaed757941ecbbc4a67775b87a68324bce5c89a3d7"
+  },
+  "cases": [
+    {
+      "id": "frozen-root",
+      "role": "reference",
+      "situation": "Freeze the inventory of a finished root, and pack it.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Every intended entry is represented once.",
+      "required": {
+        "counts": [
+          6,
+          6
+        ],
+        "entries": 6,
+        "refused": [],
+        "sameInventory": true
+      },
+      "observed": {
+        "counts": [
+          6,
+          6
+        ],
+        "entries": 6,
+        "log": {
+          "frozen": "sha256:2a8e3c671e2689c73a6a5fb077fa1fb6d438c125852c47934a60fbeed922d6b7",
+          "kind": "ferox-payload-generation",
+          "notKept": [],
+          "objects": 6,
+          "packed": "sha256:4f773865a2d383e8ce91cc9c8a58587b35599cdb03126f82eeca550c3e06e35c",
+          "paths": 6,
+          "readBack": "sha256:2a8e3c671e2689c73a6a5fb077fa1fb6d438c125852c47934a60fbeed922d6b7",
+          "schemaVersion": 1,
+          "settings": {
+            "fingerprint": "of OSB-212"
+          }
+        },
+        "paths": [
+          ".",
+          "etc",
+          "etc/hostname",
+          "usr",
+          "usr/bin",
+          "usr/bin/tool"
+        ],
+        "refused": [],
+        "sameInventory": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "changed-after-freeze",
+      "role": "contrasting",
+      "situation": "Change a file between the freeze and the packing.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Invalidate the packing result and require reconciliation.",
+      "required": {
+        "hasLog": false,
+        "refused": [
+          [
+            "changed-after-review",
+            "etc/hostname"
+          ]
+        ]
+      },
+      "observed": {
+        "entries": 6,
+        "hasLog": false,
+        "paths": [
+          ".",
+          "etc",
+          "etc/hostname",
+          "usr",
+          "usr/bin",
+          "usr/bin/tool"
+        ],
+        "refused": [
+          [
+            "changed-after-review",
+            "etc/hostname"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files. A build keeps the log of its real root in its receipt, with 50,000 paths."
+  ]
+}

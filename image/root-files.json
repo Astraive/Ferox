@@ -87,6 +87,8 @@
     "usr/bin/pinentry-qt": "The same on another desktop.",
     "usr/bin/psl-make-dafsa": "A tool for developers from libpsl, in Python.",
     "usr/bin/routel": "Shows routes in another layout, in Python; \"ip route\" is there.",
+    "usr/lib/whiptcl.so": "newt's module for Tcl, which the image does not have.",
+    "usr/lib/syslinux/efi64/*": "Modules of a boot loader, which finds them beside itself. The image starts UEFI with systemd-boot.",
     "usr/share/doc/util-linux/getopt-example.tcsh": "An example in the documentation.",
     "usr/lib/python3.14/site-packages/libmount/*": "util-linux's module for Python, which the image does not have."
   }

@@ -23,7 +23,7 @@
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
         "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
-        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
@@ -58,7 +58,7 @@
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
         "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
-        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
@@ -136,7 +136,7 @@
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
         "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
-        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },

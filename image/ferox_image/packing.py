@@ -58,7 +58,7 @@ def decide(policy: Mapping, options: Mapping[str, str]) -> dict:
 
 def option_names(help_text: str) -> list[str]:
     """The options that the writer itself says it has."""
-    return sorted(set(re.findall(r"^\s*(-[A-Za-z][A-Za-z0-9-]*)", help_text, re.MULTILINE)))
+    return sorted(set(re.findall(r"^\s*(-(?:X[a-z]|[a-z])[A-Za-z0-9-]*)", help_text, re.MULTILINE)))
 
 
 def fingerprint(policy: Mapping, version: str, help_text: str, command: Iterable[str], header: Mapping) -> dict:

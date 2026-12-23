@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 import evidence
 from ferox_image import inventory, lock, native_root, root_ledger
@@ -47,6 +48,8 @@ def staged(work, change=lambda cache: None, files: bool = False) -> dict:
         shutil.copyfile(CACHE / package.filename, cache / package.filename)
     change(cache)
     done = pacman(work, root, cache, *(("-U", *(cache / package.filename for package in packages.values())) if files else ("-S", *WANTED)))
+    if not files and done.returncode:
+        print(done.stdout[-1500:], done.stderr[-1500:], file=sys.stderr)
     plan = native_root.plan(packages.values(), WANTED)
     contributed = native_root.contributions({name: native_root.record(CACHE / package.filename) for name, package in packages.items()})
     rows = inventory.take(root)

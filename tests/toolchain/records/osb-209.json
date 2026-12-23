@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-209",
+  "deliverable": "Attribute round-trip record",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_209.py",
+    "revision": "7dcc20979dd120574a31680665bcba6aaa539b83466fe8362164925e61dd7acd"
+  },
+  "cases": [
+    {
+      "id": "round-trip",
+      "role": "reference",
+      "situation": "Give a neutral file the approved attribute, pack it and unpack it again.",
+      "inputs": {
+        "image/root-files.json": "a624d9debab38ff334d65269bc0f9fc0f679e1fa44e1e8840f947e49cd403bc3",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Retain the exact approved attribute and value.",
+      "required": {
+        "packed": [],
+        "problems": [],
+        "staged": [],
+        "value": {
+          "security.capability": "0100000280000000000000000000000000000000"
+        }
+      },
+      "observed": {
+        "packed": [],
+        "problems": [],
+        "staged": [],
+        "value": {
+          "security.capability": "0100000280000000000000000000000000000000"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "lossy-writer",
+      "role": "contrasting",
+      "situation": "Pack the same file with a writer that is told to store no attributes, and try such a way before a build.",
+      "inputs": {
+        "image/root-files.json": "a624d9debab38ff334d65269bc0f9fc0f679e1fa44e1e8840f947e49cd403bc3",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Fail that staging route rather than dropping required metadata.",
+      "required": {
+        "attributes": [
+          [
+            "attribute-delta",
+            "usr/bin/newuidmap"
+          ]
+        ],
+        "probe": [
+          [
+            "capability-missing",
+            "mksquashfs-without"
+          ]
+        ],
+        "problems": [
+          [
+            "changed-path",
+            "usr/bin/newuidmap"
+          ]
+        ]
+      },
+      "observed": {
+        "attributes": [
+          [
+            "attribute-delta",
+            "usr/bin/newuidmap"
+          ]
+        ],
+        "probe": [
+          [
+            "capability-missing",
+            "mksquashfs-without"
+          ]
+        ],
+        "problems": [
+          [
+            "changed-path",
+            "usr/bin/newuidmap"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "One neutral file that nothing starts. The approved value is the one of newuidmap in image/root-files.json; every build compares all attributes of the real root with that list, and of the unpacked result with the root."
+  ]
+}

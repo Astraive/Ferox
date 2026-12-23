@@ -95,7 +95,7 @@
       "-log-action-file": {"value": "not set", "from": "default", "why": "See -action."}
     },
     "noEffect": [
-      "-Xhelp", "-cols", "-cpiostyle", "-cpiostyle0", "-default-gid", "-default-mode", "-default-uid",
+      "-Xalgorithm", "-Xbcj", "-Xdict-size", "-Xhc", "-Xstrategy", "-Xwindow-size", "-Xhelp", "-cols", "-cpiostyle", "-cpiostyle0", "-default-gid", "-default-mode", "-default-uid",
       "-exit-on-error", "-fix", "-h", "-ha", "-help", "-help-all", "-help-comp", "-help-option", "-help-section",
       "-ho", "-hs", "-ignore-zeros", "-info", "-info-file", "-limit", "-mem", "-mem-default", "-mem-percent",
       "-no-pager", "-no-progress", "-no-recovery", "-numeric-owner", "-overcommit", "-percentage", "-progress",
