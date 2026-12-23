@@ -14,6 +14,8 @@ SYSUSERS = "usr/lib/sysusers.d"
 LOCKED = ("!", "*")
 # "x" says that the password is in the shadow file. An empty field in passwd means that nobody is asked for one.
 ELSEWHERE = {"passwd": ("x",), "group": ("x",)}
+# gshadow(5): with an empty field, only the members of a group get its rights. Arch's filesystem package has one, for root.
+MEMBERS_ONLY = {"gshadow": ("root",)}
 # Backups are written before the last change, so they hold no more than the files themselves.
 USERS = ("passwd", "passwd-", "shadow", "shadow-")
 GROUPS = ("group", "group-", "gshadow", "gshadow-")
@@ -86,7 +88,8 @@ def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
                 continue
             secret = row["password"]
             if not secret:
-                add(name, number, "empty-password", "password", "is empty, which locks nothing")
+                if row["name"] not in MEMBERS_ONLY.get(kind, ()):
+                    add(name, number, "empty-password", "password", "is empty, which locks nothing")
             elif not secret.startswith(LOCKED) and secret not in ELSEWHERE.get(kind, ()):
                 add(name, number, "usable-password", "password", "the field is not locked")
             elif secret.lstrip("!*x"):

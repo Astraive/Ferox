@@ -10,18 +10,18 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_169.py",
-    "revision": "b4b23392dca92f515aa87531e1a11930ea21813e82d462b7342f6b7051025399"
+    "revision": "8a2dd5817e34ac60f31f9ac8b4193e078881c664561859cb727a81339942974f"
   },
   "cases": [
     {
       "id": "neutral-root",
       "role": "reference",
-      "situation": "Compare the account files of a neutral root with what its packages declare.",
+      "situation": "Compare the account files of a neutral root with what its packages declare. The group root has an empty field in gshadow, as in Arch's filesystem package, which admits only members.",
       "inputs": {
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "dc3f2626fee70962276b579c8c1f8c65e937d912614a1245eee4a2c0fec06d6f"
+        "used-root.json": "88e63cb20916467862daa08fe21235cd8fcc47e3ca45d20eaa0d9ef449674529"
       },
       "expected": "Only permitted bootstrap records remain.",
       "required": {
@@ -56,7 +56,7 @@
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "ac0a45cebce65267737785c78a8268baef106487aed5f7783d361784eb43837e"
+        "used-root.json": "3e543ecb215e5368b9e8713397db40c76b6f92b9c4c4e6ac52cdb6c2c18ec9ed"
       },
       "expected": "Reject its inclusion without printing sensitive values.",
       "required": {
@@ -159,7 +159,7 @@
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "58c15d049c07a3f53dd3b03ab274611327b77ce7ad3bdc0682b8c0177a2c7959"
+        "used-root.json": "d1d10536a8cfd9d16ead589f121d506fa4c7e2bb492136dcac58f19f0ca7b3e5"
       },
       "expected": "Reject it without printing it.",
       "required": {
@@ -210,7 +210,7 @@
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "736a7b396ce7aeeb89904475ab17269aa820eda9029e307615f2bffa3aef8188"
+        "used-root.json": "c71104a29e0ff04477372a34f08ec5da102fabf48c4091b34b4afb1634c5dee7"
       },
       "expected": "Reject each of them, whatever the shadow file says.",
       "required": {
@@ -303,7 +303,7 @@
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "d60173a54aa08682f351fceaf2891a3f55d848316d822dba26cc6e8a7849486d"
+        "used-root.json": "33615b72eea9bf69eb4d7b77676bbe8de99f1dd3974bf1f4cd24904cde883a73"
       },
       "expected": "Reject the second record.",
       "required": {

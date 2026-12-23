@@ -58,7 +58,7 @@
     "etc/shells": {"may": ["digest", "time"], "why": "shells added by the bash package"},
     "run": {"may": ["mode"], "why": "empty mount point; the start mounts a file system there"},
     "usr/lib/os-release": {"may": ["digest", "time"], "why": "Ferox's own, put back by the profile's pacman hook"},
-    "var/log/journal": {"may": ["group", "mode"], "why": "given to the journal's group by systemd-tmpfiles"}
+    "var/log/journal": {"may": ["group"], "why": "given to the journal's group by systemd-tmpfiles"}
   },
   "replaced": {
     "etc/issue": "The text before a login says Ferox and how to log in.",
@@ -74,6 +74,7 @@
     "var/log/journal": {"why": "adm and wheel may read the log. The medium does not keep it; see media-layout.json.", "values": {"system.posix_acl_access": "0200000001000700ffffffff04000500ffffffff08000500e603000008000500e703000010000500ffffffff20000500ffffffff", "system.posix_acl_default": "0200000001000700ffffffff04000500ffffffff08000500e603000008000500e703000010000500ffffffff20000500ffffffff"}}
   },
   "programs": {
+    "etc/initcpio/hooks/ferox-live": "Read by the initramfs, whose busybox is /usr/bin/ash. The root only keeps it for mkinitcpio.",
     "usr/bin/arpd": "An optional part of iproute2 with a Berkeley DB; no command of the image needs it.",
     "usr/bin/event_rpcgen.py": "A tool for developers from libevent, in Python.",
     "usr/bin/grub-mkfont": "Makes fonts for a graphical GRUB; the installer uses none.",
