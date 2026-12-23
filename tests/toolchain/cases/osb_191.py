@@ -46,7 +46,8 @@ def staged(work, change=lambda cache: None, files: bool = False) -> dict:
     for path in (root / "var/log", root / "var/cache/pacman/pkg", cache):
         path.mkdir(parents=True)
     for package in packages.values():
-        shutil.copyfile(CACHE / package.filename, cache / package.filename)
+        for ending in ("",) if files else ("", ".sig"):
+            shutil.copyfile(CACHE / f"{package.filename}{ending}", cache / f"{package.filename}{ending}")
     change(cache)
     done = pacman(work, root, cache, *(("-U", *(cache / package.filename for package in packages.values())) if files else ("-S", *WANTED)))
     if not files and done.returncode:
