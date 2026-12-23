@@ -6,6 +6,10 @@ name: Check the boot test harness
       - tests/boot/serial_vm.py
       - tests/boot/check-harness.sh
       - tests/boot/make-fixture.sh
+      - tests/boot/fixtures.json
+      - tests/toolchain/fixtures/small-medium/**
+      - image/ferox_image/fixtures.py
+      - scripts/check-boot-fixtures.py
       - .github/workflows/check-boot-harness.yml
   workflow_dispatch:
 permissions:
