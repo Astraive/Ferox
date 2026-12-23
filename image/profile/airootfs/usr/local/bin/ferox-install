@@ -74,6 +74,7 @@ unmount_all() {
 on_signal() { [[ -n "$leaving" ]] || on_exit "$1"; }
 
 on_exit() {
+    # shellcheck disable=SC2319  # without an argument, this is the status that the script ends with
     status=${1:-$?} leaving=1
     trap '' INT TERM HUP
     trap - EXIT
