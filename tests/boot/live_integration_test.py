@@ -97,7 +97,7 @@ def prelogin(cases, lab, name: str, answer: str, early_client: bool = False) -> 
         seen |= {"answers": answers(said), "querySeconds": round(vm.elapsed() - began, 1), "afterQuery": counters(cases, vm),
                  "startedByQuery": sorted(active(cases, vm) - before), "said": said.splitlines()}
         observation = {**identity(cases, vm), "seen": seen}
-        inventory = integration.native_inventory(cases.ask(vm, "pacman -Q"))
+        inventory = integration.native_inventory(cases.ask(vm, "pacman -Q 2>/dev/null"))
         vm.cut_power()
     return observation, integration.boundary(observation), inventory
 
@@ -159,9 +159,9 @@ def absence(cases, name: str, locked: dict[str, str], **options) -> tuple[dict, 
             "units": cases.ask(vm, "{ systemctl list-units --all --plain --no-legend; systemctl list-unit-files --no-legend; "
                                    f"systemctl --user list-unit-files --no-legend; }} | cut -d' ' -f1 | sort -u | {names}").split(),
             "files": found.splitlines(),
-            "package": {"name": "nano", "version": cases.ask(vm, "pacman -Q nano").partition(" ")[2], "checked": size,
+            "package": {"name": "nano", "version": cases.ask(vm, "pacman -Q nano 2>/dev/null").partition(" ")[2], "checked": size,
                         "altered": int(altered.split()[0])},
-            "inventory": integration.native_inventory(cases.ask(vm, "pacman -Q")),
+            "inventory": integration.native_inventory(cases.ask(vm, "pacman -Q 2>/dev/null")),
             "status": cases.ask(vm, "ferox-status").splitlines(),
             "network": integration.network_attempts(cases.ask(vm, "grep -E '^(Tcp|Udp|Ip):' /proc/net/snmp")),
             "imageOfTheBootEntry": cases.ask(vm, "grep -o 'ferox.image=[0-9a-f]*' /proc/cmdline").partition("=")[2],
