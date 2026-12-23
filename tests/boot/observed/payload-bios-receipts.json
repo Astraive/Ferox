@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-215/known-file",
     "source": {
-      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-optical",
@@ -20,9 +20,9 @@
       "revision": "bdc2ff9f2d289b5df8881dcb85006e658866a5a2eeb7ba02a3ec70b3d07b30be"
     },
     "observation": {
-      "capturedAt": "2026-12-23T15:30:10Z",
+      "capturedAt": "2026-12-23T18:55:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
       "result": "Read /usr/bin/bash from the packed root that this start mounted, and the packed root itself. Expected: Read a known baseline file and verify its identity. Observed: {\"compression\": \"zstd\", \"digest\": \"sha256:c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d\", \"fileSystem\": \"squashfs\", \"format\": \"squashfs 4.0\", \"payload\": \"sha256:5e81adffb8cba73b4a9f762138431860c84ec3977a2ff1f2139497ce5d364ee9\", \"reader\": \"the kernel's squashfs, source version 7C656D58A178BC2542A6465\", \"state\": \"755 0:0 1789501639\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
@@ -33,12 +33,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-215/other-format",
     "source": {
-      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+      "revision": "92936a728a29619d8df478e02003c407713cb37a"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
+      "sha256": "12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-optical",
@@ -50,10 +50,10 @@
       "revision": "bdc2ff9f2d289b5df8881dcb85006e658866a5a2eeb7ba02a3ec70b3d07b30be"
     },
     "observation": {
-      "capturedAt": "2026-12-23T15:30:12Z",
+      "capturedAt": "2026-12-23T18:55:29Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
-      "result": "Offer the same reader a copy of the packed root's start that names lzma as its compression, and then a file that is not there. Expected: Record a format mismatch rather than an absent root. Observed: {\"absentSaid\": \"mount: /mnt: failed to set up loop device for /tmp/absent.sfs.\\nstatus 32\", \"absentSaysMismatch\": false, \"mismatch\": \"lzma\", \"mounted\": false, \"said\": \"mount: /mnt: fsconfig() failed: Filesystem uses \\\"lzma\\\" compression. This is not supported.\\n       dmesg(1) may have more information after failed mount system call.\\nstatus 32\\n[    T942] loop1: detected capacity change from 0 to 2048\", \"sessionGoesOn\": \"squashfs\"}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407826940, attempt 1, job log",
+      "result": "Offer the same reader a copy of the packed root's start that names lzma as its compression, and then a file that is not there. Expected: Record a format mismatch rather than an absent root. Observed: {\"absentSaid\": \"mount: /mnt: failed to set up loop device for /tmp/absent.sfs.\\nstatus 32\", \"absentSaysMismatch\": false, \"mismatch\": \"lzma\", \"mounted\": false, \"said\": \"mount: /mnt: fsconfig() failed: Filesystem uses \\\"lzma\\\" compression. This is not supported.\\n       dmesg(1) may have more information after failed mount system call.\\nstatus 32\\n[    T945] loop1: detected capacity change from 0 to 2048\", \"sessionGoesOn\": \"squashfs\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
       ]

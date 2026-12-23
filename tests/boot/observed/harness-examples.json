@@ -5,12 +5,12 @@
       "schemaVersion": "1.0",
       "criterionId": "FIXTURE-BOOT-KVM/serial",
       "source": {
-        "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+        "revision": "92936a728a29619d8df478e02003c407713cb37a"
       },
       "subject": {
         "kind": "fixture",
         "identity": "shell.iso",
-        "sha256": "b04548bf79ff0fff9fe1e24cca9fe57b974496ec936f7280ddf569f543301d6b"
+        "sha256": "9fad4a4be4502aef0f351fe4fab2d672d4cbb3b49e6c50ac29c8fb8d502eb3b4"
       },
       "target": {
         "id": "x86_64-qemu-bios-kvm-optical",
@@ -19,13 +19,13 @@
       },
       "procedure": {
         "id": "interactive-shell-over-serial",
-        "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+        "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
       },
       "observation": {
-        "capturedAt": "2026-12-23T15:14:09Z",
+        "capturedAt": "2026-12-23T18:38:24Z",
         "verdict": "Pass",
-        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652612, attempt 1, transcript.jsonl sha256 450defea787bf51c17cc8fc9a4e7133579e3bdf3d7adfbf91a55ec025372aafa",
-        "result": "Interactive shell proven: prompt at 7.3 s, exact answer at 7.7 s on attempt 1. os-release ID: fixture. systemd state: unknown. Failed units: unknown.",
+        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407827625, attempt 1, transcript.jsonl sha256 960855c78bd54838ec8cc1e973806c8d0672a4ab406560bb45fda2b84d5a3c9c",
+        "result": "Interactive shell proven: prompt at 6.8 s, exact answer at 7.1 s on attempt 1. os-release ID: fixture. systemd state: unknown. Failed units: unknown.",
         "limitations": [
           "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
           "The QEMU version and machine are those of the host, not an owner-approved target.",
@@ -40,12 +40,12 @@
       "schemaVersion": "1.0",
       "criterionId": "FIXTURE-BOOT-KVM/serial",
       "source": {
-        "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+        "revision": "92936a728a29619d8df478e02003c407713cb37a"
       },
       "subject": {
         "kind": "fixture",
         "identity": "shell.iso",
-        "sha256": "b04548bf79ff0fff9fe1e24cca9fe57b974496ec936f7280ddf569f543301d6b"
+        "sha256": "9fad4a4be4502aef0f351fe4fab2d672d4cbb3b49e6c50ac29c8fb8d502eb3b4"
       },
       "target": {
         "id": "x86_64-qemu-uefi-kvm-optical",
@@ -54,13 +54,13 @@
       },
       "procedure": {
         "id": "interactive-shell-over-serial",
-        "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+        "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
       },
       "observation": {
-        "capturedAt": "2026-12-23T15:14:52Z",
+        "capturedAt": "2026-12-23T18:39:07Z",
         "verdict": "Pass",
-        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652612, attempt 1, transcript.jsonl sha256 474fcacaf31d7f06cb4beae86b3ba9f31b3ad0a45bc76cb3b0c10c34c58270f8",
-        "result": "Interactive shell proven: prompt at 7.5 s, exact answer at 7.8 s on attempt 1. os-release ID: fixture. systemd state: unknown. Failed units: unknown.",
+        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407827625, attempt 1, transcript.jsonl sha256 f48f6b33b03ca958a18246c2ef87a74b27d89ba7a01ed173ab2fa10b81b1439b",
+        "result": "Interactive shell proven: prompt at 7.9 s, exact answer at 8.3 s on attempt 1. os-release ID: fixture. systemd state: unknown. Failed units: unknown.",
         "limitations": [
           "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
           "The QEMU version and machine are those of the host, not an owner-approved target.",
@@ -75,12 +75,12 @@
       "schemaVersion": "1.0",
       "criterionId": "FIXTURE-BOOT-KVM/serial",
       "source": {
-        "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+        "revision": "92936a728a29619d8df478e02003c407713cb37a"
       },
       "subject": {
         "kind": "fixture",
         "identity": "banner.iso",
-        "sha256": "1ad4d7715853eb4246dedc31b87668082678bbbafc27ee91c5594077a1d1cc5c"
+        "sha256": "d84a2caf1ef04b6105a85574b5db0ab97b789751cc79ac77e84692e7ba95f2f9"
       },
       "target": {
         "id": "x86_64-qemu-bios-kvm-optical",
@@ -89,19 +89,19 @@
       },
       "procedure": {
         "id": "interactive-shell-over-serial",
-        "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+        "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
       },
       "observation": {
-        "capturedAt": "2026-12-23T15:16:58Z",
+        "capturedAt": "2026-12-23T18:41:11Z",
         "verdict": "Fail",
-        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652612, attempt 1, transcript.jsonl sha256 01e7a1bb9029265afdf1a42f049f0b5c9d91f38b5b151dd99070402b942534d6",
-        "result": "challenge-response not reached (stopped at 67 s, stage cutoff 67 s, last checkpoint shell-prompt at 7 s): no '\\\\[root@ferox [^\\\\]]*\\\\][#$] ' within 40 s; last output:\n[    1.511971] RAS: Correctable Errors collector initialized.\n[    1.515029] clk: Disabling unused clocks\n[    1.520695] cdrom: Uniform CD-ROM driver Revision: 3.20\n[    1.535865] sr 1:0:0:0: Attached scsi generic sg0 type 5\n[    1.546307] Freeing unused decrypted memory: 2028K\n[    1.549057] Freeing unused kernel image (initmem) memory: 4952K\n[    1.551371] Write protecting the kernel read-only data: 38912k\n[    1.554817] Freeing unused kernel image (rodata/data gap) memory: 1908K\n[    1.565399] x86/mm: Checked W+X mappings: passed, no W+X pages found.\n[    1.567772] Run /init as init process\nWelcome to Boot harness FIXTURE (not Ferox)!\n[root@ferox ~]# printf 'FEROX-%s:%s\\n' 'fb39013ab873d43a' \"$((42 * 88))\"",
+        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407827625, attempt 1, transcript.jsonl sha256 f90a341339fa46bdfb371124ec8b418bba7aef0ac30c51919dcf2eb789694fb8",
+        "result": "challenge-response not reached (stopped at 67 s, stage cutoff 67 s, last checkpoint shell-prompt at 7 s): no '\\\\[root@ferox [^\\\\]]*\\\\][#$] ' within 40 s; last output:\n[    1.455422] RAS: Correctable Errors collector initialized.\n[    1.458292] clk: Disabling unused clocks\n[    1.470571] cdrom: Uniform CD-ROM driver Revision: 3.20\n[    1.484754] sr 1:0:0:0: Attached scsi generic sg0 type 5\n[    1.488652] Freeing unused decrypted memory: 2028K\n[    1.491296] Freeing unused kernel image (initmem) memory: 4952K\n[    1.493460] Write protecting the kernel read-only data: 38912k\n[    1.496479] Freeing unused kernel image (rodata/data gap) memory: 1908K\n[    1.563127] x86/mm: Checked W+X mappings: passed, no W+X pages found.\n[    1.565824] Run /init as init process\nWelcome to Boot harness FIXTURE (not Ferox)!\n[root@ferox ~]# printf 'FEROX-%s:%s\\n' '5c111968a90eb72e' \"$((46 * 44))\"",
         "limitations": [
           "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
           "The QEMU version and machine are those of the host, not an owner-approved target.",
           "The subject is a stand-in that exercises the harness. It is not Ferox."
         ],
-        "rationale": "challenge-response not reached (stopped at 67 s, stage cutoff 67 s, last checkpoint shell-prompt at 7 s): no '\\\\[root@ferox [^\\\\]]*\\\\][#$] ' within 40 s; last output:\n[    1.511971] RAS: Correctable Errors collector initialized.\n[    1.515029] clk: Disabling unused clocks\n[    1.520695] cdrom: Uniform CD-ROM driver Revision: 3.20\n[    1.535865] sr 1:0:0:0: Attached scsi generic sg0 type 5\n[    1.546307] Freeing unused decrypted memory: 2028K\n[    1.549057] Freeing unused kernel image (initmem) memory: 4952K\n[    1.551371] Write protecting the kernel read-only data: 38912k\n[    1.554817] Freeing unused kernel image (rodata/data gap) memory: 1908K\n[    1.565399] x86/mm: Checked W+X mappings: passed, no W+X pages found.\n[    1.567772] Run /init as init process\nWelcome to Boot harness FIXTURE (not Ferox)!\n[root@ferox ~]# printf 'FEROX-%s:%s\\n' 'fb39013ab873d43a' \"$((42 * 88))\""
+        "rationale": "challenge-response not reached (stopped at 67 s, stage cutoff 67 s, last checkpoint shell-prompt at 7 s): no '\\\\[root@ferox [^\\\\]]*\\\\][#$] ' within 40 s; last output:\n[    1.455422] RAS: Correctable Errors collector initialized.\n[    1.458292] clk: Disabling unused clocks\n[    1.470571] cdrom: Uniform CD-ROM driver Revision: 3.20\n[    1.484754] sr 1:0:0:0: Attached scsi generic sg0 type 5\n[    1.488652] Freeing unused decrypted memory: 2028K\n[    1.491296] Freeing unused kernel image (initmem) memory: 4952K\n[    1.493460] Write protecting the kernel read-only data: 38912k\n[    1.496479] Freeing unused kernel image (rodata/data gap) memory: 1908K\n[    1.563127] x86/mm: Checked W+X mappings: passed, no W+X pages found.\n[    1.565824] Run /init as init process\nWelcome to Boot harness FIXTURE (not Ferox)!\n[root@ferox ~]# printf 'FEROX-%s:%s\\n' '5c111968a90eb72e' \"$((46 * 44))\""
       }
     }
   },
@@ -111,12 +111,12 @@
       "schemaVersion": "1.0",
       "criterionId": "FIXTURE-BOOT-KVM/serial",
       "source": {
-        "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+        "revision": "92936a728a29619d8df478e02003c407713cb37a"
       },
       "subject": {
         "kind": "fixture",
         "identity": "panic.iso",
-        "sha256": "43187e330ee0863cdb0f4cc49a93abfd3e5689df7b3ecfa22dfef5b0bcb02762"
+        "sha256": "d9c3117186e4e92126095275ce7ae238957dae78147b0b6c619ea22305e02e01"
       },
       "target": {
         "id": "x86_64-qemu-bios-kvm-optical",
@@ -125,12 +125,12 @@
       },
       "procedure": {
         "id": "interactive-shell-over-serial",
-        "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+        "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
       },
       "observation": {
-        "capturedAt": "2026-12-23T15:19:13Z",
+        "capturedAt": "2026-12-23T18:43:26Z",
         "verdict": "Fail",
-        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652612, attempt 1, transcript.jsonl sha256 2965fa8f6d0c794023216a7832a6706b39be1f12daba3cfce7c6bbfa045af1fd",
+        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407827625, attempt 1, transcript.jsonl sha256 c1fdcfa904b38740bd1761542410e0bbbc757847fa834a1c3fb50183647c9d28",
         "result": "live-userspace not reached (stopped at 7 s, total cutoff 120 s, last checkpoint firmware-route at 0 s): Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100",
         "limitations": [
           "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
@@ -147,12 +147,12 @@
       "schemaVersion": "1.0",
       "criterionId": "BOOT-KVM/serial",
       "source": {
-        "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+        "revision": "92936a728a29619d8df478e02003c407713cb37a"
       },
       "subject": {
         "kind": "image",
         "identity": "shell.iso",
-        "sha256": "b04548bf79ff0fff9fe1e24cca9fe57b974496ec936f7280ddf569f543301d6b"
+        "sha256": "9fad4a4be4502aef0f351fe4fab2d672d4cbb3b49e6c50ac29c8fb8d502eb3b4"
       },
       "target": {
         "id": "x86_64-qemu-bios-kvm-optical",
@@ -161,18 +161,18 @@
       },
       "procedure": {
         "id": "interactive-shell-over-serial",
-        "revision": "819e61f11947168bed6ec83d821aba1649329007b9dce50ad55d8cac14d53be1"
+        "revision": "edd592858718e2e6b29a20a525409a46efc015c83193c2f8cfc9248831fae6ab"
       },
       "observation": {
-        "capturedAt": "2026-12-23T15:21:27Z",
+        "capturedAt": "2026-12-23T18:45:40Z",
         "verdict": "Not run",
-        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652612, attempt 1, facts.json",
+        "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51407827625, attempt 1, facts.json",
         "result": "Nothing was booted.",
         "limitations": [
           "One functional observation of this exact tuple; not a milestone or release decision and not evidence about physical hardware, other firmware or accelerators, or speed.",
           "The QEMU version and machine are those of the host, not an owner-approved target."
         ],
-        "rationale": "the ISO is b04548bf79ff0fff9fe1e24cca9fe57b974496ec936f7280ddf569f543301d6b, and other-build.json is about 0000000000000000000000000000000000000000000000000000000000000000"
+        "rationale": "the ISO is 9fad4a4be4502aef0f351fe4fab2d672d4cbb3b49e6c50ac29c8fb8d502eb3b4, and other-build.json is about 0000000000000000000000000000000000000000000000000000000000000000"
       }
     }
   }

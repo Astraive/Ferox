@@ -2,8 +2,8 @@
  "kind": "ferox-comparison",
  "schemaVersion": 1,
  "ticket": "BRG-001",
- "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
- "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+ "image": "sha256:12979686d291437e925a5700ec3461b98f145de2b4b5d2768f4a9f53a03bb2c6",
+ "revision": "92936a728a29619d8df478e02003c407713cb37a",
  "target": "live-root-files",
  "bootGeneration": {
   "notApplicable": "Nothing was started."
@@ -1539,7 +1539,7 @@
       "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
       "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
      ],
-     "files": 284
+     "files": 287
     },
     "optional": []
    },
@@ -1710,7 +1710,7 @@
      "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
      "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
     ],
-    "files": 284
+    "files": 287
    },
    "same": true
   },
@@ -1890,7 +1890,7 @@
      "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
      "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
     ],
-    "files": 285
+    "files": 288
    }
   }
  }
