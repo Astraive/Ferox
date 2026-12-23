@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Install glibc and the four packages it needs into an empty root, from the admitted files.",
       "inputs": {
-        "image/inputs.lock.json": "f36ddf487fa425d3f42e9a0bf6d514565362fdceb09fae58de38bbd4e42f8144",
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
         "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
       },
       "outputs": {},
@@ -67,7 +67,7 @@
       "role": "contrasting",
       "situation": "Change one byte in the middle of one of the five files.",
       "inputs": {
-        "image/inputs.lock.json": "f36ddf487fa425d3f42e9a0bf6d514565362fdceb09fae58de38bbd4e42f8144",
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
         "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
       },
       "outputs": {},
@@ -123,7 +123,7 @@
       "role": "contrasting",
       "situation": "Offer the same good files without their signatures.",
       "inputs": {
-        "image/inputs.lock.json": "f36ddf487fa425d3f42e9a0bf6d514565362fdceb09fae58de38bbd4e42f8144",
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
         "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
       },
       "outputs": {},

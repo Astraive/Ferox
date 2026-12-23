@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_224.py",
-    "revision": "b09bc5db3a20c2009aded22e7f0bd92a100980e4c090d69055dde96b5d8c8deb"
+    "revision": "abd39e99857115dd2684dda7c2bda4e903985b8f74d5e915bdfee4df9970a07c"
   },
   "cases": [
     {
@@ -30,6 +30,13 @@
       "outputs": {},
       "expected": "Produce a single image referencing the common payload.",
       "required": {
+        "build": {
+          "authoring": true,
+          "mayBePromoted": true,
+          "said": [],
+          "staged": 1,
+          "status": 0
+        },
         "images": [
           "small.iso"
         ],
@@ -49,6 +56,13 @@
         ]
       },
       "observed": {
+        "build": {
+          "authoring": true,
+          "mayBePromoted": true,
+          "said": [],
+          "staged": 1,
+          "status": 0
+        },
         "images": [
           "small.iso"
         ],
@@ -95,6 +109,16 @@
       "outputs": {},
       "expected": "Withhold the incomplete result from candidate promotion.",
       "required": {
+        "build": {
+          "authoring": false,
+          "mayBePromoted": false,
+          "said": [
+            "missing-boot-entry",
+            "missing-boot-entry"
+          ],
+          "staged": 0,
+          "status": 1
+        },
         "refused": [
           [
             "missing-boot-entry",
@@ -108,6 +132,16 @@
         "result": []
       },
       "observed": {
+        "build": {
+          "authoring": false,
+          "mayBePromoted": false,
+          "said": [
+            "missing-boot-entry",
+            "missing-boot-entry"
+          ],
+          "staged": 0,
+          "status": 1
+        },
         "refused": [
           [
             "missing-boot-entry",
@@ -124,6 +158,7 @@
     }
   ],
   "limitations": [
-    "Fillers stand for the loaders, the kernel and the EFI partition, so nothing here can start. A build does the same with the real files, and gives its result a name only after that."
+    "Fillers stand for the loaders, the kernel and the EFI partition, so nothing here can start. A build does the same with the real files, and gives its result a name only after that.",
+    "The end of the build is repeated here with its own programs, in its order, and with one filler in place of a whole result."
   ]
 }

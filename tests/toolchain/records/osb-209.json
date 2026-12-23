@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Give a neutral file the approved attribute, pack it and unpack it again.",
       "inputs": {
-        "image/root-files.json": "bbc0eaeeed5c7abe5885ffdbab7f94c64cc7d251cadc740b2daa008f99875950",
+        "image/root-files.json": "647bb5bf7bf1aa4c1c1de7e6833254099bf8e8df4447198f339b58cc09e7b807",
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
@@ -53,7 +53,7 @@
       "role": "contrasting",
       "situation": "Pack the same file with a writer that is told to store no attributes, and try such a way before a build.",
       "inputs": {
-        "image/root-files.json": "bbc0eaeeed5c7abe5885ffdbab7f94c64cc7d251cadc740b2daa008f99875950",
+        "image/root-files.json": "647bb5bf7bf1aa4c1c1de7e6833254099bf8e8df4447198f339b58cc09e7b807",
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
