@@ -368,11 +368,15 @@ class RestoreTest(unittest.TestCase):
             if not asked and "Anything else cancels: " in screen:
                 asked = True
                 time.sleep(0.2)
+                if answer is None:
+                    os.close(terminal)
+                    break
                 os.write(terminal, answer.encode())
         else:
             os.kill(process, signal.SIGKILL)
         _, status = os.waitpid(process, 0)
-        os.close(terminal)
+        if answer is not None:
+            os.close(terminal)
         command("losetup", "--detach", disk)
         self.assertTrue(asked, screen)
         self.assertEqual(self.left.read_text(), "")
@@ -381,11 +385,11 @@ class RestoreTest(unittest.TestCase):
     def test_cancelling_changes_nothing(self):
         before = fingerprint(self.image)
         for options in (("--snapshot", "installed", "--restore"), ("--delete", "installed")):
-            for answer in ("yes\r", "\r", "\x04", "\x03", "Installed\r"):
+            for answer in ("yes\r", "\r", "\x04", "\x03", "Installed\r", None):  # None closes the terminal
                 with self.subTest(options=options, answer=answer):
                     status, screen = self.converse(options, answer)
                     self.assertNotEqual(status, 0, screen)
-                    self.assertTrue(screen.endswith("Nothing was changed.\n"), screen)
+                    self.assertTrue(answer is None or screen.endswith("Nothing was changed.\n"), screen)
                     self.assertEqual(fingerprint(self.image), before)
         status, screen = self.converse(("--snapshot", "installed", "--restore"), "installed\r")
         self.assertEqual(status, 0, screen)
