@@ -11,5 +11,6 @@
 - The live initramfs holds only the drivers that the start needs, is about 26 MB smaller, and is [checked](docs/architecture/early-boot.md) on every build.
 - Every image has an identity of its own, by which it finds its medium. Its [root](docs/architecture/image-root.md) is accounted for path by path and tried before it is packed, and its [medium](docs/architecture/image-medium.md) is planned before it is written.
 - The live medium [checks its packed root](docs/architecture/live-root.md) at each start, and stops with a reason when its medium is absent, doubled, changed or damaged. Archiso's options for a store on a disk have no effect any more, and `verify=y` stops the start. Each stage prints a line with the start that it belongs to, and the running system confirms the last one.
+- `ferox-status` says which optional parts of Ferox a system has. Nothing asks for them before.
 
 No software releases have shipped.

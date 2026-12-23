@@ -4,7 +4,7 @@ This describes a **prototype**. It is not a release, a supported system or a pas
 
 ## What is in it
 
-One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port, with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included: packages are managed with pacman. Secure Boot must be off.
+One x86_64 live ISO for BIOS and UEFI computers, aimed at Intel machines. It starts a text console on the screen and on the first serial port, with no desktop, profile, account, telemetry or remote login. NetworkManager runs, but nothing waits for a network. Scud and Glint are not included, as `ferox-status` says: packages are managed with pacman. Secure Boot must be off.
 
 The live session logs in as the ordinary user `live`, on local consoles only, and `sudo` before a command runs it as the administrator. The [live session record](../architecture/live-session.md) says why, and what starts. An installed system has no automatic login and a locked root account.
 
