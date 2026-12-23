@@ -17,7 +17,7 @@ die() { printf 'draft-release: %s\n' "$*" >&2; exit 1; }
 (cd -- "$image" && sha256sum --check --quiet SHA256SUMS) || die "the image files changed after the build"
 # From the virtual machine tests on both firmwares, the look at the live root, and the early boot and live root cases.
 mapfile -t receipts < <(find "$results" -name '*receipt.json' | sort)
-((${#receipts[@]} == 212)) || die "expected 212 test receipts, found ${#receipts[@]}"
+((${#receipts[@]} == 230)) || die "expected 230 test receipts, found ${#receipts[@]}"
 [[ "$(jq --raw-output .source.revision "$image/build-receipt.json")" == "$revision" ]] || die "the image is from another commit"
 python3 -I -B scripts/image-contents.py verify "$image" || die "the image is not the one of its receipt"
 python3 -I -B scripts/check-evidence.py "$image" "${receipts[@]}" || die "a receipt is not about this ISO and revision"

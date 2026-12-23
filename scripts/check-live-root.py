@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/boot")]
 
 from boot_test import repository_state  # noqa: E402
-from ferox_image import contents, first_start, inventory, live_session, live_terminal, root_files  # noqa: E402
+from ferox_image import (contents, first_start, integration, inventory, live_session, live_terminal, lock as input_lock,  # noqa: E402
+                         roles, root_files)  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import sha256  # noqa: E402
@@ -29,6 +30,7 @@ PROCEDURE = ("scripts/check-live-root.py", "image/ferox_image/live_session.py", 
              "image/ferox_image/live_state.py", "image/ferox_image/live_terminal.py", "image/ferox_image/units.py",
              "image/ferox_image/account_residue.py", "image/ferox_image/closure.py", "image/ferox_image/first_start.py",
              "image/ferox_image/native_root.py", "image/ferox_image/root_ledger.py",
+             "image/ferox_image/roles.py", "image/input-roles.json",
              "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/media-layout.json",
              "image/root-files.json")
 WITHOUT = "usr/bin/less"  # a command of image/live-terminal.json that nothing at the login needs
@@ -79,6 +81,40 @@ def try_start(iso: Path, root: Path, policy: live_session.Policy) -> dict[str, d
     return results
 
 
+def split(iso: Path, root: Path, policy: live_session.Policy, ledger: dict) -> tuple[dict[str, dict], dict]:
+    """Both cases of BRG-001 on the packages of the image, and the document from which a reviewer can repeat them."""
+    lock = input_lock.decode((ROOT / "image/inputs.lock.json").read_bytes())
+    facts = roles.of_root(ROOT / "image", root, inventory.take(root), ledger["programs"]["needs"], lock, policy)
+    without, control, negative = (roles.report(**one) for one in (
+        facts, roles.with_payload(facts), roles.with_payload(facts, hook=True)))
+    installed = root_files.installed_packages(root)
+    listed = integration.native_inventory("\n".join(f"{name} {version}" for name, version in installed.items()))
+    same = without[0]["boot"] == control[0]["boot"]
+    refused = [[item.code, item.path, *item.related] for item in negative[1]]
+    wanted = [["boot-needs-optional", f"/{roles.HOOK}", "/usr/bin/scud-sh"]]
+    target = f"The image's root, unpacked and read on the build machine; native inventory {listed['identity']}"
+    limits = ("The packages of Scud and Glint, and the hook, were made up. No image has any.",
+              "Files that a program opens by itself, such as plugins, are not followed. Their packages come in through the "
+              "packages' own dependencies.")
+    boot = without[0]["boot"]
+    receipts = {
+        "input-split-receipt": receipt(
+            iso, "BRG-001/with-and-without", target, f"The start needs {len(boot['packages'])} of {len(facts['packages'])} packages, "
+            f"{boot['identity']}, with the optional packages beside them and without. Optional inputs in the image: "
+            f"{len(without[0]['optional'])}; edges of the start to one: {len(without[1]) + len(control[1])}.",
+            ([] if same else ["the two boot closures differ"]) + [str(item) for item in (*without[1], *control[1])], limits),
+        "input-split-hook-receipt": receipt(
+            iso, "BRG-001/hook-of-scud", target, f"With a boot hook whose interpreter only the optional package has: {refused}. "
+            "scripts/image-root.py stops a build at such a finding, before the root is packed.",
+            [] if refused == wanted else [f"expected {wanted}"], limits)}
+    identity = {"image": f"sha256:{sha256(iso)}", "revision": repository_state()[0], "target": "live-root-files"}
+    return receipts, integration.comparison(
+        "BRG-001", identity, {"notApplicable": "Nothing was started."}, listed,
+        {"control": {"withoutPayload": without[0], "withPayload": control[0]["boot"], "same": same},
+         "negative": {"hook": f"/{roles.HOOK}", "refused": refused, "boot": negative[0]["boot"]}},
+        {"notApplicable": "Nothing was started, so nothing was called."})
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("root", type=Path)
@@ -111,6 +147,10 @@ def main() -> int:
             f"packages, files, links, owners, attributes and libraries: {len(problems)}.", problems,
             ("The files were read, and nothing was started. The receipts of the virtual machine tests cover the start.",)),
             **try_start(args.iso, args.root, policy)}
+        made, comparison = split(args.iso, args.root, policy, ledger)
+        receipts |= made
+        (args.out / "base-input-split-comparison.json").write_text(json.dumps(comparison, indent=2) + "\n", encoding="utf-8")
+        print("COMPARISON " + json.dumps({"name": "base-input-split", "value": comparison}))
         for name, value in ({"services": table} | receipts).items():
             (args.out / f"{name}.json").write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
             print(f"{'SERVICES' if value is table else 'RECEIPT'} {json.dumps(value)}")  # for the job's log
