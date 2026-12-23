@@ -9,14 +9,15 @@ ticket = evidence.Ticket(
 
 @ticket.reference("Take the early modules of a matching tree, and sort the firmware.",
                   expected="Only approved, matching modules are admitted, and optional firmware is kept apart.",
-                  require={"release": "7.3.8-arch1-1", "earlyFirmware": [],
+                  require={"release": "7.3.8-arch1-1", "earlyFirmware": ["renesas_usb_fw.mem is in no package"],
                            "onlyInRoot": ["example_bus", "example_disk", "example_tune", "example_wifi"]}, inputs=INPUTS)
 def matching_tree(work):
     lab = open_lab(work)
     early = lab.early
+    ledger = modules.firmware_ledger(lab.tree.release, early, lab.files, {}, absent=lab.policy.absent_firmware)
     return {"release": lab.tree.release, "early": list(early.names),
             "onlyInRoot": sorted(lab.tree.files.keys() - set(early.names)),
-            "earlyFirmware": modules.firmware_ledger(lab.tree.release, early, lab.files, {})}
+            "earlyFirmware": [row["path"] or f"{row['name']} is in no package" for row in ledger]}
 
 
 @ticket.contrasting("Put a module of another kernel in place of the disc reader's.",
@@ -58,5 +59,5 @@ def optional_firmware(work):
     lab = open_lab(work)
     needs = modules.closure(lab.tree, [*lab.required, "example_wifi"])
     refused = evidence.refusals(lambda: modules.firmware_ledger(lab.tree.release, needs, lab.files, lab.packages,
-                                                                late=["example/wifi-2.bin"]))
+                                                                late=["example/wifi-2.bin"], absent=lab.policy.absent_firmware))
     return {"codes": [item["code"] for item in refused], "refused": refused}

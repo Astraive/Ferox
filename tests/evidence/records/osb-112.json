@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_112.py",
-    "revision": "4810ae84649d14cadf2b64fff5f22b54cd297d70929838ac4bdb34493f46d3fb"
+    "revision": "6fa48f6a4efe14abce0cf224e1b5699bd34d0abafeec8cf92521343d64a05875"
   },
   "cases": [
     {
@@ -20,19 +20,19 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Map each module to its release and stored path.",
       "required": {
-        "count": 16,
+        "count": 29,
         "release": "7.3.8-arch1-1",
         "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst"
       },
       "observed": {
-        "count": 16,
+        "count": 29,
         "index": {
           "builtin": {
             "ahci": "kernel/drivers/ata/ahci.ko",
@@ -56,7 +56,20 @@
             "squashfs": "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs/squashfs.ko.zst",
             "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst",
             "uas": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/uas.ko.zst",
-            "usb_storage": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/usb-storage.ko.zst"
+            "ums_alauda": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-alauda.ko.zst",
+            "ums_cypress": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-cypress.ko.zst",
+            "ums_datafab": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-datafab.ko.zst",
+            "ums_freecom": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-freecom.ko.zst",
+            "ums_isd200": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-isd200.ko.zst",
+            "ums_jumpshot": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+            "ums_karma": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-karma.ko.zst",
+            "ums_onetouch": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+            "ums_realtek": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-realtek.ko.zst",
+            "ums_sddr09": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+            "ums_sddr55": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+            "ums_usbat": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-usbat.ko.zst",
+            "usb_storage": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci_renesas": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
           },
           "release": "7.3.8-arch1-1"
         },
@@ -72,8 +85,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "1264865a96d5c6875b1608488a20858debcae0bf41b80c501caf9ea74634c092",
-        "image/early-boot.json": "cf02187632ff6725125727d229a4b79798c87758ec45b41a278c603d482a4648",
+        "tests/evidence/fixtures/early-boot-lab.json": "cb41de7e86ecd51a6be0284c693ce1911c41e7d43ee6098134a6088facfe985f",
+        "image/early-boot.json": "209e6eae54220e73be677d85da34e1369d208dc22c4aa39aa5485d265456b4cf",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

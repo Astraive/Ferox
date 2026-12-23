@@ -129,17 +129,21 @@ def files(cases: Cases, work: Path) -> None:
                       + ", ".join(report["consoles"]) + ".")
 
     def modules():
-        early = report["earlyFirmware"]
+        early = [item for item in report["earlyFirmware"] if item.get("path", "") is not None]
+        absent = [item for item in report["earlyFirmware"] if item not in early]
         return None, (f"{len(report['modules'])} modules of {report['release']}: {', '.join(report['modules'])}. No other module is "
                       f"packed. Lookup files name {report['lookup']['modules']} modules and nothing absent. Early firmware: "
                       + ", ".join(f"{item['name']} for {item['consumer']}, from {item['package']}, {item['digest']}, "
                                   f"redistribution {item['review']}" for item in early)
+                      + ". Asked for, but in no package: "
+                      + (", ".join(f"{item['name']} for {item['consumer']}" for item in absent) or "nothing")
                       + ". Only in the root: " + ", ".join(f"{name} ({item['files']} files, {item['review']})"
                                                            for name, item in report["lateFirmware"].items()) + ".")
 
     def contents():
         return None, (f"{len(report['contents'])} entries, {report['sizeBytes']} bytes, each with an origin and a consumer. "
-                      f"{len(report['programs'])} programs and scripts find their interpreter and libraries inside. "
+                      f"{len(report['programs'])} programs and scripts find their interpreter and libraries inside, and "
+                      f"{len(report['commands'])} commands of the start lead to one of them. "
                       f"{len(report['directories'])} directories are 0755 and 0:0. /{report['entry']['entry']} is "
                       f"{report['entry']['mode']}, {report['entry']['digest']}.")
 

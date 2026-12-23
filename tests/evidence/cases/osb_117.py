@@ -28,7 +28,7 @@ def new_lookup(work):
 
 
 @ticket.contrasting("Reuse the lookup files of the full tree.", expected="Detect stale paths before packing.",
-                    require={"codes": ["stale-lookup"], "strangers": 13}, inputs=INPUTS)
+                    require={"codes": ["stale-lookup"], "strangers": 26}, inputs=INPUTS)
 def reused_lookup(work):
     lab = open_lab(work)
     refused = evidence.refusals(lambda: staged(lab, lab.lookup(lab.tree.files)))

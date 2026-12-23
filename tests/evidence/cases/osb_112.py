@@ -8,7 +8,7 @@ ticket = evidence.Ticket("OSB-112", "Module tree index", limits=(LIMIT,))
 
 @ticket.reference("Read the one tree that has the reviewed build's module list.",
                   expected="Map each module to its release and stored path.",
-                  require={"release": "7.3.8-arch1-1", "count": 16,
+                  require={"release": "7.3.8-arch1-1", "count": 29,
                            "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst"}, inputs=INPUTS)
 def one_tree(work):
     lab = open_lab(work)

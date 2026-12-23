@@ -115,19 +115,35 @@ def read_segment(data: bytes, start: int) -> tuple[tuple[Member, ...], int]:
         value, start = data[start:start + length], start + length
         return value
 
+    def damaged(message: str) -> Refusal:
+        return refuse("invalid-archive", pointer(len(members)), message, subject=members[-1].name if members else None)
+
+    def text(value: bytes) -> str:
+        """A name or the target of a link."""
+        try:
+            decoded = value.decode()
+        except UnicodeDecodeError:
+            decoded = ""
+        if not decoded or "\0" in decoded:
+            raise damaged(f"{value[:40]!r} is not a name")
+        return decoded
+
     while True:
         header = part(HEADER)
         if header[:6] != MAGIC:
-            raise refuse("invalid-archive", pointer(len(members)), f"an entry starts with {header[:6]!r}",
-                         subject=members[-1].name if members else None)
+            raise damaged(f"an entry starts with {header[:6]!r}")
+        if not re.fullmatch(rb"[0-9A-Fa-f]*", header[6:]):
+            raise damaged("the header of an entry holds something else than numbers")
         _, mode, uid, gid, _, mtime, size, *_, length, _ = (
             int(header[place:place + 8], 16) for place in range(6, HEADER, 8))
-        name = part(length)[:-1].decode()
+        name = text(part(length).removesuffix(b"\0"))
         part(-(HEADER + length) % 4)
         content = part(size)
         if name == "TRAILER!!!":
             return tuple(members), start
         part(-size % 4)
+        if stat.S_ISLNK(mode):
+            text(content)
         members.append(Member(name.removeprefix("./").strip("/") or ".", mode, uid, gid, mtime, content))
 
 
@@ -236,7 +252,7 @@ def check_directories(archive: Archive, required: Iterable[str]) -> dict:
 
 def shebang(content: bytes) -> str | None:
     line = content.partition(b"\n")[0]
-    return line[2:].split()[0].decode() if line.startswith(b"#!") and line[2:].split() else None
+    return line[2:].split()[0].decode("utf-8", "replace") if line.startswith(b"#!") and line[2:].split() else None
 
 
 def check_programs(archive: Archive, root: Path) -> dict[str, dict]:
@@ -244,8 +260,9 @@ def check_programs(archive: Archive, root: Path) -> dict[str, dict]:
 
     `root` holds the extracted archive. The computer this runs on is never looked at.
     """
+    members = archive.members
     result, found = {}, []
-    for name, member in sorted(archive.members.items()):
+    for name, member in sorted(members.items()):
         if member.kind != "file" or not member.mode & 0o111 or (".so" in name and interpreter(member.content) is None):
             continue
         program, chain = root / name, []
@@ -266,6 +283,13 @@ def check_programs(archive: Archive, root: Path) -> dict[str, dict]:
             found += [Diagnostic(item.code, pointer(name), item.message, subject=name,
                                  related=(item.subject, *item.related)) for item in refusal.diagnostics]
             continue
+        # Libraries are only read, but the kernel starts the interpreter of a script and the loader of a program.
+        started = [program.relative_to(root).as_posix(), *(path.lstrip("/") for asked, path in linked["runtime"].items()
+                                                           if asked.startswith("/"))]
+        if closed := [path for path in started if not members[path].mode & 0o111]:
+            found += [Diagnostic("unusable-interpreter", pointer(name), f"needs {path}, which has mode "
+                                 f"{members[path].permissions}", subject=name, related=(path,)) for path in closed]
+            continue
         result[name] = {"interpreter": chain, "runtime": linked["runtime"]}
     if found:
         raise Refusal(found)
@@ -283,6 +307,16 @@ def check_entry(archive: Archive, name: str, programs: Mapping[str, dict] | None
     if programs is not None and name not in programs:
         raise refuse("unusable-entry", pointer(name), "its interpreter or libraries are incomplete", subject=name)
     return {"entry": name, **member.describe(), **(programs or {}).get(name, {})}
+
+
+def check_commands(archive: Archive, programs: Mapping[str, dict], commands: Iterable[str]) -> dict[str, str]:
+    """The program behind each name that the first scripts call, if it is there and can be started."""
+    members = archive.members
+    behind = {name: locate_name(members, name) for name in commands}
+    if missing := sorted(name for name, target in behind.items() if target not in programs):
+        raise Refusal([Diagnostic("missing-command", pointer(name), "the start calls it, but the archive has no program "
+                                  "behind this name", subject=name) for name in missing])
+    return behind
 
 
 def optional_libraries(content: bytes) -> set[str]:
@@ -305,12 +339,13 @@ class Rule:
 
 def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[str, tuple[str, str]], root: Path,
                       programs: Mapping[str, dict], packages: Mapping[str, str], directories: Iterable[str]) -> list[dict]:
-    """Name the origin and the first consumer of every entry. An entry without both was not reviewed.
+    """Name the origin and the first consumer of every entry. An entry without both was not reviewed, and a rule
+    that explains no file means that something the start needs is absent.
 
     `known` has the origin and consumer of modules and early firmware. `packages` names the owner of each file of the
     root, `directories` the ones that the first program needs although they are empty.
     """
-    members = archive.members
+    members, rules = archive.members, tuple(rules)
     libraries: dict[str, set[str]] = {}
     for name, item in programs.items():
         for path in item["runtime"].values():
@@ -344,7 +379,19 @@ def bill_of_materials(archive: Archive, rules: Iterable[Rule], known: Mapping[st
         return origin(name, member, None), "; ".join(sorted(libraries.get(name, ()))) or None
 
     rows, found = [], []
+    for rule in rules:
+        for pattern in rule.paths:
+            if not any(member.kind == "file" and fnmatchcase(name, pattern) for name, member in members.items()):
+                found.append(Diagnostic("missing-member", pointer(pattern), f"is not in the archive: {rule.consumer}",
+                                        subject=pattern))
     for name, member in sorted(members.items()):
+        writable = member.kind != "link" and member.mode & 0o022
+        # mkinitcpio keeps the mode of a program, so only the bits of the package's own file are expected.
+        borrowed = member.mode & 0o6000 and not ((root / name).is_file() and (root / name).stat().st_mode & 0o6000
+                                                 == member.mode & 0o6000)
+        if (member.uid, member.gid) != (0, 0) or writable or borrowed:
+            found.append(Diagnostic("unsafe-member", pointer(name), f"has mode {member.permissions} and belongs to "
+                                    f"{member.uid}:{member.gid}", subject=name))
         source, consumer = explain(name, member) if member.kind in ("file", "link", "directory") else (None, None)
         if consumer is None or source is None:
             found.append(Diagnostic("unowned-member", pointer(name), "no early action uses it" if consumer is None

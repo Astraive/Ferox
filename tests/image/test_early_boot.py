@@ -42,7 +42,9 @@ class PolicyTest(RefusalCase):
         self.review = kernel.decode_review((ROOT / "image/kernel/review.json").read_bytes())
 
     def test_the_hook_adds_the_reviewed_drivers(self):
-        added = set(re.search(r"^ *map add_module (.+)$", HOOK.read_text(), re.MULTILINE)[1].split())
+        lines = re.findall(r"^ *map add_module (.+)$", HOOK.read_text(), re.MULTILINE)
+        added = set(subprocess.run(["bash", "-c", f"echo {' '.join(lines)}"], capture_output=True, text=True,
+                                   check=True).stdout.split())
         config = (ROOT / "image/kernel/config.x86_64").read_text()
         needed = set(early_boot.early_modules(self.policy, self.review))
         # The rest of the needed drivers is built in, or comes with the archiso hook.
@@ -100,6 +102,9 @@ class ReaderTest(RefusalCase):
                 ("text behind it", self.plain + b"text", "unknown-encoding"),
                 ("cut zstd", fixture.zstd(self.plain)[:-9], "incomplete-archive"),
                 ("cut gzip", gzip.compress(self.plain)[:-9], "incomplete-archive"),
+                ("letters in a header", self.plain.replace(b"000041ed", b"0000-1ed", 1), "invalid-archive"),
+                ("sign in a header", self.plain.replace(b"0000", b"+000", 1), "invalid-archive"),
+                ("name that is no text", self.plain.replace(b"etc/name\0", b"etc/\xffame\0", 1), "invalid-archive"),
                 ("overwritten entry", self.plain.replace(b"070701", b"070799", 2)[0:], "unknown-encoding"),
                 ("entry twice", fixture.cpio(self.members * 2), "duplicate-member")):
             with self.subTest(name):
