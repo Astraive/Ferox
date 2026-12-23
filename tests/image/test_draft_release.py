@@ -29,6 +29,8 @@ def option(name):
 if words[:2] == ["release", "create"]:
     assert "--draft" in words and "--prerelease" in words
     files = [Path(word) for word in words if word.startswith("/")]
+    for path in files:
+        (state.parent / "released" / path.name).write_bytes(path.read_bytes())
     releases.append({"id": 900, "tag_name": words[2], "draft": True, "name": option("--title"), "assets": [
         {"name": path.name, "size": path.stat().st_size, "state": "uploaded"} for path in files][broken == "upload":]})
     answer = None
@@ -58,7 +60,7 @@ class DraftReleaseTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name)
-        for name in ("bin", "image", "sources", "results"):
+        for name in ("bin", "image", "sources", "results", "released"):
             (self.path / name).mkdir()
         (self.path / "bin/gh").write_text(GH)
         (self.path / "bin/gh").chmod(0o755)
@@ -80,7 +82,7 @@ class DraftReleaseTest(unittest.TestCase):
         (self.path / "image/build-receipt.json").write_text(json.dumps({
             "schemaVersion": 2, "kind": "ferox-image-build", "status": "prototype", "architecture": "x86_64", "firmware": ["bios"],
             "image": listed(iso.name), "packageLock": listed("packages.lock.json"), "contents": listed("contents.json.gz"),
-            "source": {"revision": revision}, "inputs": {"lock": {
+            "source": {"revision": revision, "modified": False}, "inputs": {"lock": {
                 "identity": decode((ROOT / "image/inputs.lock.json").read_bytes()).identity}}}))
         for number in range(77):
             (self.path / f"results/{number}-receipt.json").write_text(json.dumps({
@@ -109,8 +111,14 @@ class DraftReleaseTest(unittest.TestCase):
         self.assertTrue(releases[1]["draft"])
         self.assertEqual((releases[1]["name"], releases[1]["tag_name"]), (f"Ferox {VERSION}", f"v{VERSION}"))
         self.assertEqual(sorted(asset["name"] for asset in releases[1]["assets"]), [
-            "SHA256SUMS", "SOURCES.json", "build-receipt.json", f"ferox-{VERSION}-x86_64.iso", "ferox-sources-1.tar",
-            "licenses.txt", "packages.lock.json", "test-receipts.tar.gz"])
+            "SHA256SUMS", "SOURCES.json", "build-receipt.json", "contents.json.gz", f"ferox-{VERSION}-x86_64.iso",
+            "ferox-sources-1.tar", "licenses.txt", "packages.lock.json", "test-receipts.tar.gz"])
+        # What someone downloads has to be enough for the check that the guide names.
+        released = self.path / "released"
+        subprocess.run(["sha256sum", "--check", "--quiet", "SHA256SUMS"], cwd=released, check=True)
+        verify = subprocess.run([sys.executable, "-I", "-B", ROOT / "scripts/image-contents.py", "verify", released],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(verify.returncode, 0, verify.stderr)
 
     def test_a_published_release_is_left_alone(self):
         before = [self.release(1, True), self.release(2, False)]
@@ -140,6 +148,15 @@ class DraftReleaseTest(unittest.TestCase):
         self.assertIn("other-image", result.stderr)
         self.assertIn("3-receipt.json", result.stderr)
         self.assertEqual(releases, [])
+
+    def test_a_build_with_local_changes_or_without_a_commit_stops_it(self):
+        receipt = self.path / "image/build-receipt.json"
+        built = json.loads(receipt.read_text())
+        for source in ({**built["source"], "modified": True}, {"revision": built["source"]["revision"]}):
+            receipt.write_text(json.dumps({**built, "source": source}))
+            result, releases = self.draft([])
+            self.assertIn("unknown-source", result.stderr)
+            self.assertEqual((result.returncode, releases), (1, []))
 
     def test_a_failed_receipt_stops_it(self):
         receipt = self.path / "results/3-receipt.json"

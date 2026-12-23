@@ -3,7 +3,7 @@
 
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
 
-A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
+The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
 is in this checkout. Exit status 1 when one does not. Eligible is not accepted: that is the reviewer's decision.
 """
 from importlib import util
@@ -20,7 +20,8 @@ import boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
 from ferox_image import candidate  # noqa: E402
-from ferox_image.documents import parse_json  # noqa: E402
+from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.lock import decode  # noqa: E402
 
 
 def procedures() -> dict[str, str]:
@@ -39,8 +40,12 @@ def main() -> int:
     parser.add_argument("image", type=Path)
     parser.add_argument("receipts", type=Path, nargs="+", metavar="RECEIPT")
     args = parser.parse_args()
-    built = parse_json((args.image / candidate.RECEIPT).read_bytes())
-    wanted = candidate.Candidate(built["image"]["sha256"], built["source"]["revision"], procedures())
+    try:
+        built = candidate.verify(args.image, decode((ROOT / "image/inputs.lock.json").read_bytes()))
+        wanted = candidate.candidate_of(built, procedures())
+    except (Refusal, OSError) as error:
+        print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
+        return 1
     good, found = candidate.eligible(wanted, [(str(path), json.loads(path.read_bytes())) for path in args.receipts])
     for problem in found:
         print(f"ERROR: {problem}", file=sys.stderr)
