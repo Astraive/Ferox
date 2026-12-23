@@ -276,6 +276,10 @@ def summarize(record, reason):
     text = (f"Interactive shell proven: prompt at {answer['promptSeconds']:.1f} s, exact answer at "
             f"{answer['answeredSeconds']:.1f} s on attempt {answer['attempts']}. os-release ID: "
             f"{os_release_id(guest)}. systemd state: {state}. Failed units: {units}.")
+    if links := output("links", (0,)):
+        text += f" Network links: {', '.join(line.split()[0] for line in links.splitlines())}."
+    if choices := output("choices", (0, 2)):  # 2: ls found none of the places
+        text += f" Default target, desktop sessions and profiles: {', '.join(choices.split())}."
     return f"{reason}. {text}" if reason else text
 
 
