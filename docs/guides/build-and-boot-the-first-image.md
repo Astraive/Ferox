@@ -56,9 +56,24 @@ sudo ferox-install --disk /dev/sdX             # preview; writes nothing
 sudo ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
 ```
 
-The installer works offline and writes only to that disk. It refuses a disk that is in use, too small (under 8 GiB), part of a storage set, or the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
+The installer works offline and writes only to that disk. It refuses a disk that is in use, cannot be read, is too small (under 8 GiB), is part of a storage set, or is the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
 
-The disk gets a Btrfs system that starts on both BIOS and UEFI. Disk encryption, dual boot on one disk, and other languages, keyboards or time zones are not offered yet. The defaults are UTF-8 English, a US keyboard and UTC.
+The preview names the systems on the disk and the space in use, without writing: it says "encrypted" or "not recognised" where it cannot look inside. If the disk changes between the preview and your answer, nothing is written, and you start again with a new preview.
+
+After the copy, the installer reads the disk again and compares it with the image. Only "Ferox is installed on" means success. When it stops earlier, or the power fails, the disk has no usable system. It then says so when the computer starts it, and you can run `ferox-install` on it again.
+
+The installed system keeps a record of its image, layout and settings in `/var/lib/ferox/installation`, without passwords and serial numbers.
+
+For a program, `--print-plan` prints what the preview is made of, as `name=value` lines. `--plan FILE` then installs only if that is still exactly the plan:
+
+```sh
+sudo ferox-install --disk /dev/sdX --user anna --print-plan >plan
+sudo ferox-install --disk /dev/sdX --user anna --install --plan plan
+```
+
+[Where an installation writes](../architecture/installed-system.md) lists every place on the disk.
+
+The disk gets a Btrfs system that starts on both BIOS and UEFI, also after it moved to another connection, such as from USB to SATA. A disk with sectors of 4096 bytes starts only with UEFI, and the installer refuses it on a computer that started with BIOS. Disk encryption, dual boot on one disk, and other languages, keyboards or time zones are not offered yet. The defaults are UTF-8 English, a US keyboard and UTC.
 
 ## Restore the system from a snapshot
 
