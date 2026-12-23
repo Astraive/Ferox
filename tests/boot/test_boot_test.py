@@ -114,7 +114,9 @@ class JudgementTests(unittest.TestCase):
     @staticmethod
     def facts(release, firmware="bios"):
         return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware},
-                "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[live@ferox ~]$"}}
+                "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[live@ferox ~]$"},
+                "links": {"status": 0, "output": "lo  UNKNOWN  00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>"},
+                "choices": {"status": 2, "output": "multi-user.target"}}
 
     def test_image_must_call_itself_ferox(self):
         self.assertIsNone(judge_guest(self.facts('NAME="Ferox"\nID=ferox\nID_LIKE=arch'), "bios", "image"))
@@ -137,6 +139,15 @@ class JudgementTests(unittest.TestCase):
     def test_a_blank_screen_is_not_a_pass(self):
         for screen in (None, {"status": 0, "output": "Starting"}):
             self.assertIn("screen", judge_guest(self.facts("ID=ferox") | {"screen": screen}, "bios", "image"))
+
+    def test_a_network_card_or_no_answer_is_not_a_pass(self):
+        for links in (None, {"status": 0, "output": "lo UNKNOWN\nenp0s2 UP"}):
+            self.assertIn("no network card", judge_guest(self.facts("ID=ferox") | {"links": links}, "bios", "image"))
+
+    def test_a_desktop_or_a_profile_is_not_a_pass(self):
+        for output in ("", "graphical.target", "multi-user.target\n/var/lib/ferox/profiles", "multi-user.target\n/usr/share/xsessions/a.desktop"):
+            choices = {"status": 0, "output": output}
+            self.assertIn("a desktop or a profile", judge_guest(self.facts("ID=ferox") | {"choices": choices}, "bios", "image"))
 
     def test_guest_must_agree_about_the_firmware(self):
         self.assertIn("not uefi", judge_guest(self.facts("ID=ferox", "bios"), "uefi", "image"))
@@ -175,6 +186,37 @@ class ReceiptTests(unittest.TestCase):
 
 
 class CommandLineTests(unittest.TestCase):
+    def run_with(self, directory, *options):
+        with silent(), mock.patch.object(boot_test.signal, "signal"):
+            status = boot_test.main(["--iso", f"{directory}/small.iso", "--firmware", "bios", "--accel", "tcg", "--out", f"{directory}/out", *options])
+        return status, json.loads((Path(directory) / "out/receipt.json").read_text())
+
+    def test_an_iso_of_another_build_never_starts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "small.iso").write_bytes(b"one")
+            built = {"kind": "ferox-image-build", "image": {"sha256": "0" * 64}, "build": {"id": "7"}, "source": {"revision": "f" * 40}}
+            Path(directory, "build-receipt.json").write_text(json.dumps(built))
+            with mock.patch.object(boot_test, "SerialVM") as machine:
+                status, receipt = self.run_with(directory, "--build-receipt", f"{directory}/build-receipt.json")
+            machine.assert_not_called()
+            self.assertEqual((status, receipt["observation"]["verdict"]), (2, "Not run"))
+            self.assertIn(f"build-receipt.json is about {'0' * 64}", receipt["observation"]["rationale"])
+
+    def test_a_console_that_ends_in_the_middle_fails_without_paths_of_the_host(self):
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "small.iso").write_bytes(b"one")
+            with mock.patch.object(boot_test, "SerialVM") as machine:
+                vm = machine.return_value
+                vm.identity, vm.session, vm.firmware = {}, "a session", "bios"
+                vm.__enter__.return_value, vm.__exit__.return_value = vm, False
+                vm.elapsed.return_value, vm.firmware_log.return_value = 1, "Booting from DVD/CD..."
+                vm.expect.side_effect = boot_test.SerialClosed(f"QEMU ended; its log is {directory}/out/qemu.log")
+                status, receipt = self.run_with(directory)
+            self.assertEqual((status, receipt["observation"]["verdict"]), (1, "Fail"))
+            self.assertIn("live-userspace not reached", receipt["observation"]["rationale"])
+            self.assertIn(".../qemu.log", receipt["observation"]["rationale"])
+            self.assertNotIn(directory, json.dumps(receipt))
+
     def test_missing_medium_is_not_run_and_replaces_old_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "transcript.jsonl").write_text("from an earlier run")

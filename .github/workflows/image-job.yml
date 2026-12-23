@@ -101,13 +101,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios"
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-bios" \
+            --build-receipt "$RUNNER_TEMP/image/build-receipt.json"
 
       - name: Boot test, UEFI
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 -B tests/boot/boot_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi"
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/boot-uefi" \
+            --build-receipt "$RUNNER_TEMP/image/build-receipt.json"
 
       # The build has checked the same root already. This looks at the finished ISO's copy, and keeps the table of units.
       - name: Inspect the live root

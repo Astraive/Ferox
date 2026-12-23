@@ -14,7 +14,7 @@ ticket = evidence.Ticket(
 def receipt(description: dict, number: int, **build) -> dict:
     return {"build": {"id": f"build-{number}", "root": f"root-{number}", "resumed": False, "components": {}, **build},
             "source": {"revision": "0" * 40}, "image": {"sha256": description["image"]["digest"].partition(":")[2]},
-            "inputs": {"lock": {"identity": "sha256:" + "1" * 64}}, "tools": {"buildRoot": {}}, "sourceDateEpoch": 0}
+            "inputs": {"lock": {"identity": "sha256:" + "1" * 64}, "objects": {"fromStore": 0}}, "tools": {"buildRoot": {}, "host": {}}, "sourceDateEpoch": 0}
 
 
 def compared(work, **second) -> dict:

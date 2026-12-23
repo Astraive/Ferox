@@ -57,6 +57,7 @@ def compare(args) -> int:
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for build in report["builds"]:
         print(f"build {build['id']}: root {build['root']}, image {build['image']}")
+    print(f"pair: {report['pair']['status']}; not judged: {json.dumps(report['pair']['variance'])[:2000]}")
     for name, rows in report["layers"].items():
         print(f"{name}: {len(rows)} differences")
         for row in rows[:SHOWN]:

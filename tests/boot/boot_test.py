@@ -4,6 +4,8 @@
 Follows docs/architecture/target-contract: shell prompt, then a fresh challenge, then its exact
 answer, in one console session and before deadlines pinned at launch. Writes receipt.json,
 facts.json and the console transcript to --out. Exit status: 0 Pass, 1 Fail, 2 Not run.
+
+With --build-receipt nothing starts unless the ISO is the very image of that build receipt.
 """
 
 import argparse
@@ -52,6 +54,9 @@ GUEST_FACTS = {
     # The text on the first screen console, which a person sees instead of the serial line.
     "screen": "sudo -n cat /dev/vcs1 | tr -d '\\0' | fold -w 80 | grep -v '^ *$'",
     "links": "ip -br link",
+    # What an optional profile or a desktop would leave: its state, a session to choose, another target.
+    "choices": "systemctl get-default; ls -d /etc/ferox/profile* /etc/ferox/desktop* /var/lib/ferox/profile* "
+               "/usr/share/ferox/profile* /usr/share/xsessions/* /usr/share/wayland-sessions/* 2>/dev/null",
     "cmdline": "cat /proc/cmdline",
     "kernel": "uname -r",
     "firmware": "if [ -d /sys/firmware/efi ]; then echo uefi; else echo bios; fi",
@@ -174,6 +179,12 @@ def judge_guest(facts, firmware, subject_kind):
             return "units failed: " + ", ".join(line.split()[0] for line in units["output"].strip().splitlines())
         if not re.search(r"live@ferox|login:", (facts.get("screen") or {}).get("output", "")):
             return "no prompt on the first screen console"
+        links = [line.split()[0] for line in (facts.get("links") or {}).get("output", "").splitlines() if line.strip()]
+        if links != ["lo"]:
+            return f"the guest must have no network card, and it shows {links or 'nothing'}"
+        choices = (facts.get("choices") or {}).get("output", "").split()
+        if choices != ["multi-user.target"]:
+            return f"a desktop or a profile is selected: {', '.join(choices) or 'no answer'}"
     seen = (facts.get("firmware") or {}).get("output")
     if seen in ("bios", "uefi") and seen != firmware:
         return f"the guest reports a {seen} boot, not {firmware}"
@@ -205,6 +216,24 @@ def observe(run, args, record):
     }
     record["guest"] = collect_guest_facts(vm, prompt, run.budgets["total"])
     return judge_guest(record["guest"], args.firmware, args.subject_kind)
+
+
+def wrong_build(args):
+    """Why the ISO is not the one that a build receipt describes, or None."""
+    built = json.loads(args.build_receipt.read_text(encoding="utf-8"))
+    if built.get("kind") != "ferox-image-build":
+        return f"{args.build_receipt.name} is no build receipt"
+    wanted, found = built["image"]["sha256"], sha256(args.iso)
+    return None if wanted == found else f"the ISO is {found}, and {args.build_receipt.name} is about {wanted}"
+
+
+def redacted(text, args):
+    """Paths of the computer that runs this say who and where it is, and nothing about the guest."""
+    places = {path for one in (args.subject.parent, args.out, ROOT, Path.home(), args.build_receipt and args.build_receipt.parent)
+              if one for path in (str(one), str(one.resolve())) if path not in (".", "/")}
+    for place in sorted(places, key=len, reverse=True):
+        text = text.replace(place, "...")
+    return text
 
 
 def repository_state():
@@ -274,7 +303,7 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
         "verdict": verdict,
         "evidencePointer": f"transcript.jsonl sha256 {record['transcriptSha256']}"
                            if record.get("transcriptSha256") else "facts.json",
-        "result": "Nothing was booted." if verdict == "Not run" else summarize(record, reason),
+        "result": "Nothing was booted." if verdict == "Not run" else summarize(record, reason) + record.get("build", ""),
         "limitations": limitations,
     }
     if reason:
@@ -312,9 +341,12 @@ def parse_arguments(argv):
     parser.add_argument("--login", metavar="USER", help="log in; without it autologin is expected")
     parser.add_argument("--password-file", type=Path)
     parser.add_argument("--subject-kind", choices=("image", "fixture"), default="image")
+    parser.add_argument("--build-receipt", type=Path, metavar="FILE", help="refuse an ISO that is not the image of this receipt")
     args = parser.parse_args(argv)
     if bool(args.login) != bool(args.password_file):
         parser.error("--login and --password-file belong together")
+    if args.build_receipt and not (args.iso and args.subject_kind == "image"):
+        parser.error("--build-receipt is about an --iso that is an image")
     args.subject = args.iso or args.disk
     return args
 
@@ -339,6 +371,11 @@ def main(argv=None):
     identity = {}
     try:
         record["subjectSha256"] = sha256(args.subject)
+        if args.build_receipt:
+            if problem := wrong_build(args):
+                raise VMUnavailable(problem)
+            built = json.loads(args.build_receipt.read_text(encoding="utf-8"))
+            record["build"] = f" The ISO is the image of build {built['build']['id']}, from commit {built['source']['revision']}."
         media = {"iso": args.iso} if args.iso else {"disks": [args.disk], "snapshot": True}
         vm = SerialVM(**media, firmware=args.firmware, accel=args.accel, memory=args.memory,
                       out_dir=args.out)
@@ -360,6 +397,7 @@ def main(argv=None):
     except AcceleratorMismatch as error:
         verdict, reason = "Fail", str(error)
 
+    reason = reason and redacted(reason, args)
     if (args.out / "transcript.jsonl").exists():
         record["transcriptSha256"] = sha256(args.out / "transcript.jsonl")
     record |= {"verdict": verdict, "reason": reason, "vm": identity}
@@ -367,6 +405,7 @@ def main(argv=None):
     receipt = build_receipt(args, record, identity, verdict, reason, revision, dirty)
     (args.out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     print(f"{verdict}: {receipt['observation']['result'] if verdict != 'Not run' else reason}")
+    print("RECEIPT " + json.dumps(receipt))  # also in the log, where a reviewer can read it without the artifact
     return EXIT_STATUS[verdict]
 
 

@@ -59,6 +59,11 @@ class ReceiptTests(unittest.TestCase):
         self.assertEqual(summary["verdict"], "Not run")
         self.assertEqual(summary["targetId"], "synthetic-uefi-console")
 
+    def test_a_reviewed_exclusion_is_its_own_verdict(self):
+        result = self.run_cli(FIXTURES / "synthetic-not-applicable.json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["verdict"], "Not applicable")
+
     def test_observed_failure_is_valid_evidence_not_a_schema_failure(self):
         receipt = fixture("pass")
         receipt["observation"]["verdict"] = "Fail"
