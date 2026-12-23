@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-228",
+  "deliverable": "BIOS loader identity record",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_228.py",
+    "revision": "09a5ec09c850079096d7d57b7fa64976d1e058af65719a71020664a1ca7fb55a"
+  },
+  "cases": [
+    {
+      "id": "approved-loader",
+      "role": "reference",
+      "situation": "Inspect the loader's program and its declared target.",
+      "inputs": {
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The asset maps to the nominated BIOS tuple.",
+      "required": {
+        "asset": "usr/lib/syslinux/bios/isolinux.bin",
+        "firmware": "bios",
+        "loader": "syslinux",
+        "machine": "x86_64",
+        "row": "x86_64-bios"
+      },
+      "observed": {
+        "asset": "usr/lib/syslinux/bios/isolinux.bin",
+        "digest": "sha256:b1d28f4a575fe12ad1547072c3d701bf391b9e1af938227b93c911cb762f51c5",
+        "firmware": "bios",
+        "loader": "syslinux",
+        "machine": "x86_64",
+        "row": "x86_64-bios"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "uefi-program",
+      "role": "contrasting",
+      "situation": "Provide a program for UEFI in the BIOS slot.",
+      "inputs": {
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Reject the incompatible pairing before writing a catalog.",
+      "required": {
+        "refused": [
+          {
+            "code": "mismatched-loader",
+            "path": "/usr/lib/syslinux/bios/isolinux.bin",
+            "related": [
+              "uefi",
+              "x86_64"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "mismatched-loader",
+            "path": "/usr/lib/syslinux/bios/isolinux.bin",
+            "related": [
+              "uefi",
+              "x86_64"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there.",
+    "The build reads the program from the locked package of the loader, before it assembles anything."
+  ]
+}
