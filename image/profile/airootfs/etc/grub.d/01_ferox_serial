@@ -1,0 +1,8 @@
+#!/bin/sh
+# Shows the boot menu on the first serial port too. A computer without one keeps its screen and keyboard.
+cat <<'END'
+if serial --unit=0 --speed=115200; then
+  terminal_input --append serial
+  terminal_output --append serial
+fi
+END

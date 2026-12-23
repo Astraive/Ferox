@@ -644,7 +644,9 @@ EOF
 
     # mkinitcpio's "autodetect" adds only what this computer needs for the disk now. With these, the disk also starts
     # behind another connection. The drivers for SATA, SCSI and virtio are part of the kernel.
-    say "MODULES+=(nvme vmd usb_storage uas mmc_block sdhci_pci)" >"$target/etc/mkinitcpio.conf.d/ferox-drives.conf"
+    # "ferox-snapshot" lets the boot menu start a snapshot without changing it.
+    printf '%s\n' "MODULES+=(nvme vmd usb_storage uas mmc_block sdhci_pci)" "HOOKS+=(ferox-snapshot)" \
+        >"$target/etc/mkinitcpio.conf.d/ferox.conf"
 }
 
 # No serial number, model, password or hash: the record can be shown to others.
@@ -736,6 +738,8 @@ take_snapshot() {
     local snapshot="$target/.snapshots/$SNAPSHOT"
     btrfs --quiet subvolume snapshot "$target" "$snapshot"
     mv --no-target-directory "$snapshot/boot/grub/finished.cfg" "$snapshot/boot/grub/grub.cfg"
+    # For the list of ferox-restore.
+    say "taken-at=$(date -u '+%Y-%m-%d %H:%M:%S')"$'\n'"reason=the finished installation" >"$snapshot/${RECORD%/*}/snapshot"
     btrfs property set -t subvol "$snapshot" ro true
 }
 

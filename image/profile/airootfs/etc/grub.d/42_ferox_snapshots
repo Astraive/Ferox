@@ -1,0 +1,37 @@
+#!/bin/sh
+# Offers every snapshot in the boot menu. GRUB looks for them itself each time it shows the menu, so the list is always the
+# present one, and nothing has to be written when a snapshot is taken or deleted.
+#
+# A started snapshot is not changed: the system puts a layer in memory over it (systemd.volatile=overlay), which is gone
+# after the restart. ferox-restore makes a snapshot the current system.
+set -e
+
+[ -n "$GRUB_DEVICE_UUID" ] || exit 0
+# /etc/fstab describes the current system. Its options for / do not fit the layer in memory.
+options="rw systemd.volatile=overlay systemd.mask=systemd-remount-fs.service"
+
+sed -e "s|@UUID@|$GRUB_DEVICE_UUID|g" -e "s|@OPTIONS@|$options $GRUB_CMDLINE_LINUX|g" <<'END'
+submenu 'Snapshots (press s): start an earlier system without changing it' --hotkey=s {
+  insmod btrfs
+  insmod regexp
+  search --no-floppy --fs-uuid --set=root @UUID@
+  for place in ($root)/@snapshots/*; do
+    for kernel in $place/boot/vmlinuz-*; do
+      regexp --set=1:name --set=2:package '/@snapshots/([^/]*)/boot/vmlinuz-([^/]*)$' "$kernel"
+      if [ -f "$place/boot/initramfs-$package.img" ]; then
+        menuentry "$name ($package)" "$place" "$name" "$package" {
+          insmod btrfs
+          search --no-floppy --fs-uuid --set=root @UUID@
+          echo "Starting the snapshot $3 ..."
+          linux "$2/boot/vmlinuz-$4" root=UUID=@UUID@ rootflags=subvol=/@snapshots/$3 ferox.snapshot=$3 @OPTIONS@
+          if [ -f "$2/boot/intel-ucode.img" ]; then
+            initrd "$2/boot/intel-ucode.img" "$2/boot/initramfs-$4.img"
+          else
+            initrd "$2/boot/initramfs-$4.img"
+          fi
+        }
+      fi
+    done
+  done
+}
+END

@@ -39,5 +39,5 @@ changed /etc/vconsole.conf
 
 # Starting from the disk.
 added /boot/*
-added /etc/mkinitcpio.conf.d/ferox-drives.conf
+added /etc/mkinitcpio.conf.d/ferox.conf
 changed /etc/default/grub
