@@ -41,7 +41,7 @@ umask 022
 settings=()
 sudo chmod -R a+rX "$work/again-output"
 python3 -B "$repo/scripts/image-contents.py" verify "$work/again-output"
-python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output" || different=1
+python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output"
 echo "two fresh directories and two users: the same image"
 sudo rm -r -- "$work/again" "$work/again-output"
 
@@ -72,7 +72,7 @@ if build resumed "$repo"; then echo "the build was not stopped" >&2; exit 1; fi
 wait
 [[ ! -e "$work/resumed-output" ]] || { echo "a stopped build left a result" >&2; exit 1; }
 build resumed "$repo" || { tail -n 30 "$work/resumed/log"; exit 1; }
-grep 'going on after: inputs, prepare; not reused: build; next: build' "$work/resumed/log"
+grep --fixed-strings 'going on after: inputs, prepare; not reused: build; next: build' "$work/resumed/log"
 [[ "$(grep -c '^==> Preparing the build system' "$work/resumed/log")" == 1 ]]
 if python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/resumed-output"; then
     echo "a continued build passed as a clean one" >&2; exit 1
@@ -81,4 +81,3 @@ echo "a stopped build went on after its last whole stage, and does not count as 
 
 [[ "$(host_packages)" == "$before" ]] || { echo "a build changed the packages of this computer" >&2; exit 1; }
 echo "the packages of this computer are unchanged"
-[[ ! -v different ]] || { echo "the second build made another image; see above" >&2; exit 1; }
