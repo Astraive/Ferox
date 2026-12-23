@@ -58,7 +58,7 @@
       "situation": "Read the committed lock beside the pinned inputs that the real build uses.",
       "inputs": {
         "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15",
-        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324"
+        "image/inputs.lock.json": "a17878c299c371f8098f1d74edd01b0456342a800ec6e1836d24860baa4c90e2"
       },
       "outputs": {},
       "expected": "The lock names the same snapshot, bootstrap and archiso, and nothing it does not need.",
@@ -74,12 +74,12 @@
         "dispositions": [
           "unreviewed"
         ],
-        "identity": "sha256:f59dd33e1d5006d86473cb0b1d990a84c2fd06c29335ac03f9fdc71fbdf6f98b",
+        "identity": "sha256:fdb7654c42c1e6d6c46c910dd9891743a85e47104fd161362f12804df4335024",
         "packages": {
           "build": 149,
           "image": 189
         },
-        "recipe": "git-sha1:776eabe5d2b4b0b52fdb8541f7231e9b952bbf8c",
+        "recipe": "git-sha1:1a3c655b3b009714da218ccad9420b597db1d62a",
         "sameArchiso": true,
         "sameBootstrap": true,
         "sameSnapshot": true,
