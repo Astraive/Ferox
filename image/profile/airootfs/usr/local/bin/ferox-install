@@ -24,7 +24,7 @@ readonly UNFINISHED="# ferox: unfinished installation"
 
 work="" source_root="" target="" plan="" copying=""
 # Set once the first write to the disk is about to happen; the exit message depends on it.
-writing="" finished="" stage=""
+writing="" finished="" stage="" leaving="" status=0
 
 usage() {
     cat <<'EOF'
@@ -69,10 +69,16 @@ unmount_all() {
     work=""
 }
 
+# A closed terminal sends several signals, and also ends the question that is waiting. Whatever comes first cleans up, and
+# what comes later must not stop it.
+on_signal() { [[ -n "$leaving" ]] || on_exit "$1"; }
+
 on_exit() {
-    local status=$?
-    trap - EXIT
+    status=${1:-$?} leaving=1
     trap '' INT TERM HUP
+    trap - EXIT
+    set +e  # nobody may be there to read the messages
+    [[ -z "${1:-}" ]] || say ""  # the line that asks a question has no end yet
     unmount_all || say "Warning: something is still mounted under $work." >&2
     if [[ -n "$finished" ]]; then
         exit "$status"
@@ -826,9 +832,8 @@ disk=$(realpath -e -- "$disk_arg" 2>/dev/null) || die "$disk_arg does not exist"
 [[ -b "$disk" ]] || die "$disk_arg is not a disk"
 readonly disk
 trap on_exit EXIT
-# The line that asks a question has no end yet.
-trap 'say "" || true; exit 130' INT
-trap 'say "" || true; exit 143' TERM HUP
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM HUP
 
 shown_disk=$(disk_number "$disk")
 readonly shown_disk

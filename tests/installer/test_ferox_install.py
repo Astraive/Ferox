@@ -365,6 +365,24 @@ class InstallerSafetyTest(unittest.TestCase):
         self.assertIn(f"==> Partitioning {disk}", screen)
         self.assertNotEqual(fingerprint(self.image), before)
 
+    def test_several_signals_at_once_do_not_stop_the_clean_up(self):
+        disk = self.attach()
+        before = fingerprint(self.image)
+
+        def hang_up(terminal):
+            process = self.installer_process()
+            self.close_terminal(terminal)
+            try:
+                for _ in range(100):
+                    os.kill(process, signal.SIGHUP)
+                    time.sleep(0.0005)
+            except ProcessLookupError:
+                pass
+            return CLOSED
+        for _ in range(10):
+            self.converse(disk, [("first user: ", "someone\r"), ("Password for someone: ", hang_up)])  # looks for what is left
+        self.assertEqual(fingerprint(self.image), before)
+
     # --- the plan --------------------------------------------------------------------------
 
     def plan(self, disk, *options):
