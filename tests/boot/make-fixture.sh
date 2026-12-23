@@ -77,7 +77,7 @@ cd /root
 
 shell() { setsid sh -c 'exec bash -l </dev/ttyS0 >/dev/ttyS0 2>&1' ; }
 
-[ "$variant" = imposter ] && echo "PS1='[live@ferox \\W]\\$ '" >> /root/.bashrc
+[ "$variant" = imposter ] && echo "PS1='[live@ferox \\W]\\$ '" >> /root/.bash_profile
 [ "$variant" = stall ] && { echo "FIXTURE stops here"; while :; do sleep 60; done; }
 [ "$variant" = panic ] && exit 1
 printf '\r\nWelcome to \033[1;33mBoot harness FIXTURE (not Ferox)\033[0m!\r\n\r\n'
