@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-015",
+  "deliverable": "Difference report taxonomy",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_015.py",
+    "revision": "a5438833419e8d27410a7458880785095345df33771e5ff4c4259df11429b041"
+  },
+  "cases": [
+    {
+      "id": "same-files",
+      "role": "reference",
+      "situation": "Compare two media that were made from the same files.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Identical bytes are reported from the digests, with no difference in any layer.",
+      "required": {
+        "firstLayer": null,
+        "identicalBytes": true,
+        "status": "reproduced"
+      },
+      "observed": {
+        "firstLayer": null,
+        "identicalBytes": true,
+        "layers": {
+          "input-set": [],
+          "loader-asset": [],
+          "media-metadata": [],
+          "output-bytes": [],
+          "root-entry": []
+        },
+        "status": "reproduced"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "label-and-content",
+      "role": "contrasting",
+      "situation": "Change only the label of the medium, and in another pair only one file of the root.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Different report categories, both unresolved.",
+      "required": {
+        "metadata": {
+          "firstLayer": "media-metadata",
+          "identicalBytes": false,
+          "layers": {
+            "input-set": [],
+            "loader-asset": [],
+            "media-metadata": [
+              "label"
+            ],
+            "output-bytes": [
+              "small.iso"
+            ],
+            "root-entry": []
+          },
+          "status": "unresolved"
+        },
+        "payloadFirstLayer": "root-entry",
+        "payloadPaths": [
+          "etc/hostname"
+        ],
+        "payloadStatus": "unresolved"
+      },
+      "observed": {
+        "gate": "the two builds are no evidence for reproducibility until the bytes are equal",
+        "metadata": {
+          "firstLayer": "media-metadata",
+          "identicalBytes": false,
+          "layers": {
+            "input-set": [],
+            "loader-asset": [],
+            "media-metadata": [
+              "label"
+            ],
+            "output-bytes": [
+              "small.iso"
+            ],
+            "root-entry": []
+          },
+          "status": "unresolved"
+        },
+        "payload": {
+          "input-set": [],
+          "loader-asset": [],
+          "media-metadata": [
+            "digest"
+          ],
+          "output-bytes": [
+            "small.iso"
+          ],
+          "root-entry": [
+            "etc/hostname"
+          ]
+        },
+        "payloadFirstLayer": "root-entry",
+        "payloadPaths": [
+          "etc/hostname"
+        ],
+        "payloadStatus": "unresolved"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-second-build",
+      "role": "contrasting",
+      "situation": "Offer one build twice, and a build that went on after a stop.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Neither is a second clean build, also when the bytes are equal.",
+      "required": {
+        "resumed": [
+          "resumed-build"
+        ],
+        "sameBuild": [
+          "same-build"
+        ]
+      },
+      "observed": {
+        "resumed": [
+          "resumed-build"
+        ],
+        "sameBuild": [
+          "same-build"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with made-up receipts. The image workflow compares two whole builds from separate computers with the same code."
+  ]
+}

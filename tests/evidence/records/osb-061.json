@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-061",
+  "deliverable": "Workspace layout receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_061.py",
+    "revision": "4173aefc4fe034cd92591fed530b5a29b080c9d72d60d96815c1d3dbf6fbca98"
+  },
+  "cases": [
+    {
+      "id": "two-workspaces",
+      "role": "reference",
+      "situation": "Open two jobs for one lock in one WORK, and admit the inputs of each.",
+      "inputs": {
+        "tests/evidence/fixtures/input-mirror/inputs.lock.json": "1226017e64db11329d3b105fc4f5827d68acc68de995b5b99579c43d59d804f7",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar": "dbc3d628a871a8ba27674d8776e21a9aeeb96e8558aa0d517b9562d7d66c75f2",
+        "tests/evidence/fixtures/input-mirror/iso/2026.01.01/bootstrap.tar.sig": "8545780579b3683b1e11ddbb917f24a3328a5aeb25dac683e614c6d837053449",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/app-2.0-1-x86_64.pkg.tar": "6f7ab74e669de804ca6e5599e11f4939363ad6e88b64c1d21536f2253dca105c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/archlinux-keyring-20260101-1-any.pkg.tar": "019ccfd4862a597d98d0924672bbdda6d4c36aefc47e992b68e6206808f6abd0",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/core.db": "799da085417a135a6520ce53660d6590a01fa8f10994fe78645ffb933a558fa6",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/leaf-1-1-x86_64.pkg.tar": "d64c6079ebdbff1acffa6c889054906cd7b0b1b8c123a93cda5339eea5bbd478",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/core/os/x86_64/view-basic-1.1-2-x86_64.pkg.tar": "02ce4b70fa80dd6b6a99dea4867850aadeb00e206b512574ecc15fef094fd7e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/extra.db": "a7775a09f5ff7c98535b0abeaa327c3c6db7c4e66dfd8e57d0825e57a59a126e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/radio-firmware-3-1-any.pkg.tar": "74b9a91e589eea8cef9c91bf1a435117cab5b5995126b877dcd14bc8991b7d6c",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/tool-0.9-2-x86_64.pkg.tar": "4e167cf33c05e7a414bdb15238fcebff986f047ef833e78d42cd9f234d30778f",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/02/extra/os/x86_64/view-fancy-7-1-x86_64.pkg.tar": "b2bae55011ff412895be2ce5c9dc3a3edffcdeabe0dfe87370133880705a64e4",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/core.db": "68b116faff1a2c03c8433664848f9cb67a54e4f5f88d73b2420a64d66d00021e",
+        "tests/evidence/fixtures/input-mirror/repos/2026/01/03/core/os/x86_64/leaf-2-1-x86_64.pkg.tar": "8714737203e5e6885cb1f712c624232abc48cb342c91f4839f0b8b924a64200f",
+        "tests/evidence/fixtures/input-mirror/stranger/app.sig": "07df530c413ec6354916e51f890478bf2f19e5e299e9566336a26461e0184dda",
+        "tests/evidence/fixtures/input-mirror/stranger/bootstrap.tar.sig": "01d59d1c9765a7326afbb696c6c6a672e532d206de6b3a625b6e1cb5048917ed",
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "94096053ce9feab19d45ab07231fd13d71bd420ab721496d0de8a05d5f1f1031",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "67b55afe0671e2b9f4f1f83a89fc249f0a66cc22915445fcb8d65fc5afaa92b1"
+      },
+      "outputs": {},
+      "expected": "The output and scratch roots are distinct while admitted inputs stay read-only.",
+      "required": {
+        "distinctOutputs": true,
+        "distinctScratch": true,
+        "sameJob": true,
+        "shared": [],
+        "writableInputs": [
+          [],
+          []
+        ]
+      },
+      "observed": {
+        "distinctOutputs": true,
+        "distinctScratch": true,
+        "sameJob": true,
+        "shared": [],
+        "writableInputs": [
+          [],
+          []
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "overlapping-paths",
+      "role": "contrasting",
+      "situation": "Ask for a result inside of WORK, a WORK inside of the result, and a result that a link leads into WORK.",
+      "inputs": {
+        "tests/evidence/fixtures/small-build/repository/image/assemble.sh": "1405e8a08b3cde1292664eb8649b3454e14fbadce3b7123ab41160320ad9ec0a",
+        "tests/evidence/fixtures/small-build/repository/image/inputs.lock.json": "94096053ce9feab19d45ab07231fd13d71bd420ab721496d0de8a05d5f1f1031",
+        "tests/evidence/fixtures/small-build/repository/image/prepare.sh": "7f06a9ae025df2c8a0077331be4bdda9fd5e8ba010a814b89f7480ec6b56441b",
+        "tests/evidence/fixtures/small-build/repository/image/profile/motd": "4e4e0c14ea37d6e78be9c5d857686436854489845b6d4d527a7ba845a3e67cfa",
+        "tests/evidence/fixtures/small-build/repository/image/toolchain.json": "7cfd3f78a2a8e191a10a660220dfbcf89caeb072c57bd7d780f9c1db05b50cc3",
+        "tests/evidence/fixtures/small-build/repository/scripts/build.sh": "67b55afe0671e2b9f4f1f83a89fc249f0a66cc22915445fcb8d65fc5afaa92b1"
+      },
+      "outputs": {},
+      "expected": "Reject setup before the first generated file.",
+      "required": {
+        "refused": {
+          "resultInWork": [
+            "overlapping-paths"
+          ],
+          "throughLink": [
+            "overlapping-paths"
+          ],
+          "workInResult": [
+            "overlapping-paths"
+          ]
+        },
+        "written": []
+      },
+      "observed": {
+        "refused": {
+          "resultInWork": [
+            "overlapping-paths"
+          ],
+          "throughLink": [
+            "overlapping-paths"
+          ],
+          "workInResult": [
+            "overlapping-paths"
+          ]
+        },
+        "written": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Modes do not bind root. scripts/build-iso.sh also mounts the packages read-only in every stage, and the prepared root read-only while the image is made; the image workflow builds that way."
+  ]
+}

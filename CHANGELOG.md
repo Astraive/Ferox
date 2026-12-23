@@ -7,5 +7,6 @@
 - The live system logs in as the ordinary user `live`, who uses `sudo`, and its accounts, services and files are [reviewed](docs/architecture/live-session.md) on every build.
 - The live system's log is limited to 32 MB of memory. Its [write places](docs/architecture/live-state.md) and [terminal](docs/architecture/live-terminal.md) are reviewed on every build.
 - Accepted Arch Linux, from the package snapshot of 15 December 2026, as the base of the first image. See the [input policy](docs/architecture/image-input-policy.md).
+- Image builds check their disk and environment first, can go on after a stop, and give a result its name in one step. Every pull request that touches the image builds it on two computers and [compares the bytes](docs/architecture/clean-builds.md).
 
 No software releases have shipped.

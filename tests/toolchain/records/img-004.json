@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "IMG-004",
+  "deliverable": "Firmware entries of one ISO",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/img_004.py",
+    "revision": "2c0efd543890f2df96074c2bf24ebe0802eb326b8e7448cfaada9ffa8b8587fe"
+  },
+  "cases": [
+    {
+      "id": "both-firmwares",
+      "role": "reference",
+      "situation": "Write the medium, and look for the entries of every included target and for its root.",
+      "inputs": {
+        "image/inputs.lock.json": "4d598798dc0d0c9bdc40d64c7fea8d8aa787df632e0609eeabfa6d8c4ac012a2",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "One ISO has the declared boot entry points and exactly the intended minimal root payload.",
+      "required": {
+        "entries": [
+          "efi-system-partition",
+          "el-torito-bios",
+          "el-torito-uefi",
+          "mbr-boot-code"
+        ],
+        "excluded": true,
+        "kernelLocked": true,
+        "rootProblems": []
+      },
+      "observed": {
+        "entries": [
+          "efi-system-partition",
+          "el-torito-bios",
+          "el-torito-uefi",
+          "mbr-boot-code"
+        ],
+        "excluded": true,
+        "excludedRows": [
+          "x86_64-uefi-secure-boot"
+        ],
+        "included": [
+          "bios",
+          "uefi"
+        ],
+        "kernelLocked": true,
+        "rootProblems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-firmware-input",
+      "role": "contrasting",
+      "situation": "Leave out the BIOS loader's entry, then the UEFI loader, each time writing the medium anyway.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Fails packaging instead of silently dropping the path.",
+      "required": {
+        "withoutBiosEntry": [
+          [
+            "missing-entry",
+            "/boot/syslinux/syslinux.cfg"
+          ]
+        ],
+        "withoutUefiLoader": [
+          [
+            "missing-entry",
+            "/EFI/BOOT/BOOTx64.EFI"
+          ]
+        ]
+      },
+      "observed": {
+        "withoutBiosEntry": [
+          [
+            "missing-entry",
+            "/boot/syslinux/syslinux.cfg"
+          ]
+        ],
+        "withoutUefiLoader": [
+          [
+            "missing-entry",
+            "/EFI/BOOT/BOOTx64.EFI"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A small medium with fillers in place of boot loaders. That the real ISO starts under both firmwares is in tests/boot/observed; the image workflow also stops a real build that lacks a loader's entry.",
+    "Secure Boot and other processors are out of scope for this image, and nothing here is about them."
+  ]
+}

@@ -23,6 +23,7 @@ from serial_vm import (CONSOLE, AcceleratorMismatch, SerialClosed, SerialTimeout
                        VMUnavailable, sha256)
 
 HERE = Path(__file__).resolve().parent
+PROCEDURE = "interactive-shell-over-serial"
 ROOT = HERE.parents[1]
 EXIT_STATUS = {"Pass": 0, "Fail": 1, "Not run": 2}
 
@@ -278,9 +279,6 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
     }
     if reason:
         observation["rationale"] = reason
-    procedure = hashlib.sha256()
-    for name in ("boot_test.py", "serial_vm.py"):
-        procedure.update((HERE / name).read_bytes())
     return {
         "schemaVersion": "1.0",
         "criterionId": f"{prefix}{row}/serial",
@@ -288,10 +286,17 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
         "subject": subject,
         "target": {"id": f"x86_64-qemu-{args.firmware}-{args.accel}-{route.lower()}", "modality": "vm",
                    "configuration": describe_target(args, identity)},
-        # sha256 over boot_test.py followed by serial_vm.py, as they ran
-        "procedure": {"id": "interactive-shell-over-serial", "revision": procedure.hexdigest()},
+        "procedure": {"id": PROCEDURE, "revision": procedure_revision()},
         "observation": observation,
     }
+
+
+def procedure_revision():
+    """sha256 over boot_test.py followed by serial_vm.py, as they are."""
+    procedure = hashlib.sha256()
+    for name in ("boot_test.py", "serial_vm.py"):
+        procedure.update((HERE / name).read_bytes())
+    return procedure.hexdigest()
 
 
 def parse_arguments(argv):

@@ -43,7 +43,7 @@ A build names the first two stages that do not connect. The tests compare the ca
 
 ```sh
 python3 -B scripts/record-evidence.py --check OSB-178 OSB-179 OSB-180 OSB-182 OSB-184 OSB-185
-python3 -B tests/boot/live_terminal_test.py --iso build/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel kvm --out results/terminal-uefi
+python3 -B tests/boot/live_terminal_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel kvm --out results/terminal-uefi
 ```
 
 The virtual machine test puts a fresh question to each terminal. It types on the machine's keyboard for `tty1` and reads the answer from the memory of the screen. It also starts a machine without a serial port, and one with the capture on the wrong port, which must not count as a usable console.

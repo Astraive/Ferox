@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import re
 
-from . import live_session, live_state, live_terminal, lock as input_lock
+from . import inventory, live_session, live_state, live_terminal, lock as input_lock
 from .documents import Diagnostic, Refusal, parse_json
 from .lock import Fields, Lock
 
@@ -15,18 +15,19 @@ PROFILE_STATE = re.compile(r"(?:etc|usr/share|usr/lib|var/lib)/ferox/(?:profile|
                            r"|(?:etc|usr/lib)/systemd/(?:system|user)/(?:.*/)?ferox-profile[^/]*")
 
 
-def decode(data: bytes) -> dict[str, str]:
-    """Read image/root-files.json: a pattern and a reason for the files that nobody ships."""
+def decode(data: bytes) -> dict[str, dict[str, str]]:
+    """Read image/root-files.json: a pattern and a reason for files that nobody ships, and for changed packaged ones."""
     found: list[Diagnostic] = []
-    top = Fields(found, parse_json(data), (), "schemaVersion generated")
+    top = Fields(found, parse_json(data), (), "schemaVersion generated changed")
     if top.value.get("schemaVersion") != 1:
         top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
-    generated = top.value.get("generated")
-    if not isinstance(generated, dict) or not all(isinstance(reason, str) and reason for reason in generated.values()):
-        top.wrong("missing-reason", "generated", "must be an object of patterns with a reason each")
+    for part in ("generated", "changed"):
+        rows = top.value.get(part)
+        if not isinstance(rows, dict) or not all(isinstance(reason, str) and reason for reason in rows.values()):
+            top.wrong("missing-reason", part, "must be an object of patterns with a reason each")
     if found:
         raise Refusal(found)
-    return generated
+    return top.value
 
 
 def installed_packages(root: Path) -> dict[str, str]:
@@ -56,6 +57,19 @@ def packaged_files(root: Path) -> set[str]:
             elif section == "%FILES%" and line and not line.endswith("/"):
                 owned.add(line)
     return owned
+
+
+def check_packaged(root: Path, overlay: Path, changed: Mapping[str, str]) -> list[Diagnostic]:
+    """Each packaged path must be as its package made it: bytes, link, owner, mode and time. The profile may replace some."""
+    declared: inventory.Inventory = {}
+    for record in sorted((root / LOCAL).glob("*/mtree")):
+        declared |= inventory.parse_mtree(record.read_bytes())
+    own = set(files(overlay))
+    found = [item for item in inventory.package_deltas(declared, inventory.take(root)) if item.subject not in own]
+    used = {pattern for pattern in changed for item in found if fnmatchcase(item.subject, pattern)}
+    return [item for item in found if not any(fnmatchcase(item.subject, pattern) for pattern in changed)] + [
+        Diagnostic("reviewed-but-unchanged", f"/{pattern}", "is as its package made it, so it needs no reason", subject=pattern)
+        for pattern in sorted(changed.keys() - used)]
 
 
 def files(root: Path) -> list[str]:
@@ -92,7 +106,8 @@ def review(image: Path, root: Path) -> list[Diagnostic]:
     """Everything that a finished root must agree with, from the documents in the repository's image directory."""
     policy = live_session.decode((image / "live-session.json").read_bytes())
     inputs = input_lock.decode((image / "inputs.lock.json").read_bytes())
-    generated = decode((image / "root-files.json").read_bytes())
+    reviewed = decode((image / "root-files.json").read_bytes())
+    overlay = image / "profile/airootfs"
     state = live_state.decode((image / "live-state.json").read_bytes())
     terminal = live_terminal.decode((image / "live-terminal.json").read_bytes())
     units = live_session.units_of(policy, root)
@@ -100,4 +115,4 @@ def review(image: Path, root: Path) -> list[Diagnostic]:
             *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
             *live_terminal.check_commands(terminal, root),
             *live_terminal.check_consoles(terminal, image / "profile", units), *check_packages(root, inputs),
-            *check_files(root, image / "profile/airootfs", generated)]
+            *check_files(root, overlay, reviewed["generated"]), *check_packaged(root, overlay, reviewed["changed"])]
