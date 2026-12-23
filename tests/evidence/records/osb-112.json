@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-112",
+  "deliverable": "Module tree index",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_112.py",
+    "revision": "6fa48f6a4efe14abce0cf224e1b5699bd34d0abafeec8cf92521343d64a05875"
+  },
+  "cases": [
+    {
+      "id": "one-tree",
+      "role": "reference",
+      "situation": "Read the one tree that has the reviewed build's module list.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Map each module to its release and stored path.",
+      "required": {
+        "count": 29,
+        "release": "7.3.8-arch1-1",
+        "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst"
+      },
+      "observed": {
+        "count": 29,
+        "index": {
+          "builtin": {
+            "ahci": "kernel/drivers/ata/ahci.ko",
+            "sd_mod": "kernel/drivers/scsi/sd_mod.ko",
+            "virtio_blk": "kernel/drivers/virtio/virtio_blk.ko",
+            "xhci_pci": "kernel/drivers/usb/host/xhci-pci.ko"
+          },
+          "modules": {
+            "ata_piix": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/ata/ata_piix.ko.zst",
+            "cdrom": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom/cdrom.ko.zst",
+            "dm_bufio": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-bufio.ko.zst",
+            "dm_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-mod.ko.zst",
+            "dm_snapshot": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-snapshot.ko.zst",
+            "example_bus": "usr/lib/modules/7.3.8-arch1-1/kernel/example/example-bus.ko.zst",
+            "example_disk": "usr/lib/modules/7.3.8-arch1-1/kernel/example/example-disk.ko.zst",
+            "example_tune": "usr/lib/modules/7.3.8-arch1-1/kernel/example/example-tune.ko.zst",
+            "example_wifi": "usr/lib/modules/7.3.8-arch1-1/kernel/example/example-wifi.ko.zst",
+            "isofs": "usr/lib/modules/7.3.8-arch1-1/kernel/fs/isofs/isofs.ko.zst",
+            "loop": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/block/loop.ko.zst",
+            "overlay": "usr/lib/modules/7.3.8-arch1-1/kernel/fs/overlayfs/overlay.ko.zst",
+            "squashfs": "usr/lib/modules/7.3.8-arch1-1/kernel/fs/squashfs/squashfs.ko.zst",
+            "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst",
+            "uas": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/uas.ko.zst",
+            "ums_alauda": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-alauda.ko.zst",
+            "ums_cypress": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-cypress.ko.zst",
+            "ums_datafab": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-datafab.ko.zst",
+            "ums_freecom": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-freecom.ko.zst",
+            "ums_isd200": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-isd200.ko.zst",
+            "ums_jumpshot": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-jumpshot.ko.zst",
+            "ums_karma": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-karma.ko.zst",
+            "ums_onetouch": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-onetouch.ko.zst",
+            "ums_realtek": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-realtek.ko.zst",
+            "ums_sddr09": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-sddr09.ko.zst",
+            "ums_sddr55": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-sddr55.ko.zst",
+            "ums_usbat": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/ums-usbat.ko.zst",
+            "usb_storage": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/storage/usb-storage.ko.zst",
+            "xhci_pci_renesas": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/usb/host/xhci-pci-renesas.ko.zst"
+          },
+          "release": "7.3.8-arch1-1"
+        },
+        "release": "7.3.8-arch1-1",
+        "sr_mod": "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi/sr_mod.ko.zst"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-selected-build",
+      "role": "contrasting",
+      "situation": "Offer two trees and no selected build.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Return an ambiguous tree result rather than choosing by name.",
+      "required": {
+        "refused": [
+          {
+            "code": "ambiguous-tree",
+            "path": "/usr/lib/modules",
+            "related": [
+              "7.3.8-arch1-1",
+              "7.3.9-arch1-1"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "ambiguous-tree",
+            "path": "/usr/lib/modules",
+            "related": [
+              "7.3.8-arch1-1",
+              "7.3.9-arch1-1"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed."
+  ]
+}

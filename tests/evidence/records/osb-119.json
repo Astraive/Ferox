@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-119",
+  "deliverable": "Firmware timing comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_119.py",
+    "revision": "9575741a34f4ae767503d77d92b91f055a1393f7bd9b3bb9acfceb88d6683324"
+  },
+  "cases": [
+    {
+      "id": "wireless-firmware",
+      "role": "reference",
+      "situation": "Classify the firmware of a wireless adapter.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Keep it outside the minimal boot payload with an explicit disposition.",
+      "required": {
+        "disposition": "Wi-Fi, graphics, Bluetooth and sound of the running system.",
+        "earlyFiles": [],
+        "inInitramfs": [],
+        "users": [
+          "example_wifi"
+        ]
+      },
+      "observed": {
+        "disposition": "Wi-Fi, graphics, Bluetooth and sound of the running system.",
+        "earlyFiles": [],
+        "inInitramfs": [],
+        "users": [
+          "example_wifi"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "early-firmware-called-optional",
+      "role": "contrasting",
+      "situation": "Call the firmware of an early disk driver optional.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Reject the classification when its first consumer is an early driver.",
+      "required": {
+        "refused": [
+          {
+            "code": "misclassified-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "misclassified-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The baseline is what the first start needs. The image's root also has five vendors' firmware packages; each has its reason under firmware.late in image/early-boot.json."
+  ]
+}

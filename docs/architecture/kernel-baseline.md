@@ -41,7 +41,7 @@ The four targets are the virtual machines that the [first image](../guides/build
 | Installed disk | virtio over PCI, GPT and Btrfs built in; FAT as a module for the EFI partition |
 | Console | The first 8250 serial port, built in, from early kernel messages to the login |
 
-`review.json` lists each option and, for a module, its file in the package. Modules for the boot medium and the live root also have to be in the initramfs; the boot tests show that they are, and these records do not check it.
+`review.json` lists each option and, for a module, its file in the package. Modules for the boot medium and the live root also have to be in the initramfs. The [early boot check](early-boot.md) looks at that on every build.
 
 ## What is left out
 

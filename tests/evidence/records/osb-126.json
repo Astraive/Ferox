@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-126",
+  "deliverable": "Initial program preflight",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_126.py",
+    "revision": "f884f2b3ca07ae15c12314734f2ef61ce25904f62aaa38f0f4b0136fceb3d935"
+  },
+  "cases": [
+    {
+      "id": "reviewed-entry",
+      "role": "reference",
+      "situation": "Inspect /init and the chain below it.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "The entry has executable metadata and a complete interpreter chain.",
+      "required": {
+        "interpreter": [
+          "/usr/bin/ash"
+        ],
+        "kind": "file",
+        "mode": "0755",
+        "shell": "busybox"
+      },
+      "observed": {
+        "digest": "sha256:ad6c90e93d98d01e3e4445f01aa22d375caf4e4f828f179282155e0764654a91",
+        "entry": "init",
+        "interpreter": [
+          "/usr/bin/ash"
+        ],
+        "kind": "file",
+        "mode": "0755",
+        "mtime": 0,
+        "owner": "0:0",
+        "runtime": {
+          "/lib64/ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+          "ld-linux-x86-64.so.2": "/usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "/usr/lib/libc.so.6"
+        },
+        "shell": "busybox",
+        "size": 33
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "not-executable",
+      "role": "contrasting",
+      "situation": "Remove the executable bit.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report an unusable entry point before guest launch.",
+      "required": {
+        "refused": [
+          {
+            "code": "unusable-entry",
+            "path": "/init",
+            "related": [],
+            "subject": "init"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unusable-entry",
+            "path": "/init",
+            "related": [],
+            "subject": "init"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "shell-not-executable",
+      "role": "contrasting",
+      "situation": "Keep /init executable, but not the shell that it names.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report an unusable entry point before guest launch.",
+      "required": {
+        "init": {
+          "code": "unusable-interpreter",
+          "path": "/init",
+          "related": [
+            "usr/bin/busybox"
+          ],
+          "subject": "init"
+        }
+      },
+      "observed": {
+        "init": {
+          "code": "unusable-interpreter",
+          "path": "/init",
+          "related": [
+            "usr/bin/busybox"
+          ],
+          "subject": "init"
+        },
+        "refused": [
+          {
+            "code": "unusable-interpreter",
+            "path": "/hooks~1archiso",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "hooks/archiso"
+          },
+          {
+            "code": "unusable-interpreter",
+            "path": "/hooks~1udev",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "hooks/udev"
+          },
+          {
+            "code": "unusable-interpreter",
+            "path": "/init",
+            "related": [
+              "usr/bin/busybox"
+            ],
+            "subject": "init"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "hook-not-executable",
+      "role": "contrasting",
+      "situation": "Remove the executable bit of a hook. /init passes over such a hook without a word.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the hook.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/hooks~1archiso",
+            "related": [],
+            "subject": "hooks/archiso"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/hooks~1archiso",
+            "related": [],
+            "subject": "hooks/archiso"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-command",
+      "role": "contrasting",
+      "situation": "Remove the name under which /init calls the module loader.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report the command that the first program cannot find.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/sbin~1modprobe",
+            "related": [],
+            "subject": "sbin/modprobe"
+          },
+          {
+            "code": "missing-command",
+            "path": "/usr~1bin~1modprobe",
+            "related": [],
+            "subject": "usr/bin/modprobe"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-command",
+            "path": "/sbin~1modprobe",
+            "related": [],
+            "subject": "sbin/modprobe"
+          },
+          {
+            "code": "missing-command",
+            "path": "/usr~1bin~1modprobe",
+            "related": [],
+            "subject": "usr/bin/modprobe"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The program was not started here."
+  ]
+}

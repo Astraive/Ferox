@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/boot")]
 
 import boot_test  # noqa: E402
+import early_boot_test  # noqa: E402
 from ferox_image import contents  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
@@ -84,11 +85,13 @@ class DraftReleaseTest(unittest.TestCase):
             "image": listed(iso.name), "packageLock": listed("packages.lock.json"), "contents": listed("contents.json.gz"),
             "source": {"revision": revision, "modified": False}, "inputs": {"lock": {
                 "identity": decode((ROOT / "image/inputs.lock.json").read_bytes()).identity}}}))
-        for number in range(77):
+        procedures = [{"id": boot_test.PROCEDURE, "revision": boot_test.procedure_revision()}] * 77
+        procedures += [{"id": early_boot_test.PROCEDURE[0], "revision": early_boot_test.procedure_revision()}] * 10
+        for number, procedure in enumerate(procedures):
             (self.path / f"results/{number}-receipt.json").write_text(json.dumps({
                 "source": {"revision": revision}, "observation": {"verdict": "Pass", "limitations": ["A stand-in."]},
                 "target": {"id": "x", "modality": "vm", "configuration": "x"}, "subject": {"kind": "image", "sha256": digest},
-                "procedure": {"id": boot_test.PROCEDURE, "revision": boot_test.procedure_revision()}}))
+                "procedure": procedure}))
 
     def draft(self, releases, broken=""):
         state = self.path / "state.json"

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Live medium only. The drivers that image/early-boot.json in the Ferox repository names, and the Intel microcode.
+# The build stops when the initramfs holds anything else, so change both files together.
+
+build() {
+    local updates
+
+    # From the boot medium to the live root. Everything else is loaded from that root.
+    map add_module ata_piix sr_mod usb_storage uas isofs loop squashfs overlay
+    # A USB 3 controller that the built-in driver leaves alone, and drives and card readers that usb_storage does.
+    map add_module xhci_pci_renesas ums_{alauda,cypress,datafab,freecom,isd200,jumpshot,karma,onetouch}
+    map add_module ums_{realtek,sddr09,sddr55,usbat}
+
+    # Like mkinitcpio's own microcode hook, which takes the files in the directory's order. Sorted, equal files
+    # always give the same bytes.
+    mapfile -t updates < <(find /usr/lib/firmware/intel-ucode -maxdepth 1 -type f -name '??-??-??' | LC_ALL=C sort)
+    cat -- "${updates[@]:?no Intel microcode}" | add_file_early - /kernel/x86/microcode/GenuineIntel.bin 644
+
+    # Links to directories that stay empty in the first part of the image. mkinitcpio would delete them or not,
+    # depending on the directory's order.
+    rm -f -- "${EARLYROOT:?}"/{bin,sbin,usr/sbin,var/run}
+}

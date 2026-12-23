@@ -1,0 +1,282 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "SYS-002",
+  "deliverable": "Normalized requirement report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/sys_002.py",
+    "revision": "46d9a89e9efdf7cdaf19e4e1f98441777366ebe9c6c629121c769a28917a8c72"
+  },
+  "cases": [
+    {
+      "id": "reviewed-kernel",
+      "role": "reference",
+      "situation": "Compare the reviewed configuration and the early modules with what the two live targets need.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Every requirement is built in or a module in the initramfs, before its first use.",
+      "required": {
+        "consoles": {
+          "tty0": "approved",
+          "ttyS0": "approved"
+        },
+        "targets": [
+          "x86_64-qemu-bios-kvm-optical",
+          "x86_64-qemu-uefi-kvm-optical"
+        ]
+      },
+      "observed": {
+        "consoles": {
+          "tty0": "approved",
+          "ttyS0": "approved"
+        },
+        "report": {
+          "x86_64-qemu-bios-kvm-optical": {
+            "archive": {
+              "CONFIG_BINFMT_ELF": "built in",
+              "CONFIG_BINFMT_SCRIPT": "built in",
+              "CONFIG_BLK_DEV_INITRD": "built in",
+              "CONFIG_RD_ZSTD": "built in"
+            },
+            "console": {
+              "CONFIG_SERIAL_8250": "built in",
+              "CONFIG_SERIAL_8250_CONSOLE": "built in",
+              "CONFIG_SERIAL_8250_PNP": "built in",
+              "CONFIG_TTY": "built in"
+            },
+            "drivers": {
+              "CONFIG_MODULES": "built in",
+              "CONFIG_MODULE_COMPRESS": "built in",
+              "CONFIG_MODULE_COMPRESS_ALL": "built in",
+              "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+              "CONFIG_MODULE_DECOMPRESS": "built in"
+            },
+            "init": {
+              "CONFIG_CGROUPS": "built in",
+              "CONFIG_DEVTMPFS": "built in",
+              "CONFIG_EPOLL": "built in",
+              "CONFIG_FHANDLE": "built in",
+              "CONFIG_INOTIFY_USER": "built in",
+              "CONFIG_PROC_FS": "built in",
+              "CONFIG_SIGNALFD": "built in",
+              "CONFIG_SYSFS": "built in",
+              "CONFIG_TIMERFD": "built in",
+              "CONFIG_UNIX": "built in"
+            },
+            "kernel": {
+              "CONFIG_64BIT": "built in",
+              "CONFIG_ACPI": "built in",
+              "CONFIG_IKCONFIG": "built in",
+              "CONFIG_IKCONFIG_PROC": "built in",
+              "CONFIG_KERNEL_ZSTD": "built in",
+              "CONFIG_PCI": "built in"
+            },
+            "medium": {
+              "CONFIG_ATA": "built in",
+              "CONFIG_ATA_BMDMA": "built in",
+              "CONFIG_ATA_PIIX": "kernel/drivers/ata/ata_piix.ko.zst",
+              "CONFIG_ATA_SFF": "built in",
+              "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+              "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+              "CONFIG_SCSI": "built in"
+            },
+            "medium-file-system": {
+              "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst"
+            },
+            "root": {
+              "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+              "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+              "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+              "CONFIG_SQUASHFS_XATTR": "built in",
+              "CONFIG_SQUASHFS_ZSTD": "built in"
+            },
+            "volatile-storage": {
+              "CONFIG_TMPFS": "built in",
+              "CONFIG_TMPFS_POSIX_ACL": "built in",
+              "CONFIG_TMPFS_XATTR": "built in"
+            }
+          },
+          "x86_64-qemu-uefi-kvm-optical": {
+            "archive": {
+              "CONFIG_BINFMT_ELF": "built in",
+              "CONFIG_BINFMT_SCRIPT": "built in",
+              "CONFIG_BLK_DEV_INITRD": "built in",
+              "CONFIG_RD_ZSTD": "built in"
+            },
+            "console": {
+              "CONFIG_SERIAL_8250": "built in",
+              "CONFIG_SERIAL_8250_CONSOLE": "built in",
+              "CONFIG_SERIAL_8250_PNP": "built in",
+              "CONFIG_TTY": "built in"
+            },
+            "drivers": {
+              "CONFIG_MODULES": "built in",
+              "CONFIG_MODULE_COMPRESS": "built in",
+              "CONFIG_MODULE_COMPRESS_ALL": "built in",
+              "CONFIG_MODULE_COMPRESS_ZSTD": "built in",
+              "CONFIG_MODULE_DECOMPRESS": "built in"
+            },
+            "init": {
+              "CONFIG_CGROUPS": "built in",
+              "CONFIG_DEVTMPFS": "built in",
+              "CONFIG_EPOLL": "built in",
+              "CONFIG_FHANDLE": "built in",
+              "CONFIG_INOTIFY_USER": "built in",
+              "CONFIG_PROC_FS": "built in",
+              "CONFIG_SIGNALFD": "built in",
+              "CONFIG_SYSFS": "built in",
+              "CONFIG_TIMERFD": "built in",
+              "CONFIG_UNIX": "built in"
+            },
+            "kernel": {
+              "CONFIG_64BIT": "built in",
+              "CONFIG_ACPI": "built in",
+              "CONFIG_EFI": "built in",
+              "CONFIG_EFIVAR_FS": "built in",
+              "CONFIG_EFI_STUB": "built in",
+              "CONFIG_IKCONFIG": "built in",
+              "CONFIG_IKCONFIG_PROC": "built in",
+              "CONFIG_KERNEL_ZSTD": "built in",
+              "CONFIG_PCI": "built in"
+            },
+            "medium": {
+              "CONFIG_ATA": "built in",
+              "CONFIG_BLK_DEV_SR": "kernel/drivers/scsi/sr_mod.ko.zst",
+              "CONFIG_CDROM": "kernel/drivers/cdrom/cdrom.ko.zst",
+              "CONFIG_SATA_AHCI": "built in",
+              "CONFIG_SCSI": "built in"
+            },
+            "medium-file-system": {
+              "CONFIG_ISO9660_FS": "kernel/fs/isofs/isofs.ko.zst"
+            },
+            "root": {
+              "CONFIG_BLK_DEV_LOOP": "kernel/drivers/block/loop.ko.zst",
+              "CONFIG_OVERLAY_FS": "kernel/fs/overlayfs/overlay.ko.zst",
+              "CONFIG_SQUASHFS": "kernel/fs/squashfs/squashfs.ko.zst",
+              "CONFIG_SQUASHFS_XATTR": "built in",
+              "CONFIG_SQUASHFS_ZSTD": "built in"
+            },
+            "volatile-storage": {
+              "CONFIG_TMPFS": "built in",
+              "CONFIG_TMPFS_POSIX_ACL": "built in",
+              "CONFIG_TMPFS_XATTR": "built in"
+            }
+          }
+        },
+        "targets": [
+          "x86_64-qemu-bios-kvm-optical",
+          "x86_64-qemu-uefi-kvm-optical"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "incomplete-kernel",
+      "role": "contrasting",
+      "situation": "Disable the serial console and SquashFS's zstd decoder, and leave the optical drive's module out.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Each missing dependency is named with its stage and target before an image is assembled.",
+      "required": {
+        "missing": [
+          "CONFIG_BLK_DEV_SR",
+          "CONFIG_SERIAL_8250_CONSOLE",
+          "CONFIG_SQUASHFS_ZSTD"
+        ]
+      },
+      "observed": {
+        "missing": [
+          "CONFIG_BLK_DEV_SR",
+          "CONFIG_SERIAL_8250_CONSOLE",
+          "CONFIG_SQUASHFS_ZSTD"
+        ],
+        "refused": [
+          {
+            "code": "missing-capability",
+            "path": "/stages/console",
+            "related": [
+              "x86_64-qemu-bios-kvm-optical",
+              "serial-console"
+            ],
+            "subject": "CONFIG_SERIAL_8250_CONSOLE"
+          },
+          {
+            "code": "missing-capability",
+            "path": "/stages/medium",
+            "related": [
+              "x86_64-qemu-bios-kvm-optical",
+              "optical-drive-pc"
+            ],
+            "subject": "CONFIG_BLK_DEV_SR"
+          },
+          {
+            "code": "missing-capability",
+            "path": "/stages/root",
+            "related": [
+              "x86_64-qemu-bios-kvm-optical",
+              "live-root"
+            ],
+            "subject": "CONFIG_SQUASHFS_ZSTD"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unknown-target",
+      "role": "contrasting",
+      "situation": "Ask for a target that was never reviewed.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "It is reported as unsupported, not as passed.",
+      "required": {
+        "refused": [
+          {
+            "code": "unsupported-target",
+            "path": "/targets",
+            "related": [],
+            "subject": "aarch64-qemu"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unsupported-target",
+            "path": "/targets",
+            "related": [],
+            "subject": "aarch64-qemu"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The configuration is the reviewed one, and a changed copy of it. Nothing was started."
+  ]
+}

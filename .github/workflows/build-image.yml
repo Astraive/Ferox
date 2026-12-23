@@ -8,6 +8,7 @@ name: Build and test the Ferox image
       - scripts/build-iso.sh
       - scripts/build-job.py
       - scripts/check-evidence.py
+      - scripts/check-early-boot.py
       - scripts/check-image.py
       - scripts/check-live-root.py
       - scripts/draft-release.sh

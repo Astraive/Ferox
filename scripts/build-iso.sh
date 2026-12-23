@@ -157,6 +157,8 @@ if ! whole inputs; then
     for target in build image; do
         tool check-image packages --target "$target" --cache "$inputs/packages"
     done
+    tool check-early-boot plan --packages "$inputs/packages" >"$job/early-boot-plan.json"
+    echo "the kernel and its early modules can open the medium and the root"
     tool build-job complete "$job" inputs
 fi
 
@@ -192,6 +194,9 @@ airootfs="$result/work/x86_64/airootfs"
 [[ -f "$result/out/$iso" ]] || die "mkarchiso did not produce $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
 records check-root "$airootfs"
+tool check-early-boot image --root "$airootfs" --payload "$result/work/iso/ferox/x86_64/airootfs.sfs" \
+    --initramfs "$result/work/iso/ferox/boot/x86_64/initramfs-linux.img" >"$job/early-boot.json"
+echo "the initramfs has all that the start needs, and nothing without a reason"
 part="$(tool build-job staged "$output")"
 # It is beside the output, so on the same disk. A full disk or a stop here leaves no result.
 tool image-contents describe --iso "$result/out/$iso" --built "$airootfs" \

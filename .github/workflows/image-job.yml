@@ -34,14 +34,15 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             pacman-package-manager shellcheck \
             qemu-system-x86 ovmf seabios \
-            btrfs-progs dmsetup dosfstools e2fsprogs fdisk squashfs-tools
+            btrfs-progs cpio dmsetup dosfstools e2fsprogs fdisk squashfs-tools
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
       - name: Static checks
         run: |
           mapfile -t scripts < <(git ls-files 'image/*.sh' 'scripts/*.sh' 'tests/*.sh')
-          shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install
+          shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install \
+            image/profile/airootfs/etc/initcpio/install/ferox-live
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
           # Real pacman against the profile's hooks; it can only work as root.
@@ -157,6 +158,22 @@ jobs:
           python3 -B tests/boot/live_terminal_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/terminal-uefi"
 
+      - name: Inspect the initramfs and make it again
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          sudo --preserve-env=GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ID,GITHUB_RUN_ATTEMPT \
+            python3 -B tests/boot/early_boot_test.py files --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --work "$RUNNER_TEMP/early-boot" --out "$RUNNER_TEMP/results/early-boot-files"
+          sudo rm -rf "$RUNNER_TEMP/early-boot/root" "$RUNNER_TEMP/early-boot/remade"
+
+      - name: Start the kernel and the initramfs directly
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/early_boot_test.py vm --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --work "$RUNNER_TEMP/early-boot" --accel "${{ steps.accelerator.outputs.accel }}" \
+            --out "$RUNNER_TEMP/results/early-boot-vm"
+
       - name: Install test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -200,8 +217,8 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("live-root", "boot-bios", "boot-uefi", "session-bios", "session-uefi", "state-bios", "state-uefi",
-                       "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
+          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "session-bios", "session-uefi",
+                       "state-bios", "state-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")

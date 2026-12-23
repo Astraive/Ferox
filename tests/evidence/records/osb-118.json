@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-118",
+  "deliverable": "Firmware dependency ledger",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_118.py",
+    "revision": "033acc513f3b747b51bb826f02ceee58e49986348e4eeef7a01d4f486b96146c"
+  },
+  "cases": [
+    {
+      "id": "firmware-of-a-driver",
+      "role": "reference",
+      "situation": "Resolve the firmware of an early disk driver.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Each required resource has an origin, digest and review status.",
+      "required": {
+        "ledger": [
+          {
+            "consumer": "example_disk",
+            "digest": "sha256:7aad2bd2c7496c13be12fdc9bef1e0814fb52aec169fba989a8b3d227c3f459e",
+            "name": "example/disk-2.bin",
+            "package": "example-firmware 1-1",
+            "path": "usr/lib/firmware/example/disk-2.bin",
+            "review": "unreviewed"
+          }
+        ]
+      },
+      "observed": {
+        "ledger": [
+          {
+            "consumer": "example_disk",
+            "digest": "sha256:7aad2bd2c7496c13be12fdc9bef1e0814fb52aec169fba989a8b3d227c3f459e",
+            "name": "example/disk-2.bin",
+            "package": "example-firmware 1-1",
+            "path": "usr/lib/firmware/example/disk-2.bin",
+            "review": "unreviewed"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "withheld-firmware",
+      "role": "contrasting",
+      "situation": "Withhold that file.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report its exact consumer and block that target.",
+      "required": {
+        "refused": [
+          {
+            "code": "missing-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "missing-firmware",
+            "path": "/example~1disk-2.bin",
+            "related": [
+              "example_disk"
+            ],
+            "subject": "example/disk-2.bin"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "reviewed-absence",
+      "role": "reference",
+      "situation": "Resolve the packed driver whose firmware no image package has.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "The driver's need is not hidden: the ledger names the file, its consumer and the reviewed reason.",
+      "required": {
+        "reasoned": true,
+        "withoutFile": [
+          [
+            "xhci_pci_renesas",
+            "renesas_usb_fw.mem"
+          ]
+        ]
+      },
+      "observed": {
+        "ledger": [
+          {
+            "consumer": "xhci_pci_renesas",
+            "name": "renesas_usb_fw.mem",
+            "path": null,
+            "reason": "No image package has it. The driver asks only when the controller has no working ROM of its own, so a controller with one works and one without stays off."
+          }
+        ],
+        "reasoned": true,
+        "withoutFile": [
+          [
+            "xhci_pci_renesas",
+            "renesas_usb_fw.mem"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unreviewed-absence",
+      "role": "contrasting",
+      "situation": "Pack the same driver without that reviewed reason, and keep a reason for a driver that is gone.",
+      "inputs": {
+        "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
+        "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
+        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
+        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+      },
+      "outputs": {},
+      "expected": "Report its exact consumer and block that target.",
+      "required": {
+        "refused": [
+          {
+            "code": "stale-disposition",
+            "path": "/example~1gone.bin",
+            "related": [
+              "example_gone"
+            ],
+            "subject": "example/gone.bin"
+          },
+          {
+            "code": "missing-firmware",
+            "path": "/renesas_usb_fw.mem",
+            "related": [
+              "xhci_pci_renesas"
+            ],
+            "subject": "renesas_usb_fw.mem"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "stale-disposition",
+            "path": "/example~1gone.bin",
+            "related": [
+              "example_gone"
+            ],
+            "subject": "example/gone.bin"
+          },
+          {
+            "code": "missing-firmware",
+            "path": "/renesas_usb_fw.mem",
+            "related": [
+              "xhci_pci_renesas"
+            ],
+            "subject": "renesas_usb_fw.mem"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The modules, programs and firmware are made up. What the real initramfs holds is in the receipts in tests/image/observed.",
+    "The review status is made up here. In the input lock, every firmware package is still unreviewed.",
+    "In the reviewed kernel, the microcode is the only early resource. One early driver, xhci_pci_renesas, declares a file that no image package has; that a controller with its own ROM works without it was not tried."
+  ]
+}
