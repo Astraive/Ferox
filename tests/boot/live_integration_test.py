@@ -37,7 +37,7 @@ STAND_IN = ("The calls were counted by stand-ins for both commands, in the memor
 
 def stand_in(answer: str) -> tuple[str, ...]:
     """A program that writes down who called it, and then answers."""
-    return ("#!/usr/bin/bash", "read -r up _ </proc/uptime; read -r by </proc/$PPID/comm; unit=$(</proc/$PPID/cgroup)",
+    return ("#!/usr/bin/bash", "read -r up _ </proc/uptime; read -r by </proc/$PPID/comm; unit=$(</proc/$$/cgroup)",
             f"echo \"${{0##*/}} $up $by ${{unit##*/}}\" >>{CALLS}", *answer.split("\n"))
 
 
@@ -144,6 +144,7 @@ def absence(cases, name: str, locked: dict[str, str], **options) -> tuple[dict, 
         observation = identity(cases, vm)
         volumes = [dict(item.split("=", 1) for item in shlex.split(line)) for line in cases.ask(
             vm, "lsblk --pairs --nodeps --output NAME,FSTYPE,LABEL").splitlines()]
+        names = f"grep -iE '{integration.NAMES.pattern}'"  # in the guest: the whole lists would take minutes on a serial line
         size, _, altered = cases.ask(vm, "sudo pacman -Qkk nano | tail -n 1").rpartition(", ")
         found = cases.ask(vm, "sudo find / -xdev \\( -path /proc -o -path /sys \\) -prune -o "
                               "\\( -iname '*scud*' -o -iname '*glint*' -o -path '*ferox*' \\) ! -type d -print", 300)
@@ -154,10 +155,9 @@ def absence(cases, name: str, locked: dict[str, str], **options) -> tuple[dict, 
             # The packed root itself is a loop device of the medium.
             "volumes": [{"name": row["NAME"], "type": row["FSTYPE"], "label": row["LABEL"]} for row in volumes
                         if not row["NAME"].startswith("loop")],
-            "programs": [word for word in cases.ask(vm, "compgen -c | sort -u").split() if integration.NAMES.search(word)],
-            "units": [word for word in cases.ask(vm, "{ systemctl list-units --all --plain --no-legend; systemctl list-unit-files "
-                                                     "--no-legend; systemctl --user list-unit-files --no-legend; } | cut -d' ' -f1").split()
-                      if integration.NAMES.search(word)],
+            "programs": cases.ask(vm, f"compgen -c | sort -u | {names}").split(),
+            "units": cases.ask(vm, "{ systemctl list-units --all --plain --no-legend; systemctl list-unit-files --no-legend; "
+                                   f"systemctl --user list-unit-files --no-legend; }} | cut -d' ' -f1 | sort -u | {names}").split(),
             "files": found.splitlines(),
             "package": {"name": "nano", "version": cases.ask(vm, "pacman -Q nano").partition(" ")[2], "checked": size,
                         "altered": int(altered.split()[0])},

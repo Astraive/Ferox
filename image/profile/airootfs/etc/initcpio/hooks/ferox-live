@@ -215,10 +215,11 @@ find_payload() {
     [ -f "$payload" ] || refuse payload missing-payload "the medium on $device fits, but it has no $wanted_root" || return 1
     # The record beside the root has its digest in the first line, and in a comment the image that it was packed for.
     owner="$(sed -n 's/^# image //p' "${payload%.sfs}.sha512" 2>/dev/null)"
-    [ "$owner" = "$image" ] || refuse payload other-root \
-        "$wanted_root is the root of the image ${owner:-that nothing names}, and the boot entry asks for the image $image" || return 1
+    # A record that cannot be read, or that names no image, is looked at after the root: a medium that was cut off lacks both.
+    [ -z "$owner" ] || [ "$owner" = "$image" ] || refuse payload other-root \
+        "$wanted_root is the root of the image $owner, and the boot entry asks for the image $image" || return 1
     size="$(stat -c %s "$payload")"
-    note "payload: $wanted_root of the medium $identity on $device, $size bytes, of the image $image"
+    note "payload: $wanted_root of the medium $identity on $device, $size bytes, of the image ${owner:-that is not known}"
 }
 
 # How many bytes a SquashFS says it has.
@@ -244,6 +245,8 @@ check_payload() {
     [ "${#wanted}" = 128 ] || refuse contents missing-record "the medium has no digest for its packed root" || return 1
     [ "$digest" = "$wanted" ] \
         || refuse contents wrong-payload "all $size bytes were read, and have the digest $digest, not $wanted" || return 1
+    [ "$owner" = "$image" ] || refuse contents missing-record \
+        "the record beside the packed root does not say which image it belongs to" || return 1
     note "contents: $size bytes with the recorded digest sha512:$digest"
 }
 

@@ -28,7 +28,7 @@ A build knows the identity of its image before it packs the root: it is the dige
 | `options` | Reads the boot entry. | `missing-selector`, `conflicting-selectors`, `invalid-selector`, `unsupported-option` |
 | `medium` | Reads the start of every disk, disc and partition, and lists them. What the kernel makes itself, such as loop and device-mapper devices, is left out. Exactly one has to be an ISO 9660 volume with the identity from the boot entry. Names of the same disk count once. The order of the devices and their labels do not matter. It then looks again before it opens the medium, and once more before it mounts the root. | `no-medium`, `ambiguous-medium`, `medium-lost`, `medium-replaced`, `unreadable-medium` |
 | `payload` | Looks for the packed root at its one place on that medium, and compares the image that its record names with the boot entry. | `missing-payload`, `other-root` |
-| `contents` | Reads the packed root to its end, and compares it with the SHA-512 digest beside it. | `incomplete-payload`, `wrong-payload`, `missing-record` |
+| `contents` | Reads the packed root to its end, and compares it with the SHA-512 digest beside it. That record has to name the image too. | `incomplete-payload`, `wrong-payload`, `missing-record` |
 | `format` | Accepts SquashFS only. | `unsupported-format` |
 | `root` | Mounts it read-only and checks that it is. Changes go to a layer in memory. | `unmountable-root`, `writable-base`, `no-memory-layer` |
 | `init` | Finds the first program in the mounted root, and what it has to be started with. | `missing-init`, `incomplete-root` |
