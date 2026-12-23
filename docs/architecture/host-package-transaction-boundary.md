@@ -1,10 +1,10 @@
 # Ferox–Scud host package transaction boundary
 
-**FND-003 | Contract v1 | Status: Proposed.** An independent paper review on 16 December 2026 found nothing that blocks it ([review](https://github.com/Astraive/Ferox/pull/150#issuecomment-7786531349)). The project owner has not accepted it.
+**FND-003 | Contract v1 | Status: Accepted.** The project owner accepted it on 23 December 2026 ([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)). An independent paper review on 16 December 2026 found nothing that blocks it ([review](https://github.com/Astraive/Ferox/pull/150#issuecomment-7786531349)).
 
 This decision record addresses [Ferox #7](https://github.com/Astraive/Ferox/issues/7). It defines what Ferox needs to approve and recover a package transaction. It does not choose a wire format, CLI, adapter implementation, checkpoint technology, or storage layout. It does not authorize live writes or pass the F0 gate. No part of it is implemented: the first image has no Scud, and its packages are managed with pacman.
 
-Accepting v1 settles who decides what: Scud chooses and applies packages, Ferox approves the plan and decides about host recovery, and each root's own package manager keeps its inventory. A change of these responsibilities needs a v2 and a new decision. Names, formats and commands stay open. Acceptance belongs to [FQA-F0](https://github.com/Astraive/Ferox/issues/8); the tests of a real transaction belong to [F3](../project/management/planning/milestones.md#f3--package-integration--updates).
+Version 1 settles who decides what: Scud chooses and applies packages, Ferox approves the plan and decides about host recovery, and each root's own package manager keeps its inventory. A change of these responsibilities needs a v2 and a new decision. Names, formats and commands stay open. The tests of a real transaction belong to [F3](../project/management/planning/milestones.md#f3--package-integration--updates).
 
 ## Responsibilities
 
