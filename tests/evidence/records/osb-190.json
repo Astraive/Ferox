@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-190",
+  "deliverable": "Native extraction plan",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_190.py",
+    "revision": "2ca17ad4e2cf9f1443d211078632b89e3b94442e5ead020d44f2b18bf17569ba"
+  },
+  "cases": [
+    {
+      "id": "locked-packages",
+      "role": "reference",
+      "situation": "Order the packages of the image's lock.",
+      "inputs": {
+        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324"
+      },
+      "outputs": {},
+      "expected": "Every required package is assigned one extraction step.",
+      "required": {
+        "distinct": 189,
+        "early": [],
+        "excluded": [],
+        "packages": 189,
+        "steps": 189
+      },
+      "observed": {
+        "distinct": 189,
+        "early": [],
+        "excluded": [],
+        "listed": 25,
+        "needEachOther": [],
+        "packages": 189,
+        "plan": {
+          "1": "image:core/iana-etc 20260617-1, for filesystem",
+          "10": "image:core/readline 8.3.6-1, for networkmanager",
+          "100": "image:core/gzip 1.15-1, for base",
+          "101": "image:core/kbd 2.10.0-1, for systemd",
+          "102": "image:core/kmod 34.4-1, for linux",
+          "103": "image:core/libseccomp 2.6.2-1, for man-db",
+          "104": "image:core/file 5.48-1, for base",
+          "105": "image:core/shadow 4.20.4.arch1-1, for base",
+          "106": "image:core/util-linux 2.42.4-1, for arch-install-scripts",
+          "107": "image:core/systemd 262.2-1, for base",
+          "108": "image:core/pacman 7.1.0.r9.g54d9411-4, for arch-install-scripts",
+          "109": "image:extra/arch-install-scripts 32-1, for the list of the profile",
+          "11": "image:core/bash 5.3.20-1, for arch-install-scripts",
+          "110": "image:core/archlinux-keyring 20261204-1, for base",
+          "111": "image:core/libasan 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "112": "image:core/libatomic 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "113": "image:core/libgfortran 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "114": "image:core/libhwasan 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "115": "image:core/liblsan 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "116": "image:core/libobjc 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "117": "image:core/libquadmath 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "118": "image:core/libtsan 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "119": "image:core/libubsan 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "12": "image:core/attr 2.6.0-1, for coreutils",
+          "120": "image:core/gcc-libs 16.2.1+r23+gd564253eb6c8-1, for base",
+          "121": "image:core/libmnl 1.0.5-2, for iptables",
+          "122": "image:core/libnfnetlink 1.0.2-2, for iptables",
+          "123": "image:core/libnetfilter_conntrack 1.1.1-1, for iptables",
+          "124": "image:core/libnftnl 1.3.2-1, for iptables",
+          "125": "image:core/libnl 3.12.0-1, for libteam",
+          "126": "image:core/libpcap 1.11.1-1, for iptables",
+          "127": "image:extra/nftables 1:1.1.7-3, for iptables",
+          "128": "image:core/iptables 1:1.8.13-1, for iproute2",
+          "129": "image:core/libbpf 1.8.0-1, for networkmanager",
+          "13": "image:core/gmp 6.3.0-3, for coreutils",
+          "130": "image:core/iproute2 7.3.0-1, for base",
+          "131": "image:core/iputils 20250605-1, for base",
+          "132": "image:core/licenses 20240728-1, for base",
+          "133": "image:core/pciutils 3.15.0-1, for base",
+          "134": "image:core/procps-ng 4.0.8-1, for base",
+          "135": "image:core/psmisc 23.7-2, for base",
+          "136": "image:core/systemd-sysvcompat 262.2-1, for base",
+          "137": "image:core/tar 1.35-5, for base",
+          "138": "image:core/base 3-3, for the list of the profile",
+          "139": "image:core/lzo 2.10-5, for btrfs-progs",
+          "14": "image:core/zlib 1:1.4-1, for btrfs-progs",
+          "140": "image:core/btrfs-progs 7.3-1, for the list of the profile",
+          "141": "image:core/db5.3 5.3.28-7, for perl",
+          "142": "image:core/diffutils 3.12-2, for mkinitcpio",
+          "143": "image:core/dosfstools 4.2-5, for the list of the profile",
+          "144": "image:extra/duktape 2.7.0-7, for polkit",
+          "145": "image:core/efivar 39-2, for efibootmgr",
+          "146": "image:core/efibootmgr 18-4, for the list of the profile",
+          "147": "image:core/gpm 1.20.7.r38.ge82d1a6-7, for libnewt",
+          "148": "image:extra/gptfdisk 1.0.10-2, for the list of the profile",
+          "149": "image:core/perl 5.44.0-1, for groff",
+          "15": "image:core/sqlite 3.55.0-1, for util-linux-libs",
+          "150": "image:core/groff 1.24.2-1, for man-db",
+          "151": "image:core/grub 2:2.16-1, for the list of the profile",
+          "152": "image:extra/intel-ucode 20261110-1, for the list of the profile",
+          "153": "image:core/iw 6.17-1, for wireless-regdb",
+          "154": "image:core/less 1:710-1, for the list of the profile",
+          "155": "image:extra/libdaemon 0.14-6, for libteam",
+          "156": "image:extra/libmm-glib 1.24.2-2, for networkmanager",
+          "157": "image:extra/libndp 1.9-1, for networkmanager",
+          "158": "image:core/pcre 8.45-5, for slang",
+          "159": "image:extra/slang 2.3.3-4, for networkmanager",
+          "16": "image:core/util-linux-libs 2.42.4-1, for btrfs-progs",
+          "160": "image:extra/libnewt 0.52.25-2, for networkmanager",
+          "161": "image:core/nspr 4.41-1, for networkmanager",
+          "162": "image:core/nss 3.135-1, for networkmanager",
+          "163": "image:extra/libnm 1.58.1-3, for networkmanager",
+          "164": "image:extra/libpgm 5.3.128-4, for zeromq",
+          "165": "image:core/libpipeline 1.5.8-1, for man-db",
+          "166": "image:extra/libsodium 1.0.22-1, for zeromq",
+          "167": "image:extra/zeromq 4.3.5-3, for libteam",
+          "168": "image:extra/libteam 1.32-3, for networkmanager",
+          "169": "image:core/mkinitcpio-busybox 1.36.1-1, for mkinitcpio",
+          "17": "image:core/e2fsprogs 1.47.4-1, for the list of the profile",
+          "170": "image:core/mkinitcpio 42.2-1, for the list of the profile",
+          "171": "image:core/linux 7.3.8.arch1-1, for the list of the profile",
+          "172": "image:core/linux-firmware-whence 20261124-1, for linux-firmware-atheros",
+          "173": "image:core/linux-firmware-atheros 20261124-1, for the list of the profile",
+          "174": "image:core/linux-firmware-broadcom 20261124-1, for the list of the profile",
+          "175": "image:core/linux-firmware-intel 20261124-1, for the list of the profile",
+          "176": "image:core/linux-firmware-mediatek 20261124-1, for the list of the profile",
+          "177": "image:core/linux-firmware-realtek 20261124-1, for the list of the profile",
+          "178": "image:core/man-db 2.13.3-1, for the list of the profile",
+          "179": "image:extra/mkinitcpio-archiso 73-1, for the list of the profile",
+          "18": "image:core/keyutils 1.6.3-4, for krb5",
+          "180": "image:extra/mobile-broadband-provider-info 20261111-1, for networkmanager",
+          "181": "image:core/nano 9.3-1, for the list of the profile",
+          "182": "image:extra/polkit 128-1, for pcsclite",
+          "183": "image:extra/pcsclite 2.5.5-1, for wpa_supplicant",
+          "184": "image:core/wpa_supplicant 2:2.12-2, for networkmanager",
+          "185": "image:extra/networkmanager 1.58.1-3, for the list of the profile",
+          "186": "image:extra/squashfs-tools 4.7.5-1, for the list of the profile",
+          "187": "image:core/sudo 1.9.17.p2-7, for the list of the profile",
+          "188": "image:core/syslinux 6.04.pre3.r3.g05ac953c-5, for the list of the profile",
+          "189": "image:core/wireless-regdb 2026.09.03-1, for the list of the profile",
+          "19": "image:core/gdbm 1.26-2, for man-db",
+          "2": "image:core/filesystem 2025.10.12-1, for base",
+          "20": "image:core/brotli 1.2.1-1, for curl",
+          "21": "image:core/lz4 1:1.11.1-1, for squashfs-tools",
+          "22": "image:core/xz 5.8.5-1, for base",
+          "23": "image:core/zstd 1.6.0-1, for btrfs-progs",
+          "24": "image:core/openssl 4.1.1-1, for sudo",
+          "25": "image:core/libsasl 2.1.28-6, for libldap",
+          "26": "image:core/libldap 2.7.2-3, for sudo",
+          "27": "image:core/libevent 2.1.13-3, for libverto",
+          "28": "image:core/libverto 0.3.2-6, for krb5",
+          "29": "image:extra/lmdb 0.9.35-1, for krb5",
+          "3": "image:core/linux-api-headers 7.3-1, for glibc",
+          "30": "image:core/krb5 1.22.2-2, for audit",
+          "31": "image:core/libcap-ng 1.0-1, for util-linux",
+          "32": "image:core/audit 4.2.2-1, for networkmanager",
+          "33": "image:core/libtirpc 1.3.8-1, for pam",
+          "34": "image:core/libnsl 2.0.1-2, for pam",
+          "35": "image:core/libxcrypt 4.5.2-1, for util-linux",
+          "36": "image:core/pambase 20260616-1, for pam",
+          "37": "image:core/libgpg-error 1.62-1, for libgcrypt",
+          "38": "image:core/libgcrypt 1.12.5-1, for btrfs-progs",
+          "39": "image:core/systemd-libs 262.2-1, for btrfs-progs",
+          "4": "image:core/tzdata 2026f-1, for glibc",
+          "40": "image:core/pam 1.7.3-1, for sudo",
+          "41": "image:core/libcap 2.78-1, for coreutils",
+          "42": "image:core/coreutils 9.12-3, for arch-install-scripts",
+          "43": "image:core/mpfr 4.2.2-1, for gawk",
+          "44": "image:core/gawk 5.4.1-1, for arch-install-scripts",
+          "45": "image:core/bzip2 1.0.8-6, for base",
+          "46": "image:core/pcre2 10.49-1, for less",
+          "47": "image:core/grep 3.12-2, for arch-install-scripts",
+          "48": "image:core/findutils 4.11.0-1, for base",
+          "49": "image:core/libffi 3.8.3-1, for glib2",
+          "5": "image:core/glibc 2.44+r95+ga19add984c22-1, for base",
+          "50": "image:core/libtasn1 4.21.0-1, for p11-kit",
+          "51": "image:core/libp11-kit 0.26.6-1, for p11-kit",
+          "52": "image:core/p11-kit 0.26.6-1, for nss",
+          "53": "image:core/ca-certificates-utils 20240618-1, for ca-certificates-mozilla",
+          "54": "image:core/ca-certificates-mozilla 3.135-1, for ca-certificates",
+          "55": "image:core/ca-certificates 20240618-1, for curl",
+          "56": "image:core/libunistring 1.5-1, for gettext",
+          "57": "image:core/libidn2 2.3.8-1, for iputils",
+          "58": "image:core/libnghttp2 1.71.0-1, for curl",
+          "59": "image:core/libnghttp3 1.19.0-1, for curl",
+          "6": "image:core/acl 2.4.0-1, for coreutils",
+          "60": "image:core/leancrypto 1.9.1-1, for gnutls",
+          "61": "image:core/nettle 4.0-1, for gnutls",
+          "62": "image:core/gnutls 3.8.14-1, for gnupg",
+          "63": "image:core/libngtcp2 1.26.0-2, for curl",
+          "64": "image:core/libpsl 0.21.5-2, for networkmanager",
+          "65": "image:core/libssh2 1.11.1-8, for curl",
+          "66": "image:core/curl 8.24.0-1, for networkmanager",
+          "67": "image:core/gnulib-l10n 20241231-1, for gettext",
+          "68": "image:core/json-c 0.19-1, for gettext",
+          "69": "image:core/libgomp 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "7": "image:core/libgcc 16.2.1+r23+gd564253eb6c8-1, for networkmanager",
+          "70": "image:core/icu 78.3-1, for libxml2",
+          "71": "image:core/libxml2 2.15.4-1, for gettext",
+          "72": "image:core/gettext 1.0-2, for base",
+          "73": "image:core/libassuan 3.0.0-1, for gnupg",
+          "74": "image:core/libksba 1.8.1-1, for gnupg",
+          "75": "image:core/libusb 1.0.30-1, for gnupg",
+          "76": "image:core/npth 1.8-1, for gnupg",
+          "77": "image:extra/libsysprof-capture 51.0-1, for glib2",
+          "78": "image:core/glib2 2.90.2-1, for networkmanager",
+          "79": "image:core/tpm2-tss 4.2.2s-2, for gnupg",
+          "8": "image:core/libstdc++ 16.2.1+r23+gd564253eb6c8-1, for gcc-libs",
+          "80": "image:core/libsecret 0.21.8.2-1, for pinentry",
+          "81": "image:core/pinentry 1.3.3-1, for gnupg",
+          "82": "image:core/gnupg 2.4.9-4, for pacman",
+          "83": "image:core/gpgme 2.3.1-1, for pacman",
+          "84": "image:core/libarchive 3.8.11-2, for mkinitcpio",
+          "85": "image:core/jansson 2.15.1-1, for networkmanager",
+          "86": "image:core/libelf 0.197-1, for iproute2",
+          "87": "image:core/binutils 2.47-4, for mkinitcpio",
+          "88": "image:core/sed 4.10-2, for base",
+          "89": "image:core/libmakepkg-dropins 20-2, for pacman",
+          "9": "image:core/ncurses 6.6-2, for gptfdisk",
+          "90": "image:core/pacman-mirrorlist 20260610-1, for pacman",
+          "91": "image:core/device-mapper 2.03.44-1, for grub",
+          "92": "image:core/popt 1.19-2, for efibootmgr",
+          "93": "image:core/cryptsetup 2.8.9-1, for systemd",
+          "94": "image:core/expat 2.11.0-1, for dbus",
+          "95": "image:core/dbus 1.16.6-1, for systemd",
+          "96": "image:core/dbus-broker 37-3, for dbus-broker-units",
+          "97": "image:core/dbus-broker-units 37-3, for dbus-units",
+          "98": "image:core/dbus-units 37-3, for systemd",
+          "99": "image:core/hwdata 0.412-1, for pciutils"
+        },
+        "steps": 189
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "optional-package",
+      "role": "contrasting",
+      "situation": "Add a package that only an optional desktop profile would need, and one that it needs in turn.",
+      "inputs": {
+        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324"
+      },
+      "outputs": {},
+      "expected": "Exclude it with its dependency reason.",
+      "required": {
+        "excluded": [
+          {
+            "package": "image:extra/desktop-shell",
+            "reason": "no mandatory package needs it",
+            "requiredBy": []
+          },
+          {
+            "package": "image:extra/desktop-toolkit",
+            "reason": "no mandatory package needs it",
+            "requiredBy": [
+              "image:extra/desktop-shell"
+            ]
+          }
+        ],
+        "steps": 189
+      },
+      "observed": {
+        "excluded": [
+          {
+            "package": "image:extra/desktop-shell",
+            "reason": "no mandatory package needs it",
+            "requiredBy": []
+          },
+          {
+            "package": "image:extra/desktop-toolkit",
+            "reason": "no mandatory package needs it",
+            "requiredBy": [
+              "image:extra/desktop-shell"
+            ]
+          }
+        ],
+        "steps": 189
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-order",
+      "role": "contrasting",
+      "situation": "Install a small set in another order, one of them twice, and one that has no step.",
+      "inputs": {
+        "image/inputs.lock.json": "880294441d0fc2755e919d3f85d89c99ce1429b81b99a1b8d153b8f2fe79e324"
+      },
+      "outputs": {},
+      "expected": "The comparison with the log names each.",
+      "required": {
+        "found": [
+          [
+            "repeated-step",
+            "glibc"
+          ],
+          [
+            "unplanned-package",
+            "extra"
+          ],
+          [
+            "missed-step",
+            "bash"
+          ],
+          [
+            "early-step",
+            "readline"
+          ]
+        ]
+      },
+      "observed": {
+        "found": [
+          [
+            "repeated-step",
+            "glibc"
+          ],
+          [
+            "unplanned-package",
+            "extra"
+          ],
+          [
+            "missed-step",
+            "bash"
+          ],
+          [
+            "early-step",
+            "readline"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The plan names an order. pacman installs all packages in one transaction, and every build compares its log with the plan: each package once, and none before one that it needs.",
+    "The optional package is made up, because the image has no profile yet."
+  ]
+}

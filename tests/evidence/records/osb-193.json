@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-193",
+  "deliverable": "Path collision record",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_193.py",
+    "revision": "1e2b862d2053caa44a45e5c236bd39469582159ec0c30d75b9189f5aede829a3"
+  },
+  "cases": [
+    {
+      "id": "approved-file",
+      "role": "reference",
+      "situation": "Let two packages bring the same approved file.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "07804b262f8e8de3fdcf38b4521b271b969a5f04889354c3aadc4a7f4ba2df01"
+      },
+      "expected": "Record all approved contributors and the content identity.",
+      "required": {
+        "record": {
+          "usr/share/licenses/common.txt": {
+            "content": "sha256:2ceb58c7c2994e69f133fccb2b8af0adc2373d1738d08870a79ae0690f9c79a2",
+            "packages": [
+              "bash",
+              "glibc"
+            ],
+            "reason": "Both bring the same text."
+          }
+        }
+      },
+      "observed": {
+        "record": {
+          "usr/share/licenses/common.txt": {
+            "content": "sha256:2ceb58c7c2994e69f133fccb2b8af0adc2373d1738d08870a79ae0690f9c79a2",
+            "packages": [
+              "bash",
+              "glibc"
+            ],
+            "reason": "Both bring the same text."
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "two-versions",
+      "role": "contrasting",
+      "situation": "Let two packages bring two versions of a file that nobody approved.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "371371017088f7e4eb1291ff234ebae04079b3787081b651c1259b5f084c71be"
+      },
+      "expected": "Refuse implicit last-writer selection.",
+      "required": {
+        "codes": [
+          "unapproved-collision"
+        ],
+        "contributors": 2
+      },
+      "observed": {
+        "codes": [
+          "unapproved-collision"
+        ],
+        "contributors": 2,
+        "refused": [
+          {
+            "code": "unapproved-collision",
+            "path": "/usr/share/licenses/common.txt",
+            "related": [
+              "bash: sha256:2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+              "glibc: sha256:27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+            ],
+            "subject": "usr/share/licenses/common.txt"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "approved-but-different",
+      "role": "contrasting",
+      "situation": "Approve the file, and then let one of them change it.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "371371017088f7e4eb1291ff234ebae04079b3787081b651c1259b5f084c71be"
+      },
+      "expected": "The approval does not choose a winner.",
+      "required": {
+        "codes": [
+          "different-content"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "different-content"
+        ],
+        "refused": [
+          {
+            "code": "different-content",
+            "path": "/usr/share/licenses/common.txt",
+            "related": [
+              "bash: sha256:2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806",
+              "glibc: sha256:27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a"
+            ],
+            "subject": "usr/share/licenses/common.txt"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unreviewed-profile-file",
+      "role": "contrasting",
+      "situation": "Take the review of /etc/issue away, a packaged file whose place the profile takes.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "96a7e8954d5c62e89a1cd32a4314ac16c6b621f34a8730b036b14796a327b686"
+      },
+      "expected": "The profile does not win silently either.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/issue",
+            "code": "implicit-replacement",
+            "related": [
+              "filesystem"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/issue",
+            "code": "implicit-replacement",
+            "related": [
+              "filesystem"
+            ]
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The real packages have no file in common, so no approval is in use."
+  ]
+}

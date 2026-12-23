@@ -1,0 +1,198 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-192",
+  "deliverable": "Shared directory comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_192.py",
+    "revision": "8a87e01ecd2d02ff3e1ae7c604a050c03a2f95b48b641ffc20dfe511ba7b541a"
+  },
+  "cases": [
+    {
+      "id": "agreed",
+      "role": "reference",
+      "situation": "Compare the directories that five packages declare.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Retain both contributors and agreed directory metadata.",
+      "required": {
+        "licenses": {
+          "group": 0,
+          "mode": "0755",
+          "owner": 0,
+          "packages": [
+            "bash",
+            "glibc"
+          ]
+        }
+      },
+      "observed": {
+        "directories": {
+          "usr": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "packages": [
+              "bash",
+              "diskio",
+              "disktools",
+              "filesystem",
+              "glibc"
+            ]
+          },
+          "usr/bin": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "packages": [
+              "bash",
+              "disktools",
+              "filesystem"
+            ]
+          },
+          "usr/lib": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "packages": [
+              "diskio",
+              "disktools",
+              "filesystem",
+              "glibc"
+            ]
+          },
+          "usr/share": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "packages": [
+              "bash",
+              "glibc"
+            ]
+          },
+          "usr/share/licenses": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "packages": [
+              "bash",
+              "glibc"
+            ]
+          }
+        },
+        "licenses": {
+          "group": 0,
+          "mode": "0755",
+          "owner": 0,
+          "packages": [
+            "bash",
+            "glibc"
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "contradiction",
+      "role": "contrasting",
+      "situation": "Let one of the two want another mode and group.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "008a93231a61f73075f4efb2f199d4a33b0e24c79ebecaac18c91d6cc80b409c"
+      },
+      "expected": "Report the conflicting records before reconciliation.",
+      "required": {
+        "refused": [
+          {
+            "code": "directory-conflict",
+            "path": "/usr/share/licenses",
+            "related": [
+              "bash: 0700 0:5",
+              "glibc: 0755 0:0"
+            ],
+            "subject": "usr/share/licenses"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "directory-conflict",
+            "path": "/usr/share/licenses",
+            "related": [
+              "bash: 0700 0:5",
+              "glibc: 0755 0:0"
+            ],
+            "subject": "usr/share/licenses"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "decision",
+      "role": "contrasting",
+      "situation": "Decide the same contradiction in image/root-files.json, and one that is none.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "008a93231a61f73075f4efb2f199d4a33b0e24c79ebecaac18c91d6cc80b409c"
+      },
+      "expected": "The decision is used with both contributors kept, and the unneeded one is refused.",
+      "required": {
+        "decided": {
+          "group": 0,
+          "mode": "0755",
+          "owner": 0,
+          "packages": [
+            "bash",
+            "glibc"
+          ]
+        },
+        "unneeded": [
+          {
+            "code": "unneeded-decision",
+            "path": "/usr/share/licenses",
+            "related": [],
+            "subject": "usr/share/licenses"
+          }
+        ]
+      },
+      "observed": {
+        "decided": {
+          "group": 0,
+          "mode": "0755",
+          "owner": 0,
+          "packages": [
+            "bash",
+            "glibc"
+          ]
+        },
+        "unneeded": [
+          {
+            "code": "unneeded-decision",
+            "path": "/usr/share/licenses",
+            "related": [],
+            "subject": "usr/share/licenses"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings."
+  ]
+}

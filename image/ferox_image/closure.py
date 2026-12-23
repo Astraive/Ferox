@@ -14,6 +14,7 @@ from .documents import Diagnostic
 from .root_ledger import lead, match
 
 SEARCH = ("usr/local/sbin", "usr/local/bin", "usr/bin")
+MACHINE = "x86_64"
 PROGRAM_TYPES = (2, 3)  # an ELF file that is started, or loaded by one. The others are parts for a linker.
 
 
@@ -30,7 +31,7 @@ def read(root: Path, rows: Mapping[str, dict]) -> tuple[dict[str, linkage.Dynami
             continue
         with (root / path).open("rb") as stream:
             head = stream.read(256)
-        if elf_machine(head[:20]):
+        if elf_machine(head[:20]) == MACHINE:  # the BIOS boot loader's modules are for another one
             if int.from_bytes(head[16:18], "little") in PROGRAM_TYPES:
                 programs.append(path)
         elif int(row["mode"], 8) & 0o111 and (words := first_line(head)):
@@ -63,12 +64,15 @@ def check(root: Path, rows: Mapping[str, dict], reviewed: Mapping[str, str]) -> 
     for path in sorted(commands) + sorted(needs.keys() - commands):
         if path not in commands and path in reached:
             continue
-        waiting, seen = [path], {path}
-        for user in waiting:
+        waiting, seen, loaded = [path], {path}, set()
+        for user in waiting:  # in the order in which the loader takes them
             for name, place in needs.get(user, {}).items():
                 if place is None:
-                    broken.setdefault(path, {})[name] = user
+                    # A library that the program has loaded already is used again, wherever it was found.
+                    if name not in loaded:
+                        broken.setdefault(path, {})[name] = user
                 elif place not in seen:
+                    loaded.add(name)
                     seen.add(place)
                     waiting.append(place)
         reached |= seen

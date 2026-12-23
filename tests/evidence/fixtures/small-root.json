@@ -1,0 +1,40 @@
+{
+  "packages": {
+    "filesystem": {"version": "1-1", "requires": [], "files": {
+      "etc/": {}, "etc/passwd": {"text": "root:x:0:0::/root:/usr/bin/bash\n"}, "etc/group": {"text": "root:x:0:\n"},
+      "etc/issue": {"text": "Arch\n"}, "usr/": {}, "usr/bin/": {}, "usr/lib/": {}, "usr/lib64": {"link": "lib"}, "bin": {"link": "usr/bin"},
+      "lib64": {"link": "usr/lib"}, "run/": {}, "var/": {}, "var/lib/": {}, "var/log/": {}, "var/run": {"link": "../run"}}},
+    "glibc": {"version": "2-1", "requires": ["filesystem"], "files": {
+      "usr/": {}, "usr/lib/": {}, "usr/lib/ld-linux-x86-64.so.2": {"library": []}, "usr/lib/libc.so.6": {"library": []},
+      "usr/share/": {}, "usr/share/licenses/": {}, "usr/share/licenses/glibc/": {}, "usr/share/licenses/glibc/COPYING": {"text": "LGPL\n"}}},
+    "bash": {"version": "5-1", "requires": ["glibc"], "files": {
+      "usr/": {}, "usr/bin/": {}, "usr/bin/bash": {"program": ["libc.so.6"]}, "usr/bin/sh": {"link": "bash"},
+      "usr/share/": {}, "usr/share/licenses/": {}, "usr/share/licenses/bash": {"link": "glibc"}}},
+    "disktools": {"version": "3-1", "requires": ["glibc", "diskio"], "files": {
+      "usr/": {}, "usr/bin/": {}, "usr/bin/resize-disk": {"program": ["libdisk.so.1", "libc.so.6"]},
+      "usr/bin/check-disk": {"text": "#!/bin/sh\nexec resize-disk --check\n", "mode": "0755"},
+      "usr/lib/": {}, "usr/lib/systemd/": {}, "usr/lib/systemd/system/": {},
+      "usr/lib/systemd/system/check-disk.timer": {"text": "[Timer]\nOnCalendar=daily\n"}}},
+    "diskio": {"version": "4-1", "requires": ["glibc"], "files": {
+      "usr/": {}, "usr/lib/": {}, "usr/lib/libdisk.so.1": {"library": ["libc.so.6"]}}}
+  },
+  "profile": {"etc/": {}, "etc/issue": {"text": "Ferox\n"}, "etc/hostname": {"text": "ferox\n"}},
+  "generated": {
+    ".": {"directory": true},
+    "etc/ld.so.cache": {"text": "cache\n"},
+    "etc/systemd/": {}, "etc/systemd/system/": {}, "etc/systemd/system/multi-user.target.wants/": {},
+    "etc/systemd/system/multi-user.target.wants/console.service": {"link": "/usr/lib/systemd/system/check-disk.timer"},
+    "var/lib/pacman/": {}, "var/lib/pacman/local/": {}, "var/lib/pacman/local/ALPM_DB_VERSION": {"text": "9\n"}
+  },
+  "reviewed": {
+    "schemaVersion": 2,
+    "generated": {
+      ".": {"by": "mkarchiso", "why": "the top directory"},
+      "etc/ld.so.cache": {"by": "ldconfig", "why": "library cache"},
+      "etc/systemd/system/multi-user.target.wants/console.service": {"by": "systemctl preset", "why": "the login"},
+      "var/lib/pacman/local/*": {"by": "pacman", "why": "its records"}
+    },
+    "changed": {}, "replaced": {"etc/issue": "The system's own name."}, "sharedFiles": {}, "sharedDirectories": {}, "links": {},
+    "attributes": {}, "programs": {}
+  }
+}

@@ -151,7 +151,8 @@ def views(iso: Path) -> dict[str, dict[str, tuple[int, int]]]:
             return stream.read(count * SECTOR)
 
         rows = [row for row in walk(sector, sector(16)) if not row["directory"]]
-        result = {"iso9660": {row["plain"]: (row["start"], row["bytes"]) for row in rows},
+        # A name without an ending has an empty one there, which no reader shows.
+        result = {"iso9660": {row["plain"].removesuffix("."): (row["start"], row["bytes"]) for row in rows},
                   "rockRidge": {row["name"]: (row["start"], row["bytes"]) for row in rows}}
         for number in range(17, 16 + 64):
             data = sector(number)

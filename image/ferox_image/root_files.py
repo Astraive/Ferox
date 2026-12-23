@@ -11,6 +11,7 @@ from .native_root import Contributions
 
 LOCAL = "var/lib/pacman/local"
 GENERATED = {"by": str, "why": str}
+ATTRIBUTES = {"why": str, "values": dict}
 DECISION = {"mode": str, "owner": int, "group": int, "why": str}
 
 
@@ -18,7 +19,7 @@ def decode(data: bytes) -> dict[str, dict]:
     """Read image/root-files.json: what is reviewed about paths that are not simply as their package made them."""
     found: list[Diagnostic] = []
     parts = {"generated": GENERATED, "changed": str, "replaced": str, "sharedFiles": str, "sharedDirectories": DECISION,
-             "links": str, "attributes": None, "programs": str}
+             "links": str, "attributes": ATTRIBUTES, "programs": str}
     top = Fields(found, parse_json(data), (), " ".join(("schemaVersion", *parts)))
     if top.value.get("schemaVersion") != 2:
         top.wrong("unknown-version", "schemaVersion", "only version 2 is defined")
@@ -97,7 +98,8 @@ def check_overlay(root: Path, overlay: Path) -> list[Diagnostic]:
     return found
 
 
-def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Mapping[str, Mapping]) -> tuple[dict, list[Diagnostic]]:
+def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Mapping[str, Mapping],
+              lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
     """The whole account of a root: origins, links, owners, attributes and needs. Returns it with everything that is wrong."""
     contributed = native_root.contributions(records(root))
     own = [name for name in inventory.take(overlay) if name != "."]
@@ -113,7 +115,8 @@ def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Map
     found += wrong
     tables = [root_ledger.accounts((root / name).read_text(encoding="utf-8")) for name in ("etc/passwd", "etc/group")]
     ledger["owners"], wrong = root_ledger.check_owners(rows, *tables)
-    found += wrong + root_ledger.check_attributes(rows, reviewed["attributes"])
+    wanted = {path: {name: value for name, value in row["values"].items() if name not in lost} for path, row in reviewed["attributes"].items()}
+    found += wrong + root_ledger.check_attributes(rows, {path: values for path, values in wanted.items() if values})
     ledger["programs"], wrong = closure.check(root, rows, reviewed["programs"])
     return ledger, [*found, *wrong, *check_overlay(root, overlay), *check_packaged(
         rows, contributed, files(overlay), reviewed["changed"], reviewed["sharedDirectories"])]
@@ -144,8 +147,11 @@ def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping
             "services": dict(sorted(units.items()))}
 
 
-def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None) -> tuple[dict, list[Diagnostic]]:
-    """Everything that a finished root must agree with, from the documents in the repository's image directory."""
+def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None, lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
+    """Everything that a finished root must agree with, from the documents in the repository's image directory.
+
+    `lost` names attributes that the root cannot have any more, because it was packed in between.
+    """
     policy = live_session.decode((image / "live-session.json").read_bytes())
     inputs = input_lock.decode((image / "inputs.lock.json").read_bytes())
     state = live_state.decode((image / "live-state.json").read_bytes())
@@ -153,7 +159,7 @@ def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None) -> t
     units = live_session.units_of(policy, root)
     residue, wrong = account_residue.check(root)
     ledger, found = reconcile(root, inventory.take(root) if rows is None else rows, image / "profile/airootfs",
-                              decode((image / "root-files.json").read_bytes()))
+                              decode((image / "root-files.json").read_bytes()), lost)
     return ledger | {"accounts": residue}, [
                     *live_session.check(policy, root), *wrong,
                     *live_state.check_writers(state, *live_state.writers(units)),

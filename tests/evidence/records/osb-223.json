@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-223",
+  "deliverable": "Media extent map",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_223.py",
+    "revision": "153add3c3f22fef0c44af5ea623fe249e788abd1cb356e1a934322bb8f193937"
+  },
+  "cases": [
+    {
+      "id": "planned",
+      "role": "reference",
+      "situation": "Plan a medium from the sizes of its files and of its EFI partition, with one image that the boot catalog shares with a file.",
+      "inputs": {
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5"
+      },
+      "outputs": {},
+      "expected": "Each required region has an unambiguous owner or reviewed shared extent.",
+      "required": {
+        "regions": [
+          [
+            "boot code and partition table",
+            0,
+            32768
+          ],
+          [
+            "files",
+            32768,
+            3035136
+          ],
+          [
+            "EFI system partition",
+            6291456,
+            8388608
+          ],
+          [
+            "second partition table",
+            8388608,
+            8421376
+          ]
+        ],
+        "shared": [
+          "loader",
+          "bios boot image"
+        ]
+      },
+      "observed": {
+        "regions": [
+          [
+            "boot code and partition table",
+            0,
+            32768
+          ],
+          [
+            "files",
+            32768,
+            3035136
+          ],
+          [
+            "EFI system partition",
+            6291456,
+            8388608
+          ],
+          [
+            "second partition table",
+            8388608,
+            8421376
+          ]
+        ],
+        "shared": [
+          "loader",
+          "bios boot image"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "overlap",
+      "role": "contrasting",
+      "situation": "Let the files reach into the partition, by a size that leaves no room, and let two unrelated regions overlap.",
+      "inputs": {
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5"
+      },
+      "outputs": {},
+      "expected": "Report the exact conflicting range before writing the image.",
+      "required": {
+        "outside": [
+          [
+            "incomplete-extent",
+            [
+              "8000",
+              "12000",
+              "10000"
+            ]
+          ]
+        ],
+        "plan": [
+          [
+            "overlapping-extents",
+            [
+              "files",
+              "3145728",
+              "3178496"
+            ]
+          ]
+        ],
+        "synthetic": [
+          [
+            "overlapping-extents",
+            [
+              "first",
+              "5000",
+              "6000"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "outside": [
+          [
+            "incomplete-extent",
+            [
+              "8000",
+              "12000",
+              "10000"
+            ]
+          ]
+        ],
+        "plan": [
+          [
+            "overlapping-extents",
+            [
+              "files",
+              "3145728",
+              "3178496"
+            ]
+          ]
+        ],
+        "synthetic": [
+          [
+            "overlapping-extents",
+            [
+              "first",
+              "5000",
+              "6000"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up sizes. A build plans with the real ones and the size that xorriso announces, before it writes, and then compares the partition and every file of the finished medium with that plan."
+  ]
+}

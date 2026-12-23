@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-218",
+  "deliverable": "Single-root policy comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_218.py",
+    "revision": "70b3af5e07785379db94f74eedb2b69baf77810c78d92a9e98f874e3b0b04839"
+  },
+  "cases": [
+    {
+      "id": "one-base",
+      "role": "reference",
+      "situation": "Look for selected profiles in the layout of the medium and in the finished inventory.",
+      "inputs": {
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Record one zero-profile base with optional tools excluded.",
+      "required": {
+        "found": [],
+        "profiles": [],
+        "roots": [
+          "/ferox/x86_64/airootfs.sfs"
+        ]
+      },
+      "observed": {
+        "found": [],
+        "profiles": [],
+        "roots": [
+          "/ferox/x86_64/airootfs.sfs"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "second-root",
+      "role": "contrasting",
+      "situation": "Add a second root with a preselected profile to the layout.",
+      "inputs": {
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "two-roots.json": "649e859355962a09733853d4e81076c934fed50963f96855c53a764cdfd56d01",
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Reject it as an unapproved edition change.",
+      "required": {
+        "refused": [
+          {
+            "code": "unapproved-edition",
+            "path": "/roots",
+            "related": [
+              "/ferox/x86_64/airootfs.sfs"
+            ],
+            "subject": "/ferox/x86_64/gaming.sfs"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "unapproved-edition",
+            "path": "/roots",
+            "related": [
+              "/ferox/x86_64/airootfs.sfs"
+            ],
+            "subject": "/ferox/x86_64/gaming.sfs"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "selected-profile",
+      "role": "contrasting",
+      "situation": "Leave the state of a selected profile in the one root.",
+      "inputs": {
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "6153b0340c5c3da3df061b585fed155ee4b5fb3d38112cbec2375444c2e40b19"
+      },
+      "expected": "Reject that too, by its path.",
+      "required": {
+        "ledger": [
+          "profile-state",
+          "profile-state"
+        ],
+        "refused": [
+          {
+            "code": "unapproved-edition",
+            "path": "/var/lib/ferox/profiles",
+            "related": [],
+            "subject": "var/lib/ferox/profiles"
+          },
+          {
+            "code": "unapproved-edition",
+            "path": "/var/lib/ferox/profiles/gaming.toml",
+            "related": [],
+            "subject": "var/lib/ferox/profiles/gaming.toml"
+          }
+        ]
+      },
+      "observed": {
+        "ledger": [
+          "profile-state",
+          "profile-state"
+        ],
+        "refused": [
+          {
+            "code": "unapproved-edition",
+            "path": "/var/lib/ferox/profiles",
+            "related": [],
+            "subject": "var/lib/ferox/profiles"
+          },
+          {
+            "code": "unapproved-edition",
+            "path": "/var/lib/ferox/profiles/gaming.toml",
+            "related": [],
+            "subject": "var/lib/ferox/profiles/gaming.toml"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings."
+  ]
+}
