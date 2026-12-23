@@ -142,8 +142,8 @@ for case in study["cases"]:
     assert observed == case["expected"], (case["id"], observed)
 ```
 
-**Independent planning reviewer:** pending; reproduce both classifications
-against the dated revision and record a decision or hold. **Remaining
+**Independent planning reviewer:** approved this study on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/276#issuecomment-7810578246)). **Remaining
 decision owner:** Ferox maintainer for image admission and evidence
 requirements; Scud and native package maintainers review the corresponding
 resolver and per-root inventory responsibilities. A paper recommendation

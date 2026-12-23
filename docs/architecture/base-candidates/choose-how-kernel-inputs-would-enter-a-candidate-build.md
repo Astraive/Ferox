@@ -113,9 +113,9 @@ build is meaningful if configuration control or an independently reproducible
 binary is required; that route costs Ferox the build and maintenance evidence
 not present here. The comparison does not select an operating-system base.
 
-No dissent or approval is recorded in this draft. The independent planning
-reviewer should replay the reference and missing-inventory cases, spot-check
-the source identities and attach a dated decision or hold. The Ferox build
+An independent planning reviewer approved this study on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/268#issuecomment-7805948415)). The base has been accepted
+since; the [kernel baseline](../kernel-baseline.md) is a proposal. The Ferox build
 maintainer owns collecting the exact artifacts and compatibility evidence; the
 Ferox owner owns the pending sourcing decision. This does not amend
 [FND-001](https://github.com/Astraive/Ferox/issues/5) or sign off [F0](https://github.com/Astraive/Ferox/issues/8).

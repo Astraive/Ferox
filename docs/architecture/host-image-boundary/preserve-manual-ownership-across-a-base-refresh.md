@@ -51,10 +51,9 @@ and approved plan. This study does not propose one.
 
 Tracking reasons separately requires a stable root, package identity and
 evidence for each reason, but avoids losing an explicit request when a
-profile changes. The planning reviewer should attach a dated result
-bound to the exact revision, note any dissent, and return it to Ferox
-host-policy maintainers for any later adoption decision. Reviewer and
-adoption are pending at draft time; a recommendation is not sign-off.
+profile changes. An independent reviewer approved this study
+on 17 December 2026 ([review](https://github.com/Astraive/Ferox/pull/280#issuecomment-7810857696)).
+Host-policy maintainers have not adopted it; a recommendation is not sign-off.
 
 ## Reproduce the cases
 

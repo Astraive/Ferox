@@ -160,10 +160,12 @@ Debian is a viable alternative for this comparison; the stable suite still
 requires mapping binary rebuilds and per-file terms back to exact source,
 and would change native integration. The shortcut of granting a whole
 base permission from its repository or package labels is rejected for
-both. No independent reviewer has yet recorded dissent or approval here.
+both.
 
-This worksheet's preparer is Sol 6.2 High. Independent planning reviewer:
-pending a named, dated replay; this does not replace the distribution and
-licensing reviewer. The project owner retains the FND-001 decision, and
+This worksheet's preparer is Sol 6.2 High. An independent planning reviewer
+approved it on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/271#issuecomment-7807520273)); this does not replace the
+distribution and licensing reviewer. The project owner has since accepted Arch
+Linux in [FND-001](../image-input-policy.md), and
 [F0](https://github.com/Astraive/Ferox/issues/8) remains separate. No build,
 installation, binary publication or permission decision was performed.
