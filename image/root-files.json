@@ -49,16 +49,16 @@
     "var/log/audit": {"by": "systemd-tmpfiles", "why": "empty; the log of audit"}
   },
   "changed": {
-    "boot/intel-ucode.img": "mkarchiso empties /boot; the installer's copy is in /usr/share/ferox/live",
-    "dev": "empty mount point; the start mounts a file system there",
-    "etc/group": "groups added by systemd-sysusers",
-    "etc/gshadow": "groups added by systemd-sysusers",
-    "etc/passwd": "accounts, checked against live-session.json",
-    "etc/shadow": "accounts, checked against live-session.json",
-    "etc/shells": "shells added by the bash package",
-    "run": "empty mount point; the start mounts a file system there",
-    "usr/lib/os-release": "Ferox's own, put back by the profile's pacman hook",
-    "var/log/journal": "given to the journal's group by systemd-tmpfiles"
+    "boot/intel-ucode.img": {"may": ["absent"], "why": "mkarchiso empties /boot; the installer's copy is in /usr/share/ferox/live"},
+    "dev": {"may": ["mode"], "why": "empty mount point; the start mounts a file system there"},
+    "etc/group": {"may": ["digest", "time"], "why": "groups added by systemd-sysusers"},
+    "etc/gshadow": {"may": ["digest", "time"], "why": "groups added by systemd-sysusers"},
+    "etc/passwd": {"may": ["digest", "time"], "why": "accounts, checked against live-session.json"},
+    "etc/shadow": {"may": ["digest", "time"], "why": "accounts, checked against live-session.json"},
+    "etc/shells": {"may": ["digest", "time"], "why": "shells added by the bash package"},
+    "run": {"may": ["mode"], "why": "empty mount point; the start mounts a file system there"},
+    "usr/lib/os-release": {"may": ["digest", "time"], "why": "Ferox's own, put back by the profile's pacman hook"},
+    "var/log/journal": {"may": ["group", "mode"], "why": "given to the journal's group by systemd-tmpfiles"}
   },
   "replaced": {
     "etc/issue": "The text before a login says Ferox and how to log in.",

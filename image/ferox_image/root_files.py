@@ -1,5 +1,6 @@
 """Where every file of a finished root comes from: a locked package, the profile, or a known generator."""
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 import os
@@ -13,12 +14,14 @@ LOCAL = "var/lib/pacman/local"
 GENERATED = {"by": str, "why": str}
 ATTRIBUTES = {"why": str, "values": dict}
 DECISION = {"mode": str, "owner": int, "group": int, "why": str}
+CHANGED = {"why": str, "may": list}
+PROPERTIES = ("absent", "digest", "group", "mode", "owner", "target", "time", "type")
 
 
 def decode(data: bytes) -> dict[str, dict]:
     """Read image/root-files.json: what is reviewed about paths that are not simply as their package made them."""
     found: list[Diagnostic] = []
-    parts = {"generated": GENERATED, "changed": str, "replaced": str, "sharedFiles": str, "sharedDirectories": DECISION,
+    parts = {"generated": GENERATED, "changed": CHANGED, "replaced": str, "sharedFiles": str, "sharedDirectories": DECISION,
              "links": str, "attributes": ATTRIBUTES, "programs": str}
     top = Fields(found, parse_json(data), (), " ".join(("schemaVersion", *parts)))
     if top.value.get("schemaVersion") != 2:
@@ -34,6 +37,10 @@ def decode(data: bytes) -> dict[str, dict]:
                 if not isinstance(row, dict) or {key: type(value) for key, value in row.items()} != shape or "" in row.values():
                     found.append(
                         Diagnostic("missing-field", pointer(part, path), f"must have exactly {', '.join(shape)}", subject=path))
+                elif shape is CHANGED and (not row["may"] or not all(name in PROPERTIES for name in row["may"])):
+                    found.append(
+                        Diagnostic("unknown-property", pointer(part, path, "may"), f"must name some of {', '.join(PROPERTIES)}",
+                                   subject=path))
     if found:
         raise Refusal(found)
     return top.value
@@ -61,18 +68,27 @@ def records(root: Path) -> dict[str, bytes]:
     return {path.parent.name.rsplit("-", 2)[0]: path.read_bytes() for path in sorted((root / LOCAL).glob("*/mtree"))}
 
 
-def check_packaged(rows: Mapping[str, dict], contributed: Contributions, own: Iterable[str], changed: Mapping[str, str],
+def check_packaged(rows: Mapping[str, dict], contributed: Contributions, own: Iterable[str], changed: Mapping[str, Mapping],
                    decisions: Mapping[str, Mapping]) -> list[Diagnostic]:
-    """Each packaged path must be as its package made it: bytes, link, owner, mode and time. The profile may replace some."""
+    """Each packaged path must be as its package made it: bytes, link, owner, mode and time. The profile may replace some.
+
+    A review names the properties that may differ. Another one is refused, and so is a name for one that does not differ.
+    """
     declared = {path: next(iter(by.values())) for path, by in contributed.items()}
     for path in decisions.keys() & declared.keys():
         declared[path] = declared[path] | {key: decisions[path][key] for key in native_root.AGREED}
-    own = set(own)
-    found = [item for item in inventory.package_deltas(declared, rows) if item.subject not in own]
-    used = {pattern for pattern in changed for item in found if fnmatchcase(item.subject, pattern)}
-    return [item for item in found if not any(fnmatchcase(item.subject, pattern) for pattern in changed)] + [
-        Diagnostic("reviewed-but-unchanged", f"/{pattern}", "is as its package made it, so it needs no reason", subject=pattern)
-        for pattern in sorted(changed.keys() - used)]
+    own, found, seen = set(own), [], {pattern: set() for pattern in changed}
+    for item in (item for item in inventory.package_deltas(declared, rows) if item.subject not in own):
+        patterns = [pattern for pattern in changed if fnmatchcase(item.subject, pattern)]
+        differs = set(item.related) if item.subject in rows else {"absent"}
+        for pattern in patterns:
+            seen[pattern] |= differs
+        left = differs.difference(*(changed[pattern]["may"] for pattern in patterns))
+        if left:
+            found.append(replace(item, related=tuple(sorted(left))) if patterns else item)
+    return found + [
+        Diagnostic("reviewed-but-unchanged", f"/{pattern}", "is as its package made it, so it needs no reason", subject=pattern,
+                   related=tuple(left)) for pattern, row in sorted(changed.items()) if (left := sorted(set(row["may"]) - seen[pattern]))]
 
 
 def files(root: Path) -> list[str]:
@@ -126,6 +142,11 @@ def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Map
         rows, contributed, files(overlay), reviewed["changed"], reviewed["sharedDirectories"])]
 
 
+def command(rows: Mapping[str, dict], search: Iterable[str], name: str) -> str | None:
+    """The file that a shell would start for this name."""
+    return next((place for directory in search if (place := closure.resolve(rows, f"{directory}/{name}"))), None)
+
+
 def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping[str, dict], commands: Iterable[str],
              search: Iterable[str], tables: Mapping[str, Mapping[str, dict]]) -> dict[str, dict]:
     """The reviewed minimum in one sorted sheet: why each package is there, who brings each command, and what may start.
@@ -138,10 +159,7 @@ def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping
         return row.get("names") or [row.get("by", "nobody")]
 
     packages = {step["package"].rpartition("/")[2]: {"version": step["version"], "for": step["for"]} for step in steps}
-    where = {
-        name: next((place for directory in search if (place := closure.resolve(rows, f"{directory}/{name}"))), None)
-        for name in commands
-    }
+    where = {name: command(rows, search, name) for name in commands}
     units = {}
     for manager, table in tables.items():
         directories = (live_session.SYSTEM if manager == "system" else live_session.USER).directories

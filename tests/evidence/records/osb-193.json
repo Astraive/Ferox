@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_193.py",
-    "revision": "767d37625ba4892a45afb723d6dbac2d77256b470d5c91d3d43dc6a1ebc288cb"
+    "revision": "84663f41c85aeb4a8121d33316b68e3cdab1b5023eeb1794fd941125f03fdf37"
   },
   "cases": [
     {
@@ -116,6 +116,37 @@
             ],
             "subject": "usr/share/licenses/common.txt"
           }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "approved-but-open",
+      "role": "contrasting",
+      "situation": "Approve the file, and then let one of them bring it with another mode.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "14b5eb796b1c0ee29580e059efb700283438cb4fe646920472e605ea54b1118e"
+      },
+      "expected": "The approval does not choose a mode either.",
+      "required": {
+        "codes": [
+          "different-metadata"
+        ],
+        "related": [
+          "bash: 0644 0:0",
+          "glibc: 0666 0:0"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "different-metadata"
+        ],
+        "related": [
+          "bash: 0644 0:0",
+          "glibc: 0666 0:0"
         ]
       },
       "verdict": "Pass"

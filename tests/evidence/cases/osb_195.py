@@ -3,14 +3,16 @@ from dataclasses import replace
 
 import evidence
 from ferox_image.lock import Package, decode
-from ferox_image.native_root import contributions, locked_owner
+from ferox_image.native_root import contributions, locked_owner, lookups
 from root_fixture import INPUTS, LIMIT, Lab, found
 
 LOCK = "image/inputs.lock.json"
 ticket = evidence.Ticket(
     "OSB-195", "Native ownership lookup receipt",
     limits=(LIMIT,
-            "The lock rows of the made-up packages have made-up digests. In a build, the records in the root have to be the "
+            "The lock rows of the made-up packages have made-up digests, and no made-up package has systemd. In a build, "
+            "image-root.py review does the same lookups with the real lock and the records of the root, stops when one has no "
+            "answer, and keeps them in contents.json.gz.", "In a build, the records in the root have to be the "
             "lists of files inside the admitted packages, byte for byte, and pacman reads the same records in the live system."))
 CORE = ("/etc/passwd", "/usr/bin/bash", "/usr/lib/libc.so.6", "/usr/lib/libdisk.so.1")
 
@@ -23,17 +25,24 @@ def lock_of(work, lab):
 
 
 @ticket.reference(
-    "Look up the owners of four core files.", expected="Lookups identify the exact admitted native package.", require={
+    "Look up the owners of four core files. Then ask for all core files and a command, as a build does for its ledger.", expected="Lookups identify the exact admitted native package.", require={
         "owners": {
             "/etc/passwd": f"image:core/filesystem 1-1 sha256:{1:064x}", "/usr/bin/bash": f"image:core/bash 5-1 sha256:{3:064x}",
             "/usr/lib/libc.so.6": f"image:core/glibc 2-1 sha256:{2:064x}",
             "/usr/lib/libdisk.so.1": f"image:core/diskio 4-1 sha256:{5:064x}"
-        }
+        }, "ledger": {
+            "/etc/passwd": f"image:core/filesystem 1-1 sha256:{1:064x}", "/usr/bin/bash": f"image:core/bash 5-1 sha256:{3:064x}",
+            "/usr/bin/resize-disk": f"image:core/disktools 3-1 sha256:{4:064x}",
+            "/usr/lib/ld-linux-x86-64.so.2": f"image:core/glibc 2-1 sha256:{2:064x}",
+            "/usr/lib/libc.so.6": f"image:core/glibc 2-1 sha256:{2:064x}"
+        }, "without": [["orphan", "/usr/lib/systemd/systemd"]]
     }, inputs=(*INPUTS, LOCK))
 def core_files(work):
     lab = Lab(work)
     lock, contributed = lock_of(work, lab), lab.contributed
-    return {"owners": {path: locked_owner(contributed, lock, path) for path in CORE}}
+    rows, without = lookups(contributed, lock, ["/usr/bin/resize-disk"])
+    return {"owners": {path: locked_owner(contributed, lock, path) for path in CORE}, "ledger": rows,
+            "without": [[item.code, item.path] for item in without]}
 
 
 @ticket.contrasting(

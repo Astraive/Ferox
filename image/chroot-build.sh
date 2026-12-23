@@ -95,10 +95,15 @@ payload() {
     # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
     # shellcheck disable=SC2317,SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
-    export -f xorriso
+    # The root is packed as mkarchiso says. What it says is kept, so that the review is of the very call.
+    # shellcheck disable=SC2317,SC2329
+    mksquashfs() { printf '%s\0' "$@" >"$out/mksquashfs.arguments"; command mksquashfs "$@"; }
+    export -f xorriso mksquashfs
     export out
     archiso payload.log
     [[ -s xorriso.arguments ]] || { echo "mkarchiso did not come to the medium" >&2; return 1; }
+
+    [[ -s mksquashfs.arguments ]] || { echo "mkarchiso packed the root in another way than before" >&2; return 1; }
 
     # An uncompressed archive in front of the initramfs holds the microcode. mkarchiso only
     # prints a note when it is absent.

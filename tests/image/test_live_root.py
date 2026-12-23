@@ -258,9 +258,15 @@ class RootFilesTest(RootCase):
                 root_files.files(self.overlay), changed, {})]
         # The profile's own.conf takes the packaged one's place, and check_overlay compares it.
         self.assertEqual(found({}), [("package-delta", "/usr/bin/tool", ("mode",))])
-        self.assertEqual(found({"usr/bin/*": "a reason"}), [])
-        self.assertEqual(found({"usr/bin/tool": "a reason", "etc/a*": "none needed"}),
-                         [("reviewed-but-unchanged", "/etc/a*", ())])
+        self.assertEqual(found({"usr/bin/*": {"may": ["mode"], "why": "a reason"}}), [])
+        self.assertEqual(found({"usr/bin/tool": {"may": ["mode"], "why": "a reason"}, "etc/a*": {"may": ["time"], "why": "none"}}),
+                         [("reviewed-but-unchanged", "/etc/a*", ("time",))])
+        # A review of one property is none of another, and a file that is gone is a property of its own.
+        self.assertEqual(found({"usr/bin/tool": {"may": ["digest"], "why": "a reason"}}),
+                         [("package-delta", "/usr/bin/tool", ("mode",)), ("reviewed-but-unchanged", "/usr/bin/tool", ("digest",))])
+        (self.live / "usr/bin/tool").unlink()
+        self.assertEqual(found({"usr/bin/tool": {"may": ["mode"], "why": "a reason"}})[0], ("package-delta", "/usr/bin/tool", ("absent",)))
+        self.assertEqual(found({"usr/bin/tool": {"may": ["absent"], "why": "a reason"}}), [])
 
     def test_packages_are_the_locked_ones(self):
         lock = decode_lock((ROOT / "image/inputs.lock.json").read_bytes())

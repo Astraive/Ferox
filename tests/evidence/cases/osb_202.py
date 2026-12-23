@@ -39,3 +39,25 @@ def scratch_file(work):
     except Refusal:
         frozen = None
     return {"found": found(problems), "frozen": frozen}
+
+
+def reviewed_accounts(mode: str):
+    """The account file as a build changes it, with a review that lets its bytes and its time differ, and with this mode."""
+    def edit(data):
+        data["reviewed"]["changed"]["etc/passwd"] = {"may": ["digest", "time"], "why": "accounts"}
+        data["generated"]["etc/passwd"] = {"text": "root:x:0:0::/root:/usr/bin/bash\nlive:x:1000:1000::/home/live:/bin/bash\n",
+                                           "mode": mode}
+    return edit
+
+
+@ticket.reference("Let the build add an account to a packaged file, as the review allows.",
+                  expected="The change has a reason.", require={"found": []}, inputs=INPUTS)
+def reviewed_change(work):
+    return {"found": found(reconcile(Lab(work, reviewed_accounts("0644")))[1])}
+
+
+@ticket.contrasting("Let the same file also be writable for everybody.",
+                    expected="The review of its bytes does not excuse its mode.",
+                    require={"found": [{"code": "package-delta", "at": "/etc/passwd", "related": ["mode"]}]}, inputs=INPUTS)
+def open_mode(work):
+    return {"found": found(reconcile(Lab(work, reviewed_accounts("0666")))[1])}

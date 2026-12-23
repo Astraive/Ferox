@@ -199,7 +199,8 @@ if ! whole build; then
     step "Packing the root"
     stage payload
     tool image-root packed "$airootfs" --frozen "$result/frozen.json.gz" --unpacked "$result/unpacked" \
-        --packed "$iso_tree/ferox/x86_64/airootfs.sfs" --options "$result/mksquashfs-options.txt" --output "$result/payload.json"
+        --packed "$iso_tree/ferox/x86_64/airootfs.sfs" --options "$result/mksquashfs-options.txt" \
+        --arguments "$result/mksquashfs.arguments" --output "$result/payload.json"
     tool check-early-boot image --root "$airootfs" --payload "$iso_tree/ferox/x86_64/airootfs.sfs" \
         --initramfs "$iso_tree/ferox/boot/x86_64/initramfs-linux.img" >"$job/early-boot.json"
     echo "the initramfs has all that the start needs, and nothing without a reason"

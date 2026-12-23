@@ -7,8 +7,9 @@
         account for every path of the staged root, finish it, and freeze its inventory. ROOT gets new times, nothing else
     image-root.py start ROOT [--without PATH]
         log the live user in to the root and start its commands, under a layer in memory
-    image-root.py packed ROOT --frozen FILE --packed SFS --unpacked DIR --options FILE --output LOG
-        check that the packed root is the frozen one, and that every setting of the writer is reviewed
+    image-root.py packed ROOT --frozen FILE --packed SFS --unpacked DIR --options FILE --arguments FILE --output LOG
+        check that the packed root is the frozen one, and that every setting of the writer is reviewed. The options are the
+        writer's own list, and the arguments are those with which mkarchiso called it
 
 ROOT is build/work/x86_64/airootfs of a build. All but plan need root.
 """
@@ -65,7 +66,8 @@ def review(args) -> None:
     needs = {package.name: package.requires for package in lock.packages if package.target == "image"}
     found = native_root.check_order(planned["steps"], needs,
                                     native_root.installed_order(args.log.read_text(encoding="utf-8", errors="replace")))
-    records = native_root.record_digests(root_files.records(args.root))
+    native = root_files.records(args.root)
+    records = native_root.record_digests(native)
     found += [
         root_ledger.Diagnostic("other-record", f"/{root_files.LOCAL}", "is not the list of files that the admitted package has",
                                subject=name) for name in sorted(records.keys() | planned["records"].keys())
@@ -73,16 +75,21 @@ def review(args) -> None:
     ]
     rows = inventory.take(args.root)
     ledger, wrong = root_files.review(IMAGE, args.root, rows)
-    # Nothing is touched when anything is wrong, so a changed file keeps the time that shows it.
-    late = len(inventory.late(rows, args.epoch))
-    frozen = inventory.finish(args.root, args.epoch, rows, [*found, *wrong])
     policy, terminal = (module.decode((IMAGE / name).read_bytes()) for module, name in (
         (live_session, "live-session.json"), (live_terminal, "live-terminal.json")))
+    commands = (root_files.command(rows, terminal.search_path, name) for name in terminal.commands)
+    owners, unowned = native_root.lookups(native_root.contributions(native), lock, (
+        f"/{path}" for path in commands if ledger["paths"].get(path, {}).get("by") == "packages"))
+    ledger["lookups"] = owners
+    # Nothing is touched when anything is wrong, so a changed file keeps the time that shows it.
+    late = len(inventory.late(rows, args.epoch))
+    frozen = inventory.finish(args.root, args.epoch, rows, [*found, *wrong, *unowned])
     tables = {"system": live_session.service_states(policy.system, live_session.units_of(policy, args.root)),
               "user": live_session.service_states(policy.user, live_session.user_units_of(policy, args.root))}
     ledger["baseline"] = root_files.baseline(planned["steps"], ledger["paths"], rows, terminal.commands, terminal.search_path,
                                              tables)
     write(args.ledger, ledger)
+    print("\n".join(f"{path} is of {owner}" for path, owner in owners.items()))
     args.frozen.write_bytes(gzip.compress(inventory.encode(frozen), 1, mtime=0))
     print(
         f"{len(frozen)} paths, each with an owner and a reason; {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "
@@ -112,12 +119,10 @@ def packed(args) -> None:
     policy = packing.decode((IMAGE / "packed-root.json").read_bytes())
     packing.decide(policy, kernel.read_options((IMAGE / "kernel/config.x86_64").read_bytes()))
     header = contents.packed_root(args.packed, {"start": 0, "bytes": args.packed.stat().st_size})
-    profile = re.search(r"^airootfs_image_tool_options=\((.*)\)$", (IMAGE / "profile/profiledef.sh").read_text(encoding="utf-8"),
-                        re.MULTILINE)
     version = next(package.version for package in locked().packages
                    if (package.target, package.name) == ("build", policy["writer"]["package"]))
     settings = packing.fingerprint(policy, version, args.options.read_text(encoding="utf-8", errors="replace"),
-                                   ["-noappend", *re.findall(r"'([^']+)'", profile[1])], header)
+                                   packing.call(args.arguments.read_text(encoding="utf-8")), header)
     layout = contents.read_layout((IMAGE / "media-layout.json").read_bytes())
     log = packing.generation(frozen_rows(args.frozen), inventory.take(args.root), inventory.take(args.unpacked), header, settings,
                              layout["root"]["notKept"])
@@ -144,7 +149,7 @@ def main() -> int:
     command.set_defaults(run=start)
     command = commands.add_parser("packed")
     command.add_argument("root", type=Path)
-    for name in ("--frozen", "--packed", "--unpacked", "--options", "--output"):
+    for name in ("--frozen", "--packed", "--unpacked", "--options", "--arguments", "--output"):
         command.add_argument(name, type=Path, required=True)
     command.set_defaults(run=packed)
     args = parser.parse_args()
