@@ -236,6 +236,8 @@ list_all() {
     [[ -n "$(names)" ]] || say "  none"
     say ""
     say "Free space: $(gib "$(free_bytes)")"
+    btrfs device stats --check "$top" >/dev/null 2>&1 ||
+        say "The disk has reported errors since this system was installed. Copy what you need to another disk."
     say "Next: ferox-restore --snapshot NAME"
 }
 
@@ -368,7 +370,7 @@ ask_name() {
 }
 
 restore() {
-    local name=$1 root before found directory
+    local name=$1 root before found directory errors
     root="$top/$(place_of "$name")"
     before=$(state)
     ask_name "$name" "To restore, type the name of the snapshot."
@@ -376,6 +378,8 @@ restore() {
     [[ "$(state)" == "$before" ]] || die "the snapshots have changed since the preview; look at a new one"
     clear_up
     check_space
+    # Btrfs counts for as long as the file system exists. Only what comes now matters here.
+    errors=$(btrfs device stats "$top")
     changing=1
     step "Reading all of the snapshot"
     # Btrfs checks each block that it reads. A damaged one must not take the place of a system that works.
@@ -391,7 +395,7 @@ restore() {
         done
     fi
     sync --file-system "$top" || die "the disk did not take all data"
-    btrfs device stats --check "$top" >/dev/null || die "the disk reported errors"
+    [[ "$(btrfs device stats "$top")" == "$errors" ]] || die "the disk reported errors while the copy was written"
     step "Exchanging the two systems"
     # One operation of the file system: after a power cut it either happened or not.
     mv --exchange --no-target-directory "$top/$PREPARED" "$top/@"
