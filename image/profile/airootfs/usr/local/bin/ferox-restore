@@ -67,7 +67,7 @@ on_exit() {
 # --- Finding the system ----------------------------------------------------------
 
 option_of_kernel() { tr ' ' '\n' </proc/cmdline | sed -n "s/^$1=//p" | tail -n1; }
-gib() { awk -v b="$1" 'BEGIN { printf "%.1f GiB", b / (1024 ^ 3) }'; }
+size_of() { awk -v b="$1" 'BEGIN { if (b < 2 ^ 30) printf "%d MiB", b / 2 ^ 20; else printf "%.1f GiB", b / 2 ^ 30 }'; }
 
 # Print the partitions that hold the root of a Ferox system.
 ferox_roots() {
@@ -103,7 +103,7 @@ find_system() {
         {
             say "There are several Ferox systems. Choose one with --disk:"
             for candidate in "${same[@]}"; do
-                say "  /dev/$(lsblk -dnro PKNAME "$candidate")  $(gib "$(lsblk -dnbro SIZE "$candidate")")  $(lsblk -dno MODEL,SERIAL "/dev/$(lsblk -dnro PKNAME "$candidate")" | awk '{ $1 = $1; print }')"
+                say "  /dev/$(lsblk -dnro PKNAME "$candidate")  $(size_of "$(lsblk -dnbro SIZE "$candidate")")  $(lsblk -dno MODEL,SERIAL "/dev/$(lsblk -dnro PKNAME "$candidate")" | awk '{ $1 = $1; print }')"
             done
         } >&2
         die "no disk was chosen"
@@ -205,7 +205,7 @@ describe() {
     printf '  %-28s %s  %s%s\n' "$name" "${taken:0:19}" "${reason:-no reason was given}" "$state"
     # Btrfs shares data between them. Only what no other one has comes back when one is deleted.
     say "      deleting it would free about $(btrfs filesystem du -s --raw "$root" 2>/dev/null | awk 'NR == 2 { print $2 }' |
-        { read -r bytes && gib "$bytes"; } || say "an unknown amount")"
+        { read -r bytes && size_of "$bytes"; } || say "an unknown amount")"
 }
 
 names() {
@@ -235,7 +235,7 @@ list_all() {
     for name in $(names); do describe "$name"; done
     [[ -n "$(names)" ]] || say "  none"
     say ""
-    say "Free space: $(gib "$(free_bytes)")"
+    say "Free space: $(size_of "$(free_bytes)")"
     btrfs device stats --check "$top" >/dev/null 2>&1 ||
         say "The disk has reported errors since this system was installed. Copy what you need to another disk."
     say "Next: ferox-restore --snapshot NAME"
@@ -356,7 +356,7 @@ keep_replaced() {
 check_space() {
     local free
     free=$(free_bytes)
-    ((free >= SPARE)) || die "only $(gib "$free") is free on $node, and $(gib "$SPARE") is needed. Delete a snapshot or files first"
+    ((free >= SPARE)) || die "only $(size_of "$free") is free on $node, and $(size_of "$SPARE") is needed. Delete a snapshot or files first"
 }
 
 ask_name() {
@@ -447,7 +447,7 @@ delete() {
     btrfs --quiet subvolume delete --commit-after "$root"
     clear_up
     btrfs subvolume sync "$top" >/dev/null  # waits until the space is really free
-    say "Deleted: $name. Free space: $(gib "$(free_bytes)")"
+    say "Deleted: $name. Free space: $(size_of "$(free_bytes)")"
 }
 
 # --- Main ------------------------------------------------------------------------------
