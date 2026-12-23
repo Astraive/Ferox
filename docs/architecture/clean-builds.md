@@ -50,7 +50,7 @@ The receipt of such a build says `"resumed": true`. It never counts as a clean b
 | Owner | Files of the repository belong to the guest's root, by the number in [live-session.json](../../image/live-session.json). A name that the guest does not have is refused; the builder's accounts are not looked at. |
 | Mode | Files of the repository get 0644, or 0755 for programs and directories. The caller's umask has no effect. |
 
-Files of packages are never normalized. The build compares each one with its package's own record: bytes, link, owner, mode and time. [root-files.json](../../image/root-files.json) lists those that a hook changes, with a reason.
+Files of packages are never normalized. The build compares each one with its package's own record: bytes, link, owner, mode and time. [root-files.json](../../image/root-files.json) lists those that a hook changes, with a reason and the properties that may differ.
 
 ## What is in the image
 
@@ -77,7 +77,7 @@ The [image workflow](../../.github/workflows/image-job.yml) builds the image on 
 python3 scripts/image-contents.py compare FIRST SECOND
 ```
 
-First the two receipts have to be an eligible pair: two runs, each from nothing, with the same inputs, settings and tools. One run offered twice is a duplicate. What may differ is listed and not judged: whether the inputs were there from an earlier download, and the tools of the two computers.
+First the two receipts have to be an eligible pair: two runs, each from nothing, with the same inputs, settings and tools. One run offered twice is a duplicate. A receipt that lacks one of these, or the digest of its image, blocks the pair: there is no answer yet. What may differ is listed and not judged: whether the inputs were there from an earlier download, and the tools of the two computers.
 
 Only equal digests of two independent clean builds are a match. Otherwise the report names every difference in its layer: the inputs, the entries of the root, the boot files, the data of the medium, and the blocks of the ISO. Naming the cause does not make it a match: the status stays `unresolved`, and the workflow fails.
 
