@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_121.py",
-    "revision": "9957493817788b0676c526da095d468d183b0d0855e7aabbf9bb640b214fc185"
+    "revision": "85fa059e5918df0d32ead4680d5d2eeb7c21e0c468b0adb51a034cc56473d13f"
   },
   "cases": [
     {
@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -84,13 +84,13 @@
             "made by mkinitcpio",
             "a place that /init needs"
           ],
-          "hooks/archiso": [
-            "mkinitcpio 42.2-1, /usr/lib/initcpio/hooks/archiso",
-            "/init runs them: device events, then the live root."
+          "hooks/ferox-live": [
+            "mkinitcpio 42.2-1, /etc/initcpio/hooks/ferox-live",
+            "/init runs it to find, check and mount the live root."
           ],
           "hooks/udev": [
             "mkinitcpio 42.2-1, /usr/lib/initcpio/hooks/udev",
-            "/init runs them: device events, then the live root."
+            "/init runs it for device events."
           ],
           "init": [
             "mkinitcpio 42.2-1, /usr/lib/initcpio/init",
@@ -166,19 +166,27 @@
           ],
           "usr/bin/blkid": [
             "example-programs 1-1, /usr/bin/blkid",
-            "/init and the archiso hook find and mount the root, and hand over to it."
-          ],
-          "usr/bin/blockdev": [
-            "example-programs 1-1, /usr/bin/blockdev",
-            "The archiso hook finds the medium and attaches the packed root."
+            "/init and the ferox-live hook find and mount the root, and hand over to it."
           ],
           "usr/bin/busybox": [
             "example-programs 1-1, /usr/lib/initcpio/busybox",
             "The shell and small tools of /init, the hooks and the emergency shell."
           ],
-          "usr/bin/dmsetup": [
-            "example-programs 1-1, /usr/bin/dmsetup",
-            "Options of the archiso hook that Ferox does not use: a snapshot root and a signature check."
+          "usr/bin/cat": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/cp": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/cut": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/dd": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
           ],
           "usr/bin/env": [
             "made by mkinitcpio",
@@ -188,7 +196,11 @@
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
-          "usr/bin/install": [
+          "usr/bin/head": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/hexdump": [
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
@@ -202,11 +214,7 @@
           ],
           "usr/bin/losetup": [
             "example-programs 1-1, /usr/bin/losetup",
-            "The archiso hook finds the medium and attaches the packed root."
-          ],
-          "usr/bin/lsblk": [
-            "example-programs 1-1, /usr/bin/lsblk",
-            "The archiso hook finds the medium and attaches the packed root."
+            "The ferox-live hook attaches the packed root."
           ],
           "usr/bin/mkdir": [
             "made by mkinitcpio",
@@ -218,15 +226,11 @@
           ],
           "usr/bin/mount": [
             "example-programs 1-1, /usr/bin/mount",
-            "/init and the archiso hook find and mount the root, and hand over to it."
+            "/init and the ferox-live hook find and mount the root, and hand over to it."
           ],
-          "usr/bin/mountpoint": [
+          "usr/bin/paste": [
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
-          ],
-          "usr/bin/openssl": [
-            "example-programs 1-1, /usr/bin/openssl",
-            "Options of the archiso hook that Ferox does not use: a snapshot root and a signature check."
           ],
           "usr/bin/readlink": [
             "made by mkinitcpio",
@@ -236,7 +240,7 @@
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
-          "usr/bin/rmdir": [
+          "usr/bin/sed": [
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
@@ -244,7 +248,15 @@
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
+          "usr/bin/sha512sum": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
           "usr/bin/sleep": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
+          "usr/bin/sort": [
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
@@ -254,7 +266,7 @@
           ],
           "usr/bin/switch_root": [
             "example-programs 1-1, /usr/bin/switch_root",
-            "/init and the archiso hook find and mount the root, and hand over to it."
+            "/init and the ferox-live hook find and mount the root, and hand over to it."
           ],
           "usr/bin/systemd-tmpfiles": [
             "example-programs 1-1, /usr/bin/systemd-tmpfiles",
@@ -264,13 +276,17 @@
             "made by mkinitcpio",
             "another name of usr/bin/busybox"
           ],
+          "usr/bin/tee": [
+            "made by mkinitcpio",
+            "another name of usr/bin/busybox"
+          ],
           "usr/bin/udevadm": [
             "example-programs 1-1, /usr/bin/udevadm",
             "The udev hook names devices and loads their drivers."
           ],
           "usr/bin/umount": [
             "example-programs 1-1, /usr/bin/umount",
-            "/init and the archiso hook find and mount the root, and hand over to it."
+            "/init and the ferox-live hook find and mount the root, and hand over to it."
           ],
           "usr/bin/uname": [
             "made by mkinitcpio",
@@ -282,11 +298,11 @@
           ],
           "usr/lib/ld-linux-x86-64.so.2": [
             "example-programs 1-1, /usr/lib/ld-linux-x86-64.so.2",
-            "library of hooks/archiso; library of hooks/udev; library of init; library of usr/bin/blkid; library of usr/bin/blockdev; library of usr/bin/busybox; library of usr/bin/dmsetup; library of usr/bin/kmod; library of usr/bin/losetup; library of usr/bin/lsblk; library of usr/bin/mount; library of usr/bin/openssl; library of usr/bin/switch_root; library of usr/bin/systemd-tmpfiles; library of usr/bin/udevadm; library of usr/bin/umount; library of usr/lib/udev/ata_id; library of usr/lib/udev/cdrom_id; library of usr/lib/udev/scsi_id"
+            "library of hooks/ferox-live; library of hooks/udev; library of init; library of usr/bin/blkid; library of usr/bin/busybox; library of usr/bin/kmod; library of usr/bin/losetup; library of usr/bin/mount; library of usr/bin/switch_root; library of usr/bin/systemd-tmpfiles; library of usr/bin/udevadm; library of usr/bin/umount; library of usr/lib/udev/ata_id; library of usr/lib/udev/cdrom_id; library of usr/lib/udev/scsi_id"
           ],
           "usr/lib/libc.so.6": [
             "example-programs 1-1, /usr/lib/libc.so.6",
-            "library of hooks/archiso; library of hooks/udev; library of init; library of usr/bin/blkid; library of usr/bin/blockdev; library of usr/bin/busybox; library of usr/bin/dmsetup; library of usr/bin/kmod; library of usr/bin/losetup; library of usr/bin/lsblk; library of usr/bin/mount; library of usr/bin/openssl; library of usr/bin/switch_root; library of usr/bin/systemd-tmpfiles; library of usr/bin/udevadm; library of usr/bin/umount; library of usr/lib/udev/ata_id; library of usr/lib/udev/cdrom_id; library of usr/lib/udev/scsi_id"
+            "library of hooks/ferox-live; library of hooks/udev; library of init; library of usr/bin/blkid; library of usr/bin/busybox; library of usr/bin/kmod; library of usr/bin/losetup; library of usr/bin/mount; library of usr/bin/switch_root; library of usr/bin/systemd-tmpfiles; library of usr/bin/udevadm; library of usr/bin/umount; library of usr/lib/udev/ata_id; library of usr/lib/udev/cdrom_id; library of usr/lib/udev/scsi_id"
           ],
           "usr/lib/libgcc_s.so.1": [
             "example-programs 1-1, /usr/lib/libgcc_s.so.1",
@@ -339,22 +355,6 @@
           "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/cdrom/cdrom.ko.zst": [
             "linux 7.3.8.arch1-1",
             "stage medium"
-          ],
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md": [
-            "made by mkinitcpio",
-            "holds the entries below it"
-          ],
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-bufio.ko.zst": [
-            "linux 7.3.8.arch1-1",
-            "needed by dm_snapshot"
-          ],
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-mod.ko.zst": [
-            "linux 7.3.8.arch1-1",
-            "needed by dm_snapshot"
-          ],
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-snapshot.ko.zst": [
-            "linux 7.3.8.arch1-1",
-            "unused: archiso's own hook always adds it, for a root image of another kind. Nothing here uses it."
           ],
           "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi": [
             "made by mkinitcpio",
@@ -569,8 +569,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -604,8 +604,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -614,9 +614,9 @@
         "refused": [
           {
             "code": "missing-member",
-            "path": "/hooks~1archiso",
+            "path": "/hooks~1ferox-live",
             "related": [],
-            "subject": "hooks/archiso"
+            "subject": "hooks/ferox-live"
           }
         ]
       },
@@ -624,9 +624,9 @@
         "refused": [
           {
             "code": "missing-member",
-            "path": "/hooks~1archiso",
+            "path": "/hooks~1ferox-live",
             "related": [],
-            "subject": "hooks/archiso"
+            "subject": "hooks/ferox-live"
           }
         ]
       },
@@ -639,8 +639,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

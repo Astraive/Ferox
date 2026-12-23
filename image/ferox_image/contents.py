@@ -76,10 +76,14 @@ def read_extent(iso: Path, place: Mapping[str, int]) -> bytes:
         return stream.read(place["bytes"])
 
 
+def identity_of(medium: Mapping[str, str]) -> str:
+    """The identity of a medium, from its volume descriptor, as blkid and the boot entries spell it."""
+    return "-".join(re.fullmatch(r"(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d).*", medium["modified"]).groups())
+
+
 def check_search(iso: Path, files: Mapping[str, Mapping[str, int]], medium: Mapping[str, str]) -> str:
     """The boot entries must look for this very medium by its identity, never by the name of a device."""
-    identity = "-".join(re.fullmatch(r"(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d).*", medium["modified"]).groups())
-    found = []
+    identity, found = identity_of(medium), []
     entries = {name: read_extent(iso, place).decode("utf-8", "replace") for name, place in files.items()
                if name.endswith((".cfg", ".conf"))}
     searches = {name: set(re.findall(r"archisosearchuuid=(\S+)", text)) for name, text in entries.items()}

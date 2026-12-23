@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
-# Live medium only. The drivers that image/early-boot.json in the Ferox repository names, and the Intel microcode.
+# Live medium only. The hook that finds and mounts the live root, the drivers that image/early-boot.json in the Ferox
+# repository names, and the Intel microcode.
 # The build stops when the initramfs holds anything else, so change both files together.
 
 build() {
     local updates
+
+    add_runscript
+    add_binary losetup
+    add_udev_rule 60-cdrom_id.rules
 
     # From the boot medium to the live root. Everything else is loaded from that root.
     map add_module ata_piix sr_mod usb_storage uas isofs loop squashfs overlay

@@ -10,7 +10,7 @@ ticket = evidence.Ticket(
 @ticket.reference("Take the early modules of a matching tree, and sort the firmware.",
                   expected="Only approved, matching modules are admitted, and optional firmware is kept apart.",
                   require={"release": "7.3.8-arch1-1", "earlyFirmware": ["renesas_usb_fw.mem is in no package"],
-                           "onlyInRoot": ["example_bus", "example_disk", "example_tune", "example_wifi"]}, inputs=INPUTS)
+                           "onlyInRoot": ["dm_bufio", "dm_mod", "dm_snapshot", "example_bus", "example_disk", "example_tune", "example_wifi"]}, inputs=INPUTS)
 def matching_tree(work):
     lab = open_lab(work)
     early = lab.early

@@ -47,8 +47,8 @@ class PolicyTest(RefusalCase):
                                    check=True).stdout.split())
         config = (ROOT / "image/kernel/config.x86_64").read_text()
         needed = set(early_boot.early_modules(self.policy, self.review))
-        # The rest of the needed drivers is built in, or comes with the archiso hook.
-        self.assertEqual(needed - added, {"ahci", "sd_mod", "xhci_pci", "cdrom", "dm_snapshot"})
+        # The rest of the needed drivers is built in, or comes with the one that needs it.
+        self.assertEqual(needed - added, {"ahci", "sd_mod", "xhci_pci", "cdrom"})
         self.assertLessEqual(added, needed)
         for option in ("CONFIG_SATA_AHCI", "CONFIG_BLK_DEV_SD", "CONFIG_USB_XHCI_PCI"):
             self.assertIn(f"\n{option}=y\n", config)

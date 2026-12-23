@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-230",
+  "deliverable": "BIOS stanza resolution",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_230.py",
+    "revision": "55b85c44d5283388fae6d4bb3889b51227937def963257478f25a5adc48eb4c8"
+  },
+  "cases": [
+    {
+      "id": "resolved-entry",
+      "role": "reference",
+      "situation": "Resolve the kernel, the initramfs, the medium and the consoles of the profile's entry.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The stanza points to the reviewed shared inputs.",
+      "required": {
+        "consoles": [
+          "tty0",
+          "ttyS0,115200"
+        ],
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "medium": "2026-12-15-00-00-00-00",
+        "shared": true
+      },
+      "observed": {
+        "consoles": [
+          "tty0",
+          "ttyS0,115200"
+        ],
+        "entry": {
+          "consoles": [
+            "tty0",
+            "ttyS0,115200"
+          ],
+          "initramfs": [
+            {
+              "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+              "path": "/ferox/boot/x86_64/initramfs-linux.img"
+            }
+          ],
+          "kernel": {
+            "digest": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+            "path": "/ferox/boot/x86_64/vmlinuz-linux"
+          },
+          "label": "ferox",
+          "medium": "2026-12-15-00-00-00-00",
+          "modules": {
+            "/boot/syslinux/ldlinux.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+            "/boot/syslinux/libcom32.c32": "sha256:84a2d54086acd630f440abd80d1fd91aee62492a4ff04de15ff5b9d25b0b5c5b",
+            "/boot/syslinux/libutil.c32": "sha256:863700ba99122f0548771fc125fb64cba7efa0d86679703147a4a955ff04bb91",
+            "/boot/syslinux/menu.c32": "sha256:233b1382f85c57711bab5c088a66dd13b1174592cd29bab09b523c09b1ab8b17"
+          },
+          "root": "/ferox/x86_64/airootfs.sfs"
+        },
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "medium": "2026-12-15-00-00-00-00",
+        "shared": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "earlier-medium",
+      "role": "contrasting",
+      "situation": "Keep the entry of an earlier medium.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report a stale identity before boot.",
+      "required": {
+        "refused": [
+          {
+            "code": "stale-identity",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-11-01-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "stale-identity",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-11-01-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "two-identities",
+      "role": "contrasting",
+      "situation": "Give the entry a second identity after the first one.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the conflict, although one of the two is right.",
+      "required": {
+        "refused": [
+          {
+            "code": "repeated-parameter",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-12-15-00-00-00-00",
+              "2026-12-15-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "repeated-parameter",
+            "path": "/entries/ferox",
+            "related": [
+              "2026-12-15-00-00-00-00",
+              "2026-12-15-00-00-00-00"
+            ],
+            "subject": "x86_64-bios"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there."
+  ]
+}
