@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Resolve every essential command by the guest's own search path.",
       "inputs": {
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832"
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0"
       },
       "outputs": {},
       "expected": "Required utilities resolve inside approved guest locations.",
@@ -34,6 +34,7 @@
           "cat": "/usr/bin/cat",
           "cp": "/usr/bin/cp",
           "ferox-install": "/usr/bin/ferox-install",
+          "ferox-restore": "/usr/bin/ferox-restore",
           "ferox-status": "/usr/bin/ferox-status",
           "find": "/usr/bin/find",
           "grep": "/usr/bin/grep",
@@ -69,7 +70,7 @@
       "role": "contrasting",
       "situation": "Require a helper that only the build machine has, also behind an absolute link in the guest.",
       "inputs": {
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832"
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0"
       },
       "outputs": {},
       "expected": "Report unresolved guest tooling rather than counting the host helper.",
