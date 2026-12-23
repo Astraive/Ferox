@@ -34,6 +34,7 @@ With `--resume`, a build that stops keeps its job directory, and the next run wi
 
 - The stages `inputs`, `prepare` and `build` are recorded in this order, each with the digest of the inventory of what it made.
 - The next run compares those digests, then starts with the stage after the last one that is whole and unchanged. The work of an unfinished stage is deleted; its log stays as `stopped-...log`.
+- The disk check runs after that, and leaves out what the whole stages already hold.
 - The job's identity covers the lock, the recipe and its order, the toolchain, the profile and the builder's own files. If one of them changed, a new job starts from nothing, and of the older one only the record and the logs stay.
 
 The receipt of such a build says `"resumed": true`. It never counts as a clean build.
@@ -66,7 +67,7 @@ python3 scripts/image-contents.py verify build/image       # the files against t
 python3 scripts/check-evidence.py build/image RECEIPT...   # which test receipts are about exactly this image
 ```
 
-A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer.
+An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer.
 
 ## Two builds
 

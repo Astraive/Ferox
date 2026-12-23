@@ -113,8 +113,8 @@ def probe(directory: Path, backend: type[Properties] = Properties) -> dict[str, 
 # --- Capacity -------------------------------------------------------------------
 
 
-def worksheet(lock: Lock, store: Path | None = None) -> dict[str, dict[str, int]]:
-    """An estimate in bytes: what a build uses while it works, and what stays afterwards.
+def worksheet(lock: Lock, store: Path | None = None, completed: Iterable[str] = ()) -> dict[str, dict[str, int]]:
+    """An estimate in bytes: what a build uses while it works, and what stays afterwards. Whole stages need nothing more.
 
     The lock gives the packed size of each package. The factors come from one build of the pinned packages, rounded up:
     unpacked, the image took 2.2 times the size of its packages, and packed again 1.15 times. The build system took
@@ -130,10 +130,12 @@ def worksheet(lock: Lock, store: Path | None = None) -> dict[str, dict[str, int]
         held = sum(file.stat().st_size for file in files if file.is_file())
     root, payload, boot = packed["image"] * 5 // 2, packed["image"] * 6 // 5, 2 * 100 * MIB
     iso = payload + boot
+    working = {"inputs": {"inputs still to fetch": max(inputs - held, 0)},
+               "prepare": {"build system": 256 * MIB + 4 * packed["build"]},
+               "build": {"root of the image": root, "packed root": payload, "boot files": boot, "ISO": iso,
+                         "root unpacked for the check": root}}
     return {
-        "working": {"inputs still to fetch": max(inputs - held, 0), "build system": 256 * MIB + 4 * packed["build"],
-                    "root of the image": root, "packed root": payload, "boot files": boot, "ISO": iso,
-                    "root unpacked for the check": root},
+        "working": {name: size for stage, rows in working.items() if stage not in set(completed) for name, size in rows.items()},
         "retained": {"inputs": inputs, "result": iso + 16 * MIB},
     }
 
@@ -291,9 +293,8 @@ def discard(directory: Path, names: Iterable[str]) -> None:
         shutil.rmtree(path)
 
 
-def mounted(path: Path) -> bool:
-    lines = Path("/proc/self/mountinfo").read_text(encoding="utf-8", errors="surrogateescape").splitlines()
-    places = [Path(line.split()[4].encode("utf-8", "surrogateescape").decode("unicode_escape")) for line in lines]
+def mounted(path: Path, table: Path = Path("/proc/self/mountinfo")) -> bool:
+    places = [Path(inventory.unescaped(line.split(b" ")[4])) for line in table.read_bytes().splitlines()]
     return any(place == path or path in place.parents for place in places)
 
 

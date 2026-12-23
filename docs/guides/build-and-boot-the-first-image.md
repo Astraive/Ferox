@@ -18,7 +18,7 @@ sudo scripts/build-iso.sh --output build/image
 
 The script takes exactly the files that [image/inputs.lock.json](../../image/inputs.lock.json) names: packages of the Arch snapshot of 2026-12-15, archiso 92-1 among them, and a signed Arch bootstrap system. It [acquires and checks](../architecture/image-input-admission.md) them all first, and then works without network. It stops if a digest or signature does not match and never uses a newer package or another mirror. With `--work DIR` the files stay in `DIR/cache`, and a later build with `--offline` needs no network at all. The output directory must not exist; it appears when everything is whole, with the ISO, its checksum, a list of every package with its digest, the package licenses, the contents of the image, and a build receipt. A build needs about 7 GB of free space, says so before it starts, and can [go on after a stop](../architecture/clean-builds.md).
 
-Two builds from the same inputs have not been shown to give identical bytes. That is [IMG-006](https://github.com/Astraive/Ferox/issues/55).
+Two builds of one commit on two separate hosted Linux computers gave identical bytes, and the workflow repeats that comparison. Another kind of processor, host system or file system was not tried. See [clean builds](../architecture/clean-builds.md#two-builds).
 
 The snapshot is only for building. An installed system is set up to update from Arch's normal mirrors with `sudo pacman -Syu`. No test covers an update yet, because the test machines have no network, so take a [snapshot](#another-snapshot) first.
 

@@ -25,10 +25,16 @@ build() {
         --output "$work/$1-output" >>"$work/$1/log" 2>&1
 }
 
+no_result() {
+    [[ -z "$(find "$work" -maxdepth 1 \( -name "$1-output" -o -name ".$1-output.part-*" \))" ]] \
+        || { ls -A "$work" >&2; echo "a stopped build left a result, or a part of one" >&2; exit 1; }
+}
+
 stopped() {
     echo "$1: stopped with"
     grep -E '^(ERROR|build-iso): ' "$work/$1/log" || tail -n 5 "$work/$1/log"
     [[ "$(ls -A "$work/$1")" == $'cache\nlog' ]] || { ls -A "$work/$1" >&2; echo "a failed build left something" >&2; exit 1; }
+    no_result "$1"
 }
 
 before="$(host_packages)"
@@ -70,7 +76,7 @@ options=(--resume)
     sudo pkill --signal KILL --full "$work/resume[d]") &
 if build resumed "$repo"; then echo "the build was not stopped" >&2; exit 1; fi
 wait
-[[ ! -e "$work/resumed-output" ]] || { echo "a stopped build left a result" >&2; exit 1; }
+no_result resumed
 build resumed "$repo" || { tail -n 30 "$work/resumed/log"; exit 1; }
 grep --fixed-strings 'going on after: inputs, prepare; not reused: build; next: build' "$work/resumed/log"
 [[ "$(grep -c '^==> Preparing the build system' "$work/resumed/log")" == 1 ]]
