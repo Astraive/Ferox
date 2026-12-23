@@ -9,7 +9,7 @@ import shlex
 
 from .documents import Diagnostic, Refusal, parse_json, pointer
 from .lock import Fields
-from .units import RUNTIME, SYSTEM, USER, Units, suffix
+from .units import PROGRAM, RUNTIME, SYSTEM, USER, Units, suffix
 
 ROLES = ("interactive", "administration", "service")
 NOBODY = 65534
@@ -200,12 +200,22 @@ def user_units_of(policy: Policy, root: Path) -> Units:
     return Units(root, policy.user.generated, USER)
 
 
+def check_default_target(startup: Startup, units: Units) -> list[Diagnostic]:
+    target = units.canonical("default.target")
+    if target == startup.default_target:
+        return []
+    return [Diagnostic("default-target", f"{place(units)}/default.target", f"leads to {target}", subject=target)]
+
+
+def place(units: Units) -> str:
+    """Where a finding is: nothing for the system's manager, "/user" for the live user's."""
+    return "" if units.manager is SYSTEM else f"/{units.manager.name}"
+
+
 def check_logins(policy: Policy, units: Units) -> list[Diagnostic]:
     """Each local login must be reached from the default target with local means only."""
-    started, found = units.started("default.target"), []
-    target = units.canonical("default.target")
-    if target != policy.system.default_target:
-        found.append(Diagnostic("default-target", "/default.target", f"leads to {target}", subject=target))
+    started, target = units.started("default.target"), units.canonical("default.target")
+    found = check_default_target(policy.system, units)
     missing = {name: edge for name, edge in started.items() if units.unit(name).state == "missing"}
     for login in policy.logins:
         if login not in started:
@@ -246,14 +256,14 @@ def check_logins(policy: Policy, units: Units) -> list[Diagnostic]:
 
 
 def login_user(units: Units, login: str) -> str:
-    """The account that agetty logs in without a question."""
-    command = shlex.split(units.unit(login).last("Service", "ExecStart"))
+    """The account that agetty logs in without a question. The last option counts, as in agetty itself."""
+    command, user = shlex.split(units.unit(login).last("Service", "ExecStart")), ""
     for number, word in enumerate(command):
         if word in ("-a", "--autologin"):
-            return "".join(command[number + 1:number + 2])
-        if word.startswith("--autologin="):
-            return word.split("=", 1)[1]
-    return ""
+            user = "".join(command[number + 1:number + 2])
+        elif word.startswith("--autologin="):
+            user = word.split("=", 1)[1]
+    return user
 
 
 def affected(units: Units, name: str, started: Iterable[str]) -> tuple[str, ...]:
@@ -268,9 +278,9 @@ def absent_options(units: Units) -> list[str]:
 
 def check_starts(startup: Startup, units: Units) -> list[Diagnostic]:
     """Every start, direct or by a trigger, must have a reviewed reason, and none may listen to the network."""
-    started, found = units.started("default.target"), []
+    started, top = units.started("default.target"), place(units)
     indirect = units.indirect(started)
-    top = "" if units.manager is SYSTEM else f"/{units.manager.name}"
+    found = [] if units.manager is SYSTEM else check_default_target(startup, units)  # check_logins does the system's
     approved = startup.targets | startup.starts.keys()
     for name, edge in started.items():
         if suffix(name) not in RUNTIME and name not in approved and units.unit(name).state != "missing":
@@ -291,7 +301,7 @@ def check_starts(startup: Startup, units: Units) -> list[Diagnostic]:
 
 
 def remote_addresses(units: Units, name: str) -> list[str]:
-    if suffix(name) != ".socket":
+    if name.startswith(PROGRAM) or suffix(name) != ".socket":
         return []
     unit = units.unit(name)
     return [address for key in ("ListenStream", "ListenDatagram", "ListenSequentialPacket")

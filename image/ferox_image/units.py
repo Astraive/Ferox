@@ -15,6 +15,8 @@ WANTED = ("Wants", "Upholds")
 TRIGGERS = (".socket", ".timer", ".path", ".automount")
 # systemd makes these itself, so they need no file.
 RUNTIME = (".slice", ".device", ".scope")
+# In place of a unit's name: a program that the message bus starts itself.
+PROGRAM = "program:"
 UNIT_FILE = re.compile(r".+\.(?:service|socket|timer|path|target|mount|automount|swap|slice)")
 
 
@@ -32,8 +34,8 @@ SYSTEM = Manager("system", ("etc/systemd/system", "usr/local/lib/systemd/system"
                  ("usr/local/share/dbus-1/system-services", "usr/share/dbus-1/system-services"),
                  "SYSTEMD_WANTS", "sysinit.target")
 # The manager of each user who logged in. Units in a home are not read: the reviewed home has none.
-USER = Manager("user", ("etc/systemd/user", "usr/local/share/systemd/user", "usr/share/systemd/user",
-                        "usr/local/lib/systemd/user", "usr/lib/systemd/user"),
+USER = Manager("user", ("etc/xdg/systemd/user", "etc/systemd/user", "usr/local/share/systemd/user",
+                        "usr/share/systemd/user", "usr/local/lib/systemd/user", "usr/lib/systemd/user"),
                ("usr/local/share/dbus-1/services", "usr/share/dbus-1/services"), "SYSTEMD_USER_WANTS", "basic.target")
 
 
@@ -345,7 +347,7 @@ class Units:
                 if name and self.unit(name).state == "loaded":
                     add(self.canonical(name), f"bus:{service['Name']}")
                 elif not name and Path(program).name != "false":  # the bus itself starts this program
-                    programs.setdefault(f"program:{program}", set()).add(f"bus:{service['Name']}")
+                    programs.setdefault(PROGRAM + program, set()).add(f"bus:{service['Name']}")
         for name, source in self._udev_requests():
             add(name, source)
         for name in queue:

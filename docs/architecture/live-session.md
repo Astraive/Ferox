@@ -71,7 +71,7 @@ The [table of the built image](../../tests/boot/observed/services.json) gives th
 
 A build stops when
 
-- the default target does not lead to both logins, or a login needs a desktop, waits for a connection, or requires a unit that is absent;
+- the default target of either manager is another one than the policy names, or the system's does not lead to both logins, or a login needs a desktop, waits for a connection, or requires a unit that is absent;
 - units wait for each other in a loop;
 - a unit of either manager starts, or could be triggered, without a reviewed reason;
 - the policy names a unit that no longer starts; or
