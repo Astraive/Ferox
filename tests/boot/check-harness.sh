@@ -12,7 +12,7 @@ mkdir -p "$out"
 export FEROX_FIXTURE_CACHE=${FEROX_FIXTURE_CACHE:-$out/cache}
 bad=0
 
-for variant in shell noisy login banner echo stall panic; do
+for variant in shell noisy imposter login banner echo stall panic; do
   "$here/make-fixture.sh" "$out/$variant.iso" "$variant"
 done
 digest=$(sha256sum < "$out/shell.iso")
@@ -54,7 +54,8 @@ check stall 1 '^live-userspace not reached' --iso "$out/stall.iso" --firmware bi
 check panic 1 '^live-userspace not reached.*Kernel panic' --iso "$out/panic.iso" --firmware bios --total-timeout 120
 check truncated-bios 1 '^live-userspace not reached' --iso "$out/truncated.iso" --firmware bios --total-timeout 60
 check truncated-uefi 1 '^live-userspace not reached.*grub rescue' --iso "$out/truncated.iso" --firmware uefi --total-timeout 60
-check not-ferox 1 "ID is 'fixture', not 'ferox'" --iso "$out/shell.iso" --firmware bios --subject-kind image
+check no-live-user 1 '^shell-prompt not reached' --iso "$out/shell.iso" --firmware bios --subject-kind image --total-timeout 60
+check not-ferox 1 "ID is 'fixture', not 'ferox'" --iso "$out/imposter.iso" --firmware bios --subject-kind image
 printf '{"kind": "ferox-image-build", "image": {"sha256": "%064d"}}\n' 0 > "$out/other-build.json"
 check other-build 2 'other-build.json is about 0000' --iso "$out/shell.iso" --firmware bios --subject-kind image \
   --build-receipt "$out/other-build.json"
