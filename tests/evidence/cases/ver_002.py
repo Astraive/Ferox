@@ -40,7 +40,7 @@ def compared(work, rows) -> list[list]:
 def receipt(kind: str, name: str, firmware: str = "firmware.bin") -> dict:
     """A test receipt of a virtual machine that started this file."""
     return {"subject": {"kind": kind, "identity": name, "sha256": sha256(FILES[name]).partition(":")[2]}, "target": {
-        "id": "small-machine", "configuration": f"QEMU, firmware bios [{firmware} sha256 {sha256(FILES[firmware]).partition(':')[2]}]"}}
+        "id": "small-machine", "modality": "vm", "configuration": f"QEMU, firmware bios [{firmware} sha256 {sha256(FILES[firmware]).partition(':')[2]}]"}}
 
 
 def claims(rows, *offered) -> list[list]:
@@ -77,10 +77,12 @@ def substitutions(work):
 
 
 @ticket.contrasting(
-    "Leave out what the check needs: the checksum of a row, its class, the file itself, and the firmware's row.",
+    "Leave out what the check needs: the checksum of a row, its class, the file itself, the firmware's row, and the firmware in a "
+    "virtual machine's receipt.",
     expected="Each gap is reported and closes nothing.", require={
         "checksum": ["missing-checksum"], "class": ["unknown-provenance"], "ferox": ["unknown-provenance"],
-        "file": [["missing-fixture", "loader"]], "firmware": [["unknown-provenance", "/target/configuration"]]
+        "file": [["missing-fixture", "loader"]], "firmware": [["unknown-provenance", "/target/configuration"]],
+        "unnamed": [["unknown-provenance", "/target/configuration"]]
     }, inputs=(REGISTER,))
 def withheld(work):
     def refused(edit):
@@ -88,6 +90,9 @@ def withheld(work):
     seen = {"checksum": refused(lambda rows: rows["loader"].update(files={"loader.bin": ""})),
             "class": refused(lambda rows: rows["loader"].update({"class": "from my computer"})),
             "ferox": refused(lambda rows: rows["reference"].update({"class": "ferox-image"}))}
+    unnamed = receipt("fixture", "reference.iso")
+    unnamed["target"]["configuration"] = "QEMU, firmware bios"
+    seen["unnamed"] = claims(register(work), unnamed)
     rows = register(work, lambda rows: rows.pop("firmware"))
     (work / "loader.bin").unlink()
     return seen | {"file": compared(work, rows), "firmware": claims(rows, receipt("fixture", "reference.iso"))}

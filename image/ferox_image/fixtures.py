@@ -75,7 +75,10 @@ def misused(register: Register, receipt: Mapping) -> list[Diagnostic]:
     if subject.get("kind") == "image" and (owner := known.get(f"sha256:{subject.get('sha256')}")):
         found.append(Diagnostic("fixture-as-ferox", "/subject", f"is the fixture {owner[0]}, of the class {owner[1]['class']}, and "
                                 "no image of Ferox", subject=owner[0]))
-    for file, digest in FIRMWARE.findall(target.get("configuration") or ""):
+    firmware = FIRMWARE.findall(target.get("configuration") or "")
+    if target.get("modality") == "vm" and not firmware:
+        found.append(Diagnostic("unknown-provenance", "/target/configuration", "names no firmware of the virtual machine with its sha256"))
+    for file, digest in firmware:
         if known.get(f"sha256:{digest}", (None, {}))[1].get("class") != "vm-firmware":
             found.append(Diagnostic("unknown-provenance", "/target/configuration", f"{file} is no registered firmware; look at "
                                     "where it comes from and add it to tests/boot/fixtures.json", subject=f"sha256:{digest}"))
