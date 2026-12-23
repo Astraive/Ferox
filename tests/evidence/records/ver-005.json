@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "VER-005",
+  "deliverable": "Paired receipt check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/ver_005.py",
+    "revision": "41d5034c6777e2fad2914c97664e8e424cd1057dbc1faed7a1ed1861b29bfb1b"
+  },
+  "cases": [
+    {
+      "id": "two-computers",
+      "role": "reference",
+      "situation": "Pair two builds of the same inputs from two computers. One had its inputs from an earlier download, and their tar differs.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "outputs": {
+        "used-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "expected": "Eligible, with the differences of the surroundings listed and not judged.",
+      "required": {
+        "codes": [],
+        "coldOrigin": [
+          true,
+          true
+        ],
+        "status": "eligible",
+        "variance": {
+          "hostTools": [
+            {
+              "path": "tar",
+              "values": [
+                "tar 1.35",
+                "tar 1.34"
+              ]
+            }
+          ],
+          "inputsFromEarlierDownload": [
+            0,
+            341
+          ]
+        }
+      },
+      "observed": {
+        "codes": [],
+        "coldOrigin": [
+          true,
+          true
+        ],
+        "reasons": [],
+        "runs": [
+          "0f3c0f3c0f3c0f3c0f3c0f3c0f3c0f3c",
+          "9b1d9b1d9b1d9b1d9b1d9b1d9b1d9b1d"
+        ],
+        "status": "eligible",
+        "variance": {
+          "hostTools": [
+            {
+              "path": "tar",
+              "values": [
+                "tar 1.35",
+                "tar 1.34"
+              ]
+            }
+          ],
+          "inputsFromEarlierDownload": [
+            0,
+            341
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-bytes",
+      "role": "reference",
+      "situation": "Let the two images have other digests.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "outputs": {
+        "used-pair.json": "ab202e39000062ecfa7c253fc2931d667f1c9735f7ec8c799be6f5c4c8982b85"
+      },
+      "expected": "The pair stays eligible: its bytes are the next question.",
+      "required": {
+        "status": "eligible"
+      },
+      "observed": {
+        "codes": [],
+        "coldOrigin": [
+          true,
+          true
+        ],
+        "reasons": [],
+        "runs": [
+          "0f3c0f3c0f3c0f3c0f3c0f3c0f3c0f3c",
+          "9b1d9b1d9b1d9b1d9b1d9b1d9b1d9b1d"
+        ],
+        "status": "eligible",
+        "variance": {
+          "hostTools": [
+            {
+              "path": "tar",
+              "values": [
+                "tar 1.35",
+                "tar 1.34"
+              ]
+            }
+          ],
+          "inputsFromEarlierDownload": [
+            0,
+            341
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "copied-receipt",
+      "role": "contrasting",
+      "situation": "Offer one receipt twice, with the time and the file name changed in the copy.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "outputs": {
+        "used-pair.json": "b4669f55b0e44784c01dd9a0e7797a78e39a54ca681364202e1cdc092c8813ec"
+      },
+      "expected": "Duplicate, although the digests agree.",
+      "required": {
+        "codes": [
+          "same-build"
+        ],
+        "status": "duplicate"
+      },
+      "observed": {
+        "codes": [
+          "same-build"
+        ],
+        "coldOrigin": [
+          true,
+          true
+        ],
+        "reasons": [
+          {
+            "at": "/build/id",
+            "code": "same-build",
+            "why": "both receipts are of one build"
+          }
+        ],
+        "runs": [
+          "0f3c0f3c0f3c0f3c0f3c0f3c0f3c0f3c",
+          "0f3c0f3c0f3c0f3c0f3c0f3c0f3c0f3c"
+        ],
+        "status": "duplicate",
+        "variance": {
+          "hostTools": [],
+          "inputsFromEarlierDownload": [
+            0,
+            0
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-inputs",
+      "role": "contrasting",
+      "situation": "Change the lock of the second build, and in another pair let it go on after a stop.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "outputs": {
+        "used-pair.json": "9a236766be4f9ab488d0aa190d16350d4a9f67adba01fed66c78bfd7e62333aa"
+      },
+      "expected": "Incomparable, with the part that differs.",
+      "required": {
+        "otherLock": [
+          "incomparable",
+          [
+            "other-inputs"
+          ],
+          [
+            "/lock"
+          ]
+        ],
+        "resumed": [
+          "incomparable",
+          [
+            "resumed-build"
+          ],
+          [
+            "/1/build/resumed"
+          ]
+        ]
+      },
+      "observed": {
+        "otherLock": [
+          "incomparable",
+          [
+            "other-inputs"
+          ],
+          [
+            "/lock"
+          ]
+        ],
+        "resumed": [
+          "incomparable",
+          [
+            "resumed-build"
+          ],
+          [
+            "/1/build/resumed"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-evidence",
+      "role": "contrasting",
+      "situation": "Take one field after another out of the second receipt: the identity of the run, whether it went on after a stop, the lock, the components of the job, the tools, the time of the source and the digest of the image. In one more, set the identity to nothing.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc"
+      },
+      "outputs": {
+        "used-pair.json": "6e5c5f23872423439cd0899068fc3c3c9b96e92d3c66134c11ff18ba71cc91ed"
+      },
+      "expected": "Blocked, with the field that is missing. Neither eligible nor a failure of the check.",
+      "required": {
+        "blocked": {
+          "build/components": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/components"
+            ]
+          ],
+          "build/id": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/id"
+            ]
+          ],
+          "build/resumed": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/resumed"
+            ]
+          ],
+          "image/sha256": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/image/sha256"
+            ]
+          ],
+          "inputs/lock/identity": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/inputs/lock/identity"
+            ]
+          ],
+          "sourceDateEpoch": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/sourceDateEpoch"
+            ]
+          ],
+          "tools/buildRoot": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/tools/buildRoot"
+            ]
+          ]
+        },
+        "comparison": [
+          "missing-evidence"
+        ],
+        "nothing": [
+          "blocked",
+          [
+            "missing-evidence"
+          ],
+          [
+            "/1/build/id"
+          ]
+        ]
+      },
+      "observed": {
+        "blocked": {
+          "build/components": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/components"
+            ]
+          ],
+          "build/id": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/id"
+            ]
+          ],
+          "build/resumed": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/build/resumed"
+            ]
+          ],
+          "image/sha256": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/image/sha256"
+            ]
+          ],
+          "inputs/lock/identity": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/inputs/lock/identity"
+            ]
+          ],
+          "sourceDateEpoch": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/sourceDateEpoch"
+            ]
+          ],
+          "tools/buildRoot": [
+            "blocked",
+            [
+              "missing-evidence"
+            ],
+            [
+              "/1/tools/buildRoot"
+            ]
+          ]
+        },
+        "comparison": [
+          "missing-evidence"
+        ],
+        "nothing": [
+          "blocked",
+          [
+            "missing-evidence"
+          ],
+          [
+            "/1/build/id"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up receipts with the fields that the check reads. The image workflow applies it to the receipts of two builds on two computers.",
+    "An eligible pair says nothing about the images: scripts/image-contents.py compare compares their bytes afterwards.",
+    "The run number is random and the receipts are not signed, so somebody who writes a receipt by hand can deceive the check."
+  ]
+}

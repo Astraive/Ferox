@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-224",
+  "deliverable": "ISO authoring receipt",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_224.py",
+    "revision": "abd39e99857115dd2684dda7c2bda4e903985b8f74d5e915bdfee4df9970a07c"
+  },
+  "cases": [
+    {
+      "id": "whole-medium",
+      "role": "reference",
+      "situation": "Plan a small medium, write it with the arguments of the image build, and compare it with the plan.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Produce a single image referencing the common payload.",
+      "required": {
+        "build": {
+          "authoring": true,
+          "mayBePromoted": true,
+          "said": [],
+          "staged": 1,
+          "status": 0
+        },
+        "images": [
+          "small.iso"
+        ],
+        "readers": {
+          "iso9660": 8,
+          "joliet": 8,
+          "rockRidge": 8
+        },
+        "roots": [
+          "/small/x86_64/airootfs.sfs"
+        ],
+        "transports": [
+          "efi-system-partition",
+          "el-torito-bios",
+          "el-torito-uefi",
+          "mbr-boot-code"
+        ]
+      },
+      "observed": {
+        "build": {
+          "authoring": true,
+          "mayBePromoted": true,
+          "said": [],
+          "staged": 1,
+          "status": 0
+        },
+        "images": [
+          "small.iso"
+        ],
+        "payload": [
+          "/EFI/BOOT/BOOTx64.EFI",
+          "/boot/syslinux/isolinux.bin",
+          "/boot/syslinux/syslinux.cfg",
+          "/loader/entries/01-small.conf",
+          "/small/x86_64/airootfs.sfs",
+          "partition"
+        ],
+        "readers": {
+          "iso9660": 8,
+          "joliet": 8,
+          "rockRidge": 8
+        },
+        "regions": 13,
+        "roots": [
+          "/small/x86_64/airootfs.sfs"
+        ],
+        "transports": [
+          "efi-system-partition",
+          "el-torito-bios",
+          "el-torito-uefi",
+          "mbr-boot-code"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "without-uefi",
+      "role": "contrasting",
+      "situation": "Write it without the entry for UEFI in the boot catalog and without the partition.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Withhold the incomplete result from candidate promotion.",
+      "required": {
+        "build": {
+          "authoring": false,
+          "mayBePromoted": false,
+          "said": [
+            "missing-boot-entry",
+            "missing-boot-entry"
+          ],
+          "staged": 0,
+          "status": 1
+        },
+        "refused": [
+          [
+            "missing-boot-entry",
+            "el-torito-uefi"
+          ],
+          [
+            "missing-boot-entry",
+            "efi-system-partition"
+          ]
+        ],
+        "result": []
+      },
+      "observed": {
+        "build": {
+          "authoring": false,
+          "mayBePromoted": false,
+          "said": [
+            "missing-boot-entry",
+            "missing-boot-entry"
+          ],
+          "staged": 0,
+          "status": 1
+        },
+        "refused": [
+          [
+            "missing-boot-entry",
+            "el-torito-uefi"
+          ],
+          [
+            "missing-boot-entry",
+            "efi-system-partition"
+          ]
+        ],
+        "result": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Fillers stand for the loaders, the kernel and the EFI partition, so nothing here can start. A build does the same with the real files, and gives its result a name only after that.",
+    "The end of the build is repeated here with its own programs, in its order, and with one filler in place of a whole result."
+  ]
+}

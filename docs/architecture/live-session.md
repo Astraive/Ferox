@@ -10,11 +10,13 @@ Two files hold the reviewed details: [live-session.json](../../image/live-sessio
 
 Every file of the root must have one of three origins:
 
-- a package of the input lock has a file of that name; its content is not compared here,
+- a package of the input lock declares it, and it is as the package made it,
 - it is in [the profile](../../image/profile/README.md), and the copy in the root is the same byte for byte, or
-- `root-files.json` lists it with a reason.
+- `root-files.json` lists it with its producer and its purpose.
 
-A file of the profile needs no written reason. Such a file, like the `sudo` rule, is approved by the review of the change that adds it.
+[The root of the image](image-root.md) has the whole account.
+
+A file of the profile needs a written reason only where it takes the place of a packaged one. Any other, like the `sudo` rule, is approved by the review of the change that adds it.
 
 | Considered | Why not |
 | --- | --- |

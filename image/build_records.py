@@ -15,7 +15,6 @@ sys.path.insert(0, str(HERE))
 
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import Lock, decode  # noqa: E402
-from ferox_image.root_files import review  # noqa: E402
 
 INPUTS = HERE / "inputs.json"
 INPUT_LOCK = HERE / "inputs.lock.json"
@@ -225,61 +224,77 @@ def write_receipt(args, inputs: dict) -> None:
     admission, plan, tools, acquisition = (json.loads((args.job / name).read_text()) for name in (
         "inputs/admission.json", "plan.json", "tools.json", "acquisition.json"))
     contents = json.loads(gzip.decompress(args.contents.read_bytes()))
+    payload, authored = (json.loads((args.job / name).read_text()) for name in ("build/payload.json", "authoring.json"))
     # The first attempt at an object is the store. One that it completes was there from an earlier run.
     found = [one["attempts"][0]["source"] == "store" and one["attempts"][0]["outcome"] == "complete"
              for one in acquisition["observations"]]
-    write_json(args.output, {
-        "schemaVersion": 2,
-        "kind": "ferox-image-build",
-        "status": "prototype; not signed, published or supported",
-        "finishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "image": {"filename": args.iso.name, "sha256": sha256(args.iso), "sizeBytes": args.iso.stat().st_size,
-                  "volumeLabel": args.label},
-        "source": {"revision": args.revision or None, "modified": args.modified == "yes",
-                   "inputsSha256": sha256(INPUTS)},
-        "architecture": inputs["architecture"],
-        "firmware": [row["row"].removeprefix(f"{inputs['architecture']}-") for row in plan["rows"]],
-        "build": {"id": job["build"], "job": job["identity"], "components": job["components"], "resumed": job["resumed"],
-                  "root": {row["stage"]: row["made"] for row in job["completed"]}["prepare"]},
-        "sourceDateEpoch": args.epoch,
-        "inputs": {
-            "snapshot": inputs["snapshot"],
-            "archiso": inputs["archiso"],
-            "bootstrap": inputs["bootstrap"],
-            "lock": {"identity": admission["lock"], "policy": admission["policy"],
-                     "admissionSha256": sha256(args.job / "inputs/admission.json"), "admitted": len(admission["inputs"])},
-            "objects": {"fromStore": sum(found), "fetched": len(found) - sum(found)},
-        },
-        "contents": {"filename": args.contents.name, "sha256": sha256(args.contents), "root": contents["root"]["identity"],
-                     "paths": len(contents["root"]["paths"]), "medium": contents["media"]["identity"]},
-        "targets": [row["row"] for row in plan["rows"]],
-        "tools": tools,
-        "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
-        "kernel": versions["linux"],
-        "microcode": versions["intel-ucode"],
-        "verified": [
-            "every boot mode of the profile is an approved row of image/targets.json",
-            "every index, package and the bootstrap system had the digest of image/inputs.lock.json before each stage",
-            "the bootstrap system is signed by the pinned release key, and every package by a packager of the locked "
-            "keyring; pacman checked the packages again",
-            "no package holds a program for another processor outside the paths that image/targets.json declares",
-            "the build system had exactly the packages and versions of image/inputs.lock.json",
-            "the build system's tools are those of image/toolchain.json",
-            "the image has exactly the packages of image/inputs.lock.json",
-            "image prepared and assembled without network access",
-            "Intel microcode is in the initramfs",
-            "live root checks passed",
-            "the packed root holds every path of the built one, with the same bytes, owners, modes and attributes",
-            "the medium has the files of image/media-layout.json and no others, with one root",
-        ],
-        "notVerified": [
-            "booting or installing (see the boot and install receipts)",
-            "bit-for-bit reproducibility: one build cannot show it (see scripts/image-contents.py compare)",
-            "the content of build environment packages: their versions match the pinned index, but what came with the "
-            "bootstrap system is covered only by that tarball's signature and digest",
-            "redistribution review of the included packages",
-        ],
-    })
+    write_json(
+        args.output, {
+            "schemaVersion": 2,
+            "kind": "ferox-image-build",
+            "status": "prototype; not signed, published or supported",
+            "finishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "image": {
+                "filename": args.iso.name, "sha256": sha256(args.iso), "sizeBytes": args.iso.stat().st_size,
+                "volumeLabel": args.label
+            },
+            "source": {"revision": args.revision or None, "modified": args.modified == "yes", "inputsSha256": sha256(INPUTS)},
+            "architecture": inputs["architecture"],
+            "firmware": [row["row"].removeprefix(f"{inputs['architecture']}-") for row in plan["rows"]],
+            "build": {
+                "id": job["build"], "job": job["identity"], "components": job["components"], "resumed": job["resumed"],
+                "root": {row["stage"]: row["made"] for row in job["completed"]}["prepare"]
+            },
+            "sourceDateEpoch": args.epoch,
+            "inputs": {
+                "snapshot": inputs["snapshot"],
+                "archiso": inputs["archiso"],
+                "bootstrap": inputs["bootstrap"],
+                "lock": {
+                    "identity": admission["lock"], "policy": admission["policy"], "admissionSha256": sha256(
+                        args.job / "inputs/admission.json"), "admitted": len(admission["inputs"])
+                },
+                "objects": {"fromStore": sum(found), "fetched": len(found) - sum(found)},
+            },
+            "contents": {
+                "filename": args.contents.name, "sha256": sha256(args.contents), "root": contents["root"]["identity"],
+                "paths": len(contents["root"]["paths"]), "medium": contents["media"]["identity"]
+            },
+            "packing": {key: payload[key] for key in ("frozen", "paths", "objects", "packed", "readBack", "settings")},
+            "medium": {key: authored[key] for key in ("identity", "transports", "payload", "volume")},
+            "targets": [row["row"] for row in plan["rows"]],
+            "tools": tools,
+            "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
+            "kernel": versions["linux"],
+            "microcode": versions["intel-ucode"],
+            "verified": [
+                "every boot mode of the profile is an approved row of image/targets.json",
+                "every index, package and the bootstrap system had the digest of image/inputs.lock.json before each stage",
+                "the bootstrap system is signed by the pinned release key, and every package by a packager of the locked "
+                "keyring; pacman checked the packages again",
+                "no package holds a program for another processor outside the paths that image/targets.json declares",
+                "the build system had exactly the packages and versions of image/inputs.lock.json",
+                "the build system's tools are those of image/toolchain.json",
+                "the image has exactly the packages of image/inputs.lock.json",
+                "image prepared and assembled without network access",
+                "Intel microcode is in the initramfs",
+                "every path of the root is from a locked package, the profile or a named step of the build",
+                "every link of the root leads into it, every number of an owner has a name there, and every program finds its libraries",
+                "the live user reached a shell in the staged root and started its commands, without a kernel of the image",
+                "the root was the reviewed one before and after it was packed, and the packed root is the same, unpacked",
+                "every setting of mksquashfs is one of image/packed-root.json",
+                "the medium has the files of image/media-layout.json and no others, with one root",
+                "every file of the medium has one name for each reader, and no two regions overlap",
+                "the kernel, the initramfs, the root and the boot loaders on the medium are the staged ones",
+            ],
+            "notVerified": [
+                "booting or installing (see the boot and install receipts)",
+                "bit-for-bit reproducibility: one build cannot show it (see scripts/image-contents.py compare)",
+                "the content of build environment packages: their versions match the pinned index, but what came with the "
+                "bootstrap system is covered only by that tarball's signature and digest",
+                "redistribution review of the included packages",
+            ],
+        })
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -329,7 +344,7 @@ def main() -> int:
             write_receipt(args, inputs)
         else:
             if args.command == "check-root":
-                problems = check_root(args.root) + list(map(str, review(HERE, args.root)))
+                problems = check_root(args.root)
             else:
                 locked = decode(INPUT_LOCK.read_bytes())
                 problems = (check_recipe(locked) if args.command == "check-recipe"

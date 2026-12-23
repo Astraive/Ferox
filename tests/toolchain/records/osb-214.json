@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-214",
+  "deliverable": "Payload read-back diff",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_214.py",
+    "revision": "4e4f7b9ebe7a5448552a4a5adb307e4ecbf08ba7e95351d1a85a1097f1481dfd"
+  },
+  "cases": [
+    {
+      "id": "every-path",
+      "role": "reference",
+      "situation": "Unpack the packed root into a directory of its own, and compare content, owners and metadata.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Every path matches the reviewed root inventory.",
+      "required": {
+        "differences": [],
+        "paths": 7,
+        "same": true
+      },
+      "observed": {
+        "differences": [],
+        "inventory": {
+          ".": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "etc": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "etc/hostname": {
+            "digest": "sha256:4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+            "group": 0,
+            "mode": "0644",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "file"
+          },
+          "usr": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "usr/bin": {
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "directory"
+          },
+          "usr/bin/again": {
+            "group": 0,
+            "mode": "0777",
+            "owner": 0,
+            "target": "tool",
+            "time": 1767312000,
+            "type": "link"
+          },
+          "usr/bin/tool": {
+            "digest": "sha256:443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+            "group": 0,
+            "mode": "0755",
+            "owner": 0,
+            "time": 1767312000,
+            "type": "file"
+          }
+        },
+        "paths": 7,
+        "same": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "lost-link",
+      "role": "contrasting",
+      "situation": "Drop the link from what is packed.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Detect the lost entry despite successful decompression.",
+      "required": {
+        "decompression": 0,
+        "lost": [
+          [
+            "dropped-path",
+            "usr/bin/again"
+          ]
+        ]
+      },
+      "observed": {
+        "decompression": 0,
+        "lost": [
+          [
+            "dropped-path",
+            "usr/bin/again"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files and a link. The reader is unsquashfs, from the same source as the writer; the kernel's own reader is OSB-215."
+  ]
+}

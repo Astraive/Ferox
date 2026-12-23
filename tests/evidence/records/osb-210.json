@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-210",
+  "deliverable": "Second-pass normalization report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_210.py",
+    "revision": "3b74bb4e2c1c8d519f45003c0876bba4b0bd7151a875cce9bb86b427658c4bcf"
+  },
+  "cases": [
+    {
+      "id": "twice",
+      "role": "reference",
+      "situation": "Finish an approved tree twice.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {},
+      "expected": "Root inventory and metadata remain unchanged on the second pass.",
+      "required": {
+        "changedAfterFirst": 0,
+        "changedBefore": 4,
+        "identical": true
+      },
+      "observed": {
+        "changedAfterFirst": 0,
+        "changedBefore": 4,
+        "identical": true,
+        "times": {
+          ".": 0,
+          "usr": 0,
+          "usr/bin": 0,
+          "usr/bin/tool": -500,
+          "usr/cache": 0
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "drift",
+      "role": "contrasting",
+      "situation": "Change the packaged file between two passes.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {},
+      "expected": "Surface the input drift without rewriting package data.",
+      "required": {
+        "contentKept": true,
+        "refused": [
+          [
+            "package-delta",
+            "usr/bin/tool",
+            [
+              "digest",
+              "time"
+            ]
+          ]
+        ],
+        "timeKept": true
+      },
+      "observed": {
+        "contentKept": true,
+        "refused": [
+          [
+            "package-delta",
+            "usr/bin/tool",
+            [
+              "digest",
+              "time"
+            ]
+          ]
+        ],
+        "timeKept": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files. A build takes the whole inventory of the real root again after it was finished and packed, and compares every path."
+  ]
+}

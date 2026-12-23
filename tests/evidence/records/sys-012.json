@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "SYS-012",
+  "deliverable": "Package and service baseline",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/sys_012.py",
+    "revision": "36a01bdcaab191ad0abc1534f1a04d1c0ec7b94a0280a91f5ad9cd77814628f2"
+  },
+  "cases": [
+    {
+      "id": "sheet",
+      "role": "reference",
+      "situation": "Sort the packages of the small root into requested ones and those that another one needs, with the owners of two commands and the state of every unit.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
+      },
+      "expected": "Every row has a reason, in one order.",
+      "required": {
+        "commands": {
+          "bash": [
+            "bash"
+          ],
+          "resize-disk": [
+            "disktools"
+          ]
+        },
+        "enabledWithoutReason": [],
+        "requested": [
+          "bash",
+          "disktools"
+        ],
+        "resolved": {
+          "diskio": "disktools",
+          "filesystem": "glibc",
+          "glibc": "bash"
+        },
+        "sorted": true
+      },
+      "observed": {
+        "commands": {
+          "bash": [
+            "bash"
+          ],
+          "resize-disk": [
+            "disktools"
+          ]
+        },
+        "enabledWithoutReason": [],
+        "requested": [
+          "bash",
+          "disktools"
+        ],
+        "resolved": {
+          "diskio": "disktools",
+          "filesystem": "glibc",
+          "glibc": "bash"
+        },
+        "sheet": {
+          "commands": {
+            "bash": {
+              "from": [
+                "bash"
+              ],
+              "path": "usr/bin/bash"
+            },
+            "resize-disk": {
+              "from": [
+                "disktools"
+              ],
+              "path": "usr/bin/resize-disk"
+            }
+          },
+          "packages": {
+            "bash": {
+              "for": "the list of the profile",
+              "version": "5-1"
+            },
+            "diskio": {
+              "for": "disktools",
+              "version": "4-1"
+            },
+            "disktools": {
+              "for": "the list of the profile",
+              "version": "3-1"
+            },
+            "filesystem": {
+              "for": "glibc",
+              "version": "1-1"
+            },
+            "glibc": {
+              "for": "bash",
+              "version": "2-1"
+            }
+          },
+          "services": {
+            "system/basic.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "multi-user.target requires",
+              "state": "enabled"
+            },
+            "system/cleanup.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "Removes old files.",
+              "startedBy": "cleanup.timer",
+              "state": "on demand"
+            },
+            "system/cleanup.timer": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "Removes old files.",
+              "startedBy": "timers.target wants",
+              "state": "enabled"
+            },
+            "system/clock.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "Changes the clock on request.",
+              "startedBy": "bus:org.example.Clock",
+              "state": "on demand"
+            },
+            "system/getty.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "multi-user.target wants",
+              "state": "enabled"
+            },
+            "system/getty@.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "state": "installed"
+            },
+            "system/getty@tty1.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "The login.",
+              "startedBy": "getty.target wants",
+              "state": "enabled"
+            },
+            "system/log.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "The log.",
+              "startedBy": "log.socket",
+              "state": "on demand"
+            },
+            "system/log.socket": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "The address of the log.",
+              "startedBy": "sockets.target wants",
+              "state": "enabled"
+            },
+            "system/multi-user.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "requires",
+              "state": "enabled"
+            },
+            "system/network-manager.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "An optional network service.",
+              "startedBy": "multi-user.target wants",
+              "state": "enabled"
+            },
+            "system/network.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "network-manager.service wants",
+              "state": "enabled"
+            },
+            "system/sockets.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "basic.target wants",
+              "state": "enabled"
+            },
+            "system/sysinit.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "basic.target requires",
+              "state": "enabled"
+            },
+            "system/timers.target": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "a point in the start",
+              "startedBy": "basic.target wants",
+              "state": "enabled"
+            },
+            "system/user-sessions.service": {
+              "from": [
+                "systemd, or a template"
+              ],
+              "reason": "Opens logins.",
+              "startedBy": "multi-user.target wants",
+              "state": "enabled"
+            }
+          }
+        },
+        "sorted": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "two-extras",
+      "role": "contrasting",
+      "situation": "Put a package into the root that the lock does not have, and start a service of a profile.",
+      "inputs": {
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "7f7320d7906b6b3c471cabc533577c9d0443615b2e125b68cb893fd94b4ea343"
+      },
+      "expected": "Each produces a named delta, and neither is silently accepted.",
+      "required": {
+        "package": [
+          [
+            "package-mismatch",
+            "profile-tools"
+          ]
+        ],
+        "service": [
+          {
+            "at": "/multi-user.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "ferox-profile.service"
+          }
+        ]
+      },
+      "observed": {
+        "package": [
+          [
+            "package-mismatch",
+            "profile-tools"
+          ]
+        ],
+        "service": [
+          {
+            "at": "/multi-user.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "ferox-profile.service"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The unit tree is another made-up one. contents.json.gz of every build has the sheet of the real root, and the receipt IMG-003/reviewed-root has the verdict about it.",
+    "A small root says nothing about whether the product is ready."
+  ]
+}

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Build a small bootable stand-in for testing the boot harness on Ubuntu. It is a FIXTURE, never Ferox.
 #
-#   make-fixture.sh OUTPUT.iso [shell|noisy|login|banner|echo|stall|panic]
+#   make-fixture.sh OUTPUT.iso [shell|noisy|imposter|login|banner|echo|stall|panic]
 #
 # shell   bash on ttyS0 with the prompt that the harness expects
 # noisy   the same, among kernel messages, status lines and terminal queries
+# imposter  the same shell with the prompt of a Ferox live system, but its files say that it is none
 # login   getty; user root, password "fixture"
 # The others must never pass: a greeting and a prompt without a shell, a prompt that echoes but
-# never executes, a boot that stops talking, and a kernel panic.
+# never executes, a boot that stops talking, and a kernel panic. The imposter fails only as an image.
 #
 # Needs: apt (for the distribution's signed kernel package, unpacked but not installed), bash,
 # busybox-static, cpio, grub-mkrescue with the i386-pc and x86_64-efi modules, xorriso, mtools.
@@ -17,7 +18,7 @@ set -euo pipefail
 output=${1:?usage: make-fixture.sh OUTPUT.iso [variant]}
 variant=${2:-shell}
 case $variant in
-  shell | noisy | login | banner | echo | stall | panic) ;;
+  shell | noisy | imposter | login | banner | echo | stall | panic) ;;
   *) echo "unknown variant: $variant" >&2; exit 2 ;;
 esac
 
@@ -76,12 +77,13 @@ cd /root
 
 shell() { setsid sh -c 'exec bash -l </dev/ttyS0 >/dev/ttyS0 2>&1' ; }
 
+[ "$variant" = imposter ] && echo "PS1='[live@ferox \\W]\\$ '" >> /root/.bash_profile
 [ "$variant" = stall ] && { echo "FIXTURE stops here"; while :; do sleep 60; done; }
 [ "$variant" = panic ] && exit 1
 printf '\r\nWelcome to \033[1;33mBoot harness FIXTURE (not Ferox)\033[0m!\r\n\r\n'
 
 case $variant in
-  shell) while :; do shell; done ;;
+  shell | imposter) while :; do shell; done ;;
   noisy)
     dmesg -n 8
     (while :; do echo "<3>fixture: kernel message in the way" > /dev/kmsg; sleep 0.3; done) &

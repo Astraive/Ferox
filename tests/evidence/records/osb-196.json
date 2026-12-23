@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-196",
+  "deliverable": "Configuration side-effect inventory",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_196.py",
+    "revision": "bc3c06bb6d378beffd6f8a9a890f81807174da26fc0ff422e12954dc1f1a89d7"
+  },
+  "cases": [
+    {
+      "id": "known-steps",
+      "role": "reference",
+      "situation": "Account for what the steps of the build left in the root.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Every generated file maps to its producer.",
+      "required": {
+        "found": [],
+        "producers": {
+          ".": "mkarchiso",
+          "etc/ld.so.cache": "ldconfig",
+          "etc/systemd/system/multi-user.target.wants/console.service": "systemctl preset",
+          "var/lib/pacman/local/ALPM_DB_VERSION": "pacman"
+        }
+      },
+      "observed": {
+        "found": [],
+        "inventory": {
+          ".": {
+            "by": "build",
+            "producer": "mkarchiso",
+            "why": "the top directory"
+          },
+          "etc/ld.so.cache": {
+            "by": "build",
+            "producer": "ldconfig",
+            "why": "library cache"
+          },
+          "etc/systemd/system/multi-user.target.wants/console.service": {
+            "by": "build",
+            "producer": "systemctl preset",
+            "why": "the login"
+          },
+          "var/lib/pacman/local/ALPM_DB_VERSION": {
+            "by": "build",
+            "producer": "pacman",
+            "why": "its records"
+          }
+        },
+        "producers": {
+          ".": "mkarchiso",
+          "etc/ld.so.cache": "ldconfig",
+          "etc/systemd/system/multi-user.target.wants/console.service": "systemctl preset",
+          "var/lib/pacman/local/ALPM_DB_VERSION": "pacman"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "extra-unit",
+      "role": "contrasting",
+      "situation": "Let a step enable a second unit, which a package of the root has brought all along.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "3f5d765fc66b4266410181537715405db45cb13793fb0a651e1594d91fd2d021"
+      },
+      "expected": "Flag the side effect before packing.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/systemd/system/multi-user.target.wants/check-disk.timer",
+            "code": "unknown-path",
+            "related": []
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/systemd/system/multi-user.target.wants/check-disk.timer",
+            "code": "unknown-path",
+            "related": []
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "image/root-files.json has the producers of the real root."
+  ]
+}

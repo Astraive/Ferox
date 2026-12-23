@@ -59,8 +59,8 @@ cleanup() {
 
 # stage NAME: check the inputs once more, then run one stage of image/chroot-build.sh in the build
 # root, without network. The mounts and processes live in their own namespaces and vanish with the
-# stage. The packages are read-only there, because they can be the very files of WORK/cache. The
-# build stage gets the prepared root read-only as well, and a directory of its own to write in.
+# stage. The packages are read-only there, because they can be the very files of WORK/cache. After
+# prepare, a stage gets the prepared root read-only as well, and a directory of its own to write in.
 stage() {
     local settings
     tool admit-image-inputs check "$inputs"
@@ -78,7 +78,7 @@ stage() {
         mount -t tmpfs -o nosuid,nodev,mode=1777 tmp "$root/tmp"
         mount --bind "$packages" "$root/var/cache/pacman/pkg"
         mount -o remount,bind,ro "$root/var/cache/pacman/pkg"
-        if [[ "$stage" == build ]]; then
+        if [[ "$stage" != prepare ]]; then
             mount --bind "$build" "$root/srv/ferox/build"
             mount -o remount,bind,ro "$root"
         fi
@@ -159,6 +159,7 @@ if ! whole inputs; then
     done
     tool check-early-boot plan --packages "$inputs/packages" >"$job/early-boot-plan.json"
     echo "the kernel and its early modules can open the medium and the root"
+    tool image-root plan --packages "$inputs/packages" --output "$job/root-plan.json"
     tool build-job complete "$job" inputs
 fi
 
@@ -172,6 +173,7 @@ if ! whole prepare; then
     tool build-job place "$inputs/index" "$root/srv/ferox/index"
     tool build-job place "$repo/image/profile" "$root/srv/ferox/profile"
     tool build-job place "$repo/image/chroot-build.sh" "$root/srv/ferox/chroot-build.sh"
+    tool image-medium identify --job "$job" --epoch "$epoch" --profile "$root/srv/ferox/profile" >"$root/srv/ferox/medium-identity"
     stage prepare
     tool check-image root --root "$root"
     # The bootstrap system was brought to the snapshot too, so this covers its packages as well.
@@ -181,32 +183,50 @@ if ! whole prepare; then
     tool build-job complete "$job" prepare
 fi
 
+iso_tree="$result/work/iso"
+airootfs="$result/work/x86_64/airootfs"
 if ! whole build; then
-    step "Building the image"
+    step "Building the root"
     mkdir "$result"
-    stage build
+    stage root
+
+    step "Reviewing the root"
+    records check-root "$airootfs"
+    tool image-root review "$airootfs" --plan "$job/root-plan.json" --log "$result/root.log" --epoch "$epoch" \
+        --ledger "$result/root-ledger.json" --frozen "$result/frozen.json.gz"
+    tool image-root start "$airootfs"
+
+    step "Packing the root"
+    stage payload
+    tool image-root packed "$airootfs" --frozen "$result/frozen.json.gz" --unpacked "$result/unpacked" \
+        --packed "$iso_tree/ferox/x86_64/airootfs.sfs" --options "$result/mksquashfs-options.txt" \
+        --arguments "$result/mksquashfs.arguments" --output "$result/payload.json"
+    tool check-early-boot image --root "$airootfs" --payload "$iso_tree/ferox/x86_64/airootfs.sfs" \
+        --initramfs "$iso_tree/ferox/boot/x86_64/initramfs-linux.img" >"$job/early-boot.json"
+    echo "the initramfs has all that the start needs, and nothing without a reason"
+
+    step "Writing the medium"
+    tool image-medium plan "$iso_tree" --partition "$result/partition" --image "$result/work/efiboot.img" \
+        --blocks "$(<"$result/blocks.txt")" --job "$job"
+    tool image-medium ready "$iso_tree" --partition "$result/partition" --job "$job"
+    stage medium
     tool build-job complete "$job" build
 fi
 
 step "Checking the result"
 echo "used: $(du --summarize --block-size=M "$inputs" "$root" "$result"/{work,out,unpacked} | awk '{ n = split($2, part, "/"); printf "%s %s, ", part[n], $1 }')"
-airootfs="$result/work/x86_64/airootfs"
-[[ -f "$result/out/$iso" ]] || die "mkarchiso did not produce $iso"
+[[ -f "$result/out/$iso" ]] || die "the medium stage did not write $iso"
 [[ "$(blkid --probe --match-tag LABEL --output value "$result/out/$iso")" == "$label" ]] || die "the ISO label is not $label"
-records check-root "$airootfs"
-tool check-early-boot image --root "$airootfs" --payload "$result/work/iso/ferox/x86_64/airootfs.sfs" \
-    --initramfs "$result/work/iso/ferox/boot/x86_64/initramfs-linux.img" >"$job/early-boot.json"
-echo "the initramfs has all that the start needs, and nothing without a reason"
+tool image-medium finished "$result/out/$iso" "$iso_tree" --image "$result/work/efiboot.img" --job "$job"
 tool check-image iso "$result/out/$iso" >"$job/boot-paths.json"
 echo "both boot loaders lead to the same kernel, initramfs and root"
 part="$(tool build-job staged "$output")"
 # It is beside the output, so on the same disk. A full disk or a stop here leaves no result.
-tool image-contents describe --iso "$result/out/$iso" --built "$airootfs" \
-    --packed "$result/work/iso/ferox/x86_64/airootfs.sfs" --unpacked "$result/unpacked" --epoch "$epoch" \
-    --output "$part/contents.json.gz"
+tool image-contents describe --iso "$result/out/$iso" --frozen "$result/frozen.json.gz" --ledger "$result/root-ledger.json" \
+    --packed "$iso_tree/ferox/x86_64/airootfs.sfs" --unpacked "$result/unpacked" --epoch "$epoch" --output "$part/contents.json.gz"
 cp --reflink=auto -- "$result/out/$iso" "$part/"
 records lock --indexes "$inputs/index" --cache "$inputs/packages" \
-    --image-list "$result/work/iso/ferox/pkglist.x86_64.txt" --environment-list "$result/environment.txt" \
+    --image-list "$iso_tree/ferox/pkglist.x86_64.txt" --environment-list "$result/environment.txt" \
     --output "$part/packages.lock.json"
 records licenses "$airootfs" --lock "$part/packages.lock.json" --output "$part/licenses.txt"
 # The checkout usually belongs to another user than root, which git refuses by default.

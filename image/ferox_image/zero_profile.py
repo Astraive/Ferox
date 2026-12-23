@@ -6,7 +6,7 @@ the verdict is "Not run". Nothing is taken over from another observation.
 from collections.abc import Mapping
 import re
 
-from .root_files import PROFILE_STATE
+from .root_ledger import PROFILE_STATE
 
 DESKTOP = re.compile(r"graphical(?:-session)?\.target|display-manager\.service|(?:gdm|sddm|lightdm|lxdm|greetd|ly)(?:@.*)?\.service"
                      r"|.*(?:wayland|xorg|gnome-shell|plasma|sway|hyprland).*", re.IGNORECASE)

@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-199",
+  "deliverable": "Service enablement delta",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_199.py",
+    "revision": "51fa05a7c20a0dab2ed63513e867bd3235e9395938ae0565a0a5a32929c0b99c"
+  },
+  "cases": [
+    {
+      "id": "installed-only",
+      "role": "reference",
+      "situation": "Compare the units that packages bring, an optional one among them, with those that start.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "1ddb8d0c66caa87ca12d8ef018d7f67e44c137c6020eb73ef108e944dfd3b46f"
+      },
+      "expected": "Each activation is separately justified.",
+      "required": {
+        "optional": {
+          "state": "installed"
+        },
+        "problems": [],
+        "withoutReason": []
+      },
+      "observed": {
+        "optional": {
+          "state": "installed"
+        },
+        "problems": [],
+        "states": {
+          "basic.target": {
+            "by": "multi-user.target requires",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "cleanup.service": {
+            "by": "cleanup.timer",
+            "reason": "Removes old files.",
+            "state": "on demand"
+          },
+          "cleanup.timer": {
+            "by": "timers.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "Removes old files.",
+            "state": "enabled",
+            "triggers": "cleanup.service"
+          },
+          "clock.service": {
+            "by": "bus:org.example.Clock",
+            "reason": "Changes the clock on request.",
+            "state": "on demand"
+          },
+          "getty.target": {
+            "by": "multi-user.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "getty@.service": {
+            "state": "installed"
+          },
+          "getty@tty1.service": {
+            "by": "getty.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "The login.",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "log.service": {
+            "by": "log.socket",
+            "reason": "The log.",
+            "state": "on demand"
+          },
+          "log.socket": {
+            "by": "sockets.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "The address of the log.",
+            "state": "enabled",
+            "triggers": "log.service"
+          },
+          "multi-user.target": {
+            "by": "requires",
+            "needs": [
+              "basic.target"
+            ],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "network-manager.service": {
+            "by": "multi-user.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "An optional network service.",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "network.target": {
+            "by": "network-manager.service wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "remote-helper.service": {
+            "state": "installed"
+          },
+          "sockets.target": {
+            "by": "basic.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "sysinit.target": {
+            "by": "basic.target requires",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "timers.target": {
+            "by": "basic.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "user-sessions.service": {
+            "by": "multi-user.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "Opens logins.",
+            "state": "enabled",
+            "triggers": ""
+          }
+        },
+        "withoutReason": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "enabled-by-a-link",
+      "role": "contrasting",
+      "situation": "Enable the optional unit with nothing but a link, as a preset does. No package is added.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "6c5ffb93745c1fd75b0af20793985e5f327096e7a22ed9a450cafec2aec67872"
+      },
+      "expected": "Expose the activation even when no package was added.",
+      "required": {
+        "problems": [
+          {
+            "at": "/multi-user.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "remote-helper.service"
+          }
+        ],
+        "withoutReason": [
+          "remote-helper.service"
+        ]
+      },
+      "observed": {
+        "optional": {
+          "by": "multi-user.target wants",
+          "needs": [
+            "sysinit.target"
+          ],
+          "reason": "",
+          "state": "enabled",
+          "triggers": ""
+        },
+        "problems": [
+          {
+            "at": "/multi-user.target",
+            "code": "unapproved-start",
+            "related": [],
+            "subject": "remote-helper.service"
+          }
+        ],
+        "states": {
+          "basic.target": {
+            "by": "multi-user.target requires",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "cleanup.service": {
+            "by": "cleanup.timer",
+            "reason": "Removes old files.",
+            "state": "on demand"
+          },
+          "cleanup.timer": {
+            "by": "timers.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "Removes old files.",
+            "state": "enabled",
+            "triggers": "cleanup.service"
+          },
+          "clock.service": {
+            "by": "bus:org.example.Clock",
+            "reason": "Changes the clock on request.",
+            "state": "on demand"
+          },
+          "getty.target": {
+            "by": "multi-user.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "getty@.service": {
+            "state": "installed"
+          },
+          "getty@tty1.service": {
+            "by": "getty.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "The login.",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "log.service": {
+            "by": "log.socket",
+            "reason": "The log.",
+            "state": "on demand"
+          },
+          "log.socket": {
+            "by": "sockets.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "The address of the log.",
+            "state": "enabled",
+            "triggers": "log.service"
+          },
+          "multi-user.target": {
+            "by": "requires",
+            "needs": [
+              "basic.target"
+            ],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "network-manager.service": {
+            "by": "multi-user.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "An optional network service.",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "network.target": {
+            "by": "network-manager.service wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "remote-helper.service": {
+            "by": "multi-user.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "sockets.target": {
+            "by": "basic.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "sysinit.target": {
+            "by": "basic.target requires",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "timers.target": {
+            "by": "basic.target wants",
+            "needs": [],
+            "reason": "a point in the start",
+            "state": "enabled",
+            "triggers": ""
+          },
+          "user-sessions.service": {
+            "by": "multi-user.target wants",
+            "needs": [
+              "sysinit.target"
+            ],
+            "reason": "Opens logins.",
+            "state": "enabled",
+            "triggers": ""
+          }
+        },
+        "withoutReason": [
+          "remote-helper.service"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. Every build makes the same table of the real root, with the package that brings each unit, and stops when something starts that image/live-session.json does not explain."
+  ]
+}

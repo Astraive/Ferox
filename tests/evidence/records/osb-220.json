@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-220",
+  "deliverable": "Media identity derivation",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_220.py",
+    "revision": "ed8f327edf61c6074861cc34c36cc5c4ed0a5e1e0454fac014ec1a888db36f7f"
+  },
+  "cases": [
+    {
+      "id": "repeatable",
+      "role": "reference",
+      "situation": "Derive the identity twice from one record, and once from a record with another profile.",
+      "inputs": {
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186"
+      },
+      "outputs": {},
+      "expected": "Derivation is repeatable without hashing the unfinished ISO.",
+      "required": {
+        "day": "2026-12-15",
+        "digits": 16,
+        "otherProfile": true,
+        "record": [
+          "builder",
+          "lock",
+          "profile",
+          "recipe",
+          "toolchain"
+        ],
+        "same": true
+      },
+      "observed": {
+        "day": "2026-12-15",
+        "digits": 16,
+        "identity": "2026-12-15-18-37-06-35",
+        "otherProfile": true,
+        "record": [
+          "builder",
+          "lock",
+          "profile",
+          "recipe",
+          "toolchain"
+        ],
+        "same": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "own-digest",
+      "role": "contrasting",
+      "situation": "Put the digest of the finished ISO, and that of the index of its files, into the record.",
+      "inputs": {
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186"
+      },
+      "outputs": {},
+      "expected": "Detect the circular dependency and keep the final hash external.",
+      "required": {
+        "refused": [
+          {
+            "code": "circular-identity",
+            "path": "/record/index",
+            "related": [],
+            "subject": "index"
+          },
+          {
+            "code": "circular-identity",
+            "path": "/record/iso",
+            "related": [],
+            "subject": "iso"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "circular-identity",
+            "path": "/record/index",
+            "related": [],
+            "subject": "index"
+          },
+          {
+            "code": "circular-identity",
+            "path": "/record/iso",
+            "related": [],
+            "subject": "iso"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The lock is the image's own; the other parts of the record stand for the recipe, the profile, the tools and the builder. A build takes them from its job, which any change of them would make another one.",
+    "The identity has 8,640,000 values for each snapshot. Two builds of other inputs can have the same one, rarely; one start then finds two media only when both are attached."
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-197",
+  "deliverable": "Executable closure report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_197.py",
+    "revision": "65ce90254fbb30ae7c39350293f126472f691ec552b9ff9911786d77337dbda0"
+  },
+  "cases": [
+    {
+      "id": "whole-root",
+      "role": "reference",
+      "situation": "Resolve every program and script of the small root.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "The target root satisfies the required runtime paths.",
+      "required": {
+        "commands": 3,
+        "found": [],
+        "resize": {
+          "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "usr/lib/libc.so.6",
+          "libdisk.so.1": "usr/lib/libdisk.so.1"
+        },
+        "script": {
+          "/bin/sh": "usr/bin/bash",
+          "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "usr/lib/libc.so.6"
+        }
+      },
+      "observed": {
+        "commands": 3,
+        "found": [],
+        "needs": {
+          "usr/bin/bash": {
+            "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "usr/lib/libc.so.6"
+          },
+          "usr/bin/check-disk": {
+            "/bin/sh": "usr/bin/bash"
+          },
+          "usr/bin/resize-disk": {
+            "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+            "libc.so.6": "usr/lib/libc.so.6",
+            "libdisk.so.1": "usr/lib/libdisk.so.1"
+          },
+          "usr/lib/ld-linux-x86-64.so.2": {},
+          "usr/lib/libc.so.6": {},
+          "usr/lib/libdisk.so.1": {
+            "libc.so.6": "usr/lib/libc.so.6"
+          }
+        },
+        "resize": {
+          "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "usr/lib/libc.so.6",
+          "libdisk.so.1": "usr/lib/libdisk.so.1"
+        },
+        "script": {
+          "/bin/sh": "usr/bin/bash",
+          "/lib64/ld-linux-x86-64.so.2": "usr/lib/ld-linux-x86-64.so.2",
+          "libc.so.6": "usr/lib/libc.so.6"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-library",
+      "role": "contrasting",
+      "situation": "Leave out the library of one rarely used disk command.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "e82cf895c89594adbd98964fa88a02de87dbbf324b3abef8ee380a7d9893a495"
+      },
+      "expected": "Report that command and its unresolved dependency.",
+      "required": {
+        "found": [
+          {
+            "at": "/usr/bin/resize-disk",
+            "code": "unresolved-need",
+            "related": [
+              "libdisk.so.1",
+              "/usr/bin/resize-disk"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/usr/bin/resize-disk",
+            "code": "unresolved-need",
+            "related": [
+              "libdisk.so.1",
+              "/usr/bin/resize-disk"
+            ]
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "indirect-need",
+      "role": "contrasting",
+      "situation": "Let that library need one that is absent, and take the shell of a script away.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "b43c63a8de77df238940b2becb626a3925694a3a7813e63e0dd95524a1f514a6"
+      },
+      "expected": "Report the commands, and who asks for what is absent.",
+      "required": {
+        "found": [
+          {
+            "at": "/usr/bin/check-disk",
+            "code": "unresolved-need",
+            "related": [
+              "/bin/sh",
+              "/usr/bin/check-disk"
+            ]
+          },
+          {
+            "at": "/usr/bin/resize-disk",
+            "code": "unresolved-need",
+            "related": [
+              "libuuid.so.1",
+              "/usr/lib/libdisk.so.1"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/usr/bin/check-disk",
+            "code": "unresolved-need",
+            "related": [
+              "/bin/sh",
+              "/usr/bin/check-disk"
+            ]
+          },
+          {
+            "at": "/usr/bin/resize-disk",
+            "code": "unresolved-need",
+            "related": [
+              "libuuid.so.1",
+              "/usr/lib/libdisk.so.1"
+            ]
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The programs are stand-ins with real headers. They were read with readelf, not started.",
+    "Libraries that a program opens by itself while it runs are not seen."
+  ]
+}
