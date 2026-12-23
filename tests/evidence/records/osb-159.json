@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_159.py",
-    "revision": "579e9553fdf864a55876d80599df33e41facf046f0b8a2ddc6467b6a3d6b596b"
+    "revision": "25c298a65fa4d9b1b498ac8b92f6d233b610695f61c06c5b00f59c1fccd82721"
   },
   "cases": [
     {
@@ -104,6 +104,65 @@
             "code": "unmapped-writer",
             "related": [],
             "subject": "tmpfiles.d/queue.conf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "parent-of-places",
+      "role": "contrasting",
+      "situation": "Let writers name /usr, /usr/lib and /var as a whole, where only parts of them have a recorded place.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
+      },
+      "outputs": {
+        "used-root.json": "046ea22ea5ca9291182144c0310d18806caf174a767ce740f7b8cc6772190822"
+      },
+      "expected": "Report the unresolved path before packing.",
+      "required": {
+        "problems": [
+          {
+            "at": "/usr",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/library.conf"
+          },
+          {
+            "at": "/var",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/clean.conf"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/usr",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/library.conf"
+          },
+          {
+            "at": "/var",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/clean.conf"
           }
         ]
       },

@@ -111,7 +111,7 @@ def review(image: Path, root: Path) -> list[Diagnostic]:
     state = live_state.decode((image / "live-state.json").read_bytes())
     terminal = live_terminal.decode((image / "live-terminal.json").read_bytes())
     units = live_session.units_of(policy, root)
-    return [*live_session.check(policy, root), *live_state.check_writers(state, live_state.writers(units)),
+    return [*live_session.check(policy, root), *live_state.check_writers(state, *live_state.writers(units)),
             *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
             *live_terminal.check_commands(terminal, root),
             *live_terminal.check_consoles(terminal, image / "profile", units), *check_packages(root, inputs),

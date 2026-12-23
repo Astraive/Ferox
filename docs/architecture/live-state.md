@@ -33,7 +33,7 @@ sudo journalctl -b >messages.txt
 
 ## Check it
 
-A build stops when a unit or a `tmpfiles.d` line names a place that the policy does not list, or when the log's limit differs.
+A build stops when a unit or a `tmpfiles.d` line names a place that the policy does not list, or when the log's limit differs. A `tmpfiles.d` line that only makes a directory on the way to a listed place, such as `/var`, is no finding.
 
 ```sh
 python3 -B scripts/record-evidence.py --check OSB-159 OSB-160
