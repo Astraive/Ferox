@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_212.py",
-    "revision": "4fc0acdaa3a3558b3e56cefc4537c45e156e625e1d6f8d9496c405161caea190"
+    "revision": "a91051df0d09efc355986f3649bf77bffa21f9943414cdea726605982d709826"
   },
   "cases": [
     {
@@ -151,7 +151,7 @@
     {
       "id": "unresolved-default",
       "role": "contrasting",
-      "situation": "Take the default for tail ends out of the review, and in another run give an option that the review has as a default.",
+      "situation": "Take the default for tail ends out of the review, and in two more runs let the call have an option that the review has as a default. One of them leaves no trace in the superblock.",
       "inputs": {
         "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30",
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
@@ -183,6 +183,12 @@
             "unresolved-option",
             "-tailends"
           ]
+        ],
+        "withoutEffect": [
+          [
+            "unresolved-option",
+            "-nopad"
+          ]
         ]
       },
       "observed": {
@@ -200,6 +206,12 @@
           [
             "unresolved-option",
             "-tailends"
+          ]
+        ],
+        "withoutEffect": [
+          [
+            "unresolved-option",
+            "-nopad"
           ]
         ]
       },
