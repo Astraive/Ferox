@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/brg_002.py",
-    "revision": "81b3178dcb6e1121078e3951f9ddfc979f2d32e20cb69b1b9af33ec99ddded92"
+    "revision": "6f0919fe3b080a582e611017086a18ed85d007e46dd31634cd00cde42a60933e"
   },
   "cases": [
     {
@@ -137,17 +137,25 @@
     {
       "id": "failed-attempts",
       "role": "contrasting",
-      "situation": "Count three failed connections and one datagram in the kernel's table, with no network card in the guest.",
+      "situation": "Count in the kernel's tables what a guest without a network card tried: three connections over IPv4, one over IPv6, and one datagram over IPv6. Then leave the table of IPv6 out.",
       "inputs": {
         "tests/evidence/fixtures/integration.json": "2b4e0e310aa67a13711c16b21a411714d1a804ec8f0bb6cba68631179b35676f"
       },
       "outputs": {},
-      "expected": "Attempts count, not only what was sent.",
+      "expected": "Attempts count for both versions of IP, not only what was sent. A table that is missing is no zero.",
       "required": {
-        "attempts": 4
+        "connectionOverIpv6": 1,
+        "datagramOverIpv6": 1,
+        "ipv4": 3,
+        "quiet": 0,
+        "withoutTheTable": "refused"
       },
       "observed": {
-        "attempts": 4
+        "connectionOverIpv6": 1,
+        "datagramOverIpv6": 1,
+        "ipv4": 3,
+        "quiet": 0,
+        "withoutTheTable": "refused"
       },
       "verdict": "Pass"
     }

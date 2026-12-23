@@ -3,7 +3,7 @@
 
 BRG-002 puts a stand-in for scud and glint into the root before its first program runs, in the memory layer. Each one writes
 down who called it. They stay uncalled until `ferox-status` asks, also when they would answer late. A third start has a login
-that asks too early, and has to be recognized. QEMU loads the kernel and the initramfs of the ISO itself there.
+that asks too early and tries a connection over IPv6, and both have to be recognized. QEMU loads the kernel and the initramfs of the ISO itself there.
 
 BRG-003 starts the unchanged ISO through the firmware, compares what is there with the input lock, and shuts it down. A second
 start has a disk with a made-up package payload attached, and may not count as evidence that nothing was there.
@@ -29,10 +29,12 @@ from ferox_image.lock import decode  # noqa: E402
 PARTS, CALLS = ("scud", "glint"), "/srv/optional-calls"
 SLOW = 60  # seconds until a late stand-in answers; ferox-status waits for 5
 VOLUME = "SCUD_PAYLOAD"
+NOWHERE = "/dev/tcp/2001:db8::1/80"  # an address for examples; the guest has no route to it
 NO_GENERATION = {"notApplicable": "A live image has no boot generations. The identity of the image and the boot ID name the start."}
 DIRECT = "QEMU loaded the kernel and the initramfs itself. No firmware or boot loader of the ISO was used."
 STAND_IN = ("The calls were counted by stand-ins for both commands, in the memory layer over the unchanged packed root. A client that "
-            "would look for them in another way, such as by a socket that no document names yet, is not counted.")
+            "would look for them in another way, such as by a socket that no document names yet, is not counted. The network counter "
+            "has TCP connections and UDP datagrams over IPv4 and IPv6, and no raw packets.")
 
 
 def stand_in(answer: str) -> tuple[str, ...]:
@@ -51,7 +53,7 @@ def counters(cases, vm) -> dict:
     """The calls so far, each as the program and the unit that made it, and the attempts to use the network."""
     rows = [line.split() for line in cases.ask(vm, f"cat {CALLS}").splitlines()]
     return {"calls": {part: [f"{row[2]} of {row[3] if len(row) > 3 else 'no unit'}" for row in rows if row[0] == part] for part in PARTS},
-            "network": integration.network_attempts(cases.ask(vm, "grep -E '^(Tcp|Udp|Ip):' /proc/net/snmp"))}
+            "network": integration.network_attempts(cases.ask(vm, integration.NETWORK_COMMAND))}
 
 
 def active(cases, vm) -> set[str]:
@@ -84,7 +86,7 @@ def prelogin(cases, lab, name: str, answer: str, early_client: bool = False) -> 
         place(lab, vm, CALLS, (), "666")
         if early_client:
             place(lab, vm, "/etc/systemd/system/serial-getty@.service.d/zz-early.conf",
-                  ("[Service]", "ExecStartPre=-/usr/local/bin/scud --version"), "644")
+                  ("[Service]", "ExecStartPre=-/usr/local/bin/scud --version", f"ExecStartPre=-/usr/bin/bash -c 'echo >{NOWHERE}'"), "644")
         vm.send("exit\r")
         challenge, shell = cases.shell_identity(vm)
         vm.run("sudo -n dmesg -n 1", LIVE_PROMPT, 60 * cases.slow)
@@ -126,12 +128,14 @@ def prelogin_boundary(cases):
                              "waited": late["seen"]["promptSeconds"] > control["seen"]["promptSeconds"] + SLOW / 2,
                              "gaveUp": all("did not answer within 5 seconds" in said for said in late["seen"]["answers"].values())},
                    limits=(DIRECT, STAND_IN))
-        cases.case("BRG-002/early-client", "Let the login itself ask scud before it opens.",
-                   expected="The counters name the early client, and it is a regression.",
-                   require={"verdict": "Fail", "named": True, "called": True},
+        cases.case("BRG-002/early-client", "Let the login itself ask scud, and try a TCP connection over IPv6, before it opens.",
+                   expected="The counters name the early client, the failed connection is counted, and both are regressions.",
+                   require={"verdict": "Fail", "named": True, "called": True, "connectionCounted": True},
                    observed={**judged_early, "atPrompt": early["seen"]["atPrompt"],
                              "named": any("serial-getty@ttyS0.service" in reason for reason in judged_early["reasons"]),
-                             "called": bool(early["seen"]["atPrompt"]["calls"]["scud"])}, limits=(DIRECT, STAND_IN))
+                             "called": bool(early["seen"]["atPrompt"]["calls"]["scud"]),
+                             "connectionCounted": early["seen"]["atPrompt"]["network"] > control["seen"]["atPrompt"]["network"]},
+                   limits=(DIRECT, STAND_IN))
         compare(cases, "BRG-002", "prelogin-client-boundary", control, inventory,
                 {name: {"observation": one, "judged": verdict} for name, one, verdict in (
                     ("control", control, judged), ("negative", late, judged_late), ("earlyClient", early, judged_early))},
@@ -163,7 +167,7 @@ def absence(cases, name: str, locked: dict[str, str], **options) -> tuple[dict, 
                         "altered": int(altered.split()[0])},
             "inventory": integration.native_inventory(cases.ask(vm, "pacman -Q 2>/dev/null")),
             "status": cases.ask(vm, "ferox-status").splitlines(),
-            "network": integration.network_attempts(cases.ask(vm, "grep -E '^(Tcp|Udp|Ip):' /proc/net/snmp")),
+            "network": integration.network_attempts(cases.ask(vm, integration.NETWORK_COMMAND)),
             "imageOfTheBootEntry": cases.ask(vm, "grep -o 'ferox.image=[0-9a-f]*' /proc/cmdline").partition("=")[2],
             "endBootId": cases.ask(vm, "cat /proc/sys/kernel/random/boot_id")}
         vm.send("sudo poweroff\r")
@@ -192,7 +196,9 @@ def bare_boot(cases):
                         "packageOfTheLock": locked["nano"], "end": "guest-shutdown"},
                observed={**judged, **{name: value for name, value in control["seen"].items() if name != "files"},
                          "bootId": control["bootId"], "packageOfTheLock": control["seen"]["package"]["version"]},
-               limits=("Names are looked for, so an optional part under another name would only show as an unlocked package or file.",))
+               limits=("Names are looked for, so an optional part under another name would only show as an unlocked package or file.",
+                       "Files are looked for in the root file system, and not in /run, /dev or another mount. The volumes, mounts, "
+                       "programs and units are listed for themselves."))
     cases.case("BRG-003/extra-volume", f"The same with a disk that is labelled {VOLUME}.",
                expected="Not evidence of absence, by the name of the volume. The start itself is as good as before.",
                require={"verdict": "disqualified", "reasons": [f"another volume is attached: vda, ext4, label {VOLUME}"],

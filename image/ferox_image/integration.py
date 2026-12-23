@@ -10,8 +10,12 @@ from .root_ledger import PROFILE_STATE
 
 IDENTITY = {"image": r"sha256:[0-9a-f]{64}", "revision": r"[0-9a-f]{40}", "target": r"[a-z0-9-]+", "bootId": r"[0-9a-f-]{36}"}
 NAMES = re.compile(r"scud|glint", re.IGNORECASE)
-# /proc/net/snmp: connections and datagrams that a program tried to send, also those that found no way out.
-NETWORK = {"Tcp": ("ActiveOpens",), "Udp": ("OutDatagrams",), "Ip": ("OutNoRoutes",)}
+# TCP connections and UDP datagrams that programs tried to send, also those that found no way out. "Tcp" counts both versions
+# of IP, but only once there is a route. What fails over IPv6, and datagrams over it, are in a table of their own.
+NETWORK = {"Tcp": ("ActiveOpens",), "Udp": ("OutDatagrams",), "Ip": ("OutNoRoutes",)}  # /proc/net/snmp
+NETWORK_6 = ("Ip6OutNoRoutes", "Udp6OutDatagrams")  # /proc/net/snmp6
+# Only those lines, because the whole tables are long for a serial console.
+NETWORK_COMMAND = f"grep -hE '^(({'|'.join(NETWORK)}):|({'|'.join(NETWORK_6)})[[:space:]])' /proc/net/snmp /proc/net/snmp6"
 
 
 def native_inventory(listed: str) -> dict:
@@ -20,10 +24,12 @@ def native_inventory(listed: str) -> dict:
     return {"identity": sha256(canonical_bytes(rows)), "packages": len(rows)}
 
 
-def network_attempts(snmp: str) -> int:
-    lines = [line.split() for line in snmp.splitlines()]
-    tables = {names[0].rstrip(":"): dict(zip(names[1:], values[1:])) for names, values in zip(lines[::2], lines[1::2])}
-    return sum(int(tables[table][name]) for table, names in NETWORK.items() for name in names)
+def network_attempts(counters: str) -> int:
+    """The sum of what NETWORK_COMMAND printed. A counter that is not there is an error, never a zero."""
+    lines = [line.split() for line in counters.splitlines()]
+    pairs, single = [line for line in lines if line[0].endswith(":")], dict(line for line in lines if not line[0].endswith(":"))
+    tables = {names[0].rstrip(":"): dict(zip(names[1:], values[1:])) for names, values in zip(pairs[::2], pairs[1::2])}
+    return sum(int(tables[table][name]) for table, names in NETWORK.items() for name in names) + sum(int(single[name]) for name in NETWORK_6)
 
 
 def gaps(observation: Mapping, needed: Iterable[str]) -> list[str]:
