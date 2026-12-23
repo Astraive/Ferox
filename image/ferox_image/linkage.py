@@ -3,7 +3,7 @@
 This reads the program with readelf instead of starting it: a dynamic loader started here would also use the
 libraries of the build system.
 """
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 import os
@@ -25,8 +25,24 @@ class Dynamic:
 
 
 def read_dynamic(path: Path) -> Dynamic:
-    text = subprocess.run(["readelf", "--wide", "--program-headers", "--dynamic", path], check=True, text=True,
-                          stdout=subprocess.PIPE, env={**os.environ, "LC_ALL": "C"}).stdout
+    return next(iter(read_all(path.parent, [path.name]).values()))
+
+
+def read_all(root: Path, names: Iterable[str]) -> dict[str, Dynamic]:
+    """What ELF files ask for, by their path below `root`. Many go to one readelf, since a root has thousands."""
+    names, result = list(names), {}
+    for start in range(0, len(names), 200):
+        part = names[start:start + 200]
+        text = subprocess.run(["readelf", "--wide", "--program-headers", "--dynamic", "--", *(f"./{name}" for name in part)],
+                              cwd=root, check=True, text=True, stdout=subprocess.PIPE, env={**os.environ, "LC_ALL": "C"}).stdout
+        sections = [text] if len(part) == 1 else re.split(r"^File: \./.*\n", text, flags=re.MULTILINE)[1:]
+        if len(sections) != len(part):
+            raise refuse("unreadable-program", "/", f"readelf described {len(sections)} of {len(part)} files", subject=part[0])
+        result |= {name: describe(section) for name, section in zip(part, sections)}
+    return result
+
+
+def describe(text: str) -> Dynamic:
     interpreter = re.search(r"\[Requesting program interpreter: (.+)\]", text)
     search = re.findall(r"\((?:RUNPATH|RPATH)\)\s+Library (?:runpath|rpath): \[(.*)\]", text)
     return Dynamic(interpreter[1] if interpreter else None,

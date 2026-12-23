@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Plan the medium, check it before it is written, and read the finished one back. See docs/architecture/image-medium.md.
+
+    image-medium.py identify --job JOB --epoch N --profile DIR
+        make the identity from the job's record, and put it into the boot entries of the copied profile
+    image-medium.py plan TREE --partition DIR --image IMG --blocks N --job JOB
+        name the owner and the consumer of every file, compare the names in every reader, and lay out the regions
+    image-medium.py ready TREE --partition DIR --job JOB
+        directly before writing: the files are still those of the plan
+    image-medium.py finished ISO TREE --image IMG --job JOB
+        compare the written medium with the plan, and write JOB/authoring.json
+
+TREE holds the files of the medium, DIR the unpacked files of its EFI partition, IMG that partition. The identity and the
+plan are kept in JOB as identity.json and medium.json.
+"""
+from pathlib import Path
+import argparse
+import json
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+IMAGE = ROOT / "image"
+sys.path.insert(0, str(IMAGE))
+
+from ferox_image import contents, iso_layout, medium, targets, workspace  # noqa: E402
+from ferox_image.acquire import file_digest  # noqa: E402
+from ferox_image.documents import Refusal, parse_json, refuse  # noqa: E402
+
+PLACEHOLDER = "%ARCHISO_UUID%"  # archiso's own word, so that its entries need no change
+ENTRIES = ("syslinux/*.cfg", "efiboot/loader/entries/*.conf")
+
+
+def write(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def read(job: Path, name: str) -> dict:
+    return parse_json((job / name).read_bytes())
+
+
+def identify(args) -> None:
+    made = medium.derive(workspace.load(args.job).components, args.epoch)
+    places = [path for pattern in ENTRIES for path in sorted(args.profile.glob(pattern))]
+    for path in places:
+        text = path.read_text(encoding="utf-8")
+        if PLACEHOLDER not in text:
+            raise refuse("no-search", f"/{path.name}", "the entry does not say which medium it belongs to", subject=path.name)
+        path.write_text(text.replace(PLACEHOLDER, made["identity"]), encoding="utf-8")
+    write(args.job / "identity.json", made)
+    print(made["identity"])
+
+
+def plan(args) -> None:
+    layout = contents.read_layout((IMAGE / "media-layout.json").read_bytes())
+    identity = read(args.job, "identity.json")["identity"]
+    files, partition = medium.tree(args.tree), medium.tree(args.partition)
+    assets = medium.asset_map(layout, files, partition)
+    # xorriso adds the boot catalog, one sector long.
+    written = {name: path.stat().st_size for name, path in files.items()} | {
+        name: iso_layout.SECTOR for name, row in layout["boot"].items() if row["owner"] == "xorriso"}
+    names = medium.check_names(written, ("iso9660", "joliet", "rockRidge"))
+    names |= medium.check_names(partition, ("fat",))
+    regions = medium.plan_extents(written, args.image.stat().st_size, args.blocks)
+    write(args.job / "medium.json", {"assets": assets, "names": names, "regions": regions,
+                                     "index": medium.index(layout, files, partition, identity)})
+    print(f"{len(assets)} files with an owner and a consumer, each with one name for every reader; "
+          f"{regions[-1]['end']} bytes, the EFI partition at {regions[-2]['start']}")
+
+
+def ready(args) -> None:
+    index = read(args.job, "medium.json")["index"]
+    medium.check_index(index, medium.tree(args.tree), medium.tree(args.partition))
+    print(f"{len(index['files'])} files are those of the index")
+
+
+def finished(args) -> None:
+    planned, identity = read(args.job, "medium.json"), read(args.job, "identity.json")
+    policy = targets.decode((IMAGE / "targets.json").read_bytes())
+    firmware = tuple(targets.select(policy, request).firmware for request in targets.profile_requests(IMAGE / "profile"))
+    entries = iso_layout.representation(iso_layout.inspect(args.iso), firmware)
+    regions = medium.extents(args.iso)
+    medium.compare_extents(planned["regions"], regions)
+    readers = medium.compare_names(planned["names"], args.iso)
+    files = medium.compare_index(planned["index"], args.iso, medium.tree(args.tree), args.image)
+    descriptor = contents.volume(args.iso)
+    if (found := contents.identity_of(descriptor)) != identity["identity"]:
+        raise refuse("other-identity", "/volume/modified", f"the medium says {found}, not {identity['identity']}", subject="identity")
+    write(args.job / "authoring.json", {
+        "kind": "ferox-medium-authoring", "schemaVersion": 1, "identity": identity, "transports": entries, "readers": readers,
+        "regions": regions, "payload": files, "assets": planned["assets"], "volume": descriptor,
+        "iso": {"digest": file_digest(args.iso), "bytes": args.iso.stat().st_size,
+                "note": "The digest is outside of the medium, which only knows its identity."}})
+    print(f"the medium {found} has {len(files)} files of the index in {len(regions)} regions without a conflict, the same for "
+          f"{len(readers)} readers, and an entry for {' and '.join(firmware)}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    command = commands.add_parser("identify")
+    command.add_argument("--epoch", type=int, required=True)
+    command.add_argument("--profile", type=Path, required=True)
+    command.set_defaults(run=identify)
+    command = commands.add_parser("plan")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--partition", type=Path, required=True)
+    command.add_argument("--image", type=Path, required=True)
+    command.add_argument("--blocks", type=int, required=True)
+    command.set_defaults(run=plan)
+    command = commands.add_parser("ready")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--partition", type=Path, required=True)
+    command.set_defaults(run=ready)
+    command = commands.add_parser("finished")
+    command.add_argument("iso", type=Path)
+    command.add_argument("tree", type=Path)
+    command.add_argument("--image", type=Path, required=True)
+    command.set_defaults(run=finished)
+    for command in commands.choices.values():
+        command.add_argument("--job", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        args.run(args)
+    except (Refusal, OSError) as error:
+        print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

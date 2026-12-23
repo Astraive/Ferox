@@ -63,7 +63,7 @@ cp --recursive -- "$repo" "$work/repository"
 echo 'echo "ERROR: an injected failure"; false' >>"$work/repository/image/profile/profiledef.sh"
 if build failing-command "$work/repository"; then echo "built with a command that fails" >&2; exit 1; fi
 stopped failing-command
-grep -q '==> Building the image' "$work/failing-command/log"
+grep -q '==> Building the root' "$work/failing-command/log"
 
 cp --recursive -- "$repo" "$work/without-entry"
 rm -- "$work/without-entry/image/profile/syslinux/syslinux.cfg"

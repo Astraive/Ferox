@@ -1,13 +1,17 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "kind": "ferox-media-layout",
-  "root": {"path": "/small/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "notKept": {}},
+  "root": {"path": "/small/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "owner": "mksquashfs", "consumer": "the test", "notKept": {}},
   "boot": {
-    "/boot/syslinux/isolinux.bin": "The BIOS boot loader.",
-    "/boot/syslinux/boot.cat": "The boot catalog.",
-    "/boot/syslinux/syslinux.cfg": "Its entry.",
-    "/EFI/BOOT/BOOTx64.EFI": "The UEFI boot loader.",
-    "/loader/entries/01-small.conf": "Its entry."
+    "/boot/syslinux/isolinux.bin": {"use": "The BIOS boot loader.", "owner": "the fixture", "consumer": "BIOS"},
+    "/boot/syslinux/boot.cat": {"use": "The boot catalog.", "owner": "xorriso", "consumer": "BIOS and UEFI"},
+    "/boot/syslinux/syslinux.cfg": {"use": "Its entry.", "owner": "the fixture", "consumer": "the BIOS boot loader"},
+    "/EFI/BOOT/BOOTx64.EFI": {"use": "The UEFI boot loader.", "owner": "the fixture", "consumer": "UEFI"},
+    "/loader/entries/01-small.conf": {"use": "Its entry.", "owner": "the fixture", "consumer": "the UEFI boot loader"}
   },
-  "records": {"/boot/*.uuid": "The mark of the medium.", "/small/version": "The version."}
+  "records": {
+    "/boot/*.uuid": {"use": "The mark of the medium.", "owner": "the fixture", "consumer": "the initramfs"},
+    "/small/version": {"use": "The version.", "owner": "the fixture", "consumer": "people"}
+  },
+  "partition": {}
 }

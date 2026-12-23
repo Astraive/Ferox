@@ -133,7 +133,7 @@ def worksheet(lock: Lock, store: Path | None = None, completed: Iterable[str] = 
     working = {"inputs": {"inputs still to fetch": max(inputs - held, 0)},
                "prepare": {"build system": 256 * MIB + 4 * packed["build"]},
                "build": {"root of the image": root, "packed root": payload, "boot files": boot, "ISO": iso,
-                         "root unpacked for the check": root}}
+                         "root unpacked for the check": root, "EFI partition unpacked for the check": boot // 2}}
     return {
         "working": {name: size for stage, rows in working.items() if stage not in set(completed) for name, size in rows.items()},
         "retained": {"inputs": inputs, "result": iso + 16 * MIB},

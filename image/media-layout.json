@@ -1,32 +1,41 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "kind": "ferox-media-layout",
-  "root": {"path": "/ferox/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "notKept": {
-    "system.posix_acl_access": "squashfs has no access control lists. systemd-tmpfiles sets those of /var/log/journal at each start.",
-    "system.posix_acl_default": "The same, and those of the TPM key store."
-  }},
+  "root": {"path": "/ferox/x86_64/airootfs.sfs", "compression": "zstd", "blockSize": 1048576, "owner": "mksquashfs", "consumer": "the initramfs",
+    "notKept": {
+      "system.posix_acl_access": "squashfs has no access control lists. systemd-tmpfiles sets those of /var/log/journal at each start.",
+      "system.posix_acl_default": "The same, and those of the TPM key store."
+    }},
   "boot": {
-    "/ferox/boot/x86_64/vmlinuz-linux": "The kernel, for the BIOS boot loader.",
-    "/ferox/boot/x86_64/initramfs-linux.img": "Microcode and initramfs, for the BIOS boot loader.",
-    "/boot/syslinux/isolinux.bin": "The BIOS boot loader on an optical medium.",
-    "/boot/syslinux/isohdpfx.bin": "The boot code for a BIOS that starts the medium as a disk.",
-    "/boot/syslinux/boot.cat": "The list of boot loaders that a firmware reads from an optical medium.",
-    "/boot/syslinux/*.c32": "Modules of the BIOS boot loader.",
-    "/boot/syslinux/syslinux.cfg": "The entry of the BIOS boot loader.",
-    "/boot/syslinux/hdt/*": "Device names for a module of the BIOS boot loader. mkarchiso adds them; no entry uses them.",
-    "/boot/syslinux/lpxelinux.0": "A loader for a start over the network. mkarchiso adds it; nothing uses it.",
-    "/boot/syslinux/memdisk": "A loader for disk images. mkarchiso adds it; no entry uses it.",
-    "/EFI/BOOT/BOOTIA32.EFI": "The same loader for 32-bit UEFI. mkarchiso adds it; it is no target of this image.",
-    "/EFI/BOOT/BOOTx64.EFI": "The UEFI boot loader, a copy of the one in the partition.",
-    "/loader/loader.conf": "Settings of the UEFI boot loader.",
-    "/loader/entries/01-ferox.conf": "The entry of the UEFI boot loader."
+    "/ferox/boot/x86_64/vmlinuz-linux": {"use": "The kernel, for the BIOS boot loader.", "owner": "linux", "consumer": "syslinux"},
+    "/ferox/boot/x86_64/initramfs-linux.img": {"use": "Microcode and initramfs, for the BIOS boot loader.", "owner": "mkinitcpio", "consumer": "syslinux"},
+    "/boot/syslinux/isolinux.bin": {"use": "The BIOS boot loader on an optical medium.", "owner": "syslinux", "consumer": "BIOS"},
+    "/boot/syslinux/isohdpfx.bin": {"use": "The boot code for a BIOS that starts the medium as a disk.", "owner": "syslinux", "consumer": "xorriso, for the first sector"},
+    "/boot/syslinux/boot.cat": {"use": "The list of boot loaders that a firmware reads from an optical medium.", "owner": "xorriso", "consumer": "BIOS and UEFI"},
+    "/boot/syslinux/*.c32": {"use": "Modules of the BIOS boot loader.", "owner": "syslinux", "consumer": "syslinux"},
+    "/boot/syslinux/syslinux.cfg": {"use": "The entry of the BIOS boot loader.", "owner": "the profile", "consumer": "syslinux"},
+    "/boot/syslinux/hdt/*": {"use": "Device names for a module of the BIOS boot loader. mkarchiso adds them; no entry uses them.", "owner": "mkarchiso", "consumer": "nobody"},
+    "/boot/syslinux/lpxelinux.0": {"use": "A loader for a start over the network. mkarchiso adds it; nothing uses it.", "owner": "syslinux", "consumer": "nobody"},
+    "/boot/syslinux/memdisk": {"use": "A loader for disk images. mkarchiso adds it; no entry uses it.", "owner": "syslinux", "consumer": "nobody"},
+    "/EFI/BOOT/BOOTIA32.EFI": {"use": "The same loader for 32-bit UEFI. mkarchiso adds it; it is no target of this image.", "owner": "systemd", "consumer": "nobody"},
+    "/EFI/BOOT/BOOTx64.EFI": {"use": "The UEFI boot loader, a copy of the one in the partition.", "owner": "systemd", "consumer": "a USB drive made by copying the files"},
+    "/loader/loader.conf": {"use": "Settings of the UEFI boot loader.", "owner": "the profile", "consumer": "a USB drive made by copying the files"},
+    "/loader/entries/01-ferox.conf": {"use": "The entry of the UEFI boot loader.", "owner": "the profile", "consumer": "a USB drive made by copying the files"}
   },
   "records": {
-    "/boot/*.uuid": "The mark by which the initramfs knows its medium.",
-    "/ferox/x86_64/airootfs.sha512": "The digest of the packed root, which the initramfs can check.",
-    "/boot/grub/grubenv": "The version again, where GRUB would look for it. mkarchiso adds it.",
-    "/ferox/grubenv": "The same.",
-    "/ferox/pkglist.x86_64.txt": "The packages of the root.",
-    "/ferox/version": "The version of the image."
+    "/boot/*.uuid": {"use": "The mark by which the initramfs knows its medium.", "owner": "mkarchiso", "consumer": "the initramfs"},
+    "/ferox/x86_64/airootfs.sha512": {"use": "The digest of the packed root, which the initramfs can check.", "owner": "mkarchiso", "consumer": "the initramfs"},
+    "/boot/grub/grubenv": {"use": "The version again, where GRUB would look for it. mkarchiso adds it.", "owner": "mkarchiso", "consumer": "nobody"},
+    "/ferox/grubenv": {"use": "The same.", "owner": "mkarchiso", "consumer": "nobody"},
+    "/ferox/pkglist.x86_64.txt": {"use": "The packages of the root.", "owner": "mkarchiso", "consumer": "people"},
+    "/ferox/version": {"use": "The version of the image.", "owner": "mkarchiso", "consumer": "people"}
+  },
+  "partition": {
+    "/EFI/BOOT/BOOTx64.EFI": {"use": "The UEFI boot loader.", "owner": "systemd", "consumer": "UEFI"},
+    "/EFI/BOOT/BOOTIA32.EFI": {"use": "The same for 32-bit UEFI. mkarchiso adds it; it is no target of this image.", "owner": "systemd", "consumer": "nobody"},
+    "/loader/loader.conf": {"use": "Settings of the UEFI boot loader.", "owner": "the profile", "consumer": "systemd-boot"},
+    "/loader/entries/01-ferox.conf": {"use": "The entry of the UEFI boot loader.", "owner": "the profile", "consumer": "systemd-boot"},
+    "/ferox/boot/x86_64/vmlinuz-linux": {"use": "The kernel, for the UEFI boot loader, which reads only this partition.", "owner": "linux", "consumer": "systemd-boot"},
+    "/ferox/boot/x86_64/initramfs-linux.img": {"use": "Microcode and initramfs, for the UEFI boot loader.", "owner": "mkinitcpio", "consumer": "systemd-boot"}
   }
 }
