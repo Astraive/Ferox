@@ -1,6 +1,6 @@
 # Image targets
 
-[image/targets.json](../../image/targets.json) lists what a Ferox image may be planned for. A target is a combination of architecture, package layer, firmware and boot loader. The list is a plan for the first image. It does not say that any computer is supported, and adopting its rows for a release is still a decision of the [F0 gate](https://github.com/Astraive/Ferox/issues/8).
+[image/targets.json](../../image/targets.json) lists what a Ferox image may be planned for. A target is a combination of architecture, package layer, firmware and boot loader. The list is a plan for the first image. It does not say that any computer is supported. The [evidence matrix](target-contract/boot-and-recovery-evidence-matrix.md#f1-targets) names the machines on which F1 tests the two included rows, and says whether the owner has accepted them.
 
 | Row | Decision | Loader |
 | --- | --- | --- |
