@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-012",
+  "deliverable": "UEFI loader entry against its target",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_012.py",
+    "revision": "648c52394eac7a75b6bc4c808c8e187fc19fc9885d0663bf09116a1760a4e089"
+  },
+  "cases": [
+    {
+      "id": "valid-entry",
+      "role": "reference",
+      "situation": "Follow the UEFI boot loader into the EFI system partition.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The path is recognized when the assets agree.",
+      "required": {
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "loader": "/efi/boot/bootx64.efi",
+        "machine": "x86_64",
+        "partition": 2,
+        "root": "/ferox/x86_64/airootfs.sfs"
+      },
+      "observed": {
+        "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+        "loader": "/efi/boot/bootx64.efi",
+        "machine": "x86_64",
+        "partition": 2,
+        "root": "/ferox/x86_64/airootfs.sfs",
+        "route": {
+          "entries": [
+            {
+              "consoles": [
+                "tty0",
+                "ttyS0,115200"
+              ],
+              "initramfs": [
+                {
+                  "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                  "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                }
+              ],
+              "kernel": {
+                "digest": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+                "path": "/ferox/boot/x86_64/vmlinuz-linux"
+              },
+              "label": "01-ferox.conf",
+              "medium": "2026-12-15-00-00-00-00",
+              "modules": {},
+              "root": "/ferox/x86_64/airootfs.sfs"
+            }
+          ],
+          "loader": {
+            "asset": "/efi/boot/bootx64.efi",
+            "bytes": 199,
+            "digest": "sha256:a10f5487952d6cac4ae145ef00e63dfd3ecd06162ab62d5afe263149fac02d24",
+            "firmware": "uefi",
+            "loader": "systemd-boot",
+            "machine": "x86_64",
+            "partition": 2,
+            "row": "x86_64-uefi",
+            "sector": 86
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "loader-for-another-processor",
+      "role": "contrasting",
+      "situation": "Put a loader for 64-bit Arm in the place of the x86 one.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The wrong loader is rejected.",
+      "required": {
+        "refused": [
+          {
+            "code": "mismatched-loader",
+            "path": "/efi/boot/bootx64.efi",
+            "related": [
+              "uefi",
+              "aarch64"
+            ],
+            "subject": "x86_64-uefi"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "mismatched-loader",
+            "path": "/efi/boot/bootx64.efi",
+            "related": [
+              "uefi",
+              "aarch64"
+            ],
+            "subject": "x86_64-uefi"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "entry-for-another-processor",
+      "role": "contrasting",
+      "situation": "Mark the boot entry as one for 64-bit Arm.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The wrong entry is rejected.",
+      "required": {
+        "refused": [
+          {
+            "code": "mismatched-entry",
+            "path": "/loader/entries/01-ferox.conf",
+            "related": [],
+            "subject": "x86_64-uefi"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "mismatched-entry",
+            "path": "/loader/entries/01-ferox.conf",
+            "related": [],
+            "subject": "x86_64-uefi"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there.",
+    "Secure Boot is not claimed: the target policy excludes it. Nothing here says anything about the BIOS route."
+  ]
+}

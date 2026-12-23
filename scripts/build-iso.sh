@@ -197,6 +197,8 @@ records check-root "$airootfs"
 tool check-early-boot image --root "$airootfs" --payload "$result/work/iso/ferox/x86_64/airootfs.sfs" \
     --initramfs "$result/work/iso/ferox/boot/x86_64/initramfs-linux.img" >"$job/early-boot.json"
 echo "the initramfs has all that the start needs, and nothing without a reason"
+tool check-image iso "$result/out/$iso" >"$job/boot-paths.json"
+echo "both boot loaders lead to the same kernel, initramfs and root"
 part="$(tool build-job staged "$output")"
 # It is beside the output, so on the same disk. A full disk or a stop here leaves no result.
 tool image-contents describe --iso "$result/out/$iso" --built "$airootfs" \

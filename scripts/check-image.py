@@ -4,12 +4,12 @@
   plan                      the dry plan: approved rows and their loader inputs; nothing is downloaded
   fixtures                  the virtual machine firmware for the included rows on this computer
   root --root R             is this package root the pinned base?
-  packages --cache DIR      look for programs of another processor in the locked packages
+  packages --cache DIR      look for programs of another processor in the locked packages, and at the boot loaders
   tools --root R            compare the build root's tools with image/toolchain.json
   archivers                 round trip of file properties with the build's archivers; needs root
   linkage --root R FILE...  libraries of target programs, from the target's root only
   helpers -- COMMAND...     run a command and list every program and library it used; needs strace
-  iso FILE                  how each planned firmware can start this ISO
+  iso FILE                  how each planned firmware can start this ISO, and which files it would then use
 
 Every command prints JSON, or one line per reason and exit status 1. Only helpers starts something else than the
 known tools, and only `tools --write` changes a file.
@@ -24,7 +24,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "image"))
 
-from ferox_image import archivers, assets, iso_layout, linkage, lock, roots, targets, toolchain  # noqa: E402
+from ferox_image import archivers, assets, boot_path, iso_layout, linkage, lock, roots, targets, toolchain  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 
 PROFILE = ROOT / "image/profile"
@@ -79,10 +79,18 @@ def each(items, check) -> list:
     return results
 
 
+def included(policy, args) -> list[targets.Row]:
+    return [targets.select(policy, request) for request in requests(args)]
+
+
 def check_packages(policy, locked, args) -> dict:
     results = each((package for package in locked.packages if package.target == args.target),
                    lambda package: assets.classify(policy, package, args.cache / package.filename))
-    return {"packages": len(results), "portableData": [item["package"] for item in results
+    loaders = []
+    if args.target == "image":
+        present = {package.name: args.cache / package.filename for package in locked.packages if package.target == "image"}
+        loaders = each(included(policy, args), lambda row: boot_path.packaged_asset(row, present[row.packages[0]]))
+    return {"packages": len(results), "bootLoaders": loaders, "portableData": [item["package"] for item in results
                                                        if item["rule"] == "portable-data"],
             "programs": sum(item["programs"] for item in results),
             "foreignCode": {item["package"]: item["foreignCode"] for item in results if item["foreignCode"]}}
@@ -112,8 +120,7 @@ def run(args) -> object:
     if args.command == "plan":
         return targets.plan(policy, requests(args), locked, PROFILE)
     if args.command == "fixtures":
-        return each([targets.select(policy, request) for request in requests(args)],
-                    lambda row: targets.firmware_fixture(row, args.root))
+        return each(included(policy, args), lambda row: targets.firmware_fixture(row, args.root))
     if args.command == "root":
         return roots.bind(policy, locked, args.target, args.root)
     if args.command == "packages":
@@ -127,8 +134,9 @@ def run(args) -> object:
     if args.command == "helpers":
         files = toolchain.origins(toolchain.trace(args.run, stdout=sys.stderr), policy.base.inventory)
         return {"fingerprint": toolchain.fingerprint(files), "files": files}
-    firmware = tuple(targets.select(policy, request).firmware for request in requests(args))
-    return iso_layout.representation(iso_layout.inspect(args.file), firmware)
+    rows = included(policy, args)
+    return {"entries": iso_layout.representation(iso_layout.inspect(args.file), tuple(row.firmware for row in rows)),
+            "paths": boot_path.follow(boot_path.Medium.open(args.file), rows)}
 
 
 def main() -> int:

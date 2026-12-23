@@ -33,9 +33,15 @@ The command reads the policy, the [input lock](image-input-lock.md) and the prof
 
 `check-image.py root --root DIR` reads a root's own package records. It accepts a root with the package format of the base and with exactly the locked versions, and names the namespace, such as `arch:build`. A Debian root is refused although it has the same architecture. Neither root is written to.
 
-`check-image.py packages --cache DIR` compares each locked package file with its digest and looks for programs in it. A package for `any` architecture is data and may hold none. A native package may only hold programs for the target. Some files are programs for another processor mode on purpose, such as the 32-bit parts of GRUB and Syslinux. Their directories are listed under `foreignCode`, each with its reason. Compressed firmware, static libraries and programs without an ELF header are not examined.
+`check-image.py packages --cache DIR` compares each locked package file with its digest and looks for programs in it. A package for `any` architecture is data and may hold none. A native package may only hold programs for the target. Some files are programs for another processor mode on purpose, such as the 32-bit parts of GRUB and Syslinux. Their directories are listed under `foreignCode`, each with its reason. Compressed firmware, static libraries and programs without an ELF header are not examined. The loader of each included row is also read: its program has to be one for that firmware and processor, before a boot catalog is written.
 
-`check-image.py iso FILE` shows how each planned firmware would find its loader in a finished ISO, on an optical disc and on a USB drive, and refuses a file that lacks one of these entries.
+`check-image.py iso FILE` shows how each planned firmware would find its loader in a finished ISO, on an optical disc and on a USB drive, and refuses a file that lacks one of these entries. It then follows both ways to their files, as every build does:
+
+- the catalog entry has to lie inside the medium and lead to a loader for that firmware and processor;
+- every file that the loader's entry names has to be there, and the entry has to look for this medium;
+- both ways have to end at the same kernel, initramfs and root. The UEFI loader reads copies in its own partition, so the bytes are compared.
+
+This reads files. Only a [boot test](../guides/build-and-boot-the-first-image.md#test-it) shows that something starts.
 
 ## Used by
 

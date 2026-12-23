@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-231",
+  "deliverable": "BIOS loader reachability report",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_231.py",
+    "revision": "825f06b4051495462d6529a64f411267937719a1a9df0cfb1974c5f03864b6c6"
+  },
+  "cases": [
+    {
+      "id": "reachable-files",
+      "role": "reference",
+      "situation": "Read the BIOS entry from the finished ISO, and compare the files that it leads to with the tree.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "The selected loader and referenced assets match the reviewed tree.",
+      "required": {
+        "initramfs": true,
+        "kernel": true,
+        "loader": "/boot/syslinux/isolinux.bin",
+        "menu": true
+      },
+      "observed": {
+        "initramfs": true,
+        "kernel": true,
+        "loader": "/boot/syslinux/isolinux.bin",
+        "menu": true,
+        "route": {
+          "entries": [
+            {
+              "consoles": [
+                "tty0",
+                "ttyS0,115200"
+              ],
+              "initramfs": [
+                {
+                  "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                  "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                }
+              ],
+              "kernel": {
+                "digest": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+                "path": "/ferox/boot/x86_64/vmlinuz-linux"
+              },
+              "label": "ferox",
+              "medium": "2026-12-15-00-00-00-00",
+              "modules": {
+                "/boot/syslinux/menu.c32": "sha256:0e4e2912ad20392b78b4f70f3305bf8e09b72893080abeb252d72f5b398869fc"
+              },
+              "root": "/ferox/x86_64/airootfs.sfs"
+            }
+          ],
+          "loader": {
+            "asset": "/boot/syslinux/isolinux.bin",
+            "bytes": 4096,
+            "digest": "sha256:23a895084168ce851a206d8e7a82de9269ab8190c49086b39895e3ae9f3ead1e",
+            "firmware": "bios",
+            "loadSectors": 4,
+            "loader": "syslinux",
+            "machine": "x86_64",
+            "row": "x86_64-bios",
+            "sector": 75
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-kernel",
+      "role": "contrasting",
+      "situation": "Remove the kernel from the finished tree.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the broken reference and keep handoff unverified.",
+      "required": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/ferox/boot/x86_64/vmlinuz-linux",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/ferox/boot/x86_64/vmlinuz-linux",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-menu",
+      "role": "contrasting",
+      "situation": "Remove the module that the loader's menu needs.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10",
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Report the broken reference and keep handoff unverified.",
+      "required": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/menu.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "broken-reference",
+            "path": "/boot/syslinux/menu.c32",
+            "related": [],
+            "subject": "x86_64-bios"
+          }
+        ],
+        "report": null
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, kernel and initramfs are stand-ins on a small medium. Every build follows the same routes on the real ISO, and the receipt BLD-013/shared-payload has what it found there."
+  ]
+}
