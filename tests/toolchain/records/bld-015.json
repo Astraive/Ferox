@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_015.py",
-    "revision": "0865446e4eee16eb3ade38503320b68468b551bf72ca61b6bbd18ca78151c60c"
+    "revision": "800ea01be4fbb6c1e2a02ad3a2b9c654dca47456ca875df36f9131a76197337f"
   },
   "cases": [
     {

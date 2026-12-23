@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-191",
+  "deliverable": "Root extraction ledger",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_191.py",
+    "revision": "458b2c6ff64f7369ece94100cedaf72d1861b36329102707ab9a72b721f5ac8c"
+  },
+  "cases": [
+    {
+      "id": "verified-set",
+      "role": "reference",
+      "situation": "Install glibc and the four packages it needs into an empty root, from the admitted files.",
+      "inputs": {
+        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
+        "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
+      },
+      "outputs": {},
+      "expected": "All declared files appear with their recorded owners.",
+      "required": {
+        "differences": [],
+        "installed": true,
+        "libc": [
+          "glibc"
+        ],
+        "missing": 0,
+        "order": [],
+        "steps": [
+          "image:core/iana-etc",
+          "image:core/filesystem",
+          "image:core/linux-api-headers",
+          "image:core/tzdata",
+          "image:core/glibc"
+        ],
+        "withoutOwner": []
+      },
+      "observed": {
+        "declaredPaths": 4719,
+        "differences": [],
+        "installed": true,
+        "libc": [
+          "glibc"
+        ],
+        "missing": 0,
+        "order": [],
+        "presentFiles": 4414,
+        "says": [],
+        "steps": [
+          "image:core/iana-etc",
+          "image:core/filesystem",
+          "image:core/linux-api-headers",
+          "image:core/tzdata",
+          "image:core/glibc"
+        ],
+        "withoutOwner": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "changed-archive",
+      "role": "contrasting",
+      "situation": "Change one byte in the middle of one of the five files.",
+      "inputs": {
+        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
+        "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
+      },
+      "outputs": {},
+      "expected": "Stop staging without exposing a complete root.",
+      "required": {
+        "installed": false,
+        "presentFiles": 0,
+        "says": [
+          "invalid or corrupted package"
+        ]
+      },
+      "observed": {
+        "declaredPaths": 4719,
+        "differences": [
+          "/bin: package-delta: it is not there (bin) [type, mode, owner, group, time, target]",
+          "/lib: package-delta: it is not there (lib) [type, mode, owner, group, time, target]",
+          "/lib64: package-delta: it is not there (lib64) [type, mode, owner, group, time, target]",
+          "/sbin: package-delta: it is not there (sbin) [type, mode, owner, group, time, target]",
+          "/boot: package-delta: it is not there (boot) [type, mode, owner, group, time]",
+          "/dev: package-delta: it is not there (dev) [type, mode, owner, group, time]",
+          "/etc: package-delta: it is not there (etc) [type, mode, owner, group, time]",
+          "/etc/arch-release: package-delta: it is not there (etc/arch-release) [type, mode, owner, group, time, digest]",
+          "/etc/crypttab: package-delta: it is not there (etc/crypttab) [type, mode, owner, group, time, digest]",
+          "/etc/fstab: package-delta: it is not there (etc/fstab) [type, mode, owner, group, time, digest]"
+        ],
+        "installed": false,
+        "libc": null,
+        "missing": 4715,
+        "order": [
+          "/steps: missed-step: was not installed (iana-etc)",
+          "/steps: missed-step: was not installed (filesystem)",
+          "/steps: missed-step: was not installed (linux-api-headers)",
+          "/steps: missed-step: was not installed (tzdata)",
+          "/steps: missed-step: was not installed (glibc)"
+        ],
+        "presentFiles": 0,
+        "says": [
+          "invalid or corrupted package"
+        ],
+        "steps": [
+          "image:core/iana-etc",
+          "image:core/filesystem",
+          "image:core/linux-api-headers",
+          "image:core/tzdata",
+          "image:core/glibc"
+        ],
+        "withoutOwner": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unsigned-archives",
+      "role": "contrasting",
+      "situation": "Offer the same good files without their signatures.",
+      "inputs": {
+        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
+        "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
+      },
+      "outputs": {},
+      "expected": "Stop staging without exposing a complete root.",
+      "required": {
+        "installed": false,
+        "presentFiles": 0,
+        "says": [
+          "missing required signature"
+        ]
+      },
+      "observed": {
+        "declaredPaths": 4719,
+        "differences": [
+          "/bin: package-delta: it is not there (bin) [type, mode, owner, group, time, target]",
+          "/lib: package-delta: it is not there (lib) [type, mode, owner, group, time, target]",
+          "/lib64: package-delta: it is not there (lib64) [type, mode, owner, group, time, target]",
+          "/sbin: package-delta: it is not there (sbin) [type, mode, owner, group, time, target]",
+          "/boot: package-delta: it is not there (boot) [type, mode, owner, group, time]",
+          "/dev: package-delta: it is not there (dev) [type, mode, owner, group, time]",
+          "/etc: package-delta: it is not there (etc) [type, mode, owner, group, time]",
+          "/etc/arch-release: package-delta: it is not there (etc/arch-release) [type, mode, owner, group, time, digest]",
+          "/etc/crypttab: package-delta: it is not there (etc/crypttab) [type, mode, owner, group, time, digest]",
+          "/etc/fstab: package-delta: it is not there (etc/fstab) [type, mode, owner, group, time, digest]"
+        ],
+        "installed": false,
+        "libc": null,
+        "missing": 4715,
+        "order": [
+          "/steps: missed-step: was not installed (iana-etc)",
+          "/steps: missed-step: was not installed (filesystem)",
+          "/steps: missed-step: was not installed (linux-api-headers)",
+          "/steps: missed-step: was not installed (tzdata)",
+          "/steps: missed-step: was not installed (glibc)"
+        ],
+        "presentFiles": 0,
+        "says": [
+          "missing required signature"
+        ],
+        "steps": [
+          "image:core/iana-etc",
+          "image:core/filesystem",
+          "image:core/linux-api-headers",
+          "image:core/tzdata",
+          "image:core/glibc"
+        ],
+        "withoutOwner": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Five locked packages with their real signatures, without install scripts. The build of an image installs all of them in the same way, from the same admitted files, and makes the same comparison with all of its paths.",
+    "Admission refuses such a file before that; its own records show it."
+  ]
+}
