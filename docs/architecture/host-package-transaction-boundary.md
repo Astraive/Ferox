@@ -1,6 +1,6 @@
 # Ferox–Scud host package transaction boundary
 
-**FND-003 | Contract v1 | Status: Accepted.** The project owner accepted it on 23 December 2026 ([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)). An independent paper review on 16 December 2026 found nothing that blocks it ([review](https://github.com/Astraive/Ferox/pull/150#issuecomment-7786531349)).
+**FND-003 | Contract v1 | Status: roles accepted.** The project owner accepted its division of roles on 23 December 2026: Scud chooses and applies packages, Ferox approves changes and decides about recovery ([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)). The rest is a reviewed specification. An independent paper review on 16 December 2026 found nothing that blocks it ([review](https://github.com/Astraive/Ferox/pull/150#issuecomment-7786531349)).
 
 This decision record addresses [Ferox #7](https://github.com/Astraive/Ferox/issues/7). It defines what Ferox needs to approve and recover a package transaction. It does not choose a wire format, CLI, adapter implementation, checkpoint technology, or storage layout. It does not authorize live writes or pass the F0 gate. No part of it is implemented: the first image has no Scud, and its packages are managed with pacman.
 

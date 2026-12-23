@@ -1,8 +1,12 @@
 # Minimum boot and recovery evidence matrix
 
-**Status: accepted for F1.** On 23 December 2026 the project owner accepted the two F1 targets
-below and what F1 does not need ([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)). The F2 and F5 rows are
-proposals.
+**Status: accepted for F1.** On 23 December 2026 the project owner accepted
+x86_64 virtual machines, with BIOS and with UEFI, as the F1 targets
+([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)).
+The exact machines and what F1 leaves out are project choices, checked in the
+review of [pull request 304](https://github.com/Astraive/Ferox/pull/304); they
+were not put to the owner. Leaving out USB is still the owner's choice. The F2
+and F5 rows are proposals.
 
 This is the review record for
 [FND-002 #6](https://github.com/Astraive/Ferox/issues/6). An independent
@@ -152,6 +156,6 @@ assumed by each scenario; in a real run they require actual receipts.
 | Intended KVM run actually used TCG | **Fail** for the KVM row, even with an interactive shell. |
 
 Issue #6 closed the design of this matrix, not the acceptance of a target.
-The owner's acceptance of the F1 targets, their exclusions and the exact
-document revision is recorded in [FQA-F0 #8](https://github.com/Astraive/Ferox/issues/8).
-Neither is an F1 boot sign-off.
+The owner's acceptance of the F1 targets is recorded in
+[FQA-F0 #8](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285).
+It is not an F1 boot sign-off.

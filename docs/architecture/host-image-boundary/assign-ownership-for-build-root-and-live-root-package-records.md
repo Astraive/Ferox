@@ -142,7 +142,7 @@ for case in study["cases"]:
     assert observed == case["expected"], (case["id"], observed)
 ```
 
-**Independent planning reviewer:** approved this study on 17 December 2026
+**Independent planning reviewer:** reviewed this study and reproduced its cases on 17 December 2026
 ([review](https://github.com/Astraive/Ferox/pull/276#issuecomment-7810578246)). **Remaining
 decision owner:** Ferox maintainer for image admission and evidence
 requirements; Scud and native package maintainers review the corresponding
