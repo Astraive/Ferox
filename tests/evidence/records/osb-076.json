@@ -20,7 +20,7 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b",
+        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
         "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
@@ -60,12 +60,12 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b",
+        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab",
         "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {
-        "newer.lock.json": "7a6647b0780a956263b72e2dc49ade9e43e6d72cc09d2a5f40a3970bc2a41fc8"
+        "newer.lock.json": "39048098ff4dd8c5bfdf90d4c5391c238a5541a81002e4c6c15a26bdecc40f50"
       },
       "expected": "Require a new baseline review rather than silent fallback.",
       "required": {
