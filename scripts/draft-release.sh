@@ -28,8 +28,8 @@ done
 # Beside the image, because hard links cannot cross filesystems.
 files="$(mktemp -d -p "$(dirname -- "$image")")"
 trap 'rm -rf -- "$files"' EXIT
-ln -- "$image/$iso" "$image/packages.lock.json" "$image/licenses.txt" "$image/build-receipt.json" \
-    "$sources/SOURCES.json" "$sources"/*.tar "$files/"
+ln -- "$image/$iso" "$image/packages.lock.json" "$image/licenses.txt" "$image/contents.json.gz" \
+    "$image/build-receipt.json" "$sources/SOURCES.json" "$sources"/*.tar "$files/"
 tar --create --gzip --file "$files/test-receipts.tar.gz" --directory "$results" --owner=0 --group=0 \
     "${receipts[@]#"$results/"}"
 (cd -- "$files" && sha256sum -- * >"$results/SHA256SUMS")

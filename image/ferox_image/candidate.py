@@ -59,6 +59,14 @@ class Candidate:
     procedures: Mapping[str, str]  # each procedure and its revision that is reviewed now
 
 
+def candidate_of(receipt: Mapping, procedures: Mapping[str, str]) -> Candidate:
+    """The candidate of a build receipt. A build that no commit describes has no test receipts of its own."""
+    source = receipt["source"]
+    if not source.get("revision") or source.get("modified") is not False:
+        raise refuse("unknown-source", "/source", "the image was not built from exactly one commit", subject="revision")
+    return Candidate(receipt["image"]["sha256"], source["revision"], procedures)
+
+
 def eligible(candidate: Candidate, receipts: Iterable[tuple[str, Mapping]]) -> tuple[list[str], list[Diagnostic]]:
     """Sort test receipts, given with a name each: those that may be reviewed, and why the others may not.
 
