@@ -1,0 +1,1897 @@
+{
+ "kind": "ferox-comparison",
+ "schemaVersion": 1,
+ "ticket": "BRG-001",
+ "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
+ "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+ "target": "live-root-files",
+ "bootGeneration": {
+  "notApplicable": "Nothing was started."
+ },
+ "nativeInventory": {
+  "identity": "sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c",
+  "packages": 189
+ },
+ "providerCalls": {
+  "notApplicable": "Nothing was started, so nothing was called."
+ },
+ "cases": {
+  "control": {
+   "withoutPayload": {
+    "inputs": {
+     "image:core/acl": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/install asks for libacl.so.1"
+     },
+     "image:extra/arch-install-scripts": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/archlinux-keyring": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/attr": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/install asks for libattr.so.1"
+     },
+     "image:core/audit": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libaudit.so.1"
+     },
+     "image:core/base": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/bash": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts serial-getty@ttyS0.service: The login on the serial console."
+     },
+     "image:core/binutils": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/brotli": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libbrotlidec.so.1"
+     },
+     "image:core/btrfs-progs": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The udev hook names devices and loads their drivers."
+     },
+     "image:core/bzip2": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/ca-certificates": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package curl is in the start"
+     },
+     "image:core/ca-certificates-mozilla": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package ca-certificates is in the start"
+     },
+     "image:core/ca-certificates-utils": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package ca-certificates-mozilla is in the start"
+     },
+     "image:core/coreutils": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts ferox-pacman-keyring.service: Makes this machine's own pacman keyring."
+     },
+     "image:core/cryptsetup": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package systemd is in the start"
+     },
+     "image:core/curl": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libcurl.so.4"
+     },
+     "image:core/db5.3": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package perl is in the start"
+     },
+     "image:core/dbus": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts dbus.socket: The bus address; its service starts with the system anyway."
+     },
+     "image:core/dbus-broker": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts dbus-broker.service: The system message bus, for logind and NetworkManager."
+     },
+     "image:core/dbus-broker-units": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package dbus-units is in the start"
+     },
+     "image:core/dbus-units": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package systemd is in the start"
+     },
+     "image:core/device-mapper": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts dm-event.socket: Wakes the device-mapper monitor when a snapshot or mirror needs it."
+     },
+     "image:core/diffutils": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/dosfstools": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:extra/duktape": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package polkit is in the start"
+     },
+     "image:core/e2fsprogs": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The udev hook names devices and loads their drivers."
+     },
+     "image:core/efibootmgr": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/efivar": {
+      "role": "inert payload",
+      "consumer": "needed by efibootmgr"
+     },
+     "image:core/expat": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/dbus-broker-launch asks for libexpat.so.1"
+     },
+     "image:core/file": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package util-linux is in the start"
+     },
+     "image:core/filesystem": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package glibc is in the start"
+     },
+     "image:core/findutils": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/gawk": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/gcc-libs": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libnl is in the start"
+     },
+     "image:core/gdbm": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package man-db is in the start"
+     },
+     "image:core/gettext": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pacman is in the start"
+     },
+     "image:core/glib2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libgio-2.0.so.0"
+     },
+     "image:core/glibc": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for ld-linux-x86-64.so.2"
+     },
+     "image:core/gmp": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package coreutils is in the start"
+     },
+     "image:core/gnulib-l10n": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gettext is in the start"
+     },
+     "image:core/gnupg": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts dirmngr@etc-pacman.d-gnupg.socket: pacman's keyring programs, started when pacman-key asks one of them."
+     },
+     "image:core/gnutls": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/gpgme": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pacman is in the start"
+     },
+     "image:core/gpm": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libnewt is in the start"
+     },
+     "image:extra/gptfdisk": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/grep": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/groff": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package man-db is in the start"
+     },
+     "image:core/grub": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/gzip": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/hwdata": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package systemd is in the start"
+     },
+     "image:core/iana-etc": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package filesystem is in the start"
+     },
+     "image:core/icu": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libxml2 is in the start"
+     },
+     "image:extra/intel-ucode": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/iproute2": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/iptables": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iproute2 is in the start"
+     },
+     "image:core/iputils": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/iw": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package wireless-regdb is in the start"
+     },
+     "image:core/jansson": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/json-c": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libelf is in the start"
+     },
+     "image:core/kbd": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package systemd is in the start"
+     },
+     "image:core/keyutils": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libgssapi_krb5.so.2.2 asks for libkeyutils.so.1"
+     },
+     "image:core/kmod": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts kmod-static-nodes.service: Lists the static device nodes of kernel modules."
+     },
+     "image:core/krb5": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libgssapi_krb5.so.2"
+     },
+     "image:core/leancrypto": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnutls is in the start"
+     },
+     "image:core/less": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package man-db is in the start"
+     },
+     "image:core/libarchive": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package mkinitcpio is in the start"
+     },
+     "image:core/libasan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libassuan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/libatomic": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libbpf": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libbpf.so.1"
+     },
+     "image:core/libcap": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package coreutils is in the start"
+     },
+     "image:core/libcap-ng": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/dbus-broker-launch asks for libcap-ng.so.0"
+     },
+     "image:extra/libdaemon": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libteam is in the start"
+     },
+     "image:core/libelf": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libbpf.so.1.8.0 asks for libelf.so.1"
+     },
+     "image:core/libevent": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libverto is in the start"
+     },
+     "image:core/libffi": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libgobject-2.0.so.0.9000.2 asks for libffi.so.8"
+     },
+     "image:core/libgcc": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: glibc opens it when a thread is cancelled."
+     },
+     "image:core/libgcrypt": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package btrfs-progs is in the start"
+     },
+     "image:core/libgfortran": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libgomp": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gettext is in the start"
+     },
+     "image:core/libgpg-error": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/libhwasan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libidn2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libidn2.so.0"
+     },
+     "image:core/libksba": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/libldap": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/liblsan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libmakepkg-dropins": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pacman is in the start"
+     },
+     "image:extra/libmm-glib": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/libmnl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:extra/libndp": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libndp.so.0"
+     },
+     "image:core/libnetfilter_conntrack": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:extra/libnewt": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/libnfnetlink": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:core/libnftnl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:core/libnghttp2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libnghttp2.so.14"
+     },
+     "image:core/libnghttp3": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libnghttp3.so.9"
+     },
+     "image:core/libngtcp2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libngtcp2.so.16"
+     },
+     "image:core/libnl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libteam is in the start"
+     },
+     "image:extra/libnm": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/libnsl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pam is in the start"
+     },
+     "image:core/libobjc": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libp11-kit": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package p11-kit is in the start"
+     },
+     "image:core/libpcap": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:extra/libpgm": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package zeromq is in the start"
+     },
+     "image:core/libpipeline": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package man-db is in the start"
+     },
+     "image:core/libpsl": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libpsl.so.5"
+     },
+     "image:core/libquadmath": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libsasl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libldap is in the start"
+     },
+     "image:core/libseccomp": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package man-db is in the start"
+     },
+     "image:core/libsecret": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pinentry is in the start"
+     },
+     "image:extra/libsodium": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package zeromq is in the start"
+     },
+     "image:core/libssh2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libcurl.so.4.8.0 asks for libssh2.so.1"
+     },
+     "image:core/libstdc++": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package ncurses is in the start"
+     },
+     "image:extra/libsysprof-capture": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package glib2 is in the start"
+     },
+     "image:core/libtasn1": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package p11-kit is in the start"
+     },
+     "image:extra/libteam": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/libtirpc": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pam is in the start"
+     },
+     "image:core/libtsan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libubsan": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gcc-libs is in the start"
+     },
+     "image:core/libunistring": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libpsl.so.5.3.5 asks for libunistring.so.5"
+     },
+     "image:core/libusb": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/libverto": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package krb5 is in the start"
+     },
+     "image:core/libxcrypt": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/initcpio/busybox asks for libcrypt.so.2"
+     },
+     "image:core/libxml2": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libarchive is in the start"
+     },
+     "image:core/licenses": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/linux": {
+      "role": "boot-critical native artifact",
+      "consumer": "the boot loaders start it"
+     },
+     "image:core/linux-api-headers": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package glibc is in the start"
+     },
+     "image:core/linux-firmware-atheros": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/linux-firmware-broadcom": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/linux-firmware-intel": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/linux-firmware-mediatek": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/linux-firmware-realtek": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/linux-firmware-whence": {
+      "role": "inert payload",
+      "consumer": "needed by linux-firmware-atheros, linux-firmware-broadcom, linux-firmware-intel, linux-firmware-mediatek, linux-firmware-realtek"
+     },
+     "image:extra/lmdb": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package krb5 is in the start"
+     },
+     "image:core/lz4": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package systemd is in the start"
+     },
+     "image:core/lzo": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package btrfs-progs is in the start"
+     },
+     "image:core/man-db": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts man-db.timer: Renews the manual index once a day."
+     },
+     "image:core/mkinitcpio": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: /init runs it for device events."
+     },
+     "image:extra/mkinitcpio-archiso": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/mkinitcpio-busybox": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The shell and small tools of /init, the hooks and the emergency shell."
+     },
+     "image:extra/mobile-broadband-provider-info": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/mpfr": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gawk is in the start"
+     },
+     "image:core/nano": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/ncurses": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libreadline.so.8.3 asks for libncursesw.so.6"
+     },
+     "image:core/nettle": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnutls is in the start"
+     },
+     "image:extra/networkmanager": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts NetworkManager.service: Manages network cards. Nothing on the way to a prompt needs a connection, only that this has started or failed."
+     },
+     "image:extra/nftables": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package iptables is in the start"
+     },
+     "image:core/npth": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:core/nspr": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libnspr4.so"
+     },
+     "image:core/nss": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libnss3.so"
+     },
+     "image:core/openssl": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/kmod asks for libcrypto.so.4"
+     },
+     "image:core/p11-kit": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts p11-kit-server.socket: Local socket for sharing security tokens with programs in containers."
+     },
+     "image:core/pacman": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts ferox-pacman-keyring.service: Makes this machine's own pacman keyring."
+     },
+     "image:core/pacman-mirrorlist": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pacman is in the start"
+     },
+     "image:core/pam": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/login asks for libpam.so.0"
+     },
+     "image:core/pambase": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package pam is in the start"
+     },
+     "image:core/pciutils": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/pcre": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package slang is in the start"
+     },
+     "image:core/pcre2": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/lib/libglib-2.0.so.0.9000.2 asks for libpcre2-8.so.0"
+     },
+     "image:extra/pcsclite": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package wpa_supplicant is in the start"
+     },
+     "image:core/perl": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package groff is in the start"
+     },
+     "image:core/pinentry": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:extra/polkit": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts polkit-agent-helper.socket: Checks a password for polkit."
+     },
+     "image:core/popt": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libnewt is in the start"
+     },
+     "image:core/procps-ng": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gpm is in the start"
+     },
+     "image:core/psmisc": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/readline": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/bash asks for libreadline.so.8"
+     },
+     "image:core/sed": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gzip is in the start"
+     },
+     "image:core/shadow": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts shadow.timer: Checks the account files once a day."
+     },
+     "image:extra/slang": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/sqlite": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package gnupg is in the start"
+     },
+     "image:extra/squashfs-tools": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/sudo": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/syslinux": {
+      "role": "inert payload",
+      "consumer": "the list of the profile"
+     },
+     "image:core/systemd": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The udev hook names devices and loads their drivers."
+     },
+     "image:core/systemd-libs": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/NetworkManager asks for libsystemd.so.0"
+     },
+     "image:core/systemd-sysvcompat": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/tar": {
+      "role": "inert payload",
+      "consumer": "needed by base"
+     },
+     "image:core/tpm2-tss": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The udev hook names devices and loads their drivers."
+     },
+     "image:core/tzdata": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package glibc is in the start"
+     },
+     "image:core/util-linux": {
+      "role": "boot-critical native artifact",
+      "consumer": "systemd starts serial-getty@ttyS0.service: The login on the serial console."
+     },
+     "image:core/util-linux-libs": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/blkid asks for libblkid.so.1"
+     },
+     "image:core/wireless-regdb": {
+      "role": "boot-critical native artifact",
+      "consumer": "the initramfs: The udev hook names devices and loads their drivers."
+     },
+     "image:core/wpa_supplicant": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package networkmanager is in the start"
+     },
+     "image:core/xz": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/kmod asks for liblzma.so.5"
+     },
+     "image:extra/zeromq": {
+      "role": "boot-critical native artifact",
+      "consumer": "the package libteam is in the start"
+     },
+     "image:core/zlib": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/kmod asks for libz.so.1"
+     },
+     "image:core/zstd": {
+      "role": "boot-critical native artifact",
+      "consumer": "/usr/bin/kmod asks for libzstd.so.1"
+     },
+     "build:core/acl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/archlinux-keyring": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/attr": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/audit": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/base": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/bash": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/binutils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/brotli": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/bzip2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/ca-certificates": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/ca-certificates-mozilla": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/ca-certificates-utils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/coreutils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/cryptsetup": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/curl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/dbus": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/dbus-broker": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/dbus-broker-units": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/dbus-units": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/device-mapper": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/dosfstools": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/e2fsprogs": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/expat": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/file": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/filesystem": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/findutils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gawk": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gcc-libs": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gdbm": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gettext": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/glib2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/glibc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gmp": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gnulib-l10n": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gnupg": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gnutls": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gpgme": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/grep": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/gzip": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/hwdata": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/iana-etc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/icu": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/iproute2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/iptables": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/iputils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/jansson": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/json-c": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/kbd": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/keyutils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/kmod": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/krb5": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/leancrypto": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libarchive": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libasan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libassuan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libatomic": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libbpf": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libcap": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libcap-ng": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libelf": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libevent": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libffi": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libgcc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libgcrypt": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libgfortran": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libgomp": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libgpg-error": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libhwasan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libidn2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libksba": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libldap": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/liblsan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libmakepkg-dropins": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libmnl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnetfilter_conntrack": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnfnetlink": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnftnl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnghttp2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnghttp3": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libngtcp2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libnsl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libobjc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libp11-kit": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libpcap": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libpsl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libquadmath": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libsasl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libseccomp": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libsecret": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libssh2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libstdc++": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libtasn1": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libtirpc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libtsan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libubsan": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libunistring": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libusb": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libverto": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libxcrypt": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/libxml2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/licenses": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/linux-api-headers": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/lz4": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/lzo": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/mpfr": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/ncurses": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/nettle": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/npth": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/openssl": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/p11-kit": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pacman": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pacman-mirrorlist": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pam": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pambase": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pciutils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pcre2": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/pinentry": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/popt": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/procps-ng": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/psmisc": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/readline": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/sed": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/shadow": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/sqlite": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/systemd": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/systemd-libs": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/systemd-sysvcompat": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/tar": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/tpm2-tss": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/tzdata": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/util-linux": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/util-linux-libs": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/xz": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/zlib": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:core/zstd": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/arch-install-scripts": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/archiso": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/erofs-utils": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/libburn": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/libdeflate": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/libisoburn": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/libisofs": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/libsysprof-capture": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/lmdb": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/mtools": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/nftables": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/squashfs-tools": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     },
+     "build:extra/xxhash": {
+      "role": "build tool, not in the image",
+      "consumer": "scripts/build-iso.sh"
+     }
+    },
+    "boot": {
+     "identity": "sha256:7cc18ace86736ac9d4affa7a65ad288ccbf206623149d21378d4d194c92e01c5",
+     "packages": [
+      "image:core/acl 2.4.0-1 sha256:dca9ec50cf51243b86a67367a55e78b1851d31240b1edaf9c011f8511765d999",
+      "image:core/attr 2.6.0-1 sha256:0db32b421f67000950f7b55b531291ce8c13985c5444425b22dce94d485daed1",
+      "image:core/audit 4.2.2-1 sha256:139966b68255f8b47a8b4d6a1c26da8ccae8ad3fc0851ea25c12a93c28fdda51",
+      "image:core/bash 5.3.20-1 sha256:73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1",
+      "image:core/binutils 2.47-4 sha256:d9508ad848fd6c31473ac0925cf8c3ec0d2a71bbbb5c7e39274186338a285660",
+      "image:core/brotli 1.2.1-1 sha256:dff80818057da76e93c90045f7d9eef0469c35caa03b153cae02ba47bd3c4db2",
+      "image:core/btrfs-progs 7.3-1 sha256:ef157c2b4d687ca0646a193747bb0b2f5714de9717e24840e80fbc36b25e822e",
+      "image:core/bzip2 1.0.8-6 sha256:8779003d659c441b952095c19907603a738c1366f25cc51be3fd139fa4e95748",
+      "image:core/ca-certificates 20240618-1 sha256:982005bd5ecc998c05f561b57bb58b4457407779727e3c3d59e926d34a8b0712",
+      "image:core/ca-certificates-mozilla 3.135-1 sha256:6855410cb54b00984cf9bc99778193cb503cc0f6f1364c74fa25c841c3d75911",
+      "image:core/ca-certificates-utils 20240618-1 sha256:aabd5b2b7030716ccdd465d607e734e851fe4a01adf8293a3968fe22eb89ce9b",
+      "image:core/coreutils 9.12-3 sha256:cc26997b36bff4a8e175f7daaf060551b74cc6332e034fa1e4267f988b934ed3",
+      "image:core/cryptsetup 2.8.9-1 sha256:23db777b92977e48a9445db5fa2b4571868b9f3e849f7bca106c98c71fcb4ee5",
+      "image:core/curl 8.24.0-1 sha256:47ea3d48dea2c604f4e5f88d6cd9bd14b5ae58c60303b7011c1d032f33fb4833",
+      "image:core/db5.3 5.3.28-7 sha256:abac3474e766fa8a36fcae945f5e8c8e818665fc41a56daff92db81cd176d389",
+      "image:core/dbus 1.16.6-1 sha256:9a6b116cae600de895dbd64c01a6ab3fd8b6c6ba448e1050568149d646efc7dd",
+      "image:core/dbus-broker 37-3 sha256:c3a915bb57188e6a43b9df25c0bf11f87528bc20ac50718b1772ce917c6d6117",
+      "image:core/dbus-broker-units 37-3 sha256:f3f73e7c8169f54e3e5447d266917ae7454bd984fc0ede0f85e2ca60e21d97df",
+      "image:core/dbus-units 37-3 sha256:b3c4dee19391724893993ed993522846368bb38257daae4182de980255a995cc",
+      "image:core/device-mapper 2.03.44-1 sha256:8cdc3e90c1ad75ea0c3e563645ac519b5517ee5dd0f817fb39e54f16d79678b1",
+      "image:core/diffutils 3.12-2 sha256:53830e09d46ceccde48a0fc1dcee026902e2a639a1b8a5e2a091d2a9d90b6967",
+      "image:extra/duktape 2.7.0-7 sha256:92452979e8cc6f34558ee4d9c3f34f8b7e0d7a8ebff94296b68c7926f00895cd",
+      "image:core/e2fsprogs 1.47.4-1 sha256:a78971bbbe0ae89d15a0cbbc952e64462edc5a6f991c1bb9cefd0539ca548bd4",
+      "image:core/expat 2.11.0-1 sha256:56376e57f46331bf7ebee2e0ccf2773a0683e3fff6fbd92c36613e665f4ca715",
+      "image:core/file 5.48-1 sha256:b77fe84e1dda2f32fcd11a004347c0a0c6bb9806376533c78abd78b4ea779af2",
+      "image:core/filesystem 2025.10.12-1 sha256:6b6c3fee7432204840d3b6afc9bc1a68c28f591a47fb220071715c40cca956df",
+      "image:core/findutils 4.11.0-1 sha256:76ac56a7f03039d163306701e5c02777b9b7170ad5388e66e46c363dd2792edf",
+      "image:core/gawk 5.4.1-1 sha256:875761229b80b29078cd1fafc35a07add9ac4c2dbb9a429bd0b72ddcc14a31bd",
+      "image:core/gcc-libs 16.2.1+r23+gd564253eb6c8-1 sha256:dbeca7c4844e3112de98ba95f7c2b2618f4dd2b9c693c34076b7ba51ddf4611e",
+      "image:core/gdbm 1.26-2 sha256:7bb8768fc7f617c580ae4c7902aed5413984a8374915da42beeecbb085c2a29e",
+      "image:core/gettext 1.0-2 sha256:bf1bd9d2f096f1446a645a89a26663371ab6ef78a8ed4b1c3f006b60569a2e28",
+      "image:core/glib2 2.90.2-1 sha256:b395f016a950c9f35a3bc149a2b0828d7c7584ca0d07478fe6fa29eb33a9eba5",
+      "image:core/glibc 2.44+r95+ga19add984c22-1 sha256:be03bd0d30cc6acd155a542bb4f8cf42f095903598ebacf683b0af939df5743e",
+      "image:core/gmp 6.3.0-3 sha256:2969061e117d2a8c19d89427b0b88e1c956a6269bc0602087d41aecd15097064",
+      "image:core/gnulib-l10n 20241231-1 sha256:86e6ea818cb331171018bef6e4486c1176064655e0d459bcecc9cc9c2bb74a2c",
+      "image:core/gnupg 2.4.9-4 sha256:5c52520b4856eea5e12fc9f70eab9eafb5586725cce8ffc1ae3746cfce115dc1",
+      "image:core/gnutls 3.8.14-1 sha256:2afa42b2de696940f51663982ffb77e45e5a9297ef1f426f737bcc12d015766b",
+      "image:core/gpgme 2.3.1-1 sha256:b3899143ff1caf8d6ddc1957d6ad0a664a6e9bb2b8da75d322c977130d11f1a4",
+      "image:core/gpm 1.20.7.r38.ge82d1a6-7 sha256:c13146ba90f58ad4b561ffb15ae7d667718acca7865eb752b83d1530f3e67689",
+      "image:core/grep 3.12-2 sha256:9dd8a5dad99e8d388b1fb1406919de218d30c7e49924f615a12d3f2deaaecfe2",
+      "image:core/groff 1.24.2-1 sha256:38fba8d6d63ef9967419c60b64b6b6874387f2b214768028ff55ff5a38fd9dda",
+      "image:core/gzip 1.15-1 sha256:4a2d1fd90458bf9751b9aca418f8e8ae6d570cb4a406bd7dc646ad7162a720fa",
+      "image:core/hwdata 0.412-1 sha256:cce4809b7fa0146464f41f5d6bd643e11624311007f79e8927818b438d7a6092",
+      "image:core/iana-etc 20260617-1 sha256:f451da19de46e77177d959239e03b6ee837c93966ac72ca0b80a1e9a32abeb67",
+      "image:core/icu 78.3-1 sha256:118fe41efa6c550f3fe67893946dcea2c6cbb5272299a6ddf4160fb17f3e4bb0",
+      "image:core/iproute2 7.3.0-1 sha256:e7afcf7bee5976e3c01053e46ebd396091a5341e5f267210eff251902aca65e9",
+      "image:core/iptables 1:1.8.13-1 sha256:c827ed573b29dd488317da6b61be22c5d12154378b6bceda35ced834e8bbbc94",
+      "image:core/iw 6.17-1 sha256:8e1e2220b93c0bded37652e6332a64a7b3987e12022f300fae37eb5cd4eb9a27",
+      "image:core/jansson 2.15.1-1 sha256:ff1ff9da9ec0520b30cc4add6160ba5a171d9a478408863a2d99b61f5bb9866b",
+      "image:core/json-c 0.19-1 sha256:a2ebb9395bfc18a29abd21b6dd756519114e4e6241d6321588ada285ded4d63f",
+      "image:core/kbd 2.10.0-1 sha256:9322a5fb74f43341835d22d3ea0cf1d88d91eb4c98ab9fcb816955e2159b4b41",
+      "image:core/keyutils 1.6.3-4 sha256:e3e5d4226bb7d213a6baddb997bf679a2b1106d95b5c2845b79bf8df1c3ef5fe",
+      "image:core/kmod 34.4-1 sha256:f1d909a336480a198b679733c83a59d2aebcfe29e6b4c91687caa50e11a894f7",
+      "image:core/krb5 1.22.2-2 sha256:a546d2cc6a223de9ff1d06793c68c183844df54fc8cf5ef46babdc1bc47c7a9f",
+      "image:core/leancrypto 1.9.1-1 sha256:0494b72775287ab8a9f87dbb9a579cdde1e39fbb855e9040cf7bae793f04339f",
+      "image:core/less 1:710-1 sha256:77cad584d9844c93ee587e36034a7c01321f8fb19c54e82b6736e56260ff8cd6",
+      "image:core/libarchive 3.8.11-2 sha256:247efd1d162e80564c6a9cd9e6722bb2154129db15bcff2947c64fe35daa42f8",
+      "image:core/libasan 16.2.1+r23+gd564253eb6c8-1 sha256:7f6c602ea97c01b67cf8261b87afa1a47c1eb383ded769aaef71475e781defdc",
+      "image:core/libassuan 3.0.0-1 sha256:1843d675b324c9d549f3413dcbe653ec86876ac2898fc94423926ed30eab25a1",
+      "image:core/libatomic 16.2.1+r23+gd564253eb6c8-1 sha256:920cfea3dcac82e3d7c8ebbf64dfe341821c1118277d55b6c1e96035cd943656",
+      "image:core/libbpf 1.8.0-1 sha256:3f14dc1512ca84ceffdf73f5019313c3c0afc462ed6cc4a150d06963509bad4c",
+      "image:core/libcap 2.78-1 sha256:3e984fe1d323b1c5a5fc60fef005776a4882fbca913d6fe3c41ad11128929ed1",
+      "image:core/libcap-ng 1.0-1 sha256:df8b527046626a5d7365c63d02d5183ac6ed8ea6d190f7a3ab65c624e29a2d35",
+      "image:extra/libdaemon 0.14-6 sha256:ece83006a468d5205ea45d1de8e9cdb3a864700f9d904fc4b7d52d69dce1b0b6",
+      "image:core/libelf 0.197-1 sha256:f8341a1e281ffd294d81891c95dfcd7cbcf9b5527b160d4b54848ec79a19abc1",
+      "image:core/libevent 2.1.13-3 sha256:23d4c0165431fd26ae4b58f0799c1ae184e8cbac12407aee060256f49d2ded3c",
+      "image:core/libffi 3.8.3-1 sha256:d6711cc887a99b09f6d925f38a22290c44d3742bc897a8c1f2102c4d8025bc40",
+      "image:core/libgcc 16.2.1+r23+gd564253eb6c8-1 sha256:7367dad49fc3229bde804816d412ab77306d433b1f92e4126b8b3ba3502c67d6",
+      "image:core/libgcrypt 1.12.5-1 sha256:311845e6284e842d9a9d42fc9784ab45b3c5e609ccfd09d7bd25e526c8e68fa1",
+      "image:core/libgfortran 16.2.1+r23+gd564253eb6c8-1 sha256:0b40387c87793ed7b72fc3138c6877630ed66d8b5f841e436f4372a6405663e6",
+      "image:core/libgomp 16.2.1+r23+gd564253eb6c8-1 sha256:ffad807ed2ea36a29fe6da70dd77a6c476f1a1d5357cbec0b2481dbc84f303f4",
+      "image:core/libgpg-error 1.62-1 sha256:3e59b981d1353581e5faa66f3831f7e2e0aabd1b514c12aad3d60a4c18612f58",
+      "image:core/libhwasan 16.2.1+r23+gd564253eb6c8-1 sha256:299ad02f954643c8b0fb919b0d545ebba34816f0facc673399f79252b33ec018",
+      "image:core/libidn2 2.3.8-1 sha256:1749bdd4c395913df18c57fdd42820d3de88738b7163b7aa254d13e3da7b1d9d",
+      "image:core/libksba 1.8.1-1 sha256:6aa88da7314b620af39ae619625b6ffac55f347c1a977cec3c4a0e4bc6f6a79d",
+      "image:core/libldap 2.7.2-3 sha256:645c593527caeb6cb5b3505c9a62f6b1725f250d7dec5f9db105b02dfcf0c899",
+      "image:core/liblsan 16.2.1+r23+gd564253eb6c8-1 sha256:11b69f544a6f3d1c58d5612ebc336837e76567f2413b96900a6eb33d5de06e21",
+      "image:core/libmakepkg-dropins 20-2 sha256:78c4e32d3140d11d2fd7d1bac6bcfdbdd34d3b59b56620f987fd28fd4334648e",
+      "image:extra/libmm-glib 1.24.2-2 sha256:c0cf1baea2fbfa0b0dc858b32140b3560943b09cc27f814f349b47fd7b2a924b",
+      "image:core/libmnl 1.0.5-2 sha256:1ee554fe2637bbee1da61f0bdbd3f9d1dd89ddbb9809cd5ef012540a748ff4a0",
+      "image:extra/libndp 1.9-1 sha256:4285f52d6399cdd9edd740488f0efdb3c7bcc7f2559c6f0ff7c2233719f619d2",
+      "image:core/libnetfilter_conntrack 1.1.1-1 sha256:9315ab4571be5d9764367f2e3d56004a127a7dfe6fbbfb1850c05efb674a8bdb",
+      "image:extra/libnewt 0.52.25-2 sha256:a6f7192698b7b0a978317135f9218e1d6da550b1d50c5d823564b801df08362c",
+      "image:core/libnfnetlink 1.0.2-2 sha256:b06f0d8f2723ac33155bf4f584d88906c5be68d3c3c8b4f3f0694a5874672727",
+      "image:core/libnftnl 1.3.2-1 sha256:99114ae2579be7e4cdd553209394572c75751e3af9a3581d742f59a558f08620",
+      "image:core/libnghttp2 1.71.0-1 sha256:7eb61dcea3be052396ad596f546ff036802a62471e9b940f99764cae1acf31bd",
+      "image:core/libnghttp3 1.19.0-1 sha256:76f4c2d5059ee5f39ffa737108207b1156ab49d57d9c7e567d0a02d7dd9c2978",
+      "image:core/libngtcp2 1.26.0-2 sha256:6edf5055a2b8cd8229c5a9179e222986e5f515a56a029d9660ac4ceff062e4c5",
+      "image:core/libnl 3.12.0-1 sha256:531827dac4f6d3de9a7e4c8c31f3243bf484b39c41648178c18dc027566b1bb4",
+      "image:extra/libnm 1.58.1-3 sha256:742a15cd381420004a8172d50d6b1706808b376108e85c751ec3e1de634927a9",
+      "image:core/libnsl 2.0.1-2 sha256:4ba7b85b42fbda5a1f07e15b8f91c60faa4c5f9168cc27d49fcd20e3a3be8bd8",
+      "image:core/libobjc 16.2.1+r23+gd564253eb6c8-1 sha256:b56770fbd0167ed14159744e3f18e220684f5acf65241b5110808ec49bdbffd6",
+      "image:core/libp11-kit 0.26.6-1 sha256:d7aeee5e9f20e0af6d682c853ab9cf8fdc60f1140b222e23dc03be8e26e70669",
+      "image:core/libpcap 1.11.1-1 sha256:70482ef1b1a33f0b465f7eba7b7aea3fc7fdd0f3f5b3ef3f442fdbbbfda763dd",
+      "image:extra/libpgm 5.3.128-4 sha256:cca617d50f88c96d93fbedb75ec5e948e4a3471680e708e88f7d4e391923be4d",
+      "image:core/libpipeline 1.5.8-1 sha256:35caa28ccb5f00d06f043a68004c406d4985dd4557669e972c7fafeb1af3be5f",
+      "image:core/libpsl 0.21.5-2 sha256:e07925c2487bd7deffdd57808b19561e80a4cb25a33e51dbd94efb673bc81944",
+      "image:core/libquadmath 16.2.1+r23+gd564253eb6c8-1 sha256:c6db8f6c787601f17fa812f2270f4e53fad1426fa9e372ab2e1a881c1368cee3",
+      "image:core/libsasl 2.1.28-6 sha256:9b75f4798f35f6fb41a581a0903df8d275953ad8be417495ca2fa21f83dff1af",
+      "image:core/libseccomp 2.6.2-1 sha256:c9d02d05cdb05cf10096dda3ebaabcf0c7a63bef360886a50427e7fea9ecb3e8",
+      "image:core/libsecret 0.21.8.2-1 sha256:311a982a109a3814ebc8f467215f9c92660b85833e1c65b6da16ba21d6f406ad",
+      "image:extra/libsodium 1.0.22-1 sha256:fc0440c108fff0341f3cb7b4ee38f5a9406b45d9315205ce999e1b147b52f972",
+      "image:core/libssh2 1.11.1-8 sha256:bffde249160fa014b6adb2ee46babb1978d3188d51e24a4de0d83689d7c1887f",
+      "image:core/libstdc++ 16.2.1+r23+gd564253eb6c8-1 sha256:15dc6bd2f3a2ee17fcd79a14325e9e0037722a592b2bdc55e1665d92112eaa51",
+      "image:extra/libsysprof-capture 51.0-1 sha256:4076158a6db4137615c241a7019309f8be3ceab9e5f91291385c4fb41a7c2921",
+      "image:core/libtasn1 4.21.0-1 sha256:00e50489d3c00951380d578cf89ebd7d7a38d97269e7ca9ccc9cde146f1e21da",
+      "image:extra/libteam 1.32-3 sha256:179c1120809f0a9ff4515ff75a700c1b57f57ac7327f6dab0570ce5504789018",
+      "image:core/libtirpc 1.3.8-1 sha256:4861eac60e6daffdf02366a09fc559ffe456e987410362793cd7faf91be22b30",
+      "image:core/libtsan 16.2.1+r23+gd564253eb6c8-1 sha256:8dd48336bb11dd0d15b9f5d0560166838802b21e3d279db25d6da96df19e0437",
+      "image:core/libubsan 16.2.1+r23+gd564253eb6c8-1 sha256:eba85316fdf63265285624baa22724fbb93e15901696f99d2c2cbde2162ad71d",
+      "image:core/libunistring 1.5-1 sha256:9c3d80e025bad5e7ae89df3d6af60296768ba62fb132c720aa5dfe677feae663",
+      "image:core/libusb 1.0.30-1 sha256:8b75816afbb316dc92110d9ac542df3e20d9550fe949a1a1402b25366c0a2c6d",
+      "image:core/libverto 0.3.2-6 sha256:d0965b1b256e330e300c2bc3c699afa24f2d800dc476541039d452b606309496",
+      "image:core/libxcrypt 4.5.2-1 sha256:7d324b88963786491391468203701efd2c812798a9c3fbcc4ff8a4ddb2d9f276",
+      "image:core/libxml2 2.15.4-1 sha256:a6b5c30f51a7ca7c85348de8e83280e6825a8f3e193cc6916ecd8e695d4a24bb",
+      "image:core/linux 7.3.8.arch1-1 sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+      "image:core/linux-api-headers 7.3-1 sha256:a5a6f5fc8922ef454c54e65e321906183e6606acaadaf416896dcbc44f2194ed",
+      "image:extra/lmdb 0.9.35-1 sha256:50ae8083860e1ffadf4fab3c173a043fd97be41f5ceda7d2e77c528cd84d2386",
+      "image:core/lz4 1:1.11.1-1 sha256:38ba71e406d8aae5bf90423959163e7a60933a0c0a540e84f32fdee02ca769e3",
+      "image:core/lzo 2.10-5 sha256:dd5ec871aea5ddfd38d4a25539e966dc05e75d6969ebc31917c8d25b97ccd69e",
+      "image:core/man-db 2.13.3-1 sha256:bcf2f80c1a8487d89e649f8a06ade0be24bad24480f0c454c23baf22b59a1e98",
+      "image:core/mkinitcpio 42.2-1 sha256:7c412bc5f45a145e11794d85d0c7945f038452a29655af4d4d433db1ae9db972",
+      "image:core/mkinitcpio-busybox 1.36.1-1 sha256:573182e5dc39f49146d73e201bb2193372cc514e3a0fd09128205717a4fb558d",
+      "image:extra/mobile-broadband-provider-info 20261111-1 sha256:2cb997297670a5869391222d083433def3cabef548b1f0de6d3edf626b278356",
+      "image:core/mpfr 4.2.2-1 sha256:e765082b2c3260550887ccf34f6f0d24289fc5ca8c0949eb5c2e9937272ea80f",
+      "image:core/ncurses 6.6-2 sha256:9b80390fd681121443a45a51b74e2e2ade245ce22af8769915d63165b727e27c",
+      "image:core/nettle 4.0-1 sha256:679138a8405ca383aba7836d54fdc282db9394b7dc23c097b8965f70119adf13",
+      "image:extra/networkmanager 1.58.1-3 sha256:5ffec643ba59493cdee3f4a1881b729521d64ee9d159218f7acbbdb3a56defda",
+      "image:extra/nftables 1:1.1.7-3 sha256:5a25cfdb19c370d01cfe81ce8c1e2e1fa9a2e05d51d1417578e8c425893a5b29",
+      "image:core/npth 1.8-1 sha256:2f045edab9f7fd2c04667c5ba7f70c47da7b6fcfe87a99a857ab7ef5a12f39b4",
+      "image:core/nspr 4.41-1 sha256:a2cf3a8440795e83a13f26dfc83ce9a68318285d3a477ded184253b998fa128f",
+      "image:core/nss 3.135-1 sha256:eabdd7d7054df3b045a22ffd3beabec4f0b5edb98f8ebfc8d05e44ba2ee9a8c6",
+      "image:core/openssl 4.1.1-1 sha256:bcacca8db9a301e33791efa8405daddec9de78c3b046b9633d5d1516b1aa0dd1",
+      "image:core/p11-kit 0.26.6-1 sha256:64c16ca1b6eba940050eb774f9a69baaa739bb034d31b083bf1472e299b3081e",
+      "image:core/pacman 7.1.0.r9.g54d9411-4 sha256:e7b847d2989de38ec17ce9e2ca2a7b585ca61604dda0c73bc285b44005b234b1",
+      "image:core/pacman-mirrorlist 20260610-1 sha256:f6008b33d950a4e4eb5930fe3852cceb0fe1fa5fdaff36125583201531fe4ae9",
+      "image:core/pam 1.7.3-1 sha256:78edd987656671b1995412b60ac1a1ae92f7110a14ea3722c2ef3a81e928d7fb",
+      "image:core/pambase 20260616-1 sha256:306265b486e3f7d2854d583202409cdd90f131368c92aa56f845822a5d2bbf65",
+      "image:core/pcre 8.45-5 sha256:386dc0f4c46f359e9bdd033f07d37b43df1f63a2649566685dc0c86e19623274",
+      "image:core/pcre2 10.49-1 sha256:e37f4152ff869a6ba050ad08307d7b6b474f4d48cbe0c6ccc01ce9118a774dbf",
+      "image:extra/pcsclite 2.5.5-1 sha256:97a61e81f6023722e3549358220a0cddaca24e0da89ccc39eed15132e5954c4c",
+      "image:core/perl 5.44.0-1 sha256:f7170b9ac09dfc4d46decd5e953888a379215af0207e361bbd426efa53968c70",
+      "image:core/pinentry 1.3.3-1 sha256:16dfcc18fc60f8c654687970a9b7253ce17a987c44119fe2ee37c760460fc557",
+      "image:extra/polkit 128-1 sha256:27a25617077c39f430ab5fe7aa8c9dd913711bd0f39745af123da0bf3fb1de07",
+      "image:core/popt 1.19-2 sha256:877635962b604efa79409c3d423f4fdffc4868776af3e0e804cc94a0b57ca151",
+      "image:core/procps-ng 4.0.8-1 sha256:390b3f2a820e47f666a423aaf09ca5253d6b1ed07f99cd9f25231393f4443678",
+      "image:core/readline 8.3.6-1 sha256:016b2aeebfbe9dfb89283c52bb49487d95ea23a875d477da42d000a793613020",
+      "image:core/sed 4.10-2 sha256:90733f34fe5791b554b935998df858350bcea53061257dba06829ce3533f8e01",
+      "image:core/shadow 4.20.4.arch1-1 sha256:2825d6c16518be046d461a651deee36ab895c683359a9dacc5dd1507714ddd4e",
+      "image:extra/slang 2.3.3-4 sha256:272e4afe2bff678a590d28abbeba8eda95b2041c5d0063e01a8a0f457b13a177",
+      "image:core/sqlite 3.55.0-1 sha256:782ab1c7cfbdc6dd710549652c644d01040158043f5c7720586e5a7abf93c277",
+      "image:core/systemd 262.2-1 sha256:38a9c2d5e4f5db9bbb2c58d274de973d6637c87eba81c19c7a1b4fb1aca0b513",
+      "image:core/systemd-libs 262.2-1 sha256:82c6dd9412435fd1df971419554fd1c156cf0dca541cf1d34a7b0017cbf264d3",
+      "image:core/tpm2-tss 4.2.2s-2 sha256:04bae6177ed83b204bc4ff1e054b25eea8e820ac619809dcdaf67d97cff0e82a",
+      "image:core/tzdata 2026f-1 sha256:01436856cacfbac7eb539a25a91570f6c6a806d3bd2bfb2bcdf79e8bc49af5f4",
+      "image:core/util-linux 2.42.4-1 sha256:95b7096bf4b45274645f6bb96f5b5508af6ea80e5fccba29244abaa53a341962",
+      "image:core/util-linux-libs 2.42.4-1 sha256:56075bc7da9be4470da36a040195f98aac0afbc1edcc7e4f27e6d267dcaf9f37",
+      "image:core/wireless-regdb 2026.09.03-1 sha256:e2649b989481da296a5a1793c3375d136ea27ed3faa4025b898a7119b213f823",
+      "image:core/wpa_supplicant 2:2.12-2 sha256:4d9a85de0a109612d2d0adc8ffb07cf6a61631654d8e9f9fd8b73d8e0d6ab57b",
+      "image:core/xz 5.8.5-1 sha256:e2f16d6e1e8d9d72851f81b5a8a1e7c10a6340f6370227729384a6a569265228",
+      "image:extra/zeromq 4.3.5-3 sha256:e3ec5be13978db5ba53c86a2416fac800bc14da8d6c6c3325afd928ebf79d27b",
+      "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
+      "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
+     ],
+     "files": 284
+    },
+    "optional": []
+   },
+   "withPayload": {
+    "identity": "sha256:7cc18ace86736ac9d4affa7a65ad288ccbf206623149d21378d4d194c92e01c5",
+    "packages": [
+     "image:core/acl 2.4.0-1 sha256:dca9ec50cf51243b86a67367a55e78b1851d31240b1edaf9c011f8511765d999",
+     "image:core/attr 2.6.0-1 sha256:0db32b421f67000950f7b55b531291ce8c13985c5444425b22dce94d485daed1",
+     "image:core/audit 4.2.2-1 sha256:139966b68255f8b47a8b4d6a1c26da8ccae8ad3fc0851ea25c12a93c28fdda51",
+     "image:core/bash 5.3.20-1 sha256:73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1",
+     "image:core/binutils 2.47-4 sha256:d9508ad848fd6c31473ac0925cf8c3ec0d2a71bbbb5c7e39274186338a285660",
+     "image:core/brotli 1.2.1-1 sha256:dff80818057da76e93c90045f7d9eef0469c35caa03b153cae02ba47bd3c4db2",
+     "image:core/btrfs-progs 7.3-1 sha256:ef157c2b4d687ca0646a193747bb0b2f5714de9717e24840e80fbc36b25e822e",
+     "image:core/bzip2 1.0.8-6 sha256:8779003d659c441b952095c19907603a738c1366f25cc51be3fd139fa4e95748",
+     "image:core/ca-certificates 20240618-1 sha256:982005bd5ecc998c05f561b57bb58b4457407779727e3c3d59e926d34a8b0712",
+     "image:core/ca-certificates-mozilla 3.135-1 sha256:6855410cb54b00984cf9bc99778193cb503cc0f6f1364c74fa25c841c3d75911",
+     "image:core/ca-certificates-utils 20240618-1 sha256:aabd5b2b7030716ccdd465d607e734e851fe4a01adf8293a3968fe22eb89ce9b",
+     "image:core/coreutils 9.12-3 sha256:cc26997b36bff4a8e175f7daaf060551b74cc6332e034fa1e4267f988b934ed3",
+     "image:core/cryptsetup 2.8.9-1 sha256:23db777b92977e48a9445db5fa2b4571868b9f3e849f7bca106c98c71fcb4ee5",
+     "image:core/curl 8.24.0-1 sha256:47ea3d48dea2c604f4e5f88d6cd9bd14b5ae58c60303b7011c1d032f33fb4833",
+     "image:core/db5.3 5.3.28-7 sha256:abac3474e766fa8a36fcae945f5e8c8e818665fc41a56daff92db81cd176d389",
+     "image:core/dbus 1.16.6-1 sha256:9a6b116cae600de895dbd64c01a6ab3fd8b6c6ba448e1050568149d646efc7dd",
+     "image:core/dbus-broker 37-3 sha256:c3a915bb57188e6a43b9df25c0bf11f87528bc20ac50718b1772ce917c6d6117",
+     "image:core/dbus-broker-units 37-3 sha256:f3f73e7c8169f54e3e5447d266917ae7454bd984fc0ede0f85e2ca60e21d97df",
+     "image:core/dbus-units 37-3 sha256:b3c4dee19391724893993ed993522846368bb38257daae4182de980255a995cc",
+     "image:core/device-mapper 2.03.44-1 sha256:8cdc3e90c1ad75ea0c3e563645ac519b5517ee5dd0f817fb39e54f16d79678b1",
+     "image:core/diffutils 3.12-2 sha256:53830e09d46ceccde48a0fc1dcee026902e2a639a1b8a5e2a091d2a9d90b6967",
+     "image:extra/duktape 2.7.0-7 sha256:92452979e8cc6f34558ee4d9c3f34f8b7e0d7a8ebff94296b68c7926f00895cd",
+     "image:core/e2fsprogs 1.47.4-1 sha256:a78971bbbe0ae89d15a0cbbc952e64462edc5a6f991c1bb9cefd0539ca548bd4",
+     "image:core/expat 2.11.0-1 sha256:56376e57f46331bf7ebee2e0ccf2773a0683e3fff6fbd92c36613e665f4ca715",
+     "image:core/file 5.48-1 sha256:b77fe84e1dda2f32fcd11a004347c0a0c6bb9806376533c78abd78b4ea779af2",
+     "image:core/filesystem 2025.10.12-1 sha256:6b6c3fee7432204840d3b6afc9bc1a68c28f591a47fb220071715c40cca956df",
+     "image:core/findutils 4.11.0-1 sha256:76ac56a7f03039d163306701e5c02777b9b7170ad5388e66e46c363dd2792edf",
+     "image:core/gawk 5.4.1-1 sha256:875761229b80b29078cd1fafc35a07add9ac4c2dbb9a429bd0b72ddcc14a31bd",
+     "image:core/gcc-libs 16.2.1+r23+gd564253eb6c8-1 sha256:dbeca7c4844e3112de98ba95f7c2b2618f4dd2b9c693c34076b7ba51ddf4611e",
+     "image:core/gdbm 1.26-2 sha256:7bb8768fc7f617c580ae4c7902aed5413984a8374915da42beeecbb085c2a29e",
+     "image:core/gettext 1.0-2 sha256:bf1bd9d2f096f1446a645a89a26663371ab6ef78a8ed4b1c3f006b60569a2e28",
+     "image:core/glib2 2.90.2-1 sha256:b395f016a950c9f35a3bc149a2b0828d7c7584ca0d07478fe6fa29eb33a9eba5",
+     "image:core/glibc 2.44+r95+ga19add984c22-1 sha256:be03bd0d30cc6acd155a542bb4f8cf42f095903598ebacf683b0af939df5743e",
+     "image:core/gmp 6.3.0-3 sha256:2969061e117d2a8c19d89427b0b88e1c956a6269bc0602087d41aecd15097064",
+     "image:core/gnulib-l10n 20241231-1 sha256:86e6ea818cb331171018bef6e4486c1176064655e0d459bcecc9cc9c2bb74a2c",
+     "image:core/gnupg 2.4.9-4 sha256:5c52520b4856eea5e12fc9f70eab9eafb5586725cce8ffc1ae3746cfce115dc1",
+     "image:core/gnutls 3.8.14-1 sha256:2afa42b2de696940f51663982ffb77e45e5a9297ef1f426f737bcc12d015766b",
+     "image:core/gpgme 2.3.1-1 sha256:b3899143ff1caf8d6ddc1957d6ad0a664a6e9bb2b8da75d322c977130d11f1a4",
+     "image:core/gpm 1.20.7.r38.ge82d1a6-7 sha256:c13146ba90f58ad4b561ffb15ae7d667718acca7865eb752b83d1530f3e67689",
+     "image:core/grep 3.12-2 sha256:9dd8a5dad99e8d388b1fb1406919de218d30c7e49924f615a12d3f2deaaecfe2",
+     "image:core/groff 1.24.2-1 sha256:38fba8d6d63ef9967419c60b64b6b6874387f2b214768028ff55ff5a38fd9dda",
+     "image:core/gzip 1.15-1 sha256:4a2d1fd90458bf9751b9aca418f8e8ae6d570cb4a406bd7dc646ad7162a720fa",
+     "image:core/hwdata 0.412-1 sha256:cce4809b7fa0146464f41f5d6bd643e11624311007f79e8927818b438d7a6092",
+     "image:core/iana-etc 20260617-1 sha256:f451da19de46e77177d959239e03b6ee837c93966ac72ca0b80a1e9a32abeb67",
+     "image:core/icu 78.3-1 sha256:118fe41efa6c550f3fe67893946dcea2c6cbb5272299a6ddf4160fb17f3e4bb0",
+     "image:core/iproute2 7.3.0-1 sha256:e7afcf7bee5976e3c01053e46ebd396091a5341e5f267210eff251902aca65e9",
+     "image:core/iptables 1:1.8.13-1 sha256:c827ed573b29dd488317da6b61be22c5d12154378b6bceda35ced834e8bbbc94",
+     "image:core/iw 6.17-1 sha256:8e1e2220b93c0bded37652e6332a64a7b3987e12022f300fae37eb5cd4eb9a27",
+     "image:core/jansson 2.15.1-1 sha256:ff1ff9da9ec0520b30cc4add6160ba5a171d9a478408863a2d99b61f5bb9866b",
+     "image:core/json-c 0.19-1 sha256:a2ebb9395bfc18a29abd21b6dd756519114e4e6241d6321588ada285ded4d63f",
+     "image:core/kbd 2.10.0-1 sha256:9322a5fb74f43341835d22d3ea0cf1d88d91eb4c98ab9fcb816955e2159b4b41",
+     "image:core/keyutils 1.6.3-4 sha256:e3e5d4226bb7d213a6baddb997bf679a2b1106d95b5c2845b79bf8df1c3ef5fe",
+     "image:core/kmod 34.4-1 sha256:f1d909a336480a198b679733c83a59d2aebcfe29e6b4c91687caa50e11a894f7",
+     "image:core/krb5 1.22.2-2 sha256:a546d2cc6a223de9ff1d06793c68c183844df54fc8cf5ef46babdc1bc47c7a9f",
+     "image:core/leancrypto 1.9.1-1 sha256:0494b72775287ab8a9f87dbb9a579cdde1e39fbb855e9040cf7bae793f04339f",
+     "image:core/less 1:710-1 sha256:77cad584d9844c93ee587e36034a7c01321f8fb19c54e82b6736e56260ff8cd6",
+     "image:core/libarchive 3.8.11-2 sha256:247efd1d162e80564c6a9cd9e6722bb2154129db15bcff2947c64fe35daa42f8",
+     "image:core/libasan 16.2.1+r23+gd564253eb6c8-1 sha256:7f6c602ea97c01b67cf8261b87afa1a47c1eb383ded769aaef71475e781defdc",
+     "image:core/libassuan 3.0.0-1 sha256:1843d675b324c9d549f3413dcbe653ec86876ac2898fc94423926ed30eab25a1",
+     "image:core/libatomic 16.2.1+r23+gd564253eb6c8-1 sha256:920cfea3dcac82e3d7c8ebbf64dfe341821c1118277d55b6c1e96035cd943656",
+     "image:core/libbpf 1.8.0-1 sha256:3f14dc1512ca84ceffdf73f5019313c3c0afc462ed6cc4a150d06963509bad4c",
+     "image:core/libcap 2.78-1 sha256:3e984fe1d323b1c5a5fc60fef005776a4882fbca913d6fe3c41ad11128929ed1",
+     "image:core/libcap-ng 1.0-1 sha256:df8b527046626a5d7365c63d02d5183ac6ed8ea6d190f7a3ab65c624e29a2d35",
+     "image:extra/libdaemon 0.14-6 sha256:ece83006a468d5205ea45d1de8e9cdb3a864700f9d904fc4b7d52d69dce1b0b6",
+     "image:core/libelf 0.197-1 sha256:f8341a1e281ffd294d81891c95dfcd7cbcf9b5527b160d4b54848ec79a19abc1",
+     "image:core/libevent 2.1.13-3 sha256:23d4c0165431fd26ae4b58f0799c1ae184e8cbac12407aee060256f49d2ded3c",
+     "image:core/libffi 3.8.3-1 sha256:d6711cc887a99b09f6d925f38a22290c44d3742bc897a8c1f2102c4d8025bc40",
+     "image:core/libgcc 16.2.1+r23+gd564253eb6c8-1 sha256:7367dad49fc3229bde804816d412ab77306d433b1f92e4126b8b3ba3502c67d6",
+     "image:core/libgcrypt 1.12.5-1 sha256:311845e6284e842d9a9d42fc9784ab45b3c5e609ccfd09d7bd25e526c8e68fa1",
+     "image:core/libgfortran 16.2.1+r23+gd564253eb6c8-1 sha256:0b40387c87793ed7b72fc3138c6877630ed66d8b5f841e436f4372a6405663e6",
+     "image:core/libgomp 16.2.1+r23+gd564253eb6c8-1 sha256:ffad807ed2ea36a29fe6da70dd77a6c476f1a1d5357cbec0b2481dbc84f303f4",
+     "image:core/libgpg-error 1.62-1 sha256:3e59b981d1353581e5faa66f3831f7e2e0aabd1b514c12aad3d60a4c18612f58",
+     "image:core/libhwasan 16.2.1+r23+gd564253eb6c8-1 sha256:299ad02f954643c8b0fb919b0d545ebba34816f0facc673399f79252b33ec018",
+     "image:core/libidn2 2.3.8-1 sha256:1749bdd4c395913df18c57fdd42820d3de88738b7163b7aa254d13e3da7b1d9d",
+     "image:core/libksba 1.8.1-1 sha256:6aa88da7314b620af39ae619625b6ffac55f347c1a977cec3c4a0e4bc6f6a79d",
+     "image:core/libldap 2.7.2-3 sha256:645c593527caeb6cb5b3505c9a62f6b1725f250d7dec5f9db105b02dfcf0c899",
+     "image:core/liblsan 16.2.1+r23+gd564253eb6c8-1 sha256:11b69f544a6f3d1c58d5612ebc336837e76567f2413b96900a6eb33d5de06e21",
+     "image:core/libmakepkg-dropins 20-2 sha256:78c4e32d3140d11d2fd7d1bac6bcfdbdd34d3b59b56620f987fd28fd4334648e",
+     "image:extra/libmm-glib 1.24.2-2 sha256:c0cf1baea2fbfa0b0dc858b32140b3560943b09cc27f814f349b47fd7b2a924b",
+     "image:core/libmnl 1.0.5-2 sha256:1ee554fe2637bbee1da61f0bdbd3f9d1dd89ddbb9809cd5ef012540a748ff4a0",
+     "image:extra/libndp 1.9-1 sha256:4285f52d6399cdd9edd740488f0efdb3c7bcc7f2559c6f0ff7c2233719f619d2",
+     "image:core/libnetfilter_conntrack 1.1.1-1 sha256:9315ab4571be5d9764367f2e3d56004a127a7dfe6fbbfb1850c05efb674a8bdb",
+     "image:extra/libnewt 0.52.25-2 sha256:a6f7192698b7b0a978317135f9218e1d6da550b1d50c5d823564b801df08362c",
+     "image:core/libnfnetlink 1.0.2-2 sha256:b06f0d8f2723ac33155bf4f584d88906c5be68d3c3c8b4f3f0694a5874672727",
+     "image:core/libnftnl 1.3.2-1 sha256:99114ae2579be7e4cdd553209394572c75751e3af9a3581d742f59a558f08620",
+     "image:core/libnghttp2 1.71.0-1 sha256:7eb61dcea3be052396ad596f546ff036802a62471e9b940f99764cae1acf31bd",
+     "image:core/libnghttp3 1.19.0-1 sha256:76f4c2d5059ee5f39ffa737108207b1156ab49d57d9c7e567d0a02d7dd9c2978",
+     "image:core/libngtcp2 1.26.0-2 sha256:6edf5055a2b8cd8229c5a9179e222986e5f515a56a029d9660ac4ceff062e4c5",
+     "image:core/libnl 3.12.0-1 sha256:531827dac4f6d3de9a7e4c8c31f3243bf484b39c41648178c18dc027566b1bb4",
+     "image:extra/libnm 1.58.1-3 sha256:742a15cd381420004a8172d50d6b1706808b376108e85c751ec3e1de634927a9",
+     "image:core/libnsl 2.0.1-2 sha256:4ba7b85b42fbda5a1f07e15b8f91c60faa4c5f9168cc27d49fcd20e3a3be8bd8",
+     "image:core/libobjc 16.2.1+r23+gd564253eb6c8-1 sha256:b56770fbd0167ed14159744e3f18e220684f5acf65241b5110808ec49bdbffd6",
+     "image:core/libp11-kit 0.26.6-1 sha256:d7aeee5e9f20e0af6d682c853ab9cf8fdc60f1140b222e23dc03be8e26e70669",
+     "image:core/libpcap 1.11.1-1 sha256:70482ef1b1a33f0b465f7eba7b7aea3fc7fdd0f3f5b3ef3f442fdbbbfda763dd",
+     "image:extra/libpgm 5.3.128-4 sha256:cca617d50f88c96d93fbedb75ec5e948e4a3471680e708e88f7d4e391923be4d",
+     "image:core/libpipeline 1.5.8-1 sha256:35caa28ccb5f00d06f043a68004c406d4985dd4557669e972c7fafeb1af3be5f",
+     "image:core/libpsl 0.21.5-2 sha256:e07925c2487bd7deffdd57808b19561e80a4cb25a33e51dbd94efb673bc81944",
+     "image:core/libquadmath 16.2.1+r23+gd564253eb6c8-1 sha256:c6db8f6c787601f17fa812f2270f4e53fad1426fa9e372ab2e1a881c1368cee3",
+     "image:core/libsasl 2.1.28-6 sha256:9b75f4798f35f6fb41a581a0903df8d275953ad8be417495ca2fa21f83dff1af",
+     "image:core/libseccomp 2.6.2-1 sha256:c9d02d05cdb05cf10096dda3ebaabcf0c7a63bef360886a50427e7fea9ecb3e8",
+     "image:core/libsecret 0.21.8.2-1 sha256:311a982a109a3814ebc8f467215f9c92660b85833e1c65b6da16ba21d6f406ad",
+     "image:extra/libsodium 1.0.22-1 sha256:fc0440c108fff0341f3cb7b4ee38f5a9406b45d9315205ce999e1b147b52f972",
+     "image:core/libssh2 1.11.1-8 sha256:bffde249160fa014b6adb2ee46babb1978d3188d51e24a4de0d83689d7c1887f",
+     "image:core/libstdc++ 16.2.1+r23+gd564253eb6c8-1 sha256:15dc6bd2f3a2ee17fcd79a14325e9e0037722a592b2bdc55e1665d92112eaa51",
+     "image:extra/libsysprof-capture 51.0-1 sha256:4076158a6db4137615c241a7019309f8be3ceab9e5f91291385c4fb41a7c2921",
+     "image:core/libtasn1 4.21.0-1 sha256:00e50489d3c00951380d578cf89ebd7d7a38d97269e7ca9ccc9cde146f1e21da",
+     "image:extra/libteam 1.32-3 sha256:179c1120809f0a9ff4515ff75a700c1b57f57ac7327f6dab0570ce5504789018",
+     "image:core/libtirpc 1.3.8-1 sha256:4861eac60e6daffdf02366a09fc559ffe456e987410362793cd7faf91be22b30",
+     "image:core/libtsan 16.2.1+r23+gd564253eb6c8-1 sha256:8dd48336bb11dd0d15b9f5d0560166838802b21e3d279db25d6da96df19e0437",
+     "image:core/libubsan 16.2.1+r23+gd564253eb6c8-1 sha256:eba85316fdf63265285624baa22724fbb93e15901696f99d2c2cbde2162ad71d",
+     "image:core/libunistring 1.5-1 sha256:9c3d80e025bad5e7ae89df3d6af60296768ba62fb132c720aa5dfe677feae663",
+     "image:core/libusb 1.0.30-1 sha256:8b75816afbb316dc92110d9ac542df3e20d9550fe949a1a1402b25366c0a2c6d",
+     "image:core/libverto 0.3.2-6 sha256:d0965b1b256e330e300c2bc3c699afa24f2d800dc476541039d452b606309496",
+     "image:core/libxcrypt 4.5.2-1 sha256:7d324b88963786491391468203701efd2c812798a9c3fbcc4ff8a4ddb2d9f276",
+     "image:core/libxml2 2.15.4-1 sha256:a6b5c30f51a7ca7c85348de8e83280e6825a8f3e193cc6916ecd8e695d4a24bb",
+     "image:core/linux 7.3.8.arch1-1 sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+     "image:core/linux-api-headers 7.3-1 sha256:a5a6f5fc8922ef454c54e65e321906183e6606acaadaf416896dcbc44f2194ed",
+     "image:extra/lmdb 0.9.35-1 sha256:50ae8083860e1ffadf4fab3c173a043fd97be41f5ceda7d2e77c528cd84d2386",
+     "image:core/lz4 1:1.11.1-1 sha256:38ba71e406d8aae5bf90423959163e7a60933a0c0a540e84f32fdee02ca769e3",
+     "image:core/lzo 2.10-5 sha256:dd5ec871aea5ddfd38d4a25539e966dc05e75d6969ebc31917c8d25b97ccd69e",
+     "image:core/man-db 2.13.3-1 sha256:bcf2f80c1a8487d89e649f8a06ade0be24bad24480f0c454c23baf22b59a1e98",
+     "image:core/mkinitcpio 42.2-1 sha256:7c412bc5f45a145e11794d85d0c7945f038452a29655af4d4d433db1ae9db972",
+     "image:core/mkinitcpio-busybox 1.36.1-1 sha256:573182e5dc39f49146d73e201bb2193372cc514e3a0fd09128205717a4fb558d",
+     "image:extra/mobile-broadband-provider-info 20261111-1 sha256:2cb997297670a5869391222d083433def3cabef548b1f0de6d3edf626b278356",
+     "image:core/mpfr 4.2.2-1 sha256:e765082b2c3260550887ccf34f6f0d24289fc5ca8c0949eb5c2e9937272ea80f",
+     "image:core/ncurses 6.6-2 sha256:9b80390fd681121443a45a51b74e2e2ade245ce22af8769915d63165b727e27c",
+     "image:core/nettle 4.0-1 sha256:679138a8405ca383aba7836d54fdc282db9394b7dc23c097b8965f70119adf13",
+     "image:extra/networkmanager 1.58.1-3 sha256:5ffec643ba59493cdee3f4a1881b729521d64ee9d159218f7acbbdb3a56defda",
+     "image:extra/nftables 1:1.1.7-3 sha256:5a25cfdb19c370d01cfe81ce8c1e2e1fa9a2e05d51d1417578e8c425893a5b29",
+     "image:core/npth 1.8-1 sha256:2f045edab9f7fd2c04667c5ba7f70c47da7b6fcfe87a99a857ab7ef5a12f39b4",
+     "image:core/nspr 4.41-1 sha256:a2cf3a8440795e83a13f26dfc83ce9a68318285d3a477ded184253b998fa128f",
+     "image:core/nss 3.135-1 sha256:eabdd7d7054df3b045a22ffd3beabec4f0b5edb98f8ebfc8d05e44ba2ee9a8c6",
+     "image:core/openssl 4.1.1-1 sha256:bcacca8db9a301e33791efa8405daddec9de78c3b046b9633d5d1516b1aa0dd1",
+     "image:core/p11-kit 0.26.6-1 sha256:64c16ca1b6eba940050eb774f9a69baaa739bb034d31b083bf1472e299b3081e",
+     "image:core/pacman 7.1.0.r9.g54d9411-4 sha256:e7b847d2989de38ec17ce9e2ca2a7b585ca61604dda0c73bc285b44005b234b1",
+     "image:core/pacman-mirrorlist 20260610-1 sha256:f6008b33d950a4e4eb5930fe3852cceb0fe1fa5fdaff36125583201531fe4ae9",
+     "image:core/pam 1.7.3-1 sha256:78edd987656671b1995412b60ac1a1ae92f7110a14ea3722c2ef3a81e928d7fb",
+     "image:core/pambase 20260616-1 sha256:306265b486e3f7d2854d583202409cdd90f131368c92aa56f845822a5d2bbf65",
+     "image:core/pcre 8.45-5 sha256:386dc0f4c46f359e9bdd033f07d37b43df1f63a2649566685dc0c86e19623274",
+     "image:core/pcre2 10.49-1 sha256:e37f4152ff869a6ba050ad08307d7b6b474f4d48cbe0c6ccc01ce9118a774dbf",
+     "image:extra/pcsclite 2.5.5-1 sha256:97a61e81f6023722e3549358220a0cddaca24e0da89ccc39eed15132e5954c4c",
+     "image:core/perl 5.44.0-1 sha256:f7170b9ac09dfc4d46decd5e953888a379215af0207e361bbd426efa53968c70",
+     "image:core/pinentry 1.3.3-1 sha256:16dfcc18fc60f8c654687970a9b7253ce17a987c44119fe2ee37c760460fc557",
+     "image:extra/polkit 128-1 sha256:27a25617077c39f430ab5fe7aa8c9dd913711bd0f39745af123da0bf3fb1de07",
+     "image:core/popt 1.19-2 sha256:877635962b604efa79409c3d423f4fdffc4868776af3e0e804cc94a0b57ca151",
+     "image:core/procps-ng 4.0.8-1 sha256:390b3f2a820e47f666a423aaf09ca5253d6b1ed07f99cd9f25231393f4443678",
+     "image:core/readline 8.3.6-1 sha256:016b2aeebfbe9dfb89283c52bb49487d95ea23a875d477da42d000a793613020",
+     "image:core/sed 4.10-2 sha256:90733f34fe5791b554b935998df858350bcea53061257dba06829ce3533f8e01",
+     "image:core/shadow 4.20.4.arch1-1 sha256:2825d6c16518be046d461a651deee36ab895c683359a9dacc5dd1507714ddd4e",
+     "image:extra/slang 2.3.3-4 sha256:272e4afe2bff678a590d28abbeba8eda95b2041c5d0063e01a8a0f457b13a177",
+     "image:core/sqlite 3.55.0-1 sha256:782ab1c7cfbdc6dd710549652c644d01040158043f5c7720586e5a7abf93c277",
+     "image:core/systemd 262.2-1 sha256:38a9c2d5e4f5db9bbb2c58d274de973d6637c87eba81c19c7a1b4fb1aca0b513",
+     "image:core/systemd-libs 262.2-1 sha256:82c6dd9412435fd1df971419554fd1c156cf0dca541cf1d34a7b0017cbf264d3",
+     "image:core/tpm2-tss 4.2.2s-2 sha256:04bae6177ed83b204bc4ff1e054b25eea8e820ac619809dcdaf67d97cff0e82a",
+     "image:core/tzdata 2026f-1 sha256:01436856cacfbac7eb539a25a91570f6c6a806d3bd2bfb2bcdf79e8bc49af5f4",
+     "image:core/util-linux 2.42.4-1 sha256:95b7096bf4b45274645f6bb96f5b5508af6ea80e5fccba29244abaa53a341962",
+     "image:core/util-linux-libs 2.42.4-1 sha256:56075bc7da9be4470da36a040195f98aac0afbc1edcc7e4f27e6d267dcaf9f37",
+     "image:core/wireless-regdb 2026.09.03-1 sha256:e2649b989481da296a5a1793c3375d136ea27ed3faa4025b898a7119b213f823",
+     "image:core/wpa_supplicant 2:2.12-2 sha256:4d9a85de0a109612d2d0adc8ffb07cf6a61631654d8e9f9fd8b73d8e0d6ab57b",
+     "image:core/xz 5.8.5-1 sha256:e2f16d6e1e8d9d72851f81b5a8a1e7c10a6340f6370227729384a6a569265228",
+     "image:extra/zeromq 4.3.5-3 sha256:e3ec5be13978db5ba53c86a2416fac800bc14da8d6c6c3325afd928ebf79d27b",
+     "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
+     "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
+    ],
+    "files": 284
+   },
+   "same": true
+  },
+  "negative": {
+   "hook": "/etc/initcpio/hooks/made-up",
+   "refused": [
+    [
+     "boot-needs-optional",
+     "/etc/initcpio/hooks/made-up",
+     "/usr/bin/scud-sh"
+    ]
+   ],
+   "boot": {
+    "identity": "sha256:7cc18ace86736ac9d4affa7a65ad288ccbf206623149d21378d4d194c92e01c5",
+    "packages": [
+     "image:core/acl 2.4.0-1 sha256:dca9ec50cf51243b86a67367a55e78b1851d31240b1edaf9c011f8511765d999",
+     "image:core/attr 2.6.0-1 sha256:0db32b421f67000950f7b55b531291ce8c13985c5444425b22dce94d485daed1",
+     "image:core/audit 4.2.2-1 sha256:139966b68255f8b47a8b4d6a1c26da8ccae8ad3fc0851ea25c12a93c28fdda51",
+     "image:core/bash 5.3.20-1 sha256:73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1",
+     "image:core/binutils 2.47-4 sha256:d9508ad848fd6c31473ac0925cf8c3ec0d2a71bbbb5c7e39274186338a285660",
+     "image:core/brotli 1.2.1-1 sha256:dff80818057da76e93c90045f7d9eef0469c35caa03b153cae02ba47bd3c4db2",
+     "image:core/btrfs-progs 7.3-1 sha256:ef157c2b4d687ca0646a193747bb0b2f5714de9717e24840e80fbc36b25e822e",
+     "image:core/bzip2 1.0.8-6 sha256:8779003d659c441b952095c19907603a738c1366f25cc51be3fd139fa4e95748",
+     "image:core/ca-certificates 20240618-1 sha256:982005bd5ecc998c05f561b57bb58b4457407779727e3c3d59e926d34a8b0712",
+     "image:core/ca-certificates-mozilla 3.135-1 sha256:6855410cb54b00984cf9bc99778193cb503cc0f6f1364c74fa25c841c3d75911",
+     "image:core/ca-certificates-utils 20240618-1 sha256:aabd5b2b7030716ccdd465d607e734e851fe4a01adf8293a3968fe22eb89ce9b",
+     "image:core/coreutils 9.12-3 sha256:cc26997b36bff4a8e175f7daaf060551b74cc6332e034fa1e4267f988b934ed3",
+     "image:core/cryptsetup 2.8.9-1 sha256:23db777b92977e48a9445db5fa2b4571868b9f3e849f7bca106c98c71fcb4ee5",
+     "image:core/curl 8.24.0-1 sha256:47ea3d48dea2c604f4e5f88d6cd9bd14b5ae58c60303b7011c1d032f33fb4833",
+     "image:core/db5.3 5.3.28-7 sha256:abac3474e766fa8a36fcae945f5e8c8e818665fc41a56daff92db81cd176d389",
+     "image:core/dbus 1.16.6-1 sha256:9a6b116cae600de895dbd64c01a6ab3fd8b6c6ba448e1050568149d646efc7dd",
+     "image:core/dbus-broker 37-3 sha256:c3a915bb57188e6a43b9df25c0bf11f87528bc20ac50718b1772ce917c6d6117",
+     "image:core/dbus-broker-units 37-3 sha256:f3f73e7c8169f54e3e5447d266917ae7454bd984fc0ede0f85e2ca60e21d97df",
+     "image:core/dbus-units 37-3 sha256:b3c4dee19391724893993ed993522846368bb38257daae4182de980255a995cc",
+     "image:core/device-mapper 2.03.44-1 sha256:8cdc3e90c1ad75ea0c3e563645ac519b5517ee5dd0f817fb39e54f16d79678b1",
+     "image:core/diffutils 3.12-2 sha256:53830e09d46ceccde48a0fc1dcee026902e2a639a1b8a5e2a091d2a9d90b6967",
+     "image:extra/duktape 2.7.0-7 sha256:92452979e8cc6f34558ee4d9c3f34f8b7e0d7a8ebff94296b68c7926f00895cd",
+     "image:core/e2fsprogs 1.47.4-1 sha256:a78971bbbe0ae89d15a0cbbc952e64462edc5a6f991c1bb9cefd0539ca548bd4",
+     "image:core/expat 2.11.0-1 sha256:56376e57f46331bf7ebee2e0ccf2773a0683e3fff6fbd92c36613e665f4ca715",
+     "image:core/file 5.48-1 sha256:b77fe84e1dda2f32fcd11a004347c0a0c6bb9806376533c78abd78b4ea779af2",
+     "image:core/filesystem 2025.10.12-1 sha256:6b6c3fee7432204840d3b6afc9bc1a68c28f591a47fb220071715c40cca956df",
+     "image:core/findutils 4.11.0-1 sha256:76ac56a7f03039d163306701e5c02777b9b7170ad5388e66e46c363dd2792edf",
+     "image:core/gawk 5.4.1-1 sha256:875761229b80b29078cd1fafc35a07add9ac4c2dbb9a429bd0b72ddcc14a31bd",
+     "image:core/gcc-libs 16.2.1+r23+gd564253eb6c8-1 sha256:dbeca7c4844e3112de98ba95f7c2b2618f4dd2b9c693c34076b7ba51ddf4611e",
+     "image:core/gdbm 1.26-2 sha256:7bb8768fc7f617c580ae4c7902aed5413984a8374915da42beeecbb085c2a29e",
+     "image:core/gettext 1.0-2 sha256:bf1bd9d2f096f1446a645a89a26663371ab6ef78a8ed4b1c3f006b60569a2e28",
+     "image:core/glib2 2.90.2-1 sha256:b395f016a950c9f35a3bc149a2b0828d7c7584ca0d07478fe6fa29eb33a9eba5",
+     "image:core/glibc 2.44+r95+ga19add984c22-1 sha256:be03bd0d30cc6acd155a542bb4f8cf42f095903598ebacf683b0af939df5743e",
+     "image:core/gmp 6.3.0-3 sha256:2969061e117d2a8c19d89427b0b88e1c956a6269bc0602087d41aecd15097064",
+     "image:core/gnulib-l10n 20241231-1 sha256:86e6ea818cb331171018bef6e4486c1176064655e0d459bcecc9cc9c2bb74a2c",
+     "image:core/gnupg 2.4.9-4 sha256:5c52520b4856eea5e12fc9f70eab9eafb5586725cce8ffc1ae3746cfce115dc1",
+     "image:core/gnutls 3.8.14-1 sha256:2afa42b2de696940f51663982ffb77e45e5a9297ef1f426f737bcc12d015766b",
+     "image:core/gpgme 2.3.1-1 sha256:b3899143ff1caf8d6ddc1957d6ad0a664a6e9bb2b8da75d322c977130d11f1a4",
+     "image:core/gpm 1.20.7.r38.ge82d1a6-7 sha256:c13146ba90f58ad4b561ffb15ae7d667718acca7865eb752b83d1530f3e67689",
+     "image:core/grep 3.12-2 sha256:9dd8a5dad99e8d388b1fb1406919de218d30c7e49924f615a12d3f2deaaecfe2",
+     "image:core/groff 1.24.2-1 sha256:38fba8d6d63ef9967419c60b64b6b6874387f2b214768028ff55ff5a38fd9dda",
+     "image:core/gzip 1.15-1 sha256:4a2d1fd90458bf9751b9aca418f8e8ae6d570cb4a406bd7dc646ad7162a720fa",
+     "image:core/hwdata 0.412-1 sha256:cce4809b7fa0146464f41f5d6bd643e11624311007f79e8927818b438d7a6092",
+     "image:core/iana-etc 20260617-1 sha256:f451da19de46e77177d959239e03b6ee837c93966ac72ca0b80a1e9a32abeb67",
+     "image:core/icu 78.3-1 sha256:118fe41efa6c550f3fe67893946dcea2c6cbb5272299a6ddf4160fb17f3e4bb0",
+     "image:core/iproute2 7.3.0-1 sha256:e7afcf7bee5976e3c01053e46ebd396091a5341e5f267210eff251902aca65e9",
+     "image:core/iptables 1:1.8.13-1 sha256:c827ed573b29dd488317da6b61be22c5d12154378b6bceda35ced834e8bbbc94",
+     "image:core/iw 6.17-1 sha256:8e1e2220b93c0bded37652e6332a64a7b3987e12022f300fae37eb5cd4eb9a27",
+     "image:core/jansson 2.15.1-1 sha256:ff1ff9da9ec0520b30cc4add6160ba5a171d9a478408863a2d99b61f5bb9866b",
+     "image:core/json-c 0.19-1 sha256:a2ebb9395bfc18a29abd21b6dd756519114e4e6241d6321588ada285ded4d63f",
+     "image:core/kbd 2.10.0-1 sha256:9322a5fb74f43341835d22d3ea0cf1d88d91eb4c98ab9fcb816955e2159b4b41",
+     "image:core/keyutils 1.6.3-4 sha256:e3e5d4226bb7d213a6baddb997bf679a2b1106d95b5c2845b79bf8df1c3ef5fe",
+     "image:core/kmod 34.4-1 sha256:f1d909a336480a198b679733c83a59d2aebcfe29e6b4c91687caa50e11a894f7",
+     "image:core/krb5 1.22.2-2 sha256:a546d2cc6a223de9ff1d06793c68c183844df54fc8cf5ef46babdc1bc47c7a9f",
+     "image:core/leancrypto 1.9.1-1 sha256:0494b72775287ab8a9f87dbb9a579cdde1e39fbb855e9040cf7bae793f04339f",
+     "image:core/less 1:710-1 sha256:77cad584d9844c93ee587e36034a7c01321f8fb19c54e82b6736e56260ff8cd6",
+     "image:core/libarchive 3.8.11-2 sha256:247efd1d162e80564c6a9cd9e6722bb2154129db15bcff2947c64fe35daa42f8",
+     "image:core/libasan 16.2.1+r23+gd564253eb6c8-1 sha256:7f6c602ea97c01b67cf8261b87afa1a47c1eb383ded769aaef71475e781defdc",
+     "image:core/libassuan 3.0.0-1 sha256:1843d675b324c9d549f3413dcbe653ec86876ac2898fc94423926ed30eab25a1",
+     "image:core/libatomic 16.2.1+r23+gd564253eb6c8-1 sha256:920cfea3dcac82e3d7c8ebbf64dfe341821c1118277d55b6c1e96035cd943656",
+     "image:core/libbpf 1.8.0-1 sha256:3f14dc1512ca84ceffdf73f5019313c3c0afc462ed6cc4a150d06963509bad4c",
+     "image:core/libcap 2.78-1 sha256:3e984fe1d323b1c5a5fc60fef005776a4882fbca913d6fe3c41ad11128929ed1",
+     "image:core/libcap-ng 1.0-1 sha256:df8b527046626a5d7365c63d02d5183ac6ed8ea6d190f7a3ab65c624e29a2d35",
+     "image:extra/libdaemon 0.14-6 sha256:ece83006a468d5205ea45d1de8e9cdb3a864700f9d904fc4b7d52d69dce1b0b6",
+     "image:core/libelf 0.197-1 sha256:f8341a1e281ffd294d81891c95dfcd7cbcf9b5527b160d4b54848ec79a19abc1",
+     "image:core/libevent 2.1.13-3 sha256:23d4c0165431fd26ae4b58f0799c1ae184e8cbac12407aee060256f49d2ded3c",
+     "image:core/libffi 3.8.3-1 sha256:d6711cc887a99b09f6d925f38a22290c44d3742bc897a8c1f2102c4d8025bc40",
+     "image:core/libgcc 16.2.1+r23+gd564253eb6c8-1 sha256:7367dad49fc3229bde804816d412ab77306d433b1f92e4126b8b3ba3502c67d6",
+     "image:core/libgcrypt 1.12.5-1 sha256:311845e6284e842d9a9d42fc9784ab45b3c5e609ccfd09d7bd25e526c8e68fa1",
+     "image:core/libgfortran 16.2.1+r23+gd564253eb6c8-1 sha256:0b40387c87793ed7b72fc3138c6877630ed66d8b5f841e436f4372a6405663e6",
+     "image:core/libgomp 16.2.1+r23+gd564253eb6c8-1 sha256:ffad807ed2ea36a29fe6da70dd77a6c476f1a1d5357cbec0b2481dbc84f303f4",
+     "image:core/libgpg-error 1.62-1 sha256:3e59b981d1353581e5faa66f3831f7e2e0aabd1b514c12aad3d60a4c18612f58",
+     "image:core/libhwasan 16.2.1+r23+gd564253eb6c8-1 sha256:299ad02f954643c8b0fb919b0d545ebba34816f0facc673399f79252b33ec018",
+     "image:core/libidn2 2.3.8-1 sha256:1749bdd4c395913df18c57fdd42820d3de88738b7163b7aa254d13e3da7b1d9d",
+     "image:core/libksba 1.8.1-1 sha256:6aa88da7314b620af39ae619625b6ffac55f347c1a977cec3c4a0e4bc6f6a79d",
+     "image:core/libldap 2.7.2-3 sha256:645c593527caeb6cb5b3505c9a62f6b1725f250d7dec5f9db105b02dfcf0c899",
+     "image:core/liblsan 16.2.1+r23+gd564253eb6c8-1 sha256:11b69f544a6f3d1c58d5612ebc336837e76567f2413b96900a6eb33d5de06e21",
+     "image:core/libmakepkg-dropins 20-2 sha256:78c4e32d3140d11d2fd7d1bac6bcfdbdd34d3b59b56620f987fd28fd4334648e",
+     "image:extra/libmm-glib 1.24.2-2 sha256:c0cf1baea2fbfa0b0dc858b32140b3560943b09cc27f814f349b47fd7b2a924b",
+     "image:core/libmnl 1.0.5-2 sha256:1ee554fe2637bbee1da61f0bdbd3f9d1dd89ddbb9809cd5ef012540a748ff4a0",
+     "image:extra/libndp 1.9-1 sha256:4285f52d6399cdd9edd740488f0efdb3c7bcc7f2559c6f0ff7c2233719f619d2",
+     "image:core/libnetfilter_conntrack 1.1.1-1 sha256:9315ab4571be5d9764367f2e3d56004a127a7dfe6fbbfb1850c05efb674a8bdb",
+     "image:extra/libnewt 0.52.25-2 sha256:a6f7192698b7b0a978317135f9218e1d6da550b1d50c5d823564b801df08362c",
+     "image:core/libnfnetlink 1.0.2-2 sha256:b06f0d8f2723ac33155bf4f584d88906c5be68d3c3c8b4f3f0694a5874672727",
+     "image:core/libnftnl 1.3.2-1 sha256:99114ae2579be7e4cdd553209394572c75751e3af9a3581d742f59a558f08620",
+     "image:core/libnghttp2 1.71.0-1 sha256:7eb61dcea3be052396ad596f546ff036802a62471e9b940f99764cae1acf31bd",
+     "image:core/libnghttp3 1.19.0-1 sha256:76f4c2d5059ee5f39ffa737108207b1156ab49d57d9c7e567d0a02d7dd9c2978",
+     "image:core/libngtcp2 1.26.0-2 sha256:6edf5055a2b8cd8229c5a9179e222986e5f515a56a029d9660ac4ceff062e4c5",
+     "image:core/libnl 3.12.0-1 sha256:531827dac4f6d3de9a7e4c8c31f3243bf484b39c41648178c18dc027566b1bb4",
+     "image:extra/libnm 1.58.1-3 sha256:742a15cd381420004a8172d50d6b1706808b376108e85c751ec3e1de634927a9",
+     "image:core/libnsl 2.0.1-2 sha256:4ba7b85b42fbda5a1f07e15b8f91c60faa4c5f9168cc27d49fcd20e3a3be8bd8",
+     "image:core/libobjc 16.2.1+r23+gd564253eb6c8-1 sha256:b56770fbd0167ed14159744e3f18e220684f5acf65241b5110808ec49bdbffd6",
+     "image:core/libp11-kit 0.26.6-1 sha256:d7aeee5e9f20e0af6d682c853ab9cf8fdc60f1140b222e23dc03be8e26e70669",
+     "image:core/libpcap 1.11.1-1 sha256:70482ef1b1a33f0b465f7eba7b7aea3fc7fdd0f3f5b3ef3f442fdbbbfda763dd",
+     "image:extra/libpgm 5.3.128-4 sha256:cca617d50f88c96d93fbedb75ec5e948e4a3471680e708e88f7d4e391923be4d",
+     "image:core/libpipeline 1.5.8-1 sha256:35caa28ccb5f00d06f043a68004c406d4985dd4557669e972c7fafeb1af3be5f",
+     "image:core/libpsl 0.21.5-2 sha256:e07925c2487bd7deffdd57808b19561e80a4cb25a33e51dbd94efb673bc81944",
+     "image:core/libquadmath 16.2.1+r23+gd564253eb6c8-1 sha256:c6db8f6c787601f17fa812f2270f4e53fad1426fa9e372ab2e1a881c1368cee3",
+     "image:core/libsasl 2.1.28-6 sha256:9b75f4798f35f6fb41a581a0903df8d275953ad8be417495ca2fa21f83dff1af",
+     "image:core/libseccomp 2.6.2-1 sha256:c9d02d05cdb05cf10096dda3ebaabcf0c7a63bef360886a50427e7fea9ecb3e8",
+     "image:core/libsecret 0.21.8.2-1 sha256:311a982a109a3814ebc8f467215f9c92660b85833e1c65b6da16ba21d6f406ad",
+     "image:extra/libsodium 1.0.22-1 sha256:fc0440c108fff0341f3cb7b4ee38f5a9406b45d9315205ce999e1b147b52f972",
+     "image:core/libssh2 1.11.1-8 sha256:bffde249160fa014b6adb2ee46babb1978d3188d51e24a4de0d83689d7c1887f",
+     "image:core/libstdc++ 16.2.1+r23+gd564253eb6c8-1 sha256:15dc6bd2f3a2ee17fcd79a14325e9e0037722a592b2bdc55e1665d92112eaa51",
+     "image:extra/libsysprof-capture 51.0-1 sha256:4076158a6db4137615c241a7019309f8be3ceab9e5f91291385c4fb41a7c2921",
+     "image:core/libtasn1 4.21.0-1 sha256:00e50489d3c00951380d578cf89ebd7d7a38d97269e7ca9ccc9cde146f1e21da",
+     "image:extra/libteam 1.32-3 sha256:179c1120809f0a9ff4515ff75a700c1b57f57ac7327f6dab0570ce5504789018",
+     "image:core/libtirpc 1.3.8-1 sha256:4861eac60e6daffdf02366a09fc559ffe456e987410362793cd7faf91be22b30",
+     "image:core/libtsan 16.2.1+r23+gd564253eb6c8-1 sha256:8dd48336bb11dd0d15b9f5d0560166838802b21e3d279db25d6da96df19e0437",
+     "image:core/libubsan 16.2.1+r23+gd564253eb6c8-1 sha256:eba85316fdf63265285624baa22724fbb93e15901696f99d2c2cbde2162ad71d",
+     "image:core/libunistring 1.5-1 sha256:9c3d80e025bad5e7ae89df3d6af60296768ba62fb132c720aa5dfe677feae663",
+     "image:core/libusb 1.0.30-1 sha256:8b75816afbb316dc92110d9ac542df3e20d9550fe949a1a1402b25366c0a2c6d",
+     "image:core/libverto 0.3.2-6 sha256:d0965b1b256e330e300c2bc3c699afa24f2d800dc476541039d452b606309496",
+     "image:core/libxcrypt 4.5.2-1 sha256:7d324b88963786491391468203701efd2c812798a9c3fbcc4ff8a4ddb2d9f276",
+     "image:core/libxml2 2.15.4-1 sha256:a6b5c30f51a7ca7c85348de8e83280e6825a8f3e193cc6916ecd8e695d4a24bb",
+     "image:core/linux 7.3.8.arch1-1 sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
+     "image:core/linux-api-headers 7.3-1 sha256:a5a6f5fc8922ef454c54e65e321906183e6606acaadaf416896dcbc44f2194ed",
+     "image:extra/lmdb 0.9.35-1 sha256:50ae8083860e1ffadf4fab3c173a043fd97be41f5ceda7d2e77c528cd84d2386",
+     "image:core/lz4 1:1.11.1-1 sha256:38ba71e406d8aae5bf90423959163e7a60933a0c0a540e84f32fdee02ca769e3",
+     "image:core/lzo 2.10-5 sha256:dd5ec871aea5ddfd38d4a25539e966dc05e75d6969ebc31917c8d25b97ccd69e",
+     "image:core/man-db 2.13.3-1 sha256:bcf2f80c1a8487d89e649f8a06ade0be24bad24480f0c454c23baf22b59a1e98",
+     "image:core/mkinitcpio 42.2-1 sha256:7c412bc5f45a145e11794d85d0c7945f038452a29655af4d4d433db1ae9db972",
+     "image:core/mkinitcpio-busybox 1.36.1-1 sha256:573182e5dc39f49146d73e201bb2193372cc514e3a0fd09128205717a4fb558d",
+     "image:extra/mobile-broadband-provider-info 20261111-1 sha256:2cb997297670a5869391222d083433def3cabef548b1f0de6d3edf626b278356",
+     "image:core/mpfr 4.2.2-1 sha256:e765082b2c3260550887ccf34f6f0d24289fc5ca8c0949eb5c2e9937272ea80f",
+     "image:core/ncurses 6.6-2 sha256:9b80390fd681121443a45a51b74e2e2ade245ce22af8769915d63165b727e27c",
+     "image:core/nettle 4.0-1 sha256:679138a8405ca383aba7836d54fdc282db9394b7dc23c097b8965f70119adf13",
+     "image:extra/networkmanager 1.58.1-3 sha256:5ffec643ba59493cdee3f4a1881b729521d64ee9d159218f7acbbdb3a56defda",
+     "image:extra/nftables 1:1.1.7-3 sha256:5a25cfdb19c370d01cfe81ce8c1e2e1fa9a2e05d51d1417578e8c425893a5b29",
+     "image:core/npth 1.8-1 sha256:2f045edab9f7fd2c04667c5ba7f70c47da7b6fcfe87a99a857ab7ef5a12f39b4",
+     "image:core/nspr 4.41-1 sha256:a2cf3a8440795e83a13f26dfc83ce9a68318285d3a477ded184253b998fa128f",
+     "image:core/nss 3.135-1 sha256:eabdd7d7054df3b045a22ffd3beabec4f0b5edb98f8ebfc8d05e44ba2ee9a8c6",
+     "image:core/openssl 4.1.1-1 sha256:bcacca8db9a301e33791efa8405daddec9de78c3b046b9633d5d1516b1aa0dd1",
+     "image:core/p11-kit 0.26.6-1 sha256:64c16ca1b6eba940050eb774f9a69baaa739bb034d31b083bf1472e299b3081e",
+     "image:core/pacman 7.1.0.r9.g54d9411-4 sha256:e7b847d2989de38ec17ce9e2ca2a7b585ca61604dda0c73bc285b44005b234b1",
+     "image:core/pacman-mirrorlist 20260610-1 sha256:f6008b33d950a4e4eb5930fe3852cceb0fe1fa5fdaff36125583201531fe4ae9",
+     "image:core/pam 1.7.3-1 sha256:78edd987656671b1995412b60ac1a1ae92f7110a14ea3722c2ef3a81e928d7fb",
+     "image:core/pambase 20260616-1 sha256:306265b486e3f7d2854d583202409cdd90f131368c92aa56f845822a5d2bbf65",
+     "image:core/pcre 8.45-5 sha256:386dc0f4c46f359e9bdd033f07d37b43df1f63a2649566685dc0c86e19623274",
+     "image:core/pcre2 10.49-1 sha256:e37f4152ff869a6ba050ad08307d7b6b474f4d48cbe0c6ccc01ce9118a774dbf",
+     "image:extra/pcsclite 2.5.5-1 sha256:97a61e81f6023722e3549358220a0cddaca24e0da89ccc39eed15132e5954c4c",
+     "image:core/perl 5.44.0-1 sha256:f7170b9ac09dfc4d46decd5e953888a379215af0207e361bbd426efa53968c70",
+     "image:core/pinentry 1.3.3-1 sha256:16dfcc18fc60f8c654687970a9b7253ce17a987c44119fe2ee37c760460fc557",
+     "image:extra/polkit 128-1 sha256:27a25617077c39f430ab5fe7aa8c9dd913711bd0f39745af123da0bf3fb1de07",
+     "image:core/popt 1.19-2 sha256:877635962b604efa79409c3d423f4fdffc4868776af3e0e804cc94a0b57ca151",
+     "image:core/procps-ng 4.0.8-1 sha256:390b3f2a820e47f666a423aaf09ca5253d6b1ed07f99cd9f25231393f4443678",
+     "image:core/readline 8.3.6-1 sha256:016b2aeebfbe9dfb89283c52bb49487d95ea23a875d477da42d000a793613020",
+     "image:core/sed 4.10-2 sha256:90733f34fe5791b554b935998df858350bcea53061257dba06829ce3533f8e01",
+     "image:core/shadow 4.20.4.arch1-1 sha256:2825d6c16518be046d461a651deee36ab895c683359a9dacc5dd1507714ddd4e",
+     "image:extra/slang 2.3.3-4 sha256:272e4afe2bff678a590d28abbeba8eda95b2041c5d0063e01a8a0f457b13a177",
+     "image:core/sqlite 3.55.0-1 sha256:782ab1c7cfbdc6dd710549652c644d01040158043f5c7720586e5a7abf93c277",
+     "image:core/systemd 262.2-1 sha256:38a9c2d5e4f5db9bbb2c58d274de973d6637c87eba81c19c7a1b4fb1aca0b513",
+     "image:core/systemd-libs 262.2-1 sha256:82c6dd9412435fd1df971419554fd1c156cf0dca541cf1d34a7b0017cbf264d3",
+     "image:core/tpm2-tss 4.2.2s-2 sha256:04bae6177ed83b204bc4ff1e054b25eea8e820ac619809dcdaf67d97cff0e82a",
+     "image:core/tzdata 2026f-1 sha256:01436856cacfbac7eb539a25a91570f6c6a806d3bd2bfb2bcdf79e8bc49af5f4",
+     "image:core/util-linux 2.42.4-1 sha256:95b7096bf4b45274645f6bb96f5b5508af6ea80e5fccba29244abaa53a341962",
+     "image:core/util-linux-libs 2.42.4-1 sha256:56075bc7da9be4470da36a040195f98aac0afbc1edcc7e4f27e6d267dcaf9f37",
+     "image:core/wireless-regdb 2026.09.03-1 sha256:e2649b989481da296a5a1793c3375d136ea27ed3faa4025b898a7119b213f823",
+     "image:core/wpa_supplicant 2:2.12-2 sha256:4d9a85de0a109612d2d0adc8ffb07cf6a61631654d8e9f9fd8b73d8e0d6ab57b",
+     "image:core/xz 5.8.5-1 sha256:e2f16d6e1e8d9d72851f81b5a8a1e7c10a6340f6370227729384a6a569265228",
+     "image:extra/zeromq 4.3.5-3 sha256:e3ec5be13978db5ba53c86a2416fac800bc14da8d6c6c3325afd928ebf79d27b",
+     "image:core/zlib 1:1.4-1 sha256:a56796509f9b9e953e31b2fbeef5ae6bb61bff7e3e84cde3f4184581e9eb810c",
+     "image:core/zstd 1.6.0-1 sha256:db992d0d45957537d9839328060eea985cb30981622f3f9f71b70092ec203b7e"
+    ],
+    "files": 285
+   }
+  }
+ }
+}

@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-215/known-file",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-optical",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "live_payload_test.py",
-      "revision": "6a04926ece5f3432703232684e073913117a48664d90b63f205b38f2a1443d2c"
+      "revision": "bdc2ff9f2d289b5df8881dcb85006e658866a5a2eeb7ba02a3ec70b3d07b30be"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:34:08Z",
+      "capturedAt": "2026-12-23T15:30:10Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Read /usr/bin/bash from the packed root that this start mounted, and the packed root itself. Expected: Read a known baseline file and verify its identity. Observed: {\"compression\": \"zstd\", \"digest\": \"sha256:c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d\", \"fileSystem\": \"squashfs\", \"format\": \"squashfs 4.0\", \"payload\": \"sha256:e1f03d4ed118927888991fa5b44165413c93ad22f9f743c7cf1dbbde23a71855\", \"reader\": \"the kernel's squashfs, source version 7C656D58A178BC2542A6465\", \"state\": \"755 0:0 1789501639\"}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "Read /usr/bin/bash from the packed root that this start mounted, and the packed root itself. Expected: Read a known baseline file and verify its identity. Observed: {\"compression\": \"zstd\", \"digest\": \"sha256:c14c8f498f3be96f076ceb07d65dba584a86dca3c86b5dce65ed0f6cae73358d\", \"fileSystem\": \"squashfs\", \"format\": \"squashfs 4.0\", \"payload\": \"sha256:5e81adffb8cba73b4a9f762138431860c84ec3977a2ff1f2139497ce5d364ee9\", \"reader\": \"the kernel's squashfs, source version 7C656D58A178BC2542A6465\", \"state\": \"755 0:0 1789501639\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
       ]
@@ -33,12 +33,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-215/other-format",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-optical",
@@ -47,13 +47,13 @@
     },
     "procedure": {
       "id": "live_payload_test.py",
-      "revision": "6a04926ece5f3432703232684e073913117a48664d90b63f205b38f2a1443d2c"
+      "revision": "bdc2ff9f2d289b5df8881dcb85006e658866a5a2eeb7ba02a3ec70b3d07b30be"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:34:09Z",
+      "capturedAt": "2026-12-23T15:30:12Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "Offer the same reader a copy of the packed root's start that names lzma as its compression, and then a file that is not there. Expected: Record a format mismatch rather than an absent root. Observed: {\"absentSaid\": \"mount: /mnt: failed to set up loop device for /tmp/absent.sfs.\\nstatus 32\", \"absentSaysMismatch\": false, \"mismatch\": \"lzma\", \"mounted\": false, \"said\": \"mount: /mnt: fsconfig() failed: Filesystem uses \\\"lzma\\\" compression. This is not supported.\\n       dmesg(1) may have more information after failed mount system call.\\nstatus 32\\n[    T936] loop1: detected capacity change from 0 to 2048\", \"sessionGoesOn\": \"squashfs\"}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "Offer the same reader a copy of the packed root's start that names lzma as its compression, and then a file that is not there. Expected: Record a format mismatch rather than an absent root. Observed: {\"absentSaid\": \"mount: /mnt: failed to set up loop device for /tmp/absent.sfs.\\nstatus 32\", \"absentSaysMismatch\": false, \"mismatch\": \"lzma\", \"mounted\": false, \"said\": \"mount: /mnt: fsconfig() failed: Filesystem uses \\\"lzma\\\" compression. This is not supported.\\n       dmesg(1) may have more information after failed mount system call.\\nstatus 32\\n[    T942] loop1: detected capacity change from 0 to 2048\", \"sessionGoesOn\": \"squashfs\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
       ]
