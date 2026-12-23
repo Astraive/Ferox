@@ -4,15 +4,18 @@
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
-is in this checkout. Exit status 1 when one does not. Eligible is not accepted: that is the reviewer's decision.
+is in this checkout. A virtual machine with KVM and a firmware has to be the one that the boot and recovery evidence
+matrix names. Exit status 1 when something does not agree. Eligible is not accepted: that is the reviewer's decision.
 """
 from importlib import util
 from pathlib import Path
 import argparse
 import json
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+MATRIX = ROOT / "docs/architecture/target-contract/boot-and-recovery-evidence-matrix.md"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(ROOT / name) for name in ("image", "tests/boot", "tests/installer")]
 
@@ -37,6 +40,24 @@ def procedures() -> dict[str, str]:
             **{path.name: guest_cases.procedure_revision(path) for path in guests}}
 
 
+def matrix_targets(text: str) -> dict[str, list[str]]:
+    """What the matrix says about the machine of each F1 row, by firmware: the values in code marks."""
+    table = text.partition("\n## F1 targets\n")[2].partition("\n#")[0]
+    rows = re.findall(r"^\| `BOOT-KVM-(BIOS|UEFI)` \|(.*)$", table, re.MULTILINE)
+    targets = {firmware.lower(): re.findall(r"`([^`]+)`", cells) for firmware, cells in rows}
+    # The machine has three values, and a firmware has one or two files.
+    if len(rows) != 2 or [len(targets.get(name, [])) for name in ("bios", "uefi")] != [4, 5]:
+        raise ValueError(f"{MATRIX.name} has no complete table of the F1 targets")
+    return targets
+
+
+def other_machine(targets: dict[str, list[str]], receipt: dict) -> list[str]:
+    """The matrix's values that a receipt lacks. Only a machine with KVM that starts through its firmware has a row."""
+    seen = receipt["target"].get("configuration") or ""
+    firmware = re.search(r", accelerator kvm\b.*, firmware (bios|uefi) \[", seen)
+    return [value for value in targets[firmware[1]] if not re.search(re.escape(value) + r"(?=[],) ])", seen)] if firmware else []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("image", type=Path)
@@ -48,7 +69,11 @@ def main() -> int:
     except (Refusal, OSError) as error:
         print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
         return 1
-    good, found = candidate.eligible(wanted, [(str(path), json.loads(path.read_bytes())) for path in args.receipts])
+    receipts = [(str(path), json.loads(path.read_bytes())) for path in args.receipts]
+    good, found = candidate.eligible(wanted, receipts)
+    targets = matrix_targets(MATRIX.read_text(encoding="utf-8"))
+    found += [f"{name}: the matrix has another machine; it says {', '.join(other)}"
+              for name, receipt in receipts if (other := other_machine(targets, receipt))]
     for problem in found:
         print(f"ERROR: {problem}", file=sys.stderr)
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")
