@@ -11,6 +11,9 @@ from .root_ledger import PROFILE_STATE
 DESKTOP = re.compile(r"graphical(?:-session)?\.target|display-manager\.service|(?:gdm|sddm|lightdm|lxdm|greetd|ly)(?:@.*)?\.service"
                      r"|.*(?:wayland|xorg|gnome-shell|plasma|sway|hyprland).*", re.IGNORECASE)
 NETWORK_FIRST = re.compile(r"network-online\.target|.*-wait-online(?:@.*)?\.service|(?:sshd|cloud-|sssd).*")
+# Units that ask a repository or a mirror, also those that do not wait for the network.
+REPOSITORY = re.compile(r"(?:pacman-(?:sync|filesdb-refresh)|reflector|archlinux-keyring-wkd-sync|pkgfile-update|pamac-.*|packagekit"
+                        r"|scud-.*)\.(?:service|timer)")
 IDENTITY = {"image": r"sha256:[0-9a-f]{64}", "revision": r"[0-9a-f]{40}", "target": r"[a-z0-9-]+"}
 
 
@@ -37,7 +40,10 @@ def remote_step(seen) -> str | None:
     if seen["interfaces"] != ["lo"]:
         return f"the guest was not offline, it had {', '.join(seen['interfaces'])}"
     found = sorted(filter(NETWORK_FIRST.fullmatch, seen["started"]))
-    return f"asks for the network or a remote sign-in: {', '.join(found + seen['listeners'])}" if found or seen["listeners"] else None
+    if found or seen["listeners"]:
+        return f"asks for the network or a remote sign-in: {', '.join(found + seen['listeners'])}"
+    found = sorted(filter(REPOSITORY.fullmatch, seen["started"]))
+    return f"asks a repository: {', '.join(found)}" if found else None
 
 
 def administration(seen) -> str | None:
