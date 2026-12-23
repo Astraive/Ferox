@@ -36,7 +36,8 @@ def read(root: Path, rows: Mapping[str, dict]) -> tuple[dict[str, linkage.Dynami
                 programs.append(path)
         elif int(row["mode"], 8) & 0o111 and (words := first_line(head)):
             # "env" looks for its argument on the search path, so that is what the script needs.
-            scripts[path] = words[1].removeprefix("-S").split()[0] if posixpath.basename(words[0]) == "env" and len(words) > 1 else words[0]
+            scripts[path] = words[1].removeprefix("-S").split()[0] if posixpath.basename(
+                words[0]) == "env" and len(words) > 1 else words[0]
     return linkage.read_all(root, programs), scripts
 
 
@@ -50,14 +51,23 @@ def check(root: Path, rows: Mapping[str, dict], reviewed: Mapping[str, str]) -> 
     """Resolve every program. A command whose need is absent is named with it, also when only a library asks for it."""
     programs, scripts = read(root, rows)
     configured = tuple(directory.lstrip("/") for directory in linkage.loader_directories(root))
-    needs: dict[str, dict[str, str | None]] = {path: {word: resolve(rows, word) if "/" in word else next(
-        (place for directory in SEARCH if (place := resolve(rows, f"{directory}/{word}"))), None)} for path, word in scripts.items()}
+    needs: dict[str, dict[str, str | None]] = {
+        path: {
+            word: resolve(rows, word) if "/" in word else next(
+                (place for directory in SEARCH if (place := resolve(rows, f"{directory}/{word}"))), None)
+        } for path, word in scripts.items()
+    }
     for path, dynamic in programs.items():
-        own = [posixpath.normpath(re.sub(r"\$\{?ORIGIN\}?", "/" + posixpath.dirname(path), item)).lstrip("/") for item in dynamic.search]
-        needs[path] = {dynamic.interpreter: resolve(rows, dynamic.interpreter)} if dynamic.interpreter and ".so" not in path else {}
+        own = [
+            posixpath.normpath(re.sub(r"\$\{?ORIGIN\}?", "/" + posixpath.dirname(path), item)).lstrip("/")
+            for item in dynamic.search
+        ]
+        needs[path] = {dynamic.interpreter: resolve(rows, dynamic.interpreter)
+                       } if dynamic.interpreter and ".so" not in path else {}
         for name in dynamic.needed:
             directories = ("",) if "/" in name else (*own, *configured, "usr/lib")
-            needs[path][name] = next((place for directory in directories if (place := resolve(rows, f"{directory}/{name}"))), None)
+            needs[path][name] = next((place for directory in directories if (place := resolve(rows, f"{directory}/{name}"))),
+                                     None)
     commands = {path for path in needs if int(rows[path]["mode"], 8) & 0o111 and ".so" not in path}
     broken: dict[str, dict[str, str]] = {}  # command: what is absent: who asks for it
     reached = set()
@@ -82,9 +92,15 @@ def check(root: Path, rows: Mapping[str, dict], reviewed: Mapping[str, str]) -> 
             used.add(pattern)
             excused[path] = {"absent": sorted(absent), "why": reviewed[pattern]}
         else:
-            found += [Diagnostic("unresolved-need", f"/{path}", f"the root does not have {name}" + (
-                "" if user == path else f", which /{user} asks for"), subject=path, related=(name, f"/{user}")) for name, user in absent.items()]
-    found += [Diagnostic("unneeded-review", f"/{pattern}", "nothing is absent for it", subject=pattern) for pattern in reviewed if pattern not in used]
+            found += [
+                Diagnostic("unresolved-need", f"/{path}",
+                           f"the root does not have {name}" + ("" if user == path else f", which /{user} asks for"), subject=path,
+                           related=(name, f"/{user}")) for name, user in absent.items()
+            ]
+    found += [
+        Diagnostic("unneeded-review", f"/{pattern}", "nothing is absent for it", subject=pattern) for pattern in reviewed
+        if pattern not in used
+    ]
     return {"commands": len(commands), "scripts": len(scripts), "libraries": len(needs) - len(commands), "excused": excused,
             "needs": {path: needs[path] for path in sorted(needs)}}, found
 

@@ -7,8 +7,9 @@ from ferox_image import contents, inventory, staging
 from small_medium import EPOCH, FIXTURE, pack, unpack
 
 ticket = evidence.Ticket(
-    "OSB-214", "Payload read-back diff",
-    limits=("Three small files and a link. The reader is unsquashfs, from the same source as the writer; the kernel's own reader is OSB-215.",))
+    "OSB-214", "Payload read-back diff", limits=
+    ("Three small files and a link. The reader is unsquashfs, from the same source as the writer; the kernel's own reader is OSB-215.",
+     ))
 
 
 def staged(work):
@@ -28,12 +29,15 @@ def read_back(work, root) -> tuple[int, dict]:
 
 
 @ticket.reference("Unpack the packed root into a directory of its own, and compare content, owners and metadata.",
-                  expected="Every path matches the reviewed root inventory.", require={"differences": [], "paths": 7, "same": True}, inputs=(FIXTURE,))
+                  expected="Every path matches the reviewed root inventory.",
+                  require={"differences": [], "paths": 7, "same": True}, inputs=(FIXTURE,))
 def every_path(work):
     root, reviewed = staged(work)
     _, rows = read_back(work, root)
-    return {"differences": inventory.differences(reviewed, rows), "paths": len(rows), "same": inventory.identity(rows) == inventory.identity(reviewed),
-            "inventory": rows}
+    return {
+        "differences": inventory.differences(reviewed, rows), "paths": len(rows),
+        "same": inventory.identity(rows) == inventory.identity(reviewed), "inventory": rows
+    }
 
 
 @ticket.contrasting("Drop the link from what is packed.", expected="Detect the lost entry despite successful decompression.",
@@ -43,4 +47,7 @@ def lost_link(work):
     (root / "usr/bin/again").unlink()
     inventory.finish(root, EPOCH, inventory.take(root))
     status, rows = read_back(work, root)
-    return {"decompression": status, "lost": [[item.code, item.subject] for item in contents.reconcile(reviewed, rows) if item.code != "changed-path"]}
+    return {
+        "decompression": status,
+        "lost": [[item.code, item.subject] for item in contents.reconcile(reviewed, rows) if item.code != "changed-path"]
+    }

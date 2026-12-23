@@ -84,7 +84,8 @@ def finished(args) -> None:
     files = medium.compare_index(planned["index"], args.iso, medium.tree(args.tree), args.image)
     descriptor = contents.volume(args.iso)
     if (found := contents.identity_of(descriptor)) != identity["identity"]:
-        raise refuse("other-identity", "/volume/modified", f"the medium says {found}, not {identity['identity']}", subject="identity")
+        raise refuse("other-identity", "/volume/modified", f"the medium says {found}, not {identity['identity']}",
+                     subject="identity")
     write(args.job / "authoring.json", {
         "kind": "ferox-medium-authoring", "schemaVersion": 1, "identity": identity, "transports": entries, "readers": readers,
         "regions": regions, "payload": files, "assets": planned["assets"], "volume": descriptor,

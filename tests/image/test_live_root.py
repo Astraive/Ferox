@@ -109,12 +109,16 @@ class UnitsTest(RootCase):
 
 class ClosureTest(unittest.TestCase):
     """The rules of the loader, on what readelf would say. The evidence cases read real headers."""
-    ROWS = {name: {"type": "file", "mode": "0755"} for name in ("usr/lib/a/start", "usr/lib/a/liba.so", "usr/lib/a/libb.so", "usr/bin/other")} | {
-        name: {"type": "directory"} for name in ("usr", "usr/lib", "usr/lib/a", "usr/bin", "etc")}
+    ROWS = {
+        name: {"type": "file", "mode": "0755"}
+        for name in ("usr/lib/a/start", "usr/lib/a/liba.so", "usr/lib/a/libb.so", "usr/bin/other")
+    } | {name: {"type": "directory"} for name in ("usr", "usr/lib", "usr/lib/a", "usr/bin", "etc")}
 
     def check(self, **asks):
-        programs = {"usr/lib/a/start": Dynamic(None, ("liba.so", "libb.so"), ("$ORIGIN",)), "usr/lib/a/liba.so": Dynamic(None, (), ()),
-                    "usr/lib/a/libb.so": Dynamic(None, ("liba.so",), ()), **asks}
+        programs = {
+            "usr/lib/a/start": Dynamic(None, ("liba.so", "libb.so"), ("$ORIGIN",)), "usr/lib/a/liba.so": Dynamic(None, (), ()),
+            "usr/lib/a/libb.so": Dynamic(None, ("liba.so",), ()), **asks
+        }
         with mock.patch.object(closure, "read", return_value=(programs, {})), \
                 mock.patch.object(closure.linkage, "loader_directories", return_value=()):
             return [(item.subject, item.related) for item in closure.check(self.root, self.ROWS, {})[1]]
@@ -196,7 +200,8 @@ class RootFilesTest(RootCase):
         rows = {name: row for name, row in inventory.take(self.live).items() if name != "."}
         rows["."] = {"type": "directory"}
         self.ledger, found = root_ledger.account(rows, native_root.contributions(root_files.records(self.live)),
-                                                 inventory.take(self.overlay), {"generated": self.generated, "replaced": self.replaced})
+                                                 inventory.take(self.overlay),
+                                                 {"generated": self.generated, "replaced": self.replaced})
         return [(problem.code, problem.path) for problem in [*found, *root_files.check_overlay(self.live, self.overlay)]]
 
     def test_every_file_has_an_origin(self):

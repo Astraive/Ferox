@@ -6,11 +6,11 @@ from ferox_image.medium import derive
 
 LOCK = "image/inputs.lock.json"
 ticket = evidence.Ticket(
-    "OSB-220", "Media identity derivation",
-    limits=("The lock is the image's own; the other parts of the record stand for the recipe, the profile, the tools and the builder. A build takes "
-            "them from its job, which any change of them would make another one.",
-            "The identity has 8,640,000 values for each snapshot. Two builds of other inputs can have the same one, rarely; one start then finds "
-            "two media only when both are attached."))
+    "OSB-220", "Media identity derivation", limits=
+    ("The lock is the image's own; the other parts of the record stand for the recipe, the profile, the tools and the builder. A build takes "
+     "them from its job, which any change of them would make another one.",
+     "The identity has 8,640,000 values for each snapshot. Two builds of other inputs can have the same one, rarely; one start then finds "
+     "two media only when both are attached."))
 EPOCH = 1_797_292_800  # 2026-12-15
 
 
@@ -31,10 +31,12 @@ def repeatable(work):
             "digits": len(first["identity"].replace("-", "")), "record": list(first["record"]), "identity": first["identity"]}
 
 
-@ticket.contrasting("Put the digest of the finished ISO, and that of the index of its files, into the record.",
-                    expected="Detect the circular dependency and keep the final hash external.",
-                    require={"refused": [{"code": "circular-identity", "path": "/record/index", "subject": "index", "related": []},
-                                         {"code": "circular-identity", "path": "/record/iso", "subject": "iso", "related": []}]}, inputs=(LOCK,))
+@ticket.contrasting(
+    "Put the digest of the finished ISO, and that of the index of its files, into the record.",
+    expected="Detect the circular dependency and keep the final hash external.", require={
+        "refused": [{"code": "circular-identity", "path": "/record/index", "subject": "index", "related": []},
+                    {"code": "circular-identity", "path": "/record/iso", "subject": "iso", "related": []}]
+    }, inputs=(LOCK,))
 def own_digest(work):
     parts = record(work) | {"iso": sha256(b"the finished file"), "index": sha256(b"its files")}
     return {"refused": evidence.refusals(lambda: derive(parts, EPOCH))}

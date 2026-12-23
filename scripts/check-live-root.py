@@ -73,8 +73,9 @@ def try_start(iso: Path, root: Path, policy: live_session.Policy) -> dict[str, d
         before = f"With /{without} taken away in the overlay. " if without else ""
         unchanged = inventory.identity(inventory.take(root)) == frozen
         problems += [] if unchanged else ["the root changed"]
-        results[f"first-start-{name}-receipt"] = receipt(iso, f"OSB-201/{name}", target, f"{before}{text}. The root itself is unchanged: "
-                                                 f"{str(unchanged).lower()}.", problems, limits)
+        results[f"first-start-{name}-receipt"] = receipt(
+            iso, f"OSB-201/{name}", target, f"{before}{text}. The root itself is unchanged: "
+            f"{str(unchanged).lower()}.", problems, limits)
     return results
 
 
@@ -96,8 +97,9 @@ def main() -> int:
     for manager, rows in table.items():
         states = Counter(row["state"] for row in rows.values())
         summary += f"; {manager} units: " + ", ".join(f"{count} {state}" for state, count in sorted(states.items()))
-    summary += (f"; {len(ledger['paths'])} paths with an owner, {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "
-                f"libraries, {len(ledger['owners'])} owners, {sum(ledger['accounts'].values())} records of accounts")
+    summary += (
+        f"; {len(ledger['paths'])} paths with an owner, {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "
+        f"libraries, {len(ledger['owners'])} owners, {sum(ledger['accounts'].values())} records of accounts")
     print(summary)
     for problem in problems:
         print(f"ERROR: {problem}", file=sys.stderr)

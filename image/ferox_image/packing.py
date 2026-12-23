@@ -43,8 +43,10 @@ def decide(policy: Mapping, options: Mapping[str, str]) -> dict:
     for name, item in policy["candidates"].items():
         unread = [option for option in item["reader"] if options.get(option, "n") == "n"]
         lost = [need for need in policy["required"] if need not in item["keeps"]]
-        rows[name] = {"eligible": bool(item["reader"]) and not unread and not lost, "missingReader": unread or ([] if item["reader"] else ["Linux has none"]),
-                      "loses": lost, "size": item.get("size"), "note": item["note"]}
+        rows[name] = {
+            "eligible": bool(item["reader"]) and not unread and not lost, "missingReader": unread
+            or ([] if item["reader"] else ["Linux has none"]), "loses": lost, "size": item.get("size"), "note": item["note"]
+        }
     chosen = policy["selected"]
     if not rows.get(chosen, {}).get("eligible"):
         row = rows.get(chosen, {})
@@ -69,8 +71,9 @@ def fingerprint(policy: Mapping, version: str, help_text: str, command: Iterable
     """
     writer, found = policy["writer"], []
     if version != writer["version"]:
-        found.append(Diagnostic("other-writer", "/writer/version", f"the build has {version}, the review is of {writer['version']}",
-                                subject=writer["program"]))
+        found.append(
+            Diagnostic("other-writer", "/writer/version", f"the build has {version}, the review is of {writer['version']}",
+                       subject=writer["program"]))
     known = {*writer["options"], *writer["noEffect"]}
     found += [Diagnostic("unresolved-option", f"/writer/options/{name}", "the writer has this setting, and nobody reviewed its "
                          "default", subject=name) for name in option_names(help_text) if name not in known]
@@ -88,8 +91,10 @@ def fingerprint(policy: Mapping, version: str, help_text: str, command: Iterable
     found += [Diagnostic("unresolved-option", f"/writer/options/{name}", "is reviewed as given, and was not", subject=name)
               for name, row in writer["options"].items() if row["from"] != "default" and name not in given]
     present = {key: header[key] for key in policy["superblock"]}
-    found += [Diagnostic("other-packing", f"/superblock/{key}", f"is {present[key]}, not {policy['superblock'][key]}", subject=key)
-              for key in present if present[key] != policy["superblock"][key]]
+    found += [
+        Diagnostic("other-packing", f"/superblock/{key}", f"is {present[key]}, not {policy['superblock'][key]}", subject=key)
+        for key in present if present[key] != policy["superblock"][key]
+    ]
     if found:
         raise Refusal(found)
     settings = {"program": f"{writer['package']} {version}", "environment": writer["environment"],
@@ -106,8 +111,11 @@ def flags(number: int) -> list[str]:
 
 def check_frozen(frozen: Mapping[str, dict], now: Mapping[str, dict]) -> None:
     """The staged root has to be the reviewed one, before and after the writer has read it."""
-    problems = [Diagnostic("changed-after-review", f"/{row['path']}", f"{', '.join(row.get('fields', [row['change']]))} changed after the "
-                           "inventory was frozen; the packed root is void", subject=row["path"]) for row in inventory.differences(frozen, now)]
+    problems = [
+        Diagnostic(
+            "changed-after-review", f"/{row['path']}", f"{', '.join(row.get('fields', [row['change']]))} changed after the "
+            "inventory was frozen; the packed root is void", subject=row["path"]) for row in inventory.differences(frozen, now)
+    ]
     if problems:
         raise Refusal(problems)
 
@@ -117,15 +125,20 @@ def objects(rows: Mapping[str, dict]) -> int:
     return sum("sameFileAs" not in row for row in rows.values())
 
 
-def generation(frozen: Mapping[str, dict], after: Mapping[str, dict], packed: Mapping[str, dict], header: Mapping, settings: Mapping,
-               not_kept: Mapping[str, str]) -> dict:
+def generation(frozen: Mapping[str, dict], after: Mapping[str, dict], packed: Mapping[str, dict], header: Mapping,
+               settings: Mapping, not_kept: Mapping[str, str]) -> dict:
     """The log of one packing, after checking that the packed root is the frozen one: each path once, and nothing else."""
     check_frozen(frozen, after)
     planned, lost = contents.without_attributes(frozen, not_kept)
     if problems := contents.reconcile(planned, packed):
         raise Refusal(problems)
     if header["inodes"] != objects(frozen):
-        raise Refusal([Diagnostic("other-count", "/packed", f"has {header['inodes']} objects, the inventory {objects(frozen)}", subject="inodes")])
-    return {"kind": "ferox-payload-generation", "schemaVersion": 1, "frozen": inventory.identity(frozen), "paths": len(frozen),
-            "objects": header["inodes"], "packed": header["digest"], "readBack": inventory.identity(packed), "notKept": sorted(lost),
-            "settings": dict(settings)}
+        raise Refusal([
+            Diagnostic("other-count", "/packed", f"has {header['inodes']} objects, the inventory {objects(frozen)}",
+                       subject="inodes")
+        ])
+    return {
+        "kind": "ferox-payload-generation", "schemaVersion": 1, "frozen": inventory.identity(frozen), "paths": len(frozen),
+        "objects": header["inodes"], "packed": header["digest"], "readBack": inventory.identity(packed), "notKept": sorted(lost),
+        "settings": dict(settings)
+    }

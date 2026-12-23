@@ -34,7 +34,8 @@ def frozen_root(work):
     return {**result, "counts": [log.get("paths"), log.get("objects")], "sameInventory": log.get("frozen") == log.get("readBack")}
 
 
-@ticket.contrasting("Change a file between the freeze and the packing.", expected="Invalidate the packing result and require reconciliation.",
+@ticket.contrasting("Change a file between the freeze and the packing.",
+                    expected="Invalidate the packing result and require reconciliation.",
                     require={"refused": [["changed-after-review", "etc/hostname"]], "hasLog": False}, inputs=(FIXTURE,))
 def changed_after_freeze(work):
     result = generate(work, lambda root: (root / "etc/hostname").write_text("other\n"))

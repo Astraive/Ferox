@@ -8,9 +8,9 @@ from small_medium import EPOCH, FIXTURE, pack, unpack
 
 REVIEW = "image/root-files.json"
 ticket = evidence.Ticket(
-    "OSB-209", "Attribute round-trip record",
-    limits=("One neutral file that nothing starts. The approved value is the one of newuidmap in image/root-files.json; every build compares all "
-            "attributes of the real root with that list, and of the unpacked result with the root.",))
+    "OSB-209", "Attribute round-trip record", limits=
+    ("One neutral file that nothing starts. The approved value is the one of newuidmap in image/root-files.json; every build compares all "
+     "attributes of the real root with that list, and of the unpacked result with the root.",))
 NAME = "usr/bin/newuidmap"
 
 
@@ -26,9 +26,11 @@ def staged(work):
     return root, {NAME: values}
 
 
-@ticket.reference("Give a neutral file the approved attribute, pack it and unpack it again.", expected="Retain the exact approved attribute and value.",
-                  require={"staged": [], "packed": [], "value": {"security.capability": "0100000280000000000000000000000000000000"}, "problems": []},
-                  inputs=(FIXTURE, REVIEW))
+@ticket.reference(
+    "Give a neutral file the approved attribute, pack it and unpack it again.",
+    expected="Retain the exact approved attribute and value.", require={
+        "staged": [], "packed": [], "value": {"security.capability": "0100000280000000000000000000000000000000"}, "problems": []
+    }, inputs=(FIXTURE, REVIEW))
 def round_trip(work):
     root, approved = staged(work)
     before = inventory.take(root)
@@ -36,9 +38,11 @@ def round_trip(work):
     after = unpack(work / "packed", work / "unpacked")
     shutil.rmtree(root)
     (work / "packed").unlink()
-    return {"staged": [str(item) for item in root_ledger.check_attributes(before, approved)],
-            "packed": [str(item) for item in root_ledger.check_attributes(after, approved)], "value": after[NAME].get("attributes"),
-            "problems": [str(item) for item in contents.reconcile(before, after)]}
+    return {
+        "staged": [str(item) for item in root_ledger.check_attributes(before, approved)],
+        "packed": [str(item) for item in root_ledger.check_attributes(after, approved)], "value": after[NAME].get("attributes"),
+        "problems": [str(item) for item in contents.reconcile(before, after)]
+    }
 
 
 @ticket.contrasting("Pack the same file with a writer that is told to store no attributes, and try such a way before a build.",
@@ -54,6 +58,9 @@ def lossy_writer(work):
     (work / "packed").unlink()
     way = archivers.BUILD_MODES["mksquashfs"]
     lossy = archivers.Mode((*way.pack, "-no-xattrs"), way.unpack)
-    return {"problems": [[item.code, item.subject] for item in contents.reconcile(before, after)],
-            "attributes": [[item.code, item.subject] for item in root_ledger.check_attributes(after, approved)],
-            "probe": [[item["code"], item["subject"]] for item in evidence.refusals(lambda: archivers.probe({"mksquashfs-without": lossy}))]}
+    return {
+        "problems": [[item.code, item.subject] for item in contents.reconcile(before, after)],
+        "attributes": [[item.code, item.subject] for item in root_ledger.check_attributes(after, approved)],
+        "probe": [[item["code"], item["subject"]]
+                  for item in evidence.refusals(lambda: archivers.probe({"mksquashfs-without": lossy}))]
+    }

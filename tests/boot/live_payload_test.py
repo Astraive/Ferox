@@ -35,25 +35,34 @@ def packed_root(cases):
             "digest": "sha256:" + cases.ask(vm, f"sha256sum <{LOWER}/{KNOWN}").split()[0],
             "state": cases.ask(vm, f"stat --format '%a %u:%g %Y' {LOWER}/{KNOWN}"),
             "payload": "sha256:" + cases.ask(vm, f"sudo sha256sum <{BASE}", 300).split()[0]}
-        cases.case("OSB-215/known-file", f"Read /{KNOWN} from the packed root that this start mounted, and the packed root itself.",
-                   expected="Read a known baseline file and verify its identity.",
-                   require={"fileSystem": "squashfs", "digest": planned["digest"], "payload": packing["digest"],
-                            "state": f"{int(planned['mode'], 8):o} {planned['owner']}:{planned['group']} {planned['time']}"},
-                   observed={**seen, "reader": f"the kernel's squashfs, source version {reader}", "format": packing["format"],
-                             "compression": packing["compression"]})
+        cases.case(
+            "OSB-215/known-file", f"Read /{KNOWN} from the packed root that this start mounted, and the packed root itself.",
+            expected="Read a known baseline file and verify its identity.", require={
+                "fileSystem": "squashfs", "digest": planned["digest"], "payload": packing["digest"],
+                "state": f"{int(planned['mode'], 8):o} {planned['owner']}:{planned['group']} {planned['time']}"
+            }, observed={
+                **seen, "reader": f"the kernel's squashfs, source version {reader}", "format": packing["format"],
+                "compression": packing["compression"]
+            })
 
         # The same superblock, but it names lzma, which mksquashfs can write and Linux cannot read.
-        cases.ask(vm, f"dd if={BASE} of={OTHER} bs=1M count=1 status=none; printf '\\002' | dd of={OTHER} bs=1 seek=20 conv=notrunc status=none")
+        cases.ask(
+            vm,
+            f"dd if={BASE} of={OTHER} bs=1M count=1 status=none; printf '\\002' | dd of={OTHER} bs=1 seek=20 conv=notrunc status=none"
+        )
         cases.ask(vm, "sudo dmesg --clear")
         offered = cases.ask(vm, f"sudo mount -o loop,ro -t squashfs {OTHER} /mnt 2>&1; echo status $?; sudo dmesg --notime")
         absent = cases.ask(vm, "sudo mount -o loop,ro -t squashfs /tmp/absent.sfs /mnt 2>&1; echo status $?")
         mismatch = re.search(r'Filesystem uses "(\w+)" compression\. This is not supported', offered)
-        cases.case("OSB-215/other-format", "Offer the same reader a copy of the packed root's start that names lzma as its compression, and "
-                   "then a file that is not there.", expected="Record a format mismatch rather than an absent root.",
-                   require={"mismatch": "lzma", "mounted": False, "absentSaysMismatch": False, "sessionGoesOn": "squashfs"},
-                   observed={"mismatch": mismatch and mismatch[1], "mounted": "status 0" in offered, "said": offered[-600:],
-                             "absentSaysMismatch": "compression" in absent, "absentSaid": absent[-300:],
-                             "sessionGoesOn": cases.ask(vm, f"findmnt --noheadings --output FSTYPE {LOWER}")})
+        cases.case(
+            "OSB-215/other-format",
+            "Offer the same reader a copy of the packed root's start that names lzma as its compression, and "
+            "then a file that is not there.", expected="Record a format mismatch rather than an absent root.",
+            require={"mismatch": "lzma", "mounted": False, "absentSaysMismatch": False, "sessionGoesOn": "squashfs"}, observed={
+                "mismatch": mismatch and mismatch[1], "mounted": "status 0" in offered, "said": offered[-600:],
+                "absentSaysMismatch": "compression" in absent, "absentSaid": absent[-300:],
+                "sessionGoesOn": cases.ask(vm, f"findmnt --noheadings --output FSTYPE {LOWER}")
+            })
         vm.settle()
         vm.send("sudo poweroff\r")
         vm.wait_exit(120 * cases.slow)

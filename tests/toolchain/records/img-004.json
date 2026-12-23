@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Write the medium, and look for the entries of every included target and for its root.",
       "inputs": {
-        "image/inputs.lock.json": "a17878c299c371f8098f1d74edd01b0456342a800ec6e1836d24860baa4c90e2",
+        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b",
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",

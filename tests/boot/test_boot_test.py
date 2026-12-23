@@ -145,7 +145,8 @@ class JudgementTests(unittest.TestCase):
             self.assertIn("no network card", judge_guest(self.facts("ID=ferox") | {"links": links}, "bios", "image"))
 
     def test_a_desktop_or_a_profile_is_not_a_pass(self):
-        for output in ("", "graphical.target", "multi-user.target\n/var/lib/ferox/profiles", "multi-user.target\n/usr/share/xsessions/a.desktop"):
+        for output in ("", "graphical.target", "multi-user.target\n/var/lib/ferox/profiles",
+                       "multi-user.target\n/usr/share/xsessions/a.desktop"):
             choices = {"status": 0, "output": output}
             self.assertIn("a desktop or a profile", judge_guest(self.facts("ID=ferox") | {"choices": choices}, "bios", "image"))
 
@@ -188,13 +189,18 @@ class ReceiptTests(unittest.TestCase):
 class CommandLineTests(unittest.TestCase):
     def run_with(self, directory, *options):
         with silent(), mock.patch.object(boot_test.signal, "signal"):
-            status = boot_test.main(["--iso", f"{directory}/small.iso", "--firmware", "bios", "--accel", "tcg", "--out", f"{directory}/out", *options])
+            status = boot_test.main([
+                "--iso", f"{directory}/small.iso", "--firmware", "bios", "--accel", "tcg", "--out", f"{directory}/out", *options
+            ])
         return status, json.loads((Path(directory) / "out/receipt.json").read_text())
 
     def test_an_iso_of_another_build_never_starts(self):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, "small.iso").write_bytes(b"one")
-            built = {"kind": "ferox-image-build", "image": {"sha256": "0" * 64}, "build": {"id": "7"}, "source": {"revision": "f" * 40}}
+            built = {
+                "kind": "ferox-image-build", "image": {"sha256": "0" * 64}, "build": {"id": "7"},
+                "source": {"revision": "f" * 40}
+            }
             Path(directory, "build-receipt.json").write_text(json.dumps(built))
             with mock.patch.object(boot_test, "SerialVM") as machine:
                 status, receipt = self.run_with(directory, "--build-receipt", f"{directory}/build-receipt.json")

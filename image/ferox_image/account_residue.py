@@ -19,9 +19,10 @@ FIELDS = {"passwd": ("name", "password", "number", "group", "description", "home
           "shadow": ("name", "password", "changed", "minimum", "maximum", "warning", "inactive", "expires", "reserved"),
           "group": ("name", "password", "number", "members"), "gshadow": ("name", "password", "administrators", "members")}
 # These belong to one person or one computer, whatever they hold.
-PERSONAL = ("etc/subuid", "etc/subgid", "root/.ssh", "home/*/.ssh", "root/.*_history", "home/*/.*_history", "root/.gnupg", "home/*/.gnupg",
-            "var/lib/systemd/random-seed", "var/lib/systemd/credential.secret", "etc/ssh/ssh_host_*", "etc/NetworkManager/system-connections/*",
-            "var/lib/AccountsService/users/*", "etc/machine-info", "var/lib/cloud", "etc/cloud")
+PERSONAL = ("etc/subuid", "etc/subgid", "root/.ssh", "home/*/.ssh", "root/.*_history", "home/*/.*_history", "root/.gnupg",
+            "home/*/.gnupg", "var/lib/systemd/random-seed", "var/lib/systemd/credential.secret", "etc/ssh/ssh_host_*",
+            "etc/NetworkManager/system-connections/*", "var/lib/AccountsService/users/*", "etc/machine-info", "var/lib/cloud",
+            "etc/cloud")
 
 
 @dataclass
@@ -78,7 +79,8 @@ def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
             if row["name"] not in (approved.users if name in USERS else approved.groups):
                 add(name, number, "unapproved-record", "name", "no package or profile declares this record")
                 continue
-            if row["password"] not in ("x", "") + LOCKED and not row["password"].startswith(LOCKED) or kind == "shadow" and not row["password"]:
+            if row["password"] not in (
+                    "x", "") + LOCKED and not row["password"].startswith(LOCKED) or kind == "shadow" and not row["password"]:
                 add(name, number, "usable-password", "password", "the field is not locked")
             elif len(row["password"].lstrip("!*x")) > 0:
                 add(name, number, "password-leftover", "password", "is locked, but still holds something")
@@ -87,6 +89,9 @@ def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
             members = {member for part in ("members", "administrators") for member in row.get(part, "").split(",") if member}
             if not members <= approved.members.get(row["name"], set()):
                 add(name, number, "unapproved-member", "members", "holds a member that nobody declares")
-    found += [Diagnostic("personal-data", f"/{path.relative_to(root).as_posix()}", "belongs to one computer or person, and the image is for all")
-              for pattern in PERSONAL for path in sorted(root.glob(pattern)) if holds_something(path)]
+    found += [
+        Diagnostic("personal-data", f"/{path.relative_to(root).as_posix()}",
+                   "belongs to one computer or person, and the image is for all") for pattern in PERSONAL
+        for path in sorted(root.glob(pattern)) if holds_something(path)
+    ]
     return counts, found

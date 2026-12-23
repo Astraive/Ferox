@@ -35,17 +35,23 @@ class Lab:
     def row(self, name: str, entry: dict, time: int) -> dict:
         kind = "directory" if name.endswith("/") or name == "." else "link" if "link" in entry else "file"
         mode = entry.get("mode", "0755" if kind == "directory" or "program" in entry else "0777" if kind == "link" else "0644")
-        row = {"type": kind, "mode": mode, "owner": entry.get("owner", 0), "group": entry.get("group", 0), "time": entry.get("time", time)}
-        return row | ({"target": entry["link"]} if kind == "link" else {"digest": sha256(self.content(entry))} if kind == "file" else {})
+        row = {
+            "type": kind, "mode": mode, "owner": entry.get("owner", 0), "group": entry.get("group", 0),
+            "time": entry.get("time", time)
+        }
+        return row | ({"target": entry["link"]}
+                      if kind == "link" else {"digest": sha256(self.content(entry))} if kind == "file" else {})
 
     def record(self, package: str) -> bytes:
         """The package's list of files, as pacman writes it."""
         lines = ["#mtree"]
         for name, entry in self.packages[package]["files"].items():
             row = self.row(name, entry, MADE)
-            extra = {"link": f" link={row.get('target')}", "file": f" sha256digest={row.get('digest', '')[7:]}", "directory": ""}[row["type"]]
-            lines.append(f"./{name.rstrip('/')} time={row['time']}.0 mode={row['mode'][1:]} uid={row['owner']} gid={row['group']} "
-                         f"type={ {'directory': 'dir'}.get(row['type'], row['type'])}{extra}")
+            extra = {"link": f" link={row.get('target')}", "file": f" sha256digest={row.get('digest', '')[7:]}",
+                     "directory": ""}[row["type"]]
+            lines.append(
+                f"./{name.rstrip('/')} time={row['time']}.0 mode={row['mode'][1:]} uid={row['owner']} gid={row['group']} "
+                f"type={ {'directory': 'dir'}.get(row['type'], row['type'])}{extra}")
         return gzip.compress("\n".join(lines).encode(), mtime=0)
 
     @property

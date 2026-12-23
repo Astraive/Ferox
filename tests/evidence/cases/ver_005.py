@@ -4,10 +4,10 @@ from ferox_image.contents import pairing
 
 FIXTURE = "tests/evidence/fixtures/build-pair.json"
 ticket = evidence.Ticket(
-    "VER-005", "Paired receipt check",
-    limits=("Made-up receipts with the fields that the check reads. The image workflow applies it to the receipts of two builds on two computers.",
-            "An eligible pair says nothing about the images: scripts/image-contents.py compare compares their bytes afterwards.",
-            "The run number is random and the receipts are not signed, so somebody who writes a receipt by hand can deceive the check."))
+    "VER-005", "Paired receipt check", limits=
+    ("Made-up receipts with the fields that the check reads. The image workflow applies it to the receipts of two builds on two computers.",
+     "An eligible pair says nothing about the images: scripts/image-contents.py compare compares their bytes afterwards.",
+     "The run number is random and the receipts are not signed, so somebody who writes a receipt by hand can deceive the check."))
 
 
 def pair(work, edit=lambda first, second: None) -> dict:
@@ -18,10 +18,12 @@ def pair(work, edit=lambda first, second: None) -> dict:
     return {**result, "codes": [row["code"] for row in result["reasons"]]}
 
 
-@ticket.reference("Pair two builds of the same inputs from two computers. One had its inputs from an earlier download, and their tar differs.",
-                  expected="Eligible, with the differences of the surroundings listed and not judged.",
-                  require={"status": "eligible", "codes": [], "coldOrigin": [True, True], "variance": {
-                      "inputsFromEarlierDownload": [0, 341], "hostTools": [{"path": "tar", "values": ["tar 1.35", "tar 1.34"]}]}}, inputs=(FIXTURE,))
+@ticket.reference(
+    "Pair two builds of the same inputs from two computers. One had its inputs from an earlier download, and their tar differs.",
+    expected="Eligible, with the differences of the surroundings listed and not judged.", require={
+        "status": "eligible", "codes": [], "coldOrigin": [True, True],
+        "variance": {"inputsFromEarlierDownload": [0, 341], "hostTools": [{"path": "tar", "values": ["tar 1.35", "tar 1.34"]}]}
+    }, inputs=(FIXTURE,))
 def two_computers(work):
     return pair(work)
 
@@ -32,8 +34,9 @@ def other_bytes(work):
     return pair(work, lambda first, second: second["image"].update(sha256="f" * 64))
 
 
-@ticket.contrasting("Offer one receipt twice, with the time and the file name changed in the copy.", expected="Duplicate, although the digests agree.",
-                    require={"status": "duplicate", "codes": ["same-build"]}, inputs=(FIXTURE,))
+@ticket.contrasting("Offer one receipt twice, with the time and the file name changed in the copy.",
+                    expected="Duplicate, although the digests agree.", require={"status": "duplicate",
+                                                                                "codes": ["same-build"]}, inputs=(FIXTURE,))
 def copied_receipt(work):
     def copy(first, second):
         second.clear()
@@ -41,9 +44,12 @@ def copied_receipt(work):
     return pair(work, copy)
 
 
-@ticket.contrasting("Change the lock of the second build, and in another pair let it go on after a stop.", expected="Incomparable, with the part that differs.",
-                    require={"otherLock": ["incomparable", ["other-inputs"], ["/lock"]], "resumed": ["incomparable", ["resumed-build"], ["/1/build/resumed"]]},
-                    inputs=(FIXTURE,))
+@ticket.contrasting(
+    "Change the lock of the second build, and in another pair let it go on after a stop.",
+    expected="Incomparable, with the part that differs.", require={
+        "otherLock": ["incomparable", ["other-inputs"], ["/lock"]],
+        "resumed": ["incomparable", ["resumed-build"], ["/1/build/resumed"]]
+    }, inputs=(FIXTURE,))
 def other_inputs(work):
     def shown(edit):
         result = pair(work, edit)

@@ -34,7 +34,8 @@ def read_layout(data: bytes) -> dict:
     root = Fields(found, top.value.get("root"), ("root",), "path compression blockSize owner consumer notKept")
     for key in ("path", "compression", "owner", "consumer"):
         root.text(key)
-    if not isinstance(root.value.get("notKept"), dict) or not all(isinstance(use, str) and use for use in root.value["notKept"].values()):
+    if not isinstance(root.value.get("notKept"), dict) or not all(
+            isinstance(use, str) and use for use in root.value["notKept"].values()):
         root.wrong("wrong-type", "notKept", "must be an object of attributes with a reason each")
     for part in ("boot", "records", "partition"):
         rows = top.value.get(part)
@@ -56,9 +57,12 @@ def check_policy(layout: Mapping, rows: Mapping[str, dict]) -> dict:
     ending = first[first.rindex("."):]
     roots = [first, *(name for part in ("boot", "records") for name in layout[part] if name.endswith(ending))]
     profiles = [path for path in rows if PROFILE_STATE.fullmatch(path)]
-    if found := [*(Diagnostic("unapproved-edition", "/roots", "a second root would be another edition", subject=name, related=(first,))
-                   for name in roots[1:]),
-                 *(Diagnostic("unapproved-edition", f"/{path}", "is the state of an optional profile", subject=path) for path in profiles)]:
+    if found := [
+            *(Diagnostic("unapproved-edition", "/roots", "a second root would be another edition", subject=name,
+                         related=(first,)) for name in roots[1:]),
+            *(Diagnostic("unapproved-edition", f"/{path}", "is the state of an optional profile", subject=path)
+              for path in profiles)
+    ]:
         raise Refusal(found)
     return {"roots": roots, "profiles": profiles}
 
@@ -117,7 +121,8 @@ def check_search(iso: Path, files: Mapping[str, Mapping[str, int]], medium: Mapp
     if not any(searches.values()):
         found.append(Diagnostic("no-search", "/", "no boot entry says which medium it belongs to"))
     if f"/boot/{identity}.uuid" not in files:
-        found.append(Diagnostic("missing-entry", f"/boot/{identity}.uuid", "the mark that the initramfs looks for", subject=identity))
+        found.append(
+            Diagnostic("missing-entry", f"/boot/{identity}.uuid", "the mark that the initramfs looks for", subject=identity))
     if found:
         raise Refusal(found)
     return identity
@@ -269,14 +274,19 @@ def pairing(first: Mapping, second: Mapping) -> dict:
     receipts = (first, second)
     same = first["build"]["id"] == second["build"]["id"]
     reasons = [{"code": "same-build", "at": "/build/id", "why": "both receipts are of one build"}] if same else []
-    reasons += [{"code": "resumed-build", "at": f"/{number}/build/resumed", "why": "a build that went on after a stop is no clean one"}
-                for number, receipt in enumerate(receipts) if receipt["build"]["resumed"]]
+    reasons += [{
+        "code": "resumed-build", "at": f"/{number}/build/resumed", "why": "a build that went on after a stop is no clean one"
+    } for number, receipt in enumerate(receipts) if receipt["build"]["resumed"]]
     reasons += [{"code": "other-inputs", "at": f"/{row['path']}", "why": f"{row['values'][0]} and {row['values'][1]}"}
                 for row in plain(*map(input_tuple, receipts))]
-    return {"status": "duplicate" if same else "incomparable" if reasons else "eligible", "reasons": reasons,
-            "runs": [receipt["build"]["id"] for receipt in receipts], "coldOrigin": [not receipt["build"]["resumed"] for receipt in receipts],
-            "variance": {"inputsFromEarlierDownload": [receipt["inputs"]["objects"]["fromStore"] for receipt in receipts],
-                         "hostTools": plain(*(receipt["tools"]["host"] for receipt in receipts))}}
+    return {
+        "status": "duplicate" if same else "incomparable" if reasons else "eligible", "reasons": reasons,
+        "runs": [receipt["build"]["id"] for receipt in receipts],
+        "coldOrigin": [not receipt["build"]["resumed"] for receipt in receipts], "variance": {
+            "inputsFromEarlierDownload": [receipt["inputs"]["objects"]["fromStore"] for receipt in receipts],
+            "hostTools": plain(*(receipt["tools"]["host"] for receipt in receipts))
+        }
+    }
 
 
 def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) -> dict:
@@ -307,8 +317,10 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
         blocks = [side["blocks"]["digests"] for side in (first, second)]
         wrong = [number for number in range(max(map(len, blocks)))
                  if [side[number:number + 1] for side in blocks][0] != [side[number:number + 1] for side in blocks][1]]
-        layers["output-bytes"] = [{"path": first["image"]["filename"], "values": [first["image"]["digest"], second["image"]["digest"]],
-                                   "blocksOfBytes": first["blocks"]["bytes"], "blocks": ranges(wrong)}]
+        layers["output-bytes"] = [{
+            "path": first["image"]["filename"], "values": [first["image"]["digest"], second["image"]["digest"]],
+            "blocksOfBytes": first["blocks"]["bytes"], "blocks": ranges(wrong)
+        }]
     matched = same and not layers["input-set"]
     return {
         "kind": "ferox-build-comparison", "schemaVersion": 1,

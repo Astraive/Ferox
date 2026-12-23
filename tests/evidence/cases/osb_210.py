@@ -44,8 +44,10 @@ def twice(work):
                 "times": {name: row["time"] - EPOCH for name, row in second.items()}}
 
 
-@ticket.contrasting("Change the packaged file between two passes.", expected="Surface the input drift without rewriting package data.",
-                    require={"refused": [["package-delta", "usr/bin/tool", ["digest", "time"]]], "contentKept": True, "timeKept": True}, inputs=(FIXTURE,))
+@ticket.contrasting(
+    "Change the packaged file between two passes.", expected="Surface the input drift without rewriting package data.",
+    require={"refused": [["package-delta", "usr/bin/tool", ["digest", "time"]]], "contentKept": True,
+             "timeKept": True}, inputs=(FIXTURE,))
 def drift(work):
     with tempfile.TemporaryDirectory() as scratch:
         tree, declared = root(scratch)

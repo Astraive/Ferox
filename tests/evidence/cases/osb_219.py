@@ -20,12 +20,15 @@ def whole_tree(work):
     return with_lab(work, look)
 
 
-@ticket.contrasting("Leave the initramfs out, once on the medium and once in the partition.",
-                    expected="Report the unsatisfied loader input before authoring.",
-                    require={"tree": [["unsatisfied-input", f"/{INITRAMFS}", ["syslinux"]], ["unsatisfied-input", f"/{INITRAMFS}", ["/boot/syslinux/syslinux.cfg"]],
-                                      ["unsatisfied-input", f"/{INITRAMFS}", ["/loader/entries/01-ferox.conf"]]],
-                             "partition": [["unsatisfied-input", f"partition/{INITRAMFS}", ["systemd-boot"]],
-                                           ["unsatisfied-input", f"partition/{INITRAMFS}", ["partition/loader/entries/01-ferox.conf"]]]}, inputs=INPUTS)
+@ticket.contrasting(
+    "Leave the initramfs out, once on the medium and once in the partition.",
+    expected="Report the unsatisfied loader input before authoring.", require={
+        "tree": [["unsatisfied-input", f"/{INITRAMFS}", ["syslinux"]],
+                 ["unsatisfied-input", f"/{INITRAMFS}", ["/boot/syslinux/syslinux.cfg"]],
+                 ["unsatisfied-input", f"/{INITRAMFS}", ["/loader/entries/01-ferox.conf"]]],
+        "partition": [["unsatisfied-input", f"partition/{INITRAMFS}", ["systemd-boot"]],
+                      ["unsatisfied-input", f"partition/{INITRAMFS}", ["partition/loader/entries/01-ferox.conf"]]]
+    }, inputs=INPUTS)
 def no_initramfs(work):
     def leave_out(place):
         def look(lab):

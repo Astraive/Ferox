@@ -44,9 +44,12 @@ def run(root: Path, user: str, commands: Iterable[str], without: str = "") -> st
     """The transcript of one login. `without` is a file of the root that is taken away in the layer first."""
     inside = INSIDE.replace("NAMES", " ".join(map(shlex.quote, commands)))
     with tempfile.TemporaryDirectory(prefix="ferox-first-start-") as layer:
-        done = subprocess.run(["unshare", "--mount", "--pid", "--fork", "--kill-child", "--uts", "--ipc", "--net", "--", "bash", "-euo", "pipefail",
-                               "-c", BOUNDARY, "first-start", layer, os.fspath(root.resolve()), without.lstrip("/"), user, inside],
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=600)
+        done = subprocess.run([
+            "unshare", "--mount", "--pid", "--fork", "--kill-child", "--uts", "--ipc", "--net", "--", "bash", "-euo", "pipefail",
+            "-c", BOUNDARY, "first-start", layer,
+            os.fspath(root.resolve()),
+            without.lstrip("/"), user, inside
+        ], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=600)
     return done.stdout + f"STATUS\t{done.returncode}\n"
 
 
@@ -62,9 +65,11 @@ def judge(transcript: str, user: str, commands: Iterable[str]) -> dict:
         if said.get("DESKTOP") != [""]:
             found.append(Diagnostic("desktop-required", "/login", "the session belongs to a desktop", subject=user))
         gone, broken = {row[1] for row in rows if row[0] == "ABSENT"}, {row[1]: row[2:] for row in rows if row[0] == "BROKEN"}
-        found += [Diagnostic("missing-command", "/commands", "is not on the search path", subject=name) if name in gone else
-                  Diagnostic("broken-command", "/commands", f"does not start: {broken.get(name, 'nothing was said about it')}", subject=name)
-                  for name in commands if name not in starts]
+        found += [
+            Diagnostic("missing-command", "/commands", "is not on the search path", subject=name) if name in gone else Diagnostic(
+                "broken-command", "/commands", f"does not start: {broken.get(name, 'nothing was said about it')}", subject=name)
+            for name in commands if name not in starts
+        ]
         if "END" not in said:
             found.append(Diagnostic("unfinished", "/login", "the transcript has no end", subject=user))
     if found:
