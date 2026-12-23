@@ -1,0 +1,214 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-166",
+  "deliverable": "Identity allocation fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_166.py",
+    "revision": "217790b886e9e4e0ec3e0913e86f4737a0bddc441de0f103d98ebefc16f61543"
+  },
+  "cases": [
+    {
+      "id": "reviewed-identities",
+      "role": "reference",
+      "situation": "List the identities of the reviewed policy, and compare the file that makes the live user.",
+      "inputs": {
+        "image/profile/airootfs/usr/lib/sysusers.d/ferox-live.conf": "6504ec6131a2fa1f1b7ad88da9201c4d248047367836875a0b4aded673d98805",
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d"
+      },
+      "outputs": {},
+      "expected": "Interactive and service identities have distinct roles and ownership.",
+      "required": {
+        "administration": [
+          [
+            "root",
+            0,
+            "/root"
+          ]
+        ],
+        "interactive": [
+          [
+            "live",
+            1000,
+            "/home/live"
+          ]
+        ],
+        "servicesThatCanLogIn": [],
+        "sourceProblems": []
+      },
+      "observed": {
+        "administration": [
+          [
+            "root",
+            0,
+            "/root"
+          ]
+        ],
+        "interactive": [
+          [
+            "live",
+            1000,
+            "/home/live"
+          ]
+        ],
+        "service": [
+          [
+            "bin",
+            1,
+            "/"
+          ],
+          [
+            "daemon",
+            2,
+            "/"
+          ],
+          [
+            "mail",
+            8,
+            "/var/spool/mail"
+          ],
+          [
+            "ftp",
+            14,
+            "/srv/ftp"
+          ],
+          [
+            "http",
+            33,
+            "/srv/http"
+          ],
+          [
+            "dbus",
+            81,
+            "/"
+          ],
+          [
+            "polkitd",
+            102,
+            "/"
+          ],
+          [
+            "pcscd",
+            969,
+            "/"
+          ],
+          [
+            "alpm",
+            970,
+            "/"
+          ],
+          [
+            "uuidd",
+            971,
+            "/var/lib/libuuid"
+          ],
+          [
+            "tss",
+            972,
+            "/"
+          ],
+          [
+            "systemd-timesync",
+            973,
+            "/"
+          ],
+          [
+            "systemd-resolve",
+            974,
+            "/"
+          ],
+          [
+            "systemd-journal-remote",
+            975,
+            "/"
+          ],
+          [
+            "systemd-oom",
+            976,
+            "/"
+          ],
+          [
+            "systemd-network",
+            977,
+            "/"
+          ],
+          [
+            "systemd-imds",
+            978,
+            "/"
+          ],
+          [
+            "systemd-coredump",
+            979,
+            "/"
+          ],
+          [
+            "nobody",
+            65534,
+            "/"
+          ]
+        ],
+        "servicesThatCanLogIn": [],
+        "sourceProblems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "service-number-for-the-live-user",
+      "role": "contrasting",
+      "situation": "Give the live user the number of systemd-network.",
+      "inputs": {
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d"
+      },
+      "outputs": {
+        "collision.json": "d4c680f173d6e464ec19dc356eaa56de24c629cab13ff32ac630318f888e9a06"
+      },
+      "expected": "Report a collision before root assembly.",
+      "required": {
+        "refused": [
+          {
+            "code": "identity-collision",
+            "path": "/identities",
+            "related": [
+              "live"
+            ],
+            "subject": "systemd-network"
+          },
+          {
+            "code": "role-mismatch",
+            "path": "/identities",
+            "related": [],
+            "subject": "live"
+          }
+        ]
+      },
+      "observed": {
+        "refused": [
+          {
+            "code": "identity-collision",
+            "path": "/identities",
+            "related": [
+              "live"
+            ],
+            "subject": "systemd-network"
+          },
+          {
+            "code": "role-mismatch",
+            "path": "/identities",
+            "related": [],
+            "subject": "live"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Compares the reviewed policy with the profile, before a root exists. The build compares a finished root with the same policy."
+  ]
+}

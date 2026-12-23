@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import Lock, decode  # noqa: E402
+from ferox_image.root_files import review  # noqa: E402
 
 INPUTS = HERE / "inputs.json"
 INPUT_LOCK = HERE / "inputs.lock.json"
@@ -312,7 +313,7 @@ def main() -> int:
             write_receipt(args, inputs)
         else:
             if args.command == "check-root":
-                problems = check_root(args.root)
+                problems = check_root(args.root) + list(map(str, review(HERE, args.root)))
             else:
                 locked = decode(INPUT_LOCK.read_bytes())
                 problems = (check_recipe(locked) if args.command == "check-recipe"
