@@ -3,7 +3,7 @@
 
 QEMU loads the kernel and the initramfs of the ISO itself, with the command line of its boot entry. So the boot loader is
 no part of this, and a copy with a fault starts like the original. One intact start is the control. A disk with a look-alike
-root is attached every time. It must stay unused and byte-identical. The ISO itself is never written.
+root is attached every time. It must stay unused and byte-identical, and so must the drive with the ISO in the intact start.
 """
 
 from contextlib import contextmanager
@@ -129,7 +129,8 @@ def having(lines: list[str], start: str) -> str | None:
 def intact_medium(cases):
     with Lab(cases) as lab:
         size, digest = lab.files[PAYLOAD]["bytes"], hashlib.sha512(lab.read(PAYLOAD)).hexdigest()
-        with lab.start("intact", "break=medium", iso=lab.iso, usb=True) as vm:
+        # A copy that the guest could write to.
+        with lab.copy(lambda _stream: None) as stick, lab.start("intact", "break=medium", iso=stick, usb=True, usb_writes=True) as vm:
             first = lab.shell(vm)
             before = lab.early(vm, "cat /run/initramfs/live-devices").splitlines()
             used = lab.early(vm, "cat /proc/mounts").count("/run/archiso")
@@ -140,6 +141,8 @@ def intact_medium(cases):
             running = cases.ask(vm, "cat /proc/sys/kernel/random/boot_id")
             program = cases.ask(vm, "cat /proc/1/comm")
             volatile(cases, vm)
+            vm.cut_power()
+            unwritten = sha256(stick) == cases.iso_sha256
         lab.identity_line = having(lines, "medium: opened")
         rows = [row.split() for row in before]
         media = [row for row in rows if row[5] == lab.uuid]
@@ -187,9 +190,9 @@ def intact_medium(cases):
                    observed={"handovers": count(lines, "handover"), "handover": having(lines, "handover"),
                              "sameStart": f"attempt 1 of the start {running}," in (having(lines, "handover") or ""),
                              "firstProgram": program}, limits=DIRECT)
-        intact = {**lab.unchanged(), "isoUnchanged": sha256(lab.iso) == cases.iso_sha256}
+        intact = {**lab.unchanged(), "mediumUnchanged": unwritten}
         for criterion, situation, expected, require, observed in cases.volatile:
-            cases.case(criterion, situation, expected=expected, require={**require, "witnessUnchanged": True, "isoUnchanged": True},
+            cases.case(criterion, situation, expected=expected, require={**require, "witnessUnchanged": True, "mediumUnchanged": True},
                        observed={**observed, **intact}, limits=DIRECT)
 
 
@@ -341,6 +344,35 @@ def payload_faults(cases):
                        require={"stop": stage, "reason": True, **NOTHING, **fits, "checked": name == "other-format"})
 
 
+def corrected(cases):
+    """Stop at the last stage, take the cause away and leave the shell: the start begins again and has to succeed."""
+    with Lab(cases) as lab:
+        for name, append, situation in (("corrected", "", "Ask for a memory layer of an impossible size."),
+                                        ("corrected-in-memory", "copytoram=y", "The same with the root copied to memory.")):
+            with lab.start(name, f"cow_spacesize=none {append}", iso=lab.iso) as vm:
+                seen = lab.stopped(vm)
+                loops = lab.early(vm, "losetup --list --noheadings | grep -c .")
+                lab.early(vm, "sed -i '/^cow_spacesize=/d' /tmp/cmdline")
+                vm.send("exit\r")
+                cases.log_in(vm)
+                lines = record(cases.ask(vm, f"cat {RECORD}"))
+                copies = cases.ask(vm, "grep -c ' /run/archiso/copytoram ' /proc/mounts")
+            cases.case(f"SYS-005/{name}", f"{situation} Then take the setting away and leave the shell.",
+                       expected="The stop leaves nothing behind, and the second search starts the system.",
+                       require={"stop": "root: no-memory-layer", **NOTHING, "loops": "0", "attempts": 2, "handover": 2,
+                                "copies": "1" if append else "0"},
+                       observed={**seen, **lab.unchanged(), "loops": loops, "attempts": count(lines, "attempt"), "copies": copies,
+                                 "handover": int(re.search(r"attempt (\d+)", having(lines, "handover") or "attempt 0")[1])},
+                       limits=DIRECT)
+
+
+def signature_wanted(cases):
+    with Lab(cases) as lab:
+        stop(cases, lab, "signature", ("SYS-005/signature-check",), "Ask for the signature check of archiso's own hook, and for a "
+             "store on a disk.", "Say that there is no such check, before any device is read.", "options: unsupported-option",
+             "verify=y asks for a signature check, and there is none", append="verify=y cow_label=FEROX_010A1", iso=lab.iso)
+
+
 def failed_handover(cases):
     with Lab(cases) as lab:
         with lab.start("failed-init", "init=/usr/bin/false", iso=lab.iso) as vm:
@@ -365,4 +397,4 @@ def failed_handover(cases):
 
 
 if __name__ == "__main__":
-    sys.exit(main(__doc__, __file__, [intact_medium, media_faults, payload_faults, failed_handover]))
+    sys.exit(main(__doc__, __file__, [intact_medium, media_faults, payload_faults, corrected, signature_wanted, failed_handover]))

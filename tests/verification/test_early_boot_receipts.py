@@ -18,7 +18,8 @@ CASES = {
         "OSB-127/other-orders", "OSB-127/changed-mode", "OSB-128/read-back", "OSB-128/truncated", "OSB-130/early-marker",
         "OSB-130/no-initramfs", "OSB-130/usb-drive"},
     "live-root-faults": {
-        "SYS-005/missing-medium", "SYS-005/two-media", "OSB-143/one-medium", "OSB-143/no-medium", "OSB-144/two-names",
+        "SYS-005/missing-medium", "SYS-005/two-media", "SYS-005/corrected", "SYS-005/corrected-in-memory",
+        "SYS-005/signature-check", "OSB-143/one-medium", "OSB-143/no-medium", "OSB-144/two-names",
         "OSB-144/two-media", "OSB-145/held-identity", "OSB-145/unplugged", "OSB-146/stable-medium", "OSB-146/replaced-disc",
         "OSB-147/named-payload", "OSB-147/no-payload", "OSB-148/complete-read", "OSB-148/cut-medium", "OSB-148/short-file",
         "OSB-148/altered-byte", "OSB-149/approved-format", "OSB-149/other-format", "OSB-150/small-file", "OSB-150/full-layer",
