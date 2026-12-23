@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "VER-004",
+  "deliverable": "Zero-profile baseline assertions",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/ver_004.py",
+    "revision": "4a6829ce7a81746eb8fcc658f61cbfcf3f4a2b8c7d541d1cbd32465c33a2fea1"
+  },
+  "cases": [
+    {
+      "id": "baseline",
+      "role": "reference",
+      "situation": "Judge an offline start to the local console without a profile.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Each part has its own verdict.",
+      "required": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "silent-desktop",
+      "role": "contrasting",
+      "situation": "Let the start bring a desktop up without a word.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Only the affected part fails.",
+      "required": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Fail: a desktop started: display-manager.service, graphical-session.target",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Fail: a desktop started: display-manager.service, graphical-session.target",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "remote-sign-in",
+      "role": "contrasting",
+      "situation": "Demand a remote sign-in: wait for the network, and ask for an account before the prompt.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Only the affected parts fail.",
+      "required": {
+        "local-administration": "Pass",
+        "local-console": "Fail: 2 entries were needed before the prompt",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: asks for the network or a remote sign-in: network-online.target, sssd.service",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Pass",
+        "local-console": "Fail: 2 entries were needed before the prompt",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: asks for the network or a remote sign-in: network-online.target, sssd.service",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-artifact",
+      "role": "contrasting",
+      "situation": "Take the image's digest out of a copy of the observation.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Inadequate evidence is reported explicitly and fills no result.",
+      "required": {
+        "local-administration": "Not run: no exact image",
+        "local-console": "Not run: no exact image",
+        "no-desktop": "Not run: no exact image",
+        "no-remote-step": "Not run: no exact image",
+        "zero-profiles": "Not run: no exact image"
+      },
+      "observed": {
+        "local-administration": "Not run: no exact image",
+        "local-console": "Not run: no exact image",
+        "no-desktop": "Not run: no exact image",
+        "no-remote-step": "Not run: no exact image",
+        "zero-profiles": "Not run: no exact image"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-observation",
+      "role": "contrasting",
+      "situation": "Take one observation out of a copy.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Its part stays not run. Nothing else changes.",
+      "required": {
+        "local-administration": "Not run: rootAccount was not observed",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Not run: rootAccount was not observed",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Pass",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "with-network",
+      "role": "contrasting",
+      "situation": "Judge a guest that had a network card.",
+      "inputs": {
+        "tests/evidence/fixtures/zero-profile.json": "25fe85ec278d28848e32b0978f7a4af571fb9fe97a776cd3ee6c1deab93f5b89"
+      },
+      "outputs": {},
+      "expected": "Local access without a connection is not shown.",
+      "required": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: the guest was not offline, it had lo, enp0s2",
+        "zero-profiles": "Pass"
+      },
+      "observed": {
+        "local-administration": "Pass",
+        "local-console": "Pass",
+        "no-desktop": "Pass",
+        "no-remote-step": "Fail: the guest was not offline, it had lo, enp0s2",
+        "zero-profiles": "Pass"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The observations are made up. Those of the real image are in the receipts VER-004 in tests/boot/observed."
+  ]
+}

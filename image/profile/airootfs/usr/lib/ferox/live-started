@@ -1,0 +1,12 @@
+#!/usr/bin/bash
+# Live medium only. The initramfs can only say that it hands over to a root. This says that a program of that root runs,
+# as the last line of the same start in /run/initramfs/live-root and on the console.
+record=/run/initramfs/live-root
+read -r start </proc/sys/kernel/random/boot_id
+read -r program </proc/1/comm
+[[ $(tail -n 1 "$record") =~ ^live-root\ [0-9a-f]+\.([0-9]+)\ handover: ]] || exit 1
+attempt="${BASH_REMATCH[1]}"
+# What lies under / now, not what the record says.
+base="$(findmnt --noheadings --output OPTIONS / | grep -o 'lowerdir=[^,]*')"
+root="$(findmnt --noheadings --output SOURCE "${base#lowerdir=}")"
+echo "live-root ${start::8}.$attempt started: $program runs from the root $root" | tee -a "$record" >/dev/console
