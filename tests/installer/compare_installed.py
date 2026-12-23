@@ -5,7 +5,7 @@
 
 contents.json.gz is written by scripts/build-iso.sh and has the type, content, owner, mode, link and attributes of every path
 of the root. The disk is opened read-only, before its first start. What differs has to be exactly what live-only.txt and
-installed-differences.txt name: a difference that they do not name is an error, and a line of them that nothing needs is too.
+installed-differences.txt name: a difference that they do not name is an error, and a line of them that nothing needs is too, but for those in IDLE.
 Prints a JSON object. Exit status 0 when nothing is wrong. Needs Linux, root, loop devices and Btrfs.
 """
 import argparse
@@ -23,6 +23,9 @@ from disk_contents import attached, mounted  # noqa: E402
 from ferox_image import contents, inventory  # noqa: E402
 
 LISTS = ROOT / "image/profile/airootfs/usr/share/ferox"
+# Lines that this installation has no use for, with the reason. Any other line that nothing needs is an error.
+IDLE = {"changed /etc/hostname": "the test keeps the name that the image has",
+        "missing /var/lib/ferox/pacman-keyring-ready": "a running live system makes it, and the image does not have it"}
 WORDS = {"removed": "missing"}  # the installer's word for what inventory.py calls it
 
 
@@ -61,7 +64,7 @@ def judge(wanted, seen, allowed):
         number += bool(fitting)
         if not fitting:
             surprises.append(f"{line} {json.dumps(item.get('fields', ''))}".strip())
-    return {"paths": len(wanted), "expectedDifferences": number, "otherDifferences": surprises, "unusedLines": sorted(unused)}
+    return {"paths": len(wanted), "expectedDifferences": number, "otherDifferences": surprises, "unusedLines": sorted(unused - IDLE.keys())}
 
 
 def main():
