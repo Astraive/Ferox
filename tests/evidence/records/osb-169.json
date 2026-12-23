@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_169.py",
-    "revision": "6bb99704ebf02ddece37d2b70ca3758d91ecd84b4c2bef136cfcbd863425f452"
+    "revision": "b4b23392dca92f515aa87531e1a11930ea21813e82d462b7342f6b7051025399"
   },
   "cases": [
     {
@@ -195,6 +195,149 @@
           "group": 3,
           "gshadow": 3,
           "passwd": 2,
+          "passwd-": 1,
+          "shadow": 2
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "empty-password",
+      "role": "contrasting",
+      "situation": "Empty the password field of root in passwd and in its backup, where it means that nobody is asked for a password, and that of a group. The shadow file still has a lock.",
+      "inputs": {
+        "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "736a7b396ce7aeeb89904475ab17269aa820eda9029e307615f2bffa3aef8188"
+      },
+      "expected": "Reject each of them, whatever the shadow file says.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/passwd-",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/gshadow",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          }
+        ],
+        "lines": [
+          "line 1",
+          "line 1",
+          "line 2"
+        ],
+        "session": [
+          [
+            "usable-password",
+            "root"
+          ]
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/passwd-",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          },
+          {
+            "at": "/etc/gshadow",
+            "code": "empty-password",
+            "related": [
+              "password"
+            ]
+          }
+        ],
+        "lines": [
+          "line 1",
+          "line 1",
+          "line 2"
+        ],
+        "printsTheMarker": false,
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 2,
+          "passwd-": 1,
+          "shadow": 2
+        },
+        "session": [
+          [
+            "usable-password",
+            "root"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "second-record",
+      "role": "contrasting",
+      "situation": "Add a second record of the live user, with the number of root.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "d60173a54aa08682f351fceaf2891a3f55d848316d822dba26cc6e8a7849486d"
+      },
+      "expected": "Reject the second record.",
+      "required": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "repeated-record",
+            "related": [
+              "name"
+            ]
+          }
+        ],
+        "lines": [
+          "line 3"
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/etc/passwd",
+            "code": "repeated-record",
+            "related": [
+              "name"
+            ]
+          }
+        ],
+        "lines": [
+          "line 3"
+        ],
+        "printsTheMarker": false,
+        "records": {
+          "group": 3,
+          "gshadow": 3,
+          "passwd": 3,
           "passwd-": 1,
           "shadow": 2
         }

@@ -1,5 +1,6 @@
 """OSB-169: no account, member, password or personal file is left in the root that nobody declared."""
 import evidence
+from ferox_image import live_session
 from ferox_image.account_residue import check
 from root_fixture import INPUTS, LIMIT, Lab, found
 
@@ -9,15 +10,19 @@ FILES = {
     "etc/passwd": "root:x:0:0:Super User:/root:/usr/bin/bash\nlive:x:1000:1000:Live user:/home/live:/bin/bash\n",
     "etc/shadow": "root:!*:20800::::::\nlive:!*:20800::::::\n", "etc/passwd-": "root:x:0:0:Super User:/root:/usr/bin/bash\n",
     "etc/group": "root:x:0:\nwheel:x:998:live\nlive:x:1000:\n", "etc/gshadow": "root:!*::\nwheel:!*::live\nlive:!*::\n"}
+SESSION = "image/live-session.json"
 MARK = "SYNTHETIC-PROVISIONING-MARKER"
 ticket = evidence.Ticket(
     "OSB-169", "Account residue report",
     limits=(LIMIT, "The marker is a fixed word that means nothing. A secret inside a file of a package is not looked for."))
 
 
+def lab_of(work, **changes) -> Lab:
+    return Lab(work, lambda data: data["generated"].update({name: {"text": text} for name, text in {**FILES, **changes}.items()}))
+
+
 def report(work, **changes) -> dict:
-    lab = Lab(work, lambda data: data["generated"].update({name: {"text": text} for name, text in {**FILES, **changes}.items()}))
-    counts, problems = lab.on_disk(check)
+    counts, problems = lab_of(work, **changes).on_disk(check)
     return {"found": found(problems), "lines": [item.subject for item in problems], "records": counts,
             "printsTheMarker": any(MARK in str(item) for item in problems)}
 
@@ -56,3 +61,26 @@ def marker(work):
     }, inputs=INPUTS)
 def usable_password(work):
     return report(work, **{"etc/shadow": FILES["etc/shadow"].replace("live:!*", f"live:{MARK}")})
+
+
+@ticket.contrasting(
+    "Empty the password field of root in passwd and in its backup, where it means that nobody is asked for a password, and that of a "
+    "group. The shadow file still has a lock.", expected="Reject each of them, whatever the shadow file says.", require={
+        "found": [{"code": "empty-password", "at": f"/etc/{name}", "related": ["password"]}
+                  for name in ("passwd", "passwd-", "gshadow")], "lines": ["line 1", "line 1", "line 2"],
+        "session": [["usable-password", "root"]]
+    }, inputs=(*INPUTS, SESSION))
+def empty_password(work):
+    changes = {"etc/passwd": FILES["etc/passwd"].replace("root:x:", "root::"),
+               "etc/passwd-": FILES["etc/passwd-"].replace("root:x:", "root::"),
+               "etc/gshadow": FILES["etc/gshadow"].replace("wheel:!*:", "wheel::")}
+    policy = live_session.decode((work / "live-session.json").read_bytes())
+    seen = lab_of(work, **changes).on_disk(lambda root: live_session.check_accounts(policy, root))
+    return {**report(work, **changes), "session": [[item.code, item.subject] for item in seen if item.code == "usable-password"]}
+
+
+@ticket.contrasting(
+    "Add a second record of the live user, with the number of root.", expected="Reject the second record.",
+    require={"found": [{"code": "repeated-record", "at": "/etc/passwd", "related": ["name"]}], "lines": ["line 3"]}, inputs=INPUTS)
+def second_record(work):
+    return report(work, **{"etc/passwd": FILES["etc/passwd"] + "live:x:0:0:Live user:/root:/bin/bash\n"})

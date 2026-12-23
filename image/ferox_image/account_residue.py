@@ -12,6 +12,8 @@ from .documents import Diagnostic
 
 SYSUSERS = "usr/lib/sysusers.d"
 LOCKED = ("!", "*")
+# "x" says that the password is in the shadow file. An empty field in passwd means that nobody is asked for one.
+ELSEWHERE = {"passwd": ("x",), "group": ("x",)}
 # Backups are written before the last change, so they hold no more than the files themselves.
 USERS = ("passwd", "passwd-", "shadow", "shadow-")
 GROUPS = ("group", "group-", "gshadow", "gshadow-")
@@ -73,16 +75,21 @@ def check(root: Path) -> tuple[dict[str, int], list[Diagnostic]]:
         found.append(Diagnostic(code, f"/etc/{name}", message, subject=f"line {number}", related=(part,)))
 
     for name in (*USERS, *GROUPS):
-        kind = name.rstrip("-")
+        kind, seen = name.rstrip("-"), set()
         for number, row in lines(root, name):
             counts[name] = counts.get(name, 0) + 1
+            if row["name"] in seen:  # programs take the first of them, and tools may change the other
+                add(name, number, "repeated-record", "name", "an earlier line has the same name")
+            seen.add(row["name"])
             if row["name"] not in (approved.users if name in USERS else approved.groups):
                 add(name, number, "unapproved-record", "name", "no package or profile declares this record")
                 continue
-            if row["password"] not in (
-                    "x", "") + LOCKED and not row["password"].startswith(LOCKED) or kind == "shadow" and not row["password"]:
+            secret = row["password"]
+            if not secret:
+                add(name, number, "empty-password", "password", "is empty, which locks nothing")
+            elif not secret.startswith(LOCKED) and secret not in ELSEWHERE.get(kind, ()):
                 add(name, number, "usable-password", "password", "the field is not locked")
-            elif len(row["password"].lstrip("!*x")) > 0:
+            elif secret.lstrip("!*x"):
                 add(name, number, "password-leftover", "password", "is locked, but still holds something")
             if kind == "passwd" and row["description"] not in ("", approved.descriptions[row["name"]]):
                 add(name, number, "changed-record", "description", "is not the declared one")
