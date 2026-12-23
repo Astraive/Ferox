@@ -77,9 +77,9 @@ class Lab:
         """An ISO with the same label and another identity. Only its start is ever read."""
         path = self.work / "other.iso"
         with self.iso.open("rb") as stream:
-            data = bytearray(stream.read(1 << 20))
-        volume = 16 * iso_layout.SECTOR
-        data[volume + 830:volume + 846] = OTHER.replace("-", "").encode()  # when it was modified
+            data = stream.read(1 << 20)
+        # The identity is when the volume was modified. The disk and its first partition each say it.
+        data = data.replace(self.uuid.replace("-", "").encode(), OTHER.replace("-", "").encode())
         with path.open("wb") as stream:
             stream.write(data)
             stream.truncate(self.iso.stat().st_size)
