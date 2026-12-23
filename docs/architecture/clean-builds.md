@@ -43,7 +43,7 @@ The receipt of such a build says `"resumed": true`. It never counts as a clean b
 
 | Property | Rule |
 | --- | --- |
-| Order | The bytes of the names, under every locale. Names that differ only in case or in how a letter is composed stay apart. |
+| Order | The bytes of the names, under every locale. Names that differ only in case or in how a letter is composed stay apart. The EFI partition is filled by name too: `mcopy` alone takes the entries of a directory as the build computer's file system gives them, which differs between computers. |
 | Times | Files of the repository get `SOURCE_DATE_EPOCH`, and so does everything in the root with a later time, before it is packed. Earlier ones, those of the packages, stay. |
 | The medium | Every file and directory of the ISO has `SOURCE_DATE_EPOCH`, by a command for xorriso in `image/chroot-build.sh`. The date of the volume itself holds the medium's [identity](image-medium.md). |
 | Left out | `ldconfig` keeps the inode numbers and times of libraries in a file that no program needs. A hook of the profile deletes it. |

@@ -57,13 +57,32 @@ root() {
     pacman -Q >environment.txt
 }
 
+# in_order -s -i IMAGE SOURCE... ::/: what mcopy does with these arguments, but by name. mcopy itself takes the entries of a
+# directory in the order in which the file system of the build computer gives them, and the partition keeps that order.
+in_order() {
+    local image source path
+    [[ "${1-} ${2-} ${!#}" == "-s -i ::/" ]] || { echo "mkarchiso calls mcopy in another way than before" >&2; return 1; }
+    image="$3"
+    for source in "${@:4:$#-4}"; do
+        while IFS= read -r -d '' path; do
+            if [[ -d "$path" ]]; then
+                command mmd -i "$image" "::/${path#"${source%/*}/"}" </dev/null || return 1
+            else
+                command mcopy -i "$image" "$path" "::/${path#"${source%/*}/"}" </dev/null || return 1
+            fi
+        done < <(find "$source" -print0 | LC_ALL=C sort --zero-terminated)
+    done
+}
+
 payload() {
     local initramfs identity
     identity="$(<"$base/medium-identity")"
     # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
     # shellcheck disable=SC2317,SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
-    export -f xorriso
+    # shellcheck disable=SC2317,SC2329
+    mcopy() { if [[ "$1" == -s ]]; then in_order "$@"; else command mcopy "$@"; fi; }
+    export -f xorriso mcopy in_order
     export out
     archiso payload.log
     [[ -s xorriso.arguments ]] || { echo "mkarchiso did not come to the medium" >&2; return 1; }
@@ -78,8 +97,10 @@ payload() {
 
     # The packed root and the EFI partition are unpacked again, so that they can be compared with what they were made from.
     unsquashfs -quiet -no-progress -dest unpacked work/iso/ferox/x86_64/airootfs.sfs
+    # The list names the order, the times and the serial number of the partition, should two builds ever differ there.
+    command mdir -/ -a -i work/efiboot.img ::/
     mkdir partition
-    mcopy -s -Q -i work/efiboot.img '::*' partition/
+    command mcopy -s -Q -i work/efiboot.img '::*' partition/
     author -print-size | grep --only-matching --extended-regexp '^[0-9]+$' >blocks.txt
 }
 
