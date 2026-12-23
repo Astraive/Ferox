@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-212",
+  "deliverable": "Packing option fingerprint",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_212.py",
+    "revision": "2080a7ac7f87fcccb80acecf19855a01575448205f31996686e68cd1dd15a357"
+  },
+  "cases": [
+    {
+      "id": "reviewed-settings",
+      "role": "reference",
+      "situation": "Compare the pinned writer's list of its options, the options of the profile and the superblock with the reviewed settings.",
+      "inputs": {
+        "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "used.json": "cfc3d45cf6a90fafe127ef46aff092c67e26fc9d1fd52ff1e7c4a92ce57804fc"
+      },
+      "expected": "The receipt names format revision, compression and ordering inputs.",
+      "required": {
+        "compression": [
+          "zstd",
+          "15",
+          "1M"
+        ],
+        "flags": 192,
+        "format": "squashfs 4.0",
+        "order": "not set",
+        "refused": []
+      },
+      "observed": {
+        "compression": [
+          "zstd",
+          "15",
+          "1M"
+        ],
+        "flags": 192,
+        "format": "squashfs 4.0",
+        "options": 121,
+        "order": "not set",
+        "refused": [],
+        "settings": {
+          "environment": {
+            "SOURCE_DATE_EPOCH": "the time of the file system; image/build-environment.json"
+          },
+          "fingerprint": "sha256:006aa8257279d56ff8f50a82df7c815dce8b19bd119f289aceb87ea770e5ca51",
+          "options": {
+            "-Xcompression-level": "15",
+            "-action": "not set",
+            "-action-file": "not set",
+            "-all-root": "not set",
+            "-always-use-fragments": "not set",
+            "-b": "1M",
+            "-block-readers": "the writer's own number",
+            "-comp": "zstd",
+            "-ef": "not set",
+            "-exports": "set",
+            "-false-action": "not set",
+            "-false-action-file": "not set",
+            "-force-dir-mode": "not set",
+            "-force-file-mode": "not set",
+            "-force-gid": "not set",
+            "-force-uid": "not set",
+            "-fstime": "not set",
+            "-inode-time": "not set",
+            "-keep-as-directory": "not set",
+            "-log-action": "not set",
+            "-log-action-file": "not set",
+            "-max-depth": "not set",
+            "-mkfs-time": "not set",
+            "-no-compression": "not set",
+            "-no-duplicates": "not set",
+            "-no-exports": "not set",
+            "-no-fragments": "not set",
+            "-no-hardlinks": "not set",
+            "-no-sparse": "not set",
+            "-no-strip": "not set",
+            "-no-tailends": "set",
+            "-no-xattrs": "not set",
+            "-noD": "not set",
+            "-noDataCompression": "not set",
+            "-noF": "not set",
+            "-noFragmentCompression": "not set",
+            "-noI": "not set",
+            "-noId": "not set",
+            "-noIdTableCompression": "not set",
+            "-noInodeCompression": "not set",
+            "-noX": "not set",
+            "-noXattrCompression": "not set",
+            "-noappend": "set",
+            "-nopad": "not set",
+            "-o": "not set",
+            "-offset": "not set",
+            "-one-file-system": "not set",
+            "-one-file-system-x": "not set",
+            "-p": "not set",
+            "-pd": "not set",
+            "-pf": "not set",
+            "-processors": "all of the computer",
+            "-pseudo-dir": "not set",
+            "-pseudo-override": "not set",
+            "-regex": "not set",
+            "-repro": "not set",
+            "-repro-time": "not set",
+            "-root-becomes": "not set",
+            "-root-gid": "not set",
+            "-root-mode": "not set",
+            "-root-owned": "not set",
+            "-root-time": "not set",
+            "-root-uid": "not set",
+            "-single-reader": "not set",
+            "-small-readers": "the writer's own number",
+            "-sort": "not set",
+            "-tailends": "not set",
+            "-tarstyle": "not set",
+            "-true-action": "not set",
+            "-true-action-file": "not set",
+            "-uid-gid-offset": "not set",
+            "-wildcards": "not set",
+            "-xattrs": "set",
+            "-xattrs-add": "not set",
+            "-xattrs-exclude": "not set",
+            "-xattrs-include": "not set"
+          },
+          "program": "squashfs-tools 4.7.5-1",
+          "superblock": {
+            "blockSize": 1048576,
+            "compression": "zstd",
+            "flags": 192,
+            "format": "squashfs 4.0"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unresolved-default",
+      "role": "contrasting",
+      "situation": "Take the default for tail ends out of the review, and in another run give an option that the review has as a default.",
+      "inputs": {
+        "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "used.json": "cfc3d45cf6a90fafe127ef46aff092c67e26fc9d1fd52ff1e7c4a92ce57804fc"
+      },
+      "expected": "Report the unresolved option before accepting reproducibility.",
+      "required": {
+        "givenDefault": [
+          [
+            "unresolved-option",
+            "-no-exports"
+          ],
+          [
+            "other-packing",
+            "flags"
+          ]
+        ],
+        "unknownDefault": [
+          [
+            "unresolved-option",
+            "-tailends"
+          ]
+        ]
+      },
+      "observed": {
+        "givenDefault": [
+          [
+            "unresolved-option",
+            "-no-exports"
+          ],
+          [
+            "other-packing",
+            "flags"
+          ]
+        ],
+        "unknownDefault": [
+          [
+            "unresolved-option",
+            "-tailends"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files. The build reads the superblock of the real root and the writer's own list of options in the same way, and its receipt has the result.",
+    "That the order does not depend on the number of processors is shown by two builds with the same bytes, not here."
+  ]
+}

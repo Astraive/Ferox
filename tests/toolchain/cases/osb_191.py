@@ -1,5 +1,6 @@
 """OSB-191: pacman fills an empty root with verified packages, and with an unverified one it writes none of them."""
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -27,23 +28,23 @@ def approved(work) -> dict[str, lock.Package]:
     return {name: packages[name] for name in names}
 
 
-def pacman(work, root: Path, cache: Path, *arguments) -> subprocess.CompletedProcess:
-    """As pacstrap calls it: another root with a database of its own, and signatures required."""
+def pacman(work, root: Path, offered: Path, *arguments) -> subprocess.CompletedProcess:
+    """As pacstrap calls it: another root with a database of its own, and signatures required. `offered` stands for the mirror."""
     (root / "var/lib/pacman/sync").mkdir(parents=True)
     for index in INDEXES.glob("*.db"):
         shutil.copyfile(index, root / "var/lib/pacman/sync" / index.name)
     text = (work / "pacman.conf").read_text(encoding="utf-8")
-    (work / "used.conf").write_text("\n".join(line for line in text.splitlines() if line.strip() != "CheckSpace") + "\n")
+    (work / "used.conf").write_text(re.sub(r"^Server = .*$", f"Server = file://{offered}", text, flags=re.MULTILINE), encoding="utf-8")
     (work / "hooks").mkdir(exist_ok=True)
-    return subprocess.run(["pacman", "--root", root, "--dbpath", root / "var/lib/pacman", "--cachedir", cache, "--config", work / "used.conf",
+    return subprocess.run(["pacman", "--root", root, "--dbpath", root / "var/lib/pacman", "--cachedir", root / "var/cache/pacman/pkg", "--config", work / "used.conf",
                            "--gpgdir", "/etc/pacman.d/gnupg", "--hookdir", work / "hooks", "--logfile", root / "var/log/pacman.log", "--noscriptlet",
                            "--noconfirm", *arguments], stdin=subprocess.DEVNULL, capture_output=True, text=True, check=False)
 
 
 def staged(work, change=lambda cache: None, files: bool = False) -> dict:
-    root, cache, packages = work / "root", work / "cache", approved(work)
-    (root / "var/log").mkdir(parents=True)
-    cache.mkdir()
+    root, cache, packages = work / "root", work / "mirror", approved(work)
+    for path in (root / "var/log", root / "var/cache/pacman/pkg", cache):
+        path.mkdir(parents=True)
     for package in packages.values():
         shutil.copyfile(CACHE / package.filename, cache / package.filename)
     change(cache)
@@ -65,6 +66,7 @@ def staged(work, change=lambda cache: None, files: bool = False) -> dict:
         "says": sorted(reason for reason in ("missing required signature", "invalid or corrupted package") if reason in done.stdout + done.stderr)}
     for path in (root, cache, work / "hooks"):
         shutil.rmtree(path)
+    (work / "used.conf").unlink()  # it has the address of the directory
     return result
 
 
