@@ -2,7 +2,8 @@
 """Plan the medium, check it before it is written, and read the finished one back. See docs/architecture/image-medium.md.
 
     image-medium.py identify --job JOB --epoch N --profile DIR
-        make the identity from the job's record, and put it into the boot entries of the copied profile
+        make the identities of the medium and of the image from the job's record, put them into the boot entries of the copied
+        profile, and print them
     image-medium.py plan TREE --partition DIR --image IMG --blocks N --job JOB
         name the owner and the consumer of every file, compare the names in every reader, and lay out the regions
     image-medium.py ready TREE --partition DIR --job JOB
@@ -26,7 +27,7 @@ from ferox_image import contents, iso_layout, medium, targets, workspace  # noqa
 from ferox_image.acquire import file_digest  # noqa: E402
 from ferox_image.documents import Refusal, parse_json, refuse  # noqa: E402
 
-PLACEHOLDER = "%ARCHISO_UUID%"  # archiso's own word, so that its entries need no change
+PLACEHOLDERS = {"%ARCHISO_UUID%": "identity", "%FEROX_IMAGE%": "image"}  # the first is archiso's own word
 ENTRIES = ("syslinux/*.cfg", "efiboot/loader/entries/*.conf")
 
 
@@ -43,11 +44,14 @@ def identify(args) -> None:
     places = [path for pattern in ENTRIES for path in sorted(args.profile.glob(pattern))]
     for path in places:
         text = path.read_text(encoding="utf-8")
-        if PLACEHOLDER not in text:
-            raise refuse("no-search", f"/{path.name}", "the entry does not say which medium it belongs to", subject=path.name)
-        path.write_text(text.replace(PLACEHOLDER, made["identity"]), encoding="utf-8")
+        for word, name in PLACEHOLDERS.items():
+            if word not in text:
+                raise refuse("no-search", f"/{path.name}", "the entry does not say which medium and image it belongs to",
+                             subject=path.name, related=(word,))
+            text = text.replace(word, made[name])
+        path.write_text(text, encoding="utf-8")
     write(args.job / "identity.json", made)
-    print(made["identity"])
+    print(made["identity"], made["image"])
 
 
 def plan(args) -> None:

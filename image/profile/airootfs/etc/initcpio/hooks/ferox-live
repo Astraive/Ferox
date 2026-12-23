@@ -16,6 +16,9 @@ base=/run/archiso/airootfs
 run_hook() {
     # shellcheck disable=SC2034  # /init calls it with the place of the new root.
     mount_handler=mount_live_root
+    # Before that, /init would wait for a device that root= names. read_request refuses the option, and needs no device.
+    # shellcheck disable=SC2034  # /init reads it
+    root=""
 }
 
 # Each line names the start and the attempt that it belongs to, for example "live-root 3a4c8b5f.1 medium: ...".
@@ -51,20 +54,20 @@ live_root() {
         && mount_root "$1" && check_init "$1"
 }
 
-# What the boot entry asks for, as one request: the identity of the medium, and the place of the packed root on it. Two
-# answers to either question stop the start before a device is looked at.
+# What the boot entry asks for, as one request: the identity of the medium, and the packed root on it, by its place and by
+# the image that it belongs to. Two answers to one question stop the start before a device is looked at.
 read_request() {
     local name value
     [ "$(getarg verify n)" = n ] \
         || refuse options unsupported-option "verify=$(getarg verify) asks for a signature check, and there is none" || return 1
-    for name in archisosearchuuid archisobasedir; do
+    for name in archisosearchuuid archisobasedir ferox.image; do
         value="$(grep "^$name=" "$settings" | sort -u | paste -s -d ' ')"
         case "$value" in
             '') refuse options missing-selector "the boot entry has no $name="; return 1 ;;
             *" $name="*) refuse options conflicting-selectors "the boot entry says $value"; return 1 ;;
         esac
     done
-    identity="$(getarg archisosearchuuid)" folder="$(getarg archisobasedir)"
+    identity="$(getarg archisosearchuuid)" folder="$(getarg archisobasedir)" image="$(getarg ferox.image)"
     for name in archisodevice archisolabel root; do
         value="$(getarg "$name")"
         [ -z "$value" ] || refuse options conflicting-selectors \
@@ -75,8 +78,10 @@ read_request() {
         || refuse options invalid-selector "archisosearchuuid=$identity is no identity of a medium" || return 1
     echo "$folder" | grep -Eqx '[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*' \
         || refuse options invalid-selector "archisobasedir=$folder is no directory of a medium" || return 1
+    echo "$image" | grep -Eqx '[0-9a-f]{64}' \
+        || refuse options invalid-selector "ferox.image=$image is no identity of an image" || return 1
     wanted_root="/$folder/$(uname -m)/airootfs.sfs"
-    note "options: the request is the medium $identity with the root $wanted_root"
+    note "options: the request is the medium $identity with the root $wanted_root of the image $image"
     # Archiso's options for a store on a disk. Whoever asks for one would lose the work at power-off, so say it.
     for name in cow_device cow_label cow_persistent cow_directory cow_chunksize checksum; do
         value="$(getarg "$name")"
@@ -208,8 +213,12 @@ open_medium() {
 find_payload() {
     payload="$medium$wanted_root"
     [ -f "$payload" ] || refuse payload missing-payload "the medium on $device fits, but it has no $wanted_root" || return 1
+    # The record beside the root has its digest in the first line, and in a comment the image that it was packed for.
+    owner="$(sed -n 's/^# image //p' "${payload%.sfs}.sha512" 2>/dev/null)"
+    [ "$owner" = "$image" ] || refuse payload other-root \
+        "$wanted_root is the root of the image ${owner:-that nothing names}, and the boot entry asks for the image $image" || return 1
     size="$(stat -c %s "$payload")"
-    note "payload: $wanted_root of the medium $identity on $device, $size bytes"
+    note "payload: $wanted_root of the medium $identity on $device, $size bytes, of the image $image"
 }
 
 # How many bytes a SquashFS says it has.
@@ -231,7 +240,7 @@ check_payload() {
     echo "Checking the live system: $((size >> 20)) MiB..."
     digest="$(sha512sum <"$payload")" \
         || refuse contents incomplete-payload "$device stopped giving data before the end of the packed root" || return 1
-    digest="${digest%% *}" wanted="$(cut -d ' ' -f 1 "$written")"
+    digest="${digest%% *}" wanted="$(sed -n '1s/ .*//p' "$written")"
     [ "${#wanted}" = 128 ] || refuse contents missing-record "the medium has no digest for its packed root" || return 1
     [ "$digest" = "$wanted" ] \
         || refuse contents wrong-payload "all $size bytes were read, and have the digest $digest, not $wanted" || return 1

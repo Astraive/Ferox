@@ -30,7 +30,8 @@ def derive(record: Mapping[str, str], epoch: int) -> dict:
 
     It has the form of a volume's date, because that is where a start looks for it: the day is that of the package
     snapshot, and the time of day is made of the record's digest. The finished file is no part of it: its digest is only
-    known afterwards, and stays in the receipt outside.
+    known afterwards, and stays in the receipt outside. The whole digest of the record names the image: the boot entries and
+    the record beside the packed root both have it.
     """
     if circular := sorted(set(record) & set(PRODUCTS)):
         raise Refusal(Diagnostic("circular-identity", f"/record/{name}", "is made after the identity and depends on it, so it "
@@ -41,7 +42,7 @@ def derive(record: Mapping[str, str], epoch: int) -> dict:
     part = int(digest.partition(":")[2], 16) % DAY
     moment = datetime.fromtimestamp(epoch - epoch % 86400, timezone.utc) + timedelta(milliseconds=10 * part)
     return {"identity": moment.strftime("%Y-%m-%d-%H-%M-%S-") + f"{part % 100:02}", "record": dict(sorted(record.items())),
-            "recordDigest": digest, "day": epoch - epoch % 86400}
+            "image": digest.partition(":")[2], "recordDigest": digest, "day": epoch - epoch % 86400}
 
 
 # --- Files and what they are for ------------------------------------------------------
