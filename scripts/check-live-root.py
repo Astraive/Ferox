@@ -24,7 +24,8 @@ from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import sha256  # noqa: E402
 
 PROCEDURE = ("scripts/check-live-root.py", "image/ferox_image/live_session.py", "image/ferox_image/root_files.py",
-             "image/ferox_image/units.py", "image/live-session.json", "image/root-files.json")
+             "image/ferox_image/live_state.py", "image/ferox_image/live_terminal.py", "image/ferox_image/units.py",
+             "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/root-files.json")
 
 
 def receipt(iso: Path, summary: str, problems: list[str]) -> dict:
@@ -36,7 +37,7 @@ def receipt(iso: Path, summary: str, problems: list[str]) -> dict:
     observation = {
         "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "verdict": "Fail" if problems else "Pass",
         "evidencePointer": evidence_pointer(),
-        "result": f"{summary}. Differences from the reviewed accounts, home, services, packages and files: {len(problems)}.",
+        "result": f"{summary}. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages and files: {len(problems)}.",
         "limitations": limits}
     if problems:
         observation["rationale"] = "; ".join(problems[:20])

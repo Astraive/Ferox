@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "paths": {
+    "/run/archiso/bootmnt": {"owner": "the medium", "retention": "read-only", "holds": "the live medium"},
+    "/run/archiso/airootfs": {"owner": "the medium", "retention": "read-only", "holds": "the image's root file system"},
+    "/home": {"owner": "live", "retention": "power-off", "holds": "the live user's files, shell history included"},
+    "/run/user": {"owner": "the logged-in user", "retention": "logout", "holds": "sockets and files of one user's programs"},
+    "/tmp": {"owner": "whoever writes", "retention": "power-off", "holds": "temporary files; old ones go after 10 days"},
+    "/var/tmp": {"owner": "whoever writes", "retention": "power-off", "holds": "larger temporary files; old ones go after 30 days"},
+    "/dev": {"owner": "root", "retention": "power-off", "holds": "device nodes and shared memory"},
+    "/run": {"owner": "the services", "retention": "power-off", "holds": "sockets, locks and other running state"},
+    "/run/log/journal": {"owner": "systemd-journald", "retention": "power-off", "holds": "the log, up to its limit"},
+    "/etc": {"owner": "root", "retention": "power-off", "holds": "this session's machine ID, pacman's keyring and settings that the administrator changes"},
+    "/var/.updated": {"owner": "systemd-update-done", "retention": "power-off", "holds": "the time of the last change of /usr"},
+    "/var/run": {"owner": "root", "retention": "power-off", "holds": "the link to /run"},
+    "/var/lock": {"owner": "root", "retention": "power-off", "holds": "the link to /run/lock"},
+    "/var/cache": {"owner": "the services", "retention": "power-off", "holds": "caches that can be made again"},
+    "/var/lib": {"owner": "the services", "retention": "power-off", "holds": "service state, such as timers and the last logins"},
+    "/var/log": {"owner": "root", "retention": "power-off", "holds": "login records and pacman's log"},
+    "/var/spool": {"owner": "root", "retention": "power-off", "holds": "mail and other queues; unused"},
+    "/srv": {"owner": "root", "retention": "power-off", "holds": "data that a server would offer; unused"},
+    "/root": {"owner": "root", "retention": "power-off", "holds": "the administrator's files, shell history included"},
+    "/usr/lib/locale": {"owner": "root", "retention": "power-off", "holds": "a language that localectl adds on request"}
+  },
+  "log": {"path": "/run/log/journal", "storage": "volatile", "limit": "32M"}
+}

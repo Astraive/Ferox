@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-159",
+  "deliverable": "Runtime write policy",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_159.py",
+    "revision": "25c298a65fa4d9b1b498ac8b92f6d233b610695f61c06c5b00f59c1fccd82721"
+  },
+  "cases": [
+    {
+      "id": "known-writers",
+      "role": "reference",
+      "situation": "Look up shell history, a temporary file and the state of a service.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
+      },
+      "outputs": {
+        "used-root.json": "4301da33a340f8bff41edb1086baefe3a7f80ecc0c6bb468fd49659db8b3a032"
+      },
+      "expected": "Each path has a named owner and retention class.",
+      "required": {
+        "places": {
+          "/home/live/.bash_history": [
+            "live",
+            "power-off"
+          ],
+          "/tmp/work": [
+            "whoever writes",
+            "power-off"
+          ],
+          "/var/lib/clock": [
+            "the services",
+            "power-off"
+          ]
+        },
+        "problems": []
+      },
+      "observed": {
+        "places": {
+          "/home/live/.bash_history": [
+            "live",
+            "power-off"
+          ],
+          "/tmp/work": [
+            "whoever writes",
+            "power-off"
+          ],
+          "/var/lib/clock": [
+            "the services",
+            "power-off"
+          ]
+        },
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unmapped-writer",
+      "role": "contrasting",
+      "situation": "Add a service that writes below /opt and into a new directory of /var, neither of which has a recorded place.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
+      },
+      "outputs": {
+        "used-root.json": "aa564a6a7d70f010a914e2264f2c6cbaa5b2bff1a4c97cea8bf8568ef9a566cd"
+      },
+      "expected": "Report the unresolved path before packing.",
+      "required": {
+        "problems": [
+          {
+            "at": "/opt/spool",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/var/queue",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/queue.conf"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/opt/spool",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/var/queue",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/queue.conf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "parent-of-places",
+      "role": "contrasting",
+      "situation": "Let writers name /usr, /usr/lib and /var as a whole, where only parts of them have a recorded place.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
+        "image/live-state.json": "0d8ccd70cf502a67dadd07207c806c09f0e7f95acd536a85301306fe66cb3ee7"
+      },
+      "outputs": {
+        "used-root.json": "046ea22ea5ca9291182144c0310d18806caf174a767ce740f7b8cc6772190822"
+      },
+      "expected": "Report the unresolved path before packing.",
+      "required": {
+        "problems": [
+          {
+            "at": "/usr",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/library.conf"
+          },
+          {
+            "at": "/var",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/clean.conf"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/usr",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "log.service"
+          },
+          {
+            "at": "/usr/lib",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/library.conf"
+          },
+          {
+            "at": "/var",
+            "code": "unmapped-writer",
+            "related": [],
+            "subject": "tmpfiles.d/clean.conf"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The writers come from a made-up unit tree. The files that a running guest wrote are in the receipts in tests/boot/observed."
+  ]
+}

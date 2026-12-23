@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "shell": {
+    "program": "/bin/bash",
+    "needs": [
+      "/usr/lib/ld-linux-x86-64.so.2",
+      "/usr/lib/libc.so.6",
+      "/usr/lib/libncursesw.so.6",
+      "/usr/lib/libreadline.so.8",
+      "/usr/share/terminfo/d/dumb",
+      "/usr/share/terminfo/l/linux",
+      "/usr/share/terminfo/v/vt220"
+    ],
+    "startup": {
+      "/etc/profile": "Search path, then the files below.",
+      "/etc/profile.d/70-systemd-shell-extra.sh": "Nothing in a login shell of this image.",
+      "/etc/profile.d/80-systemd-osc-context.sh": "Marks where a command starts and ends, for terminals that show it.",
+      "/etc/profile.d/debuginfod.sh": "Names Arch's debug symbol server for a debugger; nothing contacts it.",
+      "/etc/profile.d/gawk.sh": "Helper functions for awk's paths.",
+      "/etc/profile.d/gpm.sh": "Nothing without a mouse service.",
+      "/etc/profile.d/locale.sh": "Language, from /etc/locale.conf or C.UTF-8.",
+      "/etc/profile.d/perlbin.sh": "Adds Perl's directories to the search path.",
+      "/etc/bash.bashrc": "The prompt.",
+      "/etc/locale.conf": "The image's language.",
+      "/home/live/.bash_profile": "Reads .bashrc.",
+      "/home/live/.bashrc": "Colours and the prompt."
+    }
+  },
+  "searchPath": ["/usr/local/sbin", "/usr/local/bin", "/usr/bin"],
+  "commands": [
+    "bash", "cat", "cp", "ferox-install", "find", "grep", "ip", "journalctl", "less", "ls", "lsblk", "man", "mkdir",
+    "mount", "mv", "nano", "nmtui", "pacman", "passwd", "poweroff", "ps", "reboot", "rm", "sed", "sudo", "systemctl",
+    "tar", "timedatectl", "umount"
+  ],
+  "consoles": {
+    "primary": {"device": "ttyS0", "speed": 115200, "framing": "n8", "login": "serial-getty@ttyS0.service"},
+    "alternative": {"device": "tty0", "login": "getty@tty1.service"}
+  }
+}

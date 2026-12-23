@@ -5,7 +5,7 @@ from pathlib import Path
 import os
 import re
 
-from . import live_session, lock as input_lock
+from . import live_session, live_state, live_terminal, lock as input_lock
 from .documents import Diagnostic, Refusal, parse_json
 from .lock import Fields, Lock
 
@@ -93,5 +93,11 @@ def review(image: Path, root: Path) -> list[Diagnostic]:
     policy = live_session.decode((image / "live-session.json").read_bytes())
     inputs = input_lock.decode((image / "inputs.lock.json").read_bytes())
     generated = decode((image / "root-files.json").read_bytes())
-    return [*live_session.check(policy, root), *check_packages(root, inputs),
+    state = live_state.decode((image / "live-state.json").read_bytes())
+    terminal = live_terminal.decode((image / "live-terminal.json").read_bytes())
+    units = live_session.units_of(policy, root)
+    return [*live_session.check(policy, root), *live_state.check_writers(state, *live_state.writers(units)),
+            *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
+            *live_terminal.check_commands(terminal, root),
+            *live_terminal.check_consoles(terminal, image / "profile", units), *check_packages(root, inputs),
             *check_files(root, image / "profile/airootfs", generated)]
