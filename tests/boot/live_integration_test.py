@@ -166,13 +166,14 @@ def absence(cases, name: str, locked: dict[str, str], **options) -> tuple[dict, 
             "network": integration.network_attempts(cases.ask(vm, "grep -E '^(Tcp|Udp|Ip):' /proc/net/snmp")),
             "imageOfTheBootEntry": cases.ask(vm, "grep -o 'ferox.image=[0-9a-f]*' /proc/cmdline").partition("=")[2],
             "endBootId": cases.ask(vm, "cat /proc/sys/kernel/random/boot_id")}
-        vm.send("poweroff\r")
+        vm.send("sudo poweroff\r")
         vm.wait_exit(180 * cases.slow)
         observation["seen"]["end"] = vm.exit_reason
     return observation, integration.witness(observation, locked)
 
 
 def bare_boot(cases):
+    cases.route = "optical"  # the scenario before this one started the kernel directly
     lock = decode((ROOT / "image/inputs.lock.json").read_bytes())
     locked = {package.name: package.version for package in lock.packages if package.target == "image"}
     control, judged = absence(cases, "absence", locked)
