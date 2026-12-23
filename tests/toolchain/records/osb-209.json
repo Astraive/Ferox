@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_209.py",
-    "revision": "7dcc20979dd120574a31680665bcba6aaa539b83466fe8362164925e61dd7acd"
+    "revision": "b0c45e5b18b8711e33af2ae92b0c1958486bf95d75f7fc9a7d1c2a527ef31f8f"
   },
   "cases": [
     {
