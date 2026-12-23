@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Order the packages of the image's lock.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "Every required package is assigned one extraction step.",
@@ -236,7 +236,7 @@
       "role": "contrasting",
       "situation": "Add a package that only an optional desktop profile would need, and one that it needs in turn.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "Exclude it with its dependency reason.",
@@ -281,7 +281,7 @@
       "role": "contrasting",
       "situation": "Install a small set in another order, one of them twice, and one that has no step.",
       "inputs": {
-        "image/inputs.lock.json": "0dcd8c168293a8f3e7b42e8542572807680832f87494f9c9a6bd748f0a3e36ab"
+        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249"
       },
       "outputs": {},
       "expected": "The comparison with the log names each.",
