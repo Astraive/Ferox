@@ -1,0 +1,191 @@
+{
+ "kind": "ferox-comparison",
+ "schemaVersion": 1,
+ "ticket": "BRG-003",
+ "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
+ "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+ "target": "x86-64-qemu-bios-kvm-optical",
+ "bootGeneration": {
+  "notApplicable": "A live image has no boot generations. The identity of the image and the boot ID name the start."
+ },
+ "nativeInventory": {
+  "identity": "sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c",
+  "packages": 189
+ },
+ "providerCalls": {
+  "notApplicable": "Nothing was there to be called. BRG-002 counts the calls of stand-ins."
+ },
+ "cases": {
+  "control": {
+   "observation": {
+    "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
+    "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+    "target": "x86-64-qemu-bios-kvm-optical",
+    "bootId": "06a9faa3-4ac5-4ed8-93f0-9e1f96b0b14c",
+    "seen": {
+     "prompt": true,
+     "medium": "sr0",
+     "mounts": [
+      "/dev/sr0   /run/archiso/bootmnt",
+      "/dev/loop0 /run/archiso/airootfs"
+     ],
+     "volumes": [
+      {
+       "name": "sr0",
+       "type": "iso9660",
+       "label": "FEROX_010A1"
+      }
+     ],
+     "programs": [],
+     "units": [],
+     "files": [
+      "/etc/initcpio/hooks/ferox-live",
+      "/etc/initcpio/install/ferox-live",
+      "/etc/motd.d/10-ferox-live",
+      "/etc/sudoers.d/10-ferox-live",
+      "/etc/systemd/journald.conf.d/ferox-live.conf",
+      "/etc/systemd/logind.conf.d/ferox-live.conf",
+      "/etc/systemd/system/emergency.service.d/ferox-live-shell.conf",
+      "/etc/systemd/system/getty@.service.d/ferox-live-autologin.conf",
+      "/etc/systemd/system/multi-user.target.wants/ferox-pacman-keyring.service",
+      "/etc/systemd/system/rescue.service.d/ferox-live-shell.conf",
+      "/etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf",
+      "/etc/systemd/system/sysinit.target.wants/ferox-live-started.service",
+      "/etc/systemd/system-preset/10-ferox.preset",
+      "/usr/lib/ferox/live-started",
+      "/usr/lib/systemd/system/ferox-live-started.service",
+      "/usr/lib/systemd/system/ferox-pacman-keyring.service",
+      "/usr/lib/systemd/system/serial-getty@.service.d/10-ferox-real-port.conf",
+      "/usr/lib/sysusers.d/ferox-live.conf",
+      "/usr/lib/tmpfiles.d/ferox-live.conf",
+      "/usr/local/bin/ferox-install",
+      "/usr/local/bin/ferox-status",
+      "/usr/share/ferox/live/boot/intel-ucode.img",
+      "/usr/share/ferox/live-only.txt",
+      "/usr/share/ferox/notices.txt",
+      "/usr/share/ferox/os-release",
+      "/usr/share/libalpm/hooks/00-ferox-os-release.hook",
+      "/usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook",
+      "/usr/share/libalpm/hooks/96-ferox-live-library-cache.hook",
+      "/var/lib/ferox/pacman-keyring-ready"
+     ],
+     "package": {
+      "name": "nano",
+      "version": "9.3-1",
+      "checked": "warning: database file for 'core' does not exist (use '-Sy' to download)\nwarning: database file for 'extra' does not exist (use '-Sy' to download)\nnano: 192 total files",
+      "altered": 0
+     },
+     "inventory": {
+      "identity": "sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c",
+      "packages": 189
+     },
+     "status": [
+      "pacman   available: 189 packages",
+      "scud     unavailable: the package engine is not on this system",
+      "glint    unavailable: the desktop customization is not on this system",
+      "profile  none selected"
+     ],
+     "network": 0,
+     "imageOfTheBootEntry": "d270cb082e91a2c2007d558a2828367bc1e3c2ef1c4927d3d12c36c3d1f3ee6c",
+     "endBootId": "06a9faa3-4ac5-4ed8-93f0-9e1f96b0b14c",
+     "end": "guest-shutdown"
+    }
+   },
+   "judged": {
+    "verdict": "absent",
+    "reasons": [],
+    "boot": "reached the prompt"
+   }
+  },
+  "negative": {
+   "observation": {
+    "image": "sha256:7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff",
+    "revision": "a718fc7dca9bcef040549e45122f0924506d72c6",
+    "target": "x86-64-qemu-bios-kvm-optical",
+    "bootId": "bf5d25c0-2137-48ce-bea8-01fff340257d",
+    "seen": {
+     "prompt": true,
+     "medium": "sr0",
+     "mounts": [
+      "/dev/sr0   /run/archiso/bootmnt",
+      "/dev/loop0 /run/archiso/airootfs"
+     ],
+     "volumes": [
+      {
+       "name": "sr0",
+       "type": "iso9660",
+       "label": "FEROX_010A1"
+      },
+      {
+       "name": "vda",
+       "type": "ext4",
+       "label": "SCUD_PAYLOAD"
+      }
+     ],
+     "programs": [],
+     "units": [
+      "dev-disk-by\\x2dlabel-SCUD_PAYLOAD.device"
+     ],
+     "files": [
+      "/etc/initcpio/hooks/ferox-live",
+      "/etc/initcpio/install/ferox-live",
+      "/etc/motd.d/10-ferox-live",
+      "/etc/sudoers.d/10-ferox-live",
+      "/etc/systemd/journald.conf.d/ferox-live.conf",
+      "/etc/systemd/logind.conf.d/ferox-live.conf",
+      "/etc/systemd/system/emergency.service.d/ferox-live-shell.conf",
+      "/etc/systemd/system/getty@.service.d/ferox-live-autologin.conf",
+      "/etc/systemd/system/multi-user.target.wants/ferox-pacman-keyring.service",
+      "/etc/systemd/system/rescue.service.d/ferox-live-shell.conf",
+      "/etc/systemd/system/serial-getty@.service.d/ferox-live-autologin.conf",
+      "/etc/systemd/system/sysinit.target.wants/ferox-live-started.service",
+      "/etc/systemd/system-preset/10-ferox.preset",
+      "/usr/lib/ferox/live-started",
+      "/usr/lib/systemd/system/ferox-live-started.service",
+      "/usr/lib/systemd/system/ferox-pacman-keyring.service",
+      "/usr/lib/systemd/system/serial-getty@.service.d/10-ferox-real-port.conf",
+      "/usr/lib/sysusers.d/ferox-live.conf",
+      "/usr/lib/tmpfiles.d/ferox-live.conf",
+      "/usr/local/bin/ferox-install",
+      "/usr/local/bin/ferox-status",
+      "/usr/share/ferox/live/boot/intel-ucode.img",
+      "/usr/share/ferox/live-only.txt",
+      "/usr/share/ferox/notices.txt",
+      "/usr/share/ferox/os-release",
+      "/usr/share/libalpm/hooks/00-ferox-os-release.hook",
+      "/usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook",
+      "/usr/share/libalpm/hooks/96-ferox-live-library-cache.hook",
+      "/var/lib/ferox/pacman-keyring-ready"
+     ],
+     "package": {
+      "name": "nano",
+      "version": "9.3-1",
+      "checked": "warning: database file for 'core' does not exist (use '-Sy' to download)\nwarning: database file for 'extra' does not exist (use '-Sy' to download)\nnano: 192 total files",
+      "altered": 0
+     },
+     "inventory": {
+      "identity": "sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c",
+      "packages": 189
+     },
+     "status": [
+      "pacman   available: 189 packages",
+      "scud     unavailable: the package engine is not on this system",
+      "glint    unavailable: the desktop customization is not on this system",
+      "profile  none selected"
+     ],
+     "network": 0,
+     "imageOfTheBootEntry": "d270cb082e91a2c2007d558a2828367bc1e3c2ef1c4927d3d12c36c3d1f3ee6c",
+     "endBootId": "bf5d25c0-2137-48ce-bea8-01fff340257d",
+     "end": "guest-shutdown"
+    }
+   },
+   "judged": {
+    "verdict": "disqualified",
+    "reasons": [
+     "another volume is attached: vda, ext4, label SCUD_PAYLOAD"
+    ],
+    "boot": "reached the prompt"
+   }
+  }
+ }
+}

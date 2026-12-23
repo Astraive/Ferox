@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "IMG-003/reviewed-root",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
     },
     "target": {
       "id": "live-root-files",
@@ -17,13 +17,13 @@
     },
     "procedure": {
       "id": "scripts/check-live-root.py",
-      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
+      "revision": "31a0ab90228ff6195df35bd8993f221a0a1e47f85454f5f8217b23f574135b61"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:25:59Z",
+      "capturedAt": "2026-12-23T15:22:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "189 packages, 48352 files; system units: 110 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand; 51716 paths with an owner, 9127 links, 2174 programs and libraries, 11 owners, 284 records of accounts. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages, files, links, owners, attributes and libraries: 0.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "189 packages, 48353 files; system units: 110 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand; 51717 paths with an owner, 9127 links, 2175 programs and libraries, 11 owners, 284 records of accounts. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages, files, links, owners, attributes and libraries: 0.",
       "limitations": [
         "The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."
       ]
@@ -33,27 +33,27 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-201/staged-root",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
     },
     "target": {
       "id": "live-root-files",
       "modality": "synthetic",
-      "configuration": "The image's root sha256:36fca3233475f1c671040c92a1afb3bf71c4c2f4df93b086799deb79780088e2, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
+      "configuration": "The image's root sha256:888e925afba3975aaa64fc1c64de1039b5be5370d64c48b3930f06a4fd52f16d, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
     },
     "procedure": {
       "id": "scripts/check-live-root.py",
-      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
+      "revision": "31a0ab90228ff6195df35bd8993f221a0a1e47f85454f5f8217b23f574135b61"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:26:05Z",
+      "capturedAt": "2026-12-23T15:22:33Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
-      "result": "live reached bash 5.3.20(1)-release without a desktop, and 29 commands started. The root itself is unchanged: true.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "live reached bash 5.3.20(1)-release without a desktop, and 30 commands started. The root itself is unchanged: true.",
       "limitations": [
         "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
         "The build does the same with the staged root before it is packed; its inventory is the same as this one's."
@@ -64,30 +64,92 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-201/missing-command",
     "source": {
-      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
     },
     "target": {
       "id": "live-root-files",
       "modality": "synthetic",
-      "configuration": "The image's root sha256:36fca3233475f1c671040c92a1afb3bf71c4c2f4df93b086799deb79780088e2, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
+      "configuration": "The image's root sha256:888e925afba3975aaa64fc1c64de1039b5be5370d64c48b3930f06a4fd52f16d, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
     },
     "procedure": {
       "id": "scripts/check-live-root.py",
-      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
+      "revision": "31a0ab90228ff6195df35bd8993f221a0a1e47f85454f5f8217b23f574135b61"
     },
     "observation": {
-      "capturedAt": "2026-12-23T12:26:09Z",
+      "capturedAt": "2026-12-23T15:22:36Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
       "result": "With /usr/bin/less taken away in the overlay. Not ready: /commands: missing-command: is not on the search path (less). The root itself is unchanged: true.",
       "limitations": [
         "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
         "The build does the same with the staged root before it is packed; its inventory is the same as this one's."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-001/with-and-without",
+    "source": {
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
+    },
+    "target": {
+      "id": "live-root-files",
+      "modality": "synthetic",
+      "configuration": "The image's root, unpacked and read on the build machine; native inventory sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c"
+    },
+    "procedure": {
+      "id": "scripts/check-live-root.py",
+      "revision": "31a0ab90228ff6195df35bd8993f221a0a1e47f85454f5f8217b23f574135b61"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T15:22:39Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "The start needs 163 of 189 packages, sha256:7cc18ace86736ac9d4affa7a65ad288ccbf206623149d21378d4d194c92e01c5, with the optional packages beside them and without. Optional inputs in the image: 0; edges of the start to one: 0.",
+      "limitations": [
+        "The packages of Scud and Glint, and the hook, were made up. No image has any.",
+        "Files that a program opens by itself, such as plugins, are not followed. Their packages come in through the packages' own dependencies."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "BRG-001/hook-of-scud",
+    "source": {
+      "revision": "a718fc7dca9bcef040549e45122f0924506d72c6"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "7ada410afd701bebedf79001983599cea708a7e1e366d0ee254994ed0712dfff"
+    },
+    "target": {
+      "id": "live-root-files",
+      "modality": "synthetic",
+      "configuration": "The image's root, unpacked and read on the build machine; native inventory sha256:72fcf3a8ca6e24c1a3914b1d0ee26cb08de351df80fbfc2a5c4312468ba32b3c"
+    },
+    "procedure": {
+      "id": "scripts/check-live-root.py",
+      "revision": "31a0ab90228ff6195df35bd8993f221a0a1e47f85454f5f8217b23f574135b61"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T15:22:40Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51365652427, attempt 1, job log",
+      "result": "With a boot hook whose interpreter only the optional package has: [['boot-needs-optional', '/etc/initcpio/hooks/made-up', '/usr/bin/scud-sh']]. scripts/image-root.py stops a build at such a finding, before the root is packed.",
+      "limitations": [
+        "The packages of Scud and Glint, and the hook, were made up. No image has any.",
+        "Files that a program opens by itself, such as plugins, are not followed. Their packages come in through the packages' own dependencies."
       ]
     }
   }
