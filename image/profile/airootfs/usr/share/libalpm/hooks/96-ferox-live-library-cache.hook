@@ -1,0 +1,13 @@
+# Live medium only. ldconfig keeps notes about the files it has read, with their inode numbers and
+# times, so they would differ in every build. It makes them again when it needs them.
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = glibc
+
+[Action]
+Description = Removing ldconfig's notes...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/rm -f /var/cache/ldconfig/aux-cache

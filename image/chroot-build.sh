@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runs inside the pinned Arch build root. Started by scripts/build-iso.sh; not useful by itself.
 #   prepare  bring the root to the pinned snapshot
-#   build    assemble the ISO
+#   build    assemble the ISO in /srv/ferox/build, the only directory that this stage can write
 # Both run without any network. pacman's cache holds the locked packages and cannot be written.
 set -euo pipefail
+umask 022
 
 readonly base=/srv/ferox
 readonly sync=/var/lib/pacman/sync
@@ -23,30 +24,42 @@ prepare() {
 }
 
 build() {
-    local initramfs
+    local initramfs out="$base/build"
+    cd "$out"
 
     # Same settings as the profile's pacman.conf, but the only server is the verified index.
     # Packages can come from nowhere but the cache, and their signatures are checked again.
-    sed 's|^Server = .*|Server = file:///srv/ferox/index|' "$base/profile/pacman.conf" >"$base/build-pacman.conf"
-    if grep -q '://[^/]' "$base/build-pacman.conf"; then
+    sed 's|^Server = .*|Server = file:///srv/ferox/index|' "$base/profile/pacman.conf" >build-pacman.conf
+    if grep -q '://[^/]' build-pacman.conf; then
         echo "a network server is left in the build configuration" >&2
         return 1
     fi
 
-    mkarchiso -v -C "$base/build-pacman.conf" -w "$base/work" -o "$base/out" "$base/profile" 2>&1 \
-        | tee "$base/mkarchiso.log"
+    # The medium records the times of its files, and mkarchiso makes those files now. mkarchiso calls this function
+    # in place of the program, which then gives every file the time of the build's source.
+    # shellcheck disable=SC2329
+    xorriso() {
+        [[ "$1" == -no_rc ]] || { echo "mkarchiso calls xorriso in another way than before" >&2; return 1; }
+        command xorriso "$1" -volume_date all_file_dates "=${SOURCE_DATE_EPOCH:?}" "${@:2}"
+    }
+    export -f xorriso
+
+    mkarchiso -v -C "$out/build-pacman.conf" -w "$out/work" -o "$out/out" "$base/profile" 2>&1 | tee mkarchiso.log
     # pacman reports a failed hook or install script, but still succeeds.
-    if grep -q 'command failed to execute correctly' "$base/mkarchiso.log"; then
+    if grep -q 'command failed to execute correctly' mkarchiso.log; then
         echo "a package hook or script failed; see the output above" >&2
         return 1
     fi
 
     # An uncompressed archive in front of the initramfs holds the microcode. mkarchiso only
     # prints a note when it is absent.
-    initramfs="$base/work/iso/ferox/boot/x86_64/initramfs-linux.img"
+    initramfs="work/iso/ferox/boot/x86_64/initramfs-linux.img"
     bsdtar -tf "$initramfs" kernel/x86/microcode/GenuineIntel.bin
 
-    pacman -Q >"$base/environment.txt"
+    # The packed root is unpacked again, so that it can be compared with the one it was made from.
+    unsquashfs -quiet -no-progress -dest unpacked work/iso/ferox/x86_64/airootfs.sfs
+
+    pacman -Q >environment.txt
 }
 
 case "${1-}" in

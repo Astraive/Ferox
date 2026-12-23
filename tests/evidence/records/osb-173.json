@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-173",
+  "deliverable": "Startup ordering fixture",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_173.py",
+    "revision": "17cf704b8d6d6b88ab9c4c3107ce80accdcec8cf8780895a2b78b8b9c8590ac7"
+  },
+  "cases": [
+    {
+      "id": "converging-order",
+      "role": "reference",
+      "situation": "Order the units of the default target, several of which wait for the same ones.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
+      },
+      "expected": "Return a finite order preserving dependencies.",
+      "required": {
+        "units": 12,
+        "violations": []
+      },
+      "observed": {
+        "order": [
+          "sysinit.target",
+          "cleanup.timer",
+          "log.socket",
+          "sockets.target",
+          "timers.target",
+          "basic.target",
+          "network-manager.service",
+          "network.target",
+          "user-sessions.service",
+          "getty@tty1.service",
+          "getty.target",
+          "multi-user.target"
+        ],
+        "units": 12,
+        "violations": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "two-service-loop",
+      "role": "contrasting",
+      "situation": "Let two services each wait for the other.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "d32e6585798ba2bf8e8696dfed1bb13f17aefa80c9906060854a056011fd9e5e"
+      },
+      "expected": "Report the actual cycle rather than waiting indefinitely.",
+      "required": {
+        "problems": [
+          {
+            "at": "/",
+            "code": "ordering-loop",
+            "related": [
+              "account-check.service",
+              "user-sessions.service",
+              "account-check.service"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/",
+            "code": "ordering-loop",
+            "related": [
+              "account-check.service",
+              "user-sessions.service",
+              "account-check.service"
+            ],
+            "subject": null
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The order is one that respects every After= and Before=; systemd starts units that do not wait for each other at the same time."
+  ]
+}

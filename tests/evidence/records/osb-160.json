@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-160",
+  "deliverable": "Redacted session comparison",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_160.py",
+    "revision": "c13b829b30ebf279724de2c38f5c79a67db844d9e3fd4f3e60db718e21152b68"
+  },
+  "cases": [
+    {
+      "id": "uninitialized",
+      "role": "reference",
+      "situation": "Leave the machine ID to each start.",
+      "inputs": {},
+      "outputs": {
+        "root/etc/machine-id": "b1f1319607d3ec9e0bf8c817dffcb1cd9a9b81f588760bada66755561a65d697"
+      },
+      "expected": "Each session makes its own identity.",
+      "required": {
+        "problems": []
+      },
+      "observed": {
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "fixed-marker",
+      "role": "contrasting",
+      "situation": "Put a fixed, made-up machine ID into the root.",
+      "inputs": {},
+      "outputs": {
+        "root/etc/machine-id": "6ed6653dba3d6aee8110c6e23de37f15c609b8a6e29aa164d1acace604e5cb7e"
+      },
+      "expected": "Reject the persistent identifier in the base.",
+      "required": {
+        "problems": [
+          "/etc/machine-id would be the same on every machine"
+        ]
+      },
+      "observed": {
+        "problems": [
+          "/etc/machine-id would be the same on every machine"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Checks the rule of the build on a made-up root. The comparison of three started sessions is in the receipts in tests/boot/observed."
+  ]
+}

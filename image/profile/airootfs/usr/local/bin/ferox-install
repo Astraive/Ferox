@@ -361,6 +361,8 @@ EOF
     say "KEYMAP=us" >"$target/etc/vconsole.conf"
     ln -sfn ../usr/share/zoneinfo/UTC "$target/etc/localtime"
 
+    # The live session's own user. Its login, sudo rule and templates are in the live-only list.
+    in_target userdel --remove live
     in_target useradd --create-home --groups wheel --shell /bin/bash "$user"
     # printf is a shell builtin, so the password is never an argument of a process.
     printf '%s:%s\n' "$user" "$password" | in_target chpasswd
@@ -379,6 +381,8 @@ check_live_parts_gone() {
     [[ -z "$found" ]] || die "the live system's initramfs settings are still there: $found"
     found=$(grep -rsl -e '--autologin' "$target/etc/systemd" "$target/etc/inittab") || true
     [[ -z "$found" ]] || die "the live system's automatic login is still there: $found"
+    found=$(grep -s '^live:' "$target"/etc/{passwd,group,shadow,gshadow}) || true
+    [[ -z "$found" && ! -e "$target/home/live" ]] || die "the live system's user is still there"
     found=$(awk -F: '$2 == "" { print $1 }' "$target/etc/shadow")
     [[ -z "$found" ]] || die "there are accounts without a password: $found"
 }
@@ -469,7 +473,7 @@ done
 [[ -z "$interactive" || -z "$erase$password_stdin" ]] ||
     usage_error "--install asks; it does not go with --erase-disk or --password-stdin"
 [[ -n "$disk_arg" || -z "$interactive$erase" ]] || usage_error "name the disk with --disk"
-((EUID == 0)) || die "run this as root"
+((EUID == 0)) || die "run this as the administrator: sudo ferox-install"
 
 if [[ -z "$disk_arg" ]]; then
     list_disks

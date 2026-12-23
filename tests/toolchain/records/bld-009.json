@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "BLD-009",
+  "deliverable": "Root payload reconciliation",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/bld_009.py",
+    "revision": "10f5d253ea7593fed963c30921d526d1d4a1491ddb5d8e7d3fb796bf71232f98"
+  },
+  "cases": [
+    {
+      "id": "packed-twice",
+      "role": "reference",
+      "situation": "Prepare and pack one root twice in fresh directories, with the options of the image profile.",
+      "inputs": {
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "image/media-layout.json": "1e0629795e5647eb017b01eb6e937fe469b3d9302661dc81b47f99e09af6784f",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "checkout-0/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-0/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-0/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-1/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "checkout-1/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "checkout-1/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-0/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "root-0/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-0/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-1/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "root-1/usr/bin/again": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root-1/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "expected": "Both match on content and metadata, and the payload has its declared inventory and packing.",
+      "required": {
+        "packing": [
+          "zstd",
+          1048576
+        ],
+        "planned": [
+          "zstd",
+          1048576
+        ],
+        "problems": [],
+        "sameBytes": true,
+        "sameInventory": true
+      },
+      "observed": {
+        "identity": "sha256:07b14d8d4c0d265fa17e268eb9a99a77e5155d3d88024ca200686b88a2ab161d",
+        "options": [
+          "-comp",
+          "zstd",
+          "-Xcompression-level",
+          "15",
+          "-b",
+          "1M"
+        ],
+        "packing": [
+          "zstd",
+          1048576
+        ],
+        "planned": [
+          "zstd",
+          1048576
+        ],
+        "problems": [],
+        "sameBytes": true,
+        "sameInventory": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "dropped-and-added",
+      "role": "contrasting",
+      "situation": "Drop one path before packing, and add another.",
+      "inputs": {
+        "image/live-session.json": "f49e2bcc26edb3eb2e0d8ec3db94b4137967a8910c2cb02a8aa85cb9793dc32d",
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "root/etc/surprise": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf",
+        "root/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "expected": "Inventory reconciliation fails and names both.",
+      "required": {
+        "problems": [
+          [
+            "dropped-path",
+            "etc/hostname"
+          ],
+          [
+            "unexpected-path",
+            "etc/surprise"
+          ]
+        ]
+      },
+      "observed": {
+        "alsoReported": [],
+        "problems": [
+          [
+            "dropped-path",
+            "etc/hostname"
+          ],
+          [
+            "unexpected-path",
+            "etc/surprise"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Three small files stand for the root. scripts/build-iso.sh unpacks the real payload of every build and compares all of its paths in the same way."
+  ]
+}

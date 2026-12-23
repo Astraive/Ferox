@@ -15,21 +15,21 @@ revision="$(git rev-parse HEAD)"
 die() { printf 'draft-release: %s\n' "$*" >&2; exit 1; }
 
 (cd -- "$image" && sha256sum --check --quiet SHA256SUMS) || die "the image files changed after the build"
-# Boot and installation, each with both firmwares, two restored snapshots, and ten early boot cases.
+# From the virtual machine tests on both firmwares, the look at the live root, and ten early boot cases.
 mapfile -t receipts < <(find "$results" -name '*receipt.json' | sort)
-((${#receipts[@]} == 16)) || die "expected 16 test receipts, found ${#receipts[@]}"
-digest="$(sha256sum -- "$image/$iso" | cut -d' ' -f1)"
+((${#receipts[@]} == 87)) || die "expected 87 test receipts, found ${#receipts[@]}"
+[[ "$(jq --raw-output .source.revision "$image/build-receipt.json")" == "$revision" ]] || die "the image is from another commit"
+python3 -I -B scripts/image-contents.py verify "$image" || die "the image is not the one of its receipt"
+python3 -I -B scripts/check-evidence.py "$image" "${receipts[@]}" || die "a receipt is not about this ISO and revision"
 for receipt in "${receipts[@]}"; do
-    jq --exit-status --arg digest "$digest" --arg revision "$revision" \
-        '.source.revision == $revision and .observation.verdict == "Pass" and .subject.kind == "image" and .subject.sha256 == $digest' \
-        "$receipt" >/dev/null || die "$receipt is not a Pass for this ISO and revision"
+    jq --exit-status '.observation.verdict == "Pass"' "$receipt" >/dev/null || die "$receipt is not a Pass"
 done
 
 # Beside the image, because hard links cannot cross filesystems.
 files="$(mktemp -d -p "$(dirname -- "$image")")"
 trap 'rm -rf -- "$files"' EXIT
-ln -- "$image/$iso" "$image/packages.lock.json" "$image/licenses.txt" "$image/build-receipt.json" \
-    "$sources/SOURCES.json" "$sources"/*.tar "$files/"
+ln -- "$image/$iso" "$image/packages.lock.json" "$image/licenses.txt" "$image/contents.json.gz" \
+    "$image/build-receipt.json" "$sources/SOURCES.json" "$sources"/*.tar "$files/"
 tar --create --gzip --file "$files/test-receipts.tar.gz" --directory "$results" --owner=0 --group=0 \
     "${receipts[@]#"$results/"}"
 (cd -- "$files" && sha256sum -- * >"$results/SHA256SUMS")

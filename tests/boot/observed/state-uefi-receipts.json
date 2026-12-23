@@ -1,0 +1,304 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-159/written-paths",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:02:55Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "List every file that the start wrote over the image, and look up its place. Expected: Each path has a named owner and retention class. Observed: {\"files\": 32, \"history\": \"/home/live/.bash_history\", \"places\": [\"/etc\", \"/var/.updated\", \"/var/cache\", \"/var/lib\", \"/var/log\"], \"withoutPlace\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "Files in the memory layer over the image. New directories, and files in /run and /tmp, which are file systems of their own, are not in the list."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-161/home-changes",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:02:57Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Create and edit a file in the home, and change one from the image. Expected: The active session sees the edit without changing the base. Observed: {\"imageCopy\": \"unchanged\", \"layer\": [\"/home/live/.bashrc\", \"/home/live/note\"], \"note\": [\"first\", \"second\"], \"ownChange\": \"# mine\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-163/offline-inventory",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:00Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Read the package inventory as the live user. Expected: The inventory remains available without durable writes. Observed: {\"about\": \"warning: database file for 'core' does not exist (use '-Sy' to download)\\nwarning: database file for 'extra' does not exist (use '-Sy' to download)\\n/usr/bin/bash is owned by bash 5.3.20-1\", \"newFiles\": [], \"packages\": 189}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-163/unavailable-cache",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:01Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Ask for a package that is not in the cache, without a network. Expected: Report the unavailable operation without populating a neighboring volume. Observed: {\"cached\": [], \"homeDiskMounted\": \"\", \"message\": \"error: target not found: less\", \"refused\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The disk's digest after all three starts is in OSB-161/unrelated-home."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-162/ordinary-log",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Write a few log messages. Expected: Logs stay in the approved volatile location with the configured limit. Observed: {\"bytes\": 4194304, \"fileSystem\": \"tmpfs\", \"kept\": 1, \"limit\": 33554432, \"onDisk\": \"nothing\", \"withinLimit\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-162/log-over-its-limit",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:07Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Send 48 MB of messages, more than the limit. Expected: Report a bounded retention event without redirecting to a disk. Observed: {\"bytes\": 33554432, \"event\": \"the oldest messages were dropped\", \"homeDiskMounted\": \"\", \"limit\": 33554432, \"newestKept\": 1, \"oldestKept\": 0, \"onDisk\": \"nothing\", \"withinLimit\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-160/three-sessions",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:56Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Compare the machine and boot IDs of three starts. The values are not recorded. Expected: Each has an independently generated session identity. Observed: {\"differentBootIds\": 3, \"differentMachineIds\": 3, \"wellFormed\": [true, true, true]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-161/unrelated-home",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:56Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Attach a disk with a file system named home during all three starts. Expected: Prove it is neither selected nor modified implicitly. Observed: {\"foreignShellFile\": 0, \"label\": \"home\", \"mounted\": \"\", \"sha256\": \"f88763a614a06762a735021ee3bb2b2c69b2c3be25cf5e6ef47309a89948dd0a\", \"unchanged\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-164/after-orderly-end",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:56Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Leave a marker in each writable place and in the log, power off, and start again. Expected: No prior transient markers survive. Observed: {\"baseImages\": 1, \"isoUnchanged\": true, \"logged\": 0, \"places\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-164/after-power-cut",
+    "source": {
+      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_state_test.py",
+      "revision": "41bb74905410fb803db00ec80303a83b7fb86d1a2b800fc0b0a209beea347d45"
+    },
+    "observation": {
+      "capturedAt": "2026-12-22T23:03:56Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
+      "result": "Do the same, but cut the power. Expected: The base remains identical and stale runtime markers remain absent. Observed: {\"baseImages\": 1, \"baseSha256\": \"5fd2342d1e4444718f7e9b770dc3229cd6fdc44e0471f2cd2470a26998abb893\", \"isoUnchanged\": true, \"logged\": 0, \"places\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  }
+]

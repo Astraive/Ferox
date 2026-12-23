@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-171",
+  "deliverable": "Default target graph",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_171.py",
+    "revision": "360ddf1c393dd63ebac82cce2d0f16e3890b62dc6ff388ce85331ed8f1f83e38"
+  },
+  "cases": [
+    {
+      "id": "terminal-target",
+      "role": "reference",
+      "situation": "Expand the default target through its dependencies.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738"
+      },
+      "expected": "A usable local session is a required endpoint.",
+      "required": {
+        "problems": [],
+        "route": [
+          "multi-user.target",
+          "getty.target",
+          "getty@tty1.service"
+        ]
+      },
+      "observed": {
+        "problems": [],
+        "route": [
+          "multi-user.target",
+          "getty.target",
+          "getty@tty1.service"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "only-a-desktop",
+      "role": "contrasting",
+      "situation": "Make a display manager the only unit that starts the login.",
+      "inputs": {
+        "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
+        "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f"
+      },
+      "outputs": {
+        "used-root.json": "1fe2dac2959c4a057b1fa44acf4c981ebe6ac27709646488013e1746fc0b7d49"
+      },
+      "expected": "Report the mandatory desktop dependency.",
+      "required": {
+        "problems": [
+          {
+            "at": "/default.target",
+            "code": "default-target",
+            "related": [],
+            "subject": "graphical.target"
+          },
+          {
+            "at": "/display-manager.service",
+            "code": "desktop-required",
+            "related": [
+              "display-manager.service"
+            ],
+            "subject": "getty@tty1.service"
+          },
+          {
+            "at": "/graphical.target",
+            "code": "desktop-required",
+            "related": [
+              "graphical.target"
+            ],
+            "subject": "getty@tty1.service"
+          }
+        ]
+      },
+      "observed": {
+        "problems": [
+          {
+            "at": "/default.target",
+            "code": "default-target",
+            "related": [],
+            "subject": "graphical.target"
+          },
+          {
+            "at": "/display-manager.service",
+            "code": "desktop-required",
+            "related": [
+              "display-manager.service"
+            ],
+            "subject": "getty@tty1.service"
+          },
+          {
+            "at": "/graphical.target",
+            "code": "desktop-required",
+            "related": [
+              "graphical.target"
+            ],
+            "subject": "getty@tty1.service"
+          }
+        ],
+        "route": [
+          "graphical.target",
+          "display-manager.service",
+          "getty.target",
+          "getty@tty1.service"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A made-up unit tree. The build runs the same check on the image's own units."
+  ]
+}
