@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "image"))
 from ferox_image import live_session, root_files  # noqa: E402
 from ferox_image.documents import Refusal, parse_json  # noqa: E402
 from ferox_image.lock import decode as decode_lock  # noqa: E402
-from ferox_image.units import Units  # noqa: E402
+from ferox_image.units import USER, Units  # noqa: E402
 
 POLICY = (ROOT / "image/live-session.json").read_bytes()
 SYSTEM = "usr/lib/systemd/system"
@@ -86,6 +86,23 @@ class UnitsTest(RootCase):
                           if name != "sysinit.target" and name != "basic.target"},
                          {"b.service": ["a.socket"], "c.service": ["udev:1.rules"], "d@.service": ["udev:1.rules"],
                           "program:/usr/bin/x": ["bus:x"]})
+
+    def test_the_last_autologin_counts(self):
+        for options, user in (("--autologin live --autologin root", "root"), ("-a root --autologin=live", "live"), ("", "")):
+            self.write(f"{SYSTEM}/getty@.service", f"[Service]\nExecStart=-/usr/bin/agetty {options} - ${{TERM}}\n")
+            self.assertEqual(live_session.login_user(Units(self.root), "getty@tty1.service"), user)
+
+    def test_the_users_manager_has_its_own_target_and_a_place_in_xdg(self):
+        self.write("usr/lib/systemd/user/main.target", "[Unit]\nDescription=Main\n")
+        self.write("usr/lib/systemd/user/default.target", "[Unit]\nDescription=Default\n")
+        startup = replace(live_session.decode(POLICY).user, targets=frozenset({"default.target"}), starts={}, on_demand={})
+        self.assertEqual(live_session.check_starts(startup, Units(self.root, manager=USER)), [])
+        self.link("etc/xdg/systemd/user/default.target", "/usr/lib/systemd/user/main.target")
+        found = live_session.check_starts(startup, Units(self.root, manager=USER))
+        self.assertEqual([(problem.code, problem.path, problem.subject) for problem in found],
+                         [("default-target", "/user/default.target", "main.target"),
+                          ("unapproved-start", "/user/", "main.target"),
+                          ("reviewed-but-absent", "/user/startup", "default.target")])
 
 
 class PolicyTest(unittest.TestCase):
