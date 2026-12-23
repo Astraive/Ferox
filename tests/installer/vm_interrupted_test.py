@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1] / "tests/boot"), str(HERE)]
 
+from disk_contents import fingerprint  # noqa: E402
 from guest_cases import main  # noqa: E402
 from install_cases import (FINISHED, HEALTHY, PROCESS, STAGES, UNFINISHED, Installer, blank, log_in, slug, start,  # noqa: E402
                            stopped_at, what_starts)  # noqa: E402
@@ -55,6 +56,7 @@ def power_cuts(cases):
 
     # One live system with all the disks: what it says about each, and a new installation without any other step.
     stages, seen, records = list(left), {}, {}
+    finished_before = fingerprint(finished)
     with cases.boot("again", disks=(*left.values(), finished)) as vm:
         here = Installer(cases, vm)
         for number, stage in enumerate(stages):
@@ -70,6 +72,8 @@ def power_cuts(cases):
                    require={"named": True, "unfinished": False},
                    observed={"named": "holds Ferox Linux" in preview, "unfinished": "unfinished" in preview})
         here.power_off()
+    cases.case("INS-007/installed-ferox", "Compare the disk with the installed Ferox with what it held before that preview.",
+               expected="The digests agree.", require={"unchanged": True}, observed={"unchanged": fingerprint(finished) == finished_before})
     for stage in stages:
         if seen[stage]["finished"]:
             with start(cases, left[stage], f"second-{slug(stage)}") as vm:
