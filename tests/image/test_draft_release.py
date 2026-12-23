@@ -85,7 +85,7 @@ class DraftReleaseTest(unittest.TestCase):
             "image": listed(iso.name), "packageLock": listed("packages.lock.json"), "contents": listed("contents.json.gz"),
             "source": {"revision": revision, "modified": False}, "inputs": {"lock": {
                 "identity": decode((ROOT / "image/inputs.lock.json").read_bytes()).identity}}}))
-        procedures = [{"id": boot_test.PROCEDURE, "revision": boot_test.procedure_revision()}] * 185
+        procedures = [{"id": boot_test.PROCEDURE, "revision": boot_test.procedure_revision()}] * 195
         procedures += [{"id": early_boot_test.PROCEDURE[0], "revision": early_boot_test.procedure_revision()}] * 11
         for number, procedure in enumerate(procedures):
             (self.path / f"results/{number}-receipt.json").write_text(json.dumps({

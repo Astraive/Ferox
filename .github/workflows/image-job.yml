@@ -135,6 +135,18 @@ jobs:
           python3 -B tests/boot/live_session_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/session-uefi"
 
+      - name: Live baseline test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_baseline_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/baseline-bios"
+
+      - name: Live baseline test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_baseline_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/baseline-uefi"
+
       - name: Live state test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -231,6 +243,7 @@ jobs:
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
           for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "session-bios", "session-uefi",
+                       "baseline-bios", "baseline-uefi",
                        "state-bios", "state-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
