@@ -153,7 +153,7 @@ class Lab:
         content |= {name: text.encode() for name, text in self.data["firmware"].items() if name.startswith("kernel/")}
         content |= {self.base + self.tree.files[name]: self.files[self.base + self.tree.files[name]] for name in names}
         content |= {self.base + name: data for name, data in (self.lookup(names) if lookup is None else lookup).items()}
-        started = {"init", "hooks/udev", "hooks/archiso", *self.data["programs"]}
+        started = {"init", "hooks/udev", "hooks/ferox-live", *self.data["programs"]}
         result = {name: Member(name, stat.S_IFREG | (0o755 if name in started else 0o644), 0, 0, 0, data)
                   for name, data in content.items()}
         result |= {name: Member(name, stat.S_IFLNK | 0o777, 0, 0, 0, target.encode())

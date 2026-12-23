@@ -19,6 +19,7 @@ airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15' '-b' '1M')
 # mkarchiso copies the overlay without its file modes, so executables must be listed.
 file_permissions=(
+  ["/etc/initcpio/hooks/ferox-live"]="0:0:755"
   ["/etc/sudoers.d"]="0:0:750"
   ["/etc/sudoers.d/10-ferox-live"]="0:0:440"
   ["/usr/local/bin/ferox-install"]="0:0:755"

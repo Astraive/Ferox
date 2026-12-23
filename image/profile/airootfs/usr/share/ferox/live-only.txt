@@ -1,3 +1,4 @@
+/etc/initcpio/hooks/ferox-live
 /etc/initcpio/install/ferox-live
 /etc/mkinitcpio.conf.d/archiso.conf
 /etc/motd.d/10-ferox-live

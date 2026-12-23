@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_126.py",
-    "revision": "f884f2b3ca07ae15c12314734f2ef61ce25904f62aaa38f0f4b0136fceb3d935"
+    "revision": "03dd8a029866d7d38e9cc5ab8fd91902f219f38007fdbf9832206cc8afc207d6"
   },
   "cases": [
     {
@@ -20,8 +20,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -61,8 +61,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -96,8 +96,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -124,11 +124,11 @@
         "refused": [
           {
             "code": "unusable-interpreter",
-            "path": "/hooks~1archiso",
+            "path": "/hooks~1ferox-live",
             "related": [
               "usr/bin/busybox"
             ],
-            "subject": "hooks/archiso"
+            "subject": "hooks/ferox-live"
           },
           {
             "code": "unusable-interpreter",
@@ -157,8 +157,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -167,9 +167,9 @@
         "refused": [
           {
             "code": "missing-command",
-            "path": "/hooks~1archiso",
+            "path": "/hooks~1ferox-live",
             "related": [],
-            "subject": "hooks/archiso"
+            "subject": "hooks/ferox-live"
           }
         ]
       },
@@ -177,9 +177,9 @@
         "refused": [
           {
             "code": "missing-command",
-            "path": "/hooks~1archiso",
+            "path": "/hooks~1ferox-live",
             "related": [],
-            "subject": "hooks/archiso"
+            "subject": "hooks/ferox-live"
           }
         ]
       },
@@ -192,8 +192,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},

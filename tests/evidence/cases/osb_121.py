@@ -38,12 +38,12 @@ def unrelated_program(work):
 
 
 @ticket.contrasting("Leave out the hook that finds the medium.", expected="Identify the file that the start needs and lacks.",
-                    require={"refused": [{"code": "missing-member", "path": "/hooks~1archiso", "subject": "hooks/archiso",
+                    require={"refused": [{"code": "missing-member", "path": "/hooks~1ferox-live", "subject": "hooks/ferox-live",
                                           "related": []}]}, inputs=INPUTS)
 def absent_hook(work):
     lab = open_lab(work)
     members = lab.members()
-    del members["hooks/archiso"]
+    del members["hooks/ferox-live"]
     return {"refused": evidence.refusals(lambda: lab.bill(members))}
 
 

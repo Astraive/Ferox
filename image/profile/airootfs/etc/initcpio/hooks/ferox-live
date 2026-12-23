@@ -1,0 +1,230 @@
+#!/usr/bin/ash
+# shellcheck shell=dash
+# Live medium only. Finds the medium that this initramfs belongs to, checks the packed root on it, and mounts that root
+# with a layer in memory. docs/architecture/live-root.md in the Ferox repository explains the steps.
+#
+# At the first thing that does not fit, the start stops and names the stage and the reason. Nothing else is tried in its
+# place, and no disk is written. The search begins again only when somebody leaves the shell.
+
+record=/run/initramfs/live-root  # what this hook found and decided; the live session can read it
+devices=/run/initramfs/live-devices
+medium=/run/archiso/bootmnt
+memory=/run/archiso/cowspace
+base=/run/archiso/airootfs
+
+run_hook() {
+    # shellcheck disable=SC2034  # /init calls it with the place of the new root.
+    mount_handler=mount_live_root
+}
+
+note() {
+    echo "live-root: $*" | tee -a "$record"
+}
+
+# args: stage, code, sentence
+refuse() {
+    note "STOP at $1: $2: $3"
+    return 1
+}
+
+mount_live_root() {
+    until live_root "$1"; do
+        for place in "$1" "$base" "$memory" /run/archiso/copytoram "$medium"; do
+            umount "$place" 2>/dev/null
+        done
+        losetup --detach-all
+        echo "The start has stopped. Nothing was written to a disk. Type 'exit' to search again from the beginning, or"
+        echo "'reboot -f' to restart. $record has the lines above."
+        launch_interactive_shell
+    done
+}
+
+live_root() {
+    find_medium && open_medium && find_payload && check_payload && check_format && still_there && mount_root "$1"
+}
+
+# A line for each disk, disc and partition: disk, name, sequence number, sectors, type, UUID, label; "-" for none. The
+# kernel gives another sequence number when a device, or the medium in it, is another one.
+inventory() {
+    local path name disk probed
+    for path in /sys/class/block/*; do
+        path="$(readlink -f "$path")"
+        name="${path##*/}" disk="${path##*/}"
+        case "$path" in */devices/virtual/* | */fd[0-9]) continue ;; esac
+        if [ -e "$path/partition" ]; then disk="${path%/*}" disk="${disk##*/}"; fi
+        if dd if="/dev/$name" of=/dev/null bs=2048 count=1 2>/dev/null; then
+            probed="$(blkid --probe --output export "/dev/$name" 2>/dev/null)"
+            echo "$disk $name $(cat "/sys/class/block/$disk/diskseq") $(cat "$path/size")" \
+                "$(property TYPE) $(property UUID) $(property LABEL)"
+        else
+            echo "$disk $name - 0 unreadable - -"
+        fi
+    done
+}
+
+property() {
+    local value
+    value="$(echo "$probed" | sed -n "s/^$1=//p")"
+    echo "${value:--}"
+}
+
+# Look at every device, and set `found`: a line for each medium with the identity from the boot entry, with all its
+# names at the end. A disk and its first partition can both show the same file system. The last name is used, so that
+# the disk itself stays free.
+look() {
+    udevadm settle
+    inventory >"$devices"
+    # shellcheck disable=SC2154  # /init makes variables of the kernel's command line.
+    found="$(awk -v uuid="$archisosearchuuid" '
+        $5 == "iso9660" && $6 == uuid { line[$1] = $1 " " $3 " " $6; names[$1] = names[$1] " " $2 }
+        END { for (disk in line) print line[disk] names[disk] }' "$devices")"
+}
+
+find_medium() {
+    local waited=0 limit
+    limit="$(getarg rootdelay 30)"
+    attempt=$((attempt + 1))  # /init reads this file again for every step, so it is not set above
+    note "attempt $attempt of the start $(cat /proc/sys/kernel/random/boot_id), looking for the identity $archisosearchuuid"
+    look
+    while [ -z "$found" ] && [ "$waited" -lt "$limit" ]; do
+        sleep 1
+        waited=$((waited + 1))
+        look
+    done
+    while read -r disk name _ sectors type uuid label; do
+        note "device $name of $disk: $sectors sectors, $type, identity $uuid, label $label"
+    done <"$devices"
+    only_one || return 1
+    selected="$found"
+    device="/dev/${selected##* }"
+    note "medium: ${selected%% *} is the only candidate, with the names $(echo "$selected" | cut -d ' ' -f 4-). Using $device"
+    # Like mkinitcpio's own values of break=. For looking around, and for the tests.
+    if [ "$(getarg break)" = medium ]; then
+        echo ":: Break requested after the medium was selected, type 'exit' to resume operation"
+        launch_interactive_shell
+    fi
+}
+
+only_one() {
+    case "$(echo "$found" | grep -c .)" in
+        1) ;;
+        0) refuse medium no-medium "no candidate: none of $(grep -c . "$devices") devices has this identity" ;;
+        *) refuse medium ambiguous-medium \
+            "$(echo "$found" | cut -d ' ' -f 1 | sort | paste -s -d ' ') have the same identity. None is used. Leave one of them" ;;
+    esac
+}
+
+# The selected medium has to be there as it was, and to be the only one still.
+still_there() {
+    local disk="${selected%% *}" now
+    look
+    [ "$found" != "$selected" ] || return 0
+    now="$(awk -v disk="$disk" '$2 == disk && $5 != "unreadable" { print $6 }' "$devices")"
+    if [ -z "$now" ]; then
+        refuse medium medium-lost "$disk with the selected medium is gone. No other device is used"
+    elif [ "$(echo "$found" | grep -c .)" -gt 1 ]; then
+        only_one
+    else
+        refuse medium medium-replaced "$disk has another medium now, with the identity $now. A new search is needed"
+    fi
+}
+
+open_medium() {
+    still_there || return 1
+    mount --mkdir -t iso9660 -o x-initrd.mount,ro "$device" "$medium" \
+        || refuse medium unreadable-medium "$device cannot be mounted" || return 1
+    note "medium: opened $device, the same as selected"
+}
+
+find_payload() {
+    # shellcheck disable=SC2154
+    payload="$medium/$archisobasedir/$(uname -m)/airootfs.sfs"
+    [ -f "$payload" ] || refuse payload missing-payload "the medium on $device fits, but it has no ${payload#"$medium"}" || return 1
+    size="$(stat -c %s "$payload")"
+    note "payload: ${payload#"$medium"} on $device, $size bytes"
+}
+
+# How many bytes a SquashFS says it has.
+declared_size() {
+    [ "$(head -c 4 "$payload")" = hsqs ] || return
+    # shellcheck disable=SC2046  # two numbers
+    set -- $(hexdump -v -s 40 -n 8 -e '2/4 "%u "' "$payload")
+    echo $(($1 + ($2 << 32)))
+}
+
+check_payload() {
+    local wanted digest declared written="${payload%.sfs}.sha512"
+    declared="$(declared_size)"
+    if [ "${declared:-0}" -gt "$size" ]; then
+        refuse contents incomplete-payload "$size bytes are there, and the packed root has $declared"
+        return 1
+    fi
+    keep_in_memory || return 1
+    echo "Checking the live system: $((size >> 20)) MiB..."
+    digest="$(sha512sum <"$payload")" \
+        || refuse contents incomplete-payload "$device stopped giving data before the end of the packed root" || return 1
+    digest="${digest%% *}" wanted="$(cut -d ' ' -f 1 "$written")"
+    [ "${#wanted}" = 128 ] || refuse contents missing-record "the medium has no digest for its packed root" || return 1
+    [ "$digest" = "$wanted" ] \
+        || refuse contents wrong-payload "all $size bytes were read, and have the digest $digest, not $wanted" || return 1
+    note "contents: $size bytes with the recorded digest sha512:$digest"
+}
+
+# From a drive that is not an optical one, a computer with enough memory reads the root once, and the drive can be
+# removed afterwards. The copy is what is checked.
+keep_in_memory() {
+    local wish free
+    wish="$(getarg copytoram auto)"
+    if [ "$wish" = auto ]; then
+        free="$(awk '$1 == "MemAvailable:" { print $2 * 1024 }' /proc/meminfo)"
+        case "$device" in
+            /dev/sr*) ;;
+            *) [ "$free" -le $((size + (2 << 30))) ] || wish=y ;;
+        esac
+    fi
+    [ "$wish" = y ] || return 0
+    echo "Copying the live system to memory: $((size >> 20)) MiB..."
+    mount --mkdir -t tmpfs -o x-initrd.mount,size=75%,mode=0755 copytoram /run/archiso/copytoram
+    cp "$payload" /run/archiso/copytoram/airootfs.sfs \
+        || refuse contents incomplete-payload "$device stopped giving data, or the memory is full" || return 1
+    payload=/run/archiso/copytoram/airootfs.sfs
+    note "contents: copied to memory"
+}
+
+check_format() {
+    local start
+    start="$(hexdump -v -n 4 -e '4/1 "%02x"' "$payload")"
+    [ "$start" = 68737173 ] || refuse format unsupported-format \
+        "the packed root is what was recorded, but starts with $start, and only SquashFS can be mounted" || return 1
+    note "format: SquashFS"
+}
+
+mount_root() {
+    local newroot="$1" loop state
+    loop="$(losetup --find --show --read-only -- "$payload")" \
+        && mount --mkdir -t squashfs -o x-initrd.mount,ro "$loop" "$base" \
+        || refuse root unmountable-root "the kernel did not mount the packed root" || return 1
+    state="$(awk -v place="$base" '$2 == place { print $1, $3, $4 }' /proc/mounts)"
+    case "$state" in
+        "$loop squashfs ro" | "$loop squashfs ro,"*) ;;
+        *) refuse root writable-base "the packed root is not mounted read-only: $state"; return 1 ;;
+    esac
+    [ "$(cat "/sys/class/block/${loop##*/}/ro")" = 1 ] || refuse root writable-base "$loop can be written" || return 1
+    note "root: $state from $payload"
+
+    size="$(getarg cow_spacesize 256M)"
+    mount --mkdir -t tmpfs -o "x-initrd.mount,size=$size,mode=0755" cowspace "$memory" \
+        && mkdir -p "$memory/upperdir" "$memory/workdir" \
+        && mount -t overlay -o "x-initrd.mount,lowerdir=$base,upperdir=$memory/upperdir,workdir=$memory/workdir" \
+            airootfs "$newroot" \
+        || refuse root no-memory-layer "changes cannot be kept in memory, and nothing else may take them" || return 1
+    note "root: changes go to $size of memory over it"
+    case "$payload" in /run/archiso/copytoram/*) umount "$medium" ;; esac
+}
+
+run_latehook() {
+    # /init looks for the first program after this, says that it is absent, and leaves a shell.
+    # shellcheck disable=SC2154
+    [ -x "/sysroot$init" ] || refuse handover missing-init "the root has no $init that can be started" || return 0
+    note "handover: attempt $attempt of the start $(cat /proc/sys/kernel/random/boot_id), to $init on $device"
+}

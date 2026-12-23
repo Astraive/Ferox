@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osb_128.py",
-    "revision": "33999a31fd9d4678321f4a05e67448d1f1ecdce6ff4faa060d0b53012a65de44"
+    "revision": "bbedff5bf1c07a7ca319f55bffcfe57e4e46d663f5f72e67cc6f8c697f5ee094"
   },
   "cases": [
     {
@@ -20,19 +20,19 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
       "expected": "Match file types, content digests, links and execution bits.",
       "required": {
         "differences": [],
-        "executable": 23,
+        "executable": 19,
         "kinds": {
-          "directory": 38,
-          "file": 63,
-          "link": 26
+          "directory": 37,
+          "file": 56,
+          "link": 34
         }
       },
       "observed": {
@@ -62,12 +62,12 @@
             "size": 0
           },
           "config": {
-            "digest": "sha256:fc133c639bc96fdad6217f6b283b0db39aa48b35d9a665f815163c83f3c809be",
+            "digest": "sha256:61a6d1b749549fa4a83b8003424bc990a9a7af1f6b7cf11f959174b1e8ebdf2c",
             "kind": "file",
             "mode": "0644",
             "mtime": 0,
             "owner": "0:0",
-            "size": 21
+            "size": 24
           },
           "dev": {
             "kind": "directory",
@@ -119,13 +119,13 @@
             "mtime": 0,
             "owner": "0:0"
           },
-          "hooks/archiso": {
-            "digest": "sha256:83a266a3f325bff6df22115f47b431da1352119e15a36c682963ef100ae906cb",
+          "hooks/ferox-live": {
+            "digest": "sha256:7dbca3b561c0e1be014812a2c960adb65dad72e36acabfa0e32e8dc18c591b2f",
             "kind": "file",
             "mode": "0755",
             "mtime": 0,
             "owner": "0:0",
-            "size": 53
+            "size": 61
           },
           "hooks/udev": {
             "digest": "sha256:588e1aff3b5ea270ff527e22c139d8ff470bc09bd7ec7dada6c6482615239402",
@@ -262,14 +262,6 @@
             "owner": "0:0",
             "size": 336
           },
-          "usr/bin/blockdev": {
-            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
-            "kind": "file",
-            "mode": "0755",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 336
-          },
           "usr/bin/busybox": {
             "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
             "kind": "file",
@@ -278,13 +270,33 @@
             "owner": "0:0",
             "size": 336
           },
-          "usr/bin/dmsetup": {
-            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
-            "kind": "file",
-            "mode": "0755",
+          "usr/bin/cat": {
+            "kind": "link",
+            "mode": "0777",
             "mtime": 0,
             "owner": "0:0",
-            "size": 336
+            "target": "busybox"
+          },
+          "usr/bin/cp": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/cut": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/dd": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
           },
           "usr/bin/env": {
             "kind": "link",
@@ -300,7 +312,14 @@
             "owner": "0:0",
             "target": "busybox"
           },
-          "usr/bin/install": {
+          "usr/bin/head": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/hexdump": {
             "kind": "link",
             "mode": "0777",
             "mtime": 0,
@@ -330,14 +349,6 @@
             "owner": "0:0",
             "size": 336
           },
-          "usr/bin/lsblk": {
-            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
-            "kind": "file",
-            "mode": "0755",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 336
-          },
           "usr/bin/mkdir": {
             "kind": "link",
             "mode": "0777",
@@ -360,20 +371,12 @@
             "owner": "0:0",
             "size": 336
           },
-          "usr/bin/mountpoint": {
+          "usr/bin/paste": {
             "kind": "link",
             "mode": "0777",
             "mtime": 0,
             "owner": "0:0",
             "target": "busybox"
-          },
-          "usr/bin/openssl": {
-            "digest": "sha256:ef57f036b40360a3012e34ecd8b5f9daff49d382709391d5560424c769932307",
-            "kind": "file",
-            "mode": "0755",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 336
           },
           "usr/bin/readlink": {
             "kind": "link",
@@ -389,7 +392,7 @@
             "owner": "0:0",
             "target": "busybox"
           },
-          "usr/bin/rmdir": {
+          "usr/bin/sed": {
             "kind": "link",
             "mode": "0777",
             "mtime": 0,
@@ -403,7 +406,21 @@
             "owner": "0:0",
             "target": "busybox"
           },
+          "usr/bin/sha512sum": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
           "usr/bin/sleep": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/sort": {
             "kind": "link",
             "mode": "0777",
             "mtime": 0,
@@ -434,6 +451,13 @@
             "size": 336
           },
           "usr/bin/tail": {
+            "kind": "link",
+            "mode": "0777",
+            "mtime": 0,
+            "owner": "0:0",
+            "target": "busybox"
+          },
+          "usr/bin/tee": {
             "kind": "link",
             "mode": "0777",
             "mtime": 0,
@@ -573,36 +597,6 @@
             "mtime": 0,
             "owner": "0:0",
             "size": 345
-          },
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md": {
-            "kind": "directory",
-            "mode": "0755",
-            "mtime": 0,
-            "owner": "0:0"
-          },
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-bufio.ko.zst": {
-            "digest": "sha256:1c3e2b4c4245ee9409ec7bc751430d1e9d7570693573763a11f78aef7aa68170",
-            "kind": "file",
-            "mode": "0644",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 348
-          },
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-mod.ko.zst": {
-            "digest": "sha256:a3e334c44a44a43747fcdb5e0ae1d33859470e12e4fd46fd0c8ed1e5f2d4c83e",
-            "kind": "file",
-            "mode": "0644",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 375
-          },
-          "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/md/dm-snapshot.ko.zst": {
-            "digest": "sha256:2e3a3efec8b17524efc5cd9a3708f670810302c0b331240e3a745c70488475ff",
-            "kind": "file",
-            "mode": "0644",
-            "mtime": 0,
-            "owner": "0:0",
-            "size": 375
           },
           "usr/lib/modules/7.3.8-arch1-1/kernel/drivers/scsi": {
             "kind": "directory",
@@ -805,20 +799,20 @@
             "size": 366
           },
           "usr/lib/modules/7.3.8-arch1-1/modules.alias.bin": {
-            "digest": "sha256:b6e58079016e40d6a6aa756878606a10b230504549e5f52c456bb924fcb244b8",
+            "digest": "sha256:2c4ff56915bab0de2e51404a22eb24c73e07d51e70dac1585b37600ef7af8be5",
             "kind": "file",
             "mode": "0644",
             "mtime": 0,
             "owner": "0:0",
-            "size": 4055
+            "size": 3958
           },
           "usr/lib/modules/7.3.8-arch1-1/modules.dep.bin": {
-            "digest": "sha256:5ef7ace4cc5f9b9be835f19c46099c8e37c788f33f660d373e59664ae81ac938",
+            "digest": "sha256:2de8801fd2cdc5628e53acbb89bc145ab0de8da0b8f81063f706c0fe8209ad60",
             "kind": "file",
             "mode": "0644",
             "mtime": 0,
             "owner": "0:0",
-            "size": 3179
+            "size": 2819
           },
           "usr/lib/modules/7.3.8-arch1-1/modules.symbols.bin": {
             "digest": "sha256:87b6e280f77dbc7f4d6708f6d83aa23dac73185bc345bd7c98e5f619fc78ec37",
@@ -953,11 +947,11 @@
             "target": "../run"
           }
         },
-        "executable": 23,
+        "executable": 19,
         "kinds": {
-          "directory": 38,
-          "file": 63,
-          "link": 26
+          "directory": 37,
+          "file": 56,
+          "link": 34
         }
       },
       "verdict": "Pass"
@@ -969,8 +963,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
@@ -1004,8 +998,8 @@
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
-        "tests/evidence/fixtures/early-boot-lab.json": "16219065b5ff32b0eefb7c51f1e585868e98e99a529fab4b80532c076e0b942e",
-        "image/early-boot.json": "dc594050e5ad90b2c126b171f79e0780edd71ea7b5aec9fd499b6e03a8131b3d",
+        "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
+        "image/early-boot.json": "d2318597be17cf802b87c806363c226d1537d4b76b160bf5249c3c5ef94ad4a6",
         "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
       },
       "outputs": {},
