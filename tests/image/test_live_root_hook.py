@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HOOK = ROOT / "image/profile/airootfs/etc/initcpio/hooks/ferox-live"
 IDENTITY = "2026-12-15-00-00-00-00"
 STICK, PARTITION = f"sda sda 7 2000000 iso9660 {IDENTITY} FEROX", f"sda sda1 7 1990000 iso9660 {IDENTITY} FEROX"
+SILENT = "sda sda - 0 unreadable - -"
 OTHER = "vda vda 1 131072 ext4 1234 FEROX"
 
 
@@ -35,6 +36,14 @@ class HookTest(unittest.TestCase):
                         "find_medium && still_there && still_there && echo SAME")
         self.assertIn("Using /dev/sda\n", out)
         self.assertTrue(out.endswith("SAME\n"), out)
+
+    def test_a_drive_that_cannot_be_read_for_a_moment_is_asked_again(self):
+        same = self.hook([[STICK], [SILENT], [SILENT], [STICK]], "find_medium && still_there && echo SAME")
+        self.assertTrue(same.endswith("SAME\n"), same)
+        other = self.hook([[STICK], [SILENT], [STICK.replace(" 7 ", " 8 ")]], "find_medium && still_there && echo SAME")
+        self.assertIn("STOP at medium: medium-replaced: ", other)
+        lost = self.hook([[STICK], *[[SILENT]] * 6], "find_medium && still_there && echo SAME")
+        self.assertIn("STOP at medium: medium-lost: ", lost)
 
     def test_another_medium_is_noticed(self):
         for name, rows, code in (
