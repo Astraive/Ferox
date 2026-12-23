@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-227",
+  "deliverable": "ISO descriptor comparison",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_227.py",
+    "revision": "f74dd00216153feb858f551ba6d87f8a83ab33535ab7537b018a3d13b123044a"
+  },
+  "cases": [
+    {
+      "id": "two-builders",
+      "role": "reference",
+      "situation": "Write the same files twice, for two made-up builders.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Declared descriptors and generated timestamps remain stable.",
+      "required": {
+        "identity": "2026010210203040",
+        "preparer": "PREPARED BY FEROX",
+        "same": [],
+        "sameBytes": true
+      },
+      "observed": {
+        "identity": "2026010210203040",
+        "preparer": "PREPARED BY FEROX",
+        "same": [],
+        "sameBytes": true,
+        "volume": {
+          "application": "",
+          "created": "2026010210203040",
+          "effective": "0000000000000000",
+          "expires": "0000000000000000",
+          "label": "SMALL",
+          "modified": "2026010210203040",
+          "preparer": "PREPARED BY FEROX",
+          "publisher": "",
+          "set": "",
+          "system": ""
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "varying-producer",
+      "role": "contrasting",
+      "situation": "Let the producer's text hold the name of the builder.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Attribute the changed descriptor rather than ignoring byte drift.",
+      "required": {
+        "changed": [
+          {
+            "path": "preparer",
+            "values": [
+              "PREPARED BY ALICE",
+              "PREPARED BY BOB"
+            ]
+          }
+        ],
+        "sameBytes": false
+      },
+      "observed": {
+        "changed": [
+          {
+            "path": "preparer",
+            "values": [
+              "PREPARED BY ALICE",
+              "PREPARED BY BOB"
+            ]
+          }
+        ],
+        "sameBytes": false
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Two runs in one build root, as two users by name with other homes, time zones, host names and clocks of their files. Two whole builds on two computers are compared by the image workflow."
+  ]
+}

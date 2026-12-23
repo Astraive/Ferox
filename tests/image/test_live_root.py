@@ -7,12 +7,14 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "image"))
 
-from ferox_image import live_session, root_files  # noqa: E402
+from ferox_image import closure, inventory, live_session, native_root, root_files, root_ledger  # noqa: E402
 from ferox_image.documents import Refusal, parse_json  # noqa: E402
+from ferox_image.linkage import Dynamic  # noqa: E402
 from ferox_image.lock import decode as decode_lock  # noqa: E402
 from ferox_image.units import USER, Units  # noqa: E402
 
@@ -105,6 +107,32 @@ class UnitsTest(RootCase):
                           ("reviewed-but-absent", "/user/startup", "default.target")])
 
 
+class ClosureTest(unittest.TestCase):
+    """The rules of the loader, on what readelf would say. The evidence cases read real headers."""
+    ROWS = {
+        name: {"type": "file", "mode": "0755"}
+        for name in ("usr/lib/a/start", "usr/lib/a/liba.so", "usr/lib/a/libb.so", "usr/bin/other")
+    } | {name: {"type": "directory"} for name in ("usr", "usr/lib", "usr/lib/a", "usr/bin", "etc")}
+
+    def check(self, **asks):
+        programs = {
+            "usr/lib/a/start": Dynamic(None, ("liba.so", "libb.so"), ("$ORIGIN",)), "usr/lib/a/liba.so": Dynamic(None, (), ()),
+            "usr/lib/a/libb.so": Dynamic(None, ("liba.so",), ()), **asks
+        }
+        with mock.patch.object(closure, "read", return_value=(programs, {})), \
+                mock.patch.object(closure.linkage, "loader_directories", return_value=()):
+            return [(item.subject, item.related) for item in closure.check(self.root, self.ROWS, {})[1]]
+
+    root = Path("/nowhere")
+
+    def test_a_library_that_is_loaded_already_is_found_again(self):
+        self.assertEqual(self.check(), [])
+
+    def test_another_program_that_loads_only_the_second_library_lacks_the_first(self):
+        other = Dynamic(None, ("libb.so",), ("/usr/lib/a",))
+        self.assertEqual(self.check(**{"usr/bin/other": other}), [("usr/bin/other", ("liba.so", "/usr/lib/a/libb.so"))])
+
+
 class PolicyTest(unittest.TestCase):
     def test_a_unit_needs_a_reason(self):
         text = POLICY.replace(b'"tmp.mount": "/tmp in memory."', b'"tmp.mount": " "')
@@ -150,27 +178,50 @@ class AccountsTest(RootCase):
 
 
 class RootFilesTest(RootCase):
-    GENERATED = {"etc/cache": "a cache"}
+    GENERATED = {"etc/cache": {"by": "a hook", "why": "a cache"}}
+    RECORD = "#mtree\n./usr time=5.0 type=dir\n./usr/bin time=5.0 type=dir\n./usr/bin/tool time=5.0 type=file sha256digest=0\n"
 
     def setUp(self):
         super().setUp()
         self.overlay = self.root / "overlay"
         self.live = self.root / "root"
+        self.replaced = {}
         for place in ("overlay", "root"):
             self.write(f"{place}/etc/own.conf")
             self.link(f"{place}/etc/off", "/dev/null")
         self.write("root/usr/bin/tool")
         self.write("root/etc/cache")
         self.write("root/var/lib/pacman/local/tool-1-1/desc")
-        self.write("root/var/lib/pacman/local/tool-1-1/files", "%FILES%\nusr/\nusr/bin/tool\n\n%BACKUP%\nother\tx\n")
-        self.generated = {**self.GENERATED, "var/lib/pacman/local/*": "pacman's records"}
+        (self.live / "var/lib/pacman/local/tool-1-1/mtree").write_bytes(gzip.compress(
+            ("/set uid=0 gid=0 mode=755\n" + self.RECORD).encode()))
+        self.generated = {**self.GENERATED, "var/lib/pacman/local/*": {"by": "pacman", "why": "its records"}}
 
     def problems(self) -> list[tuple[str, str]]:
-        return [(problem.code, problem.path) for problem in
-                root_files.check_files(self.live, self.overlay, self.generated)]
+        rows = {name: row for name, row in inventory.take(self.live).items() if name != "."}
+        rows["."] = {"type": "directory"}
+        self.ledger, found = root_ledger.account(rows, native_root.contributions(root_files.records(self.live)),
+                                                 inventory.take(self.overlay),
+                                                 {"generated": self.generated, "replaced": self.replaced})
+        return [(problem.code, problem.path) for problem in [*found, *root_files.check_overlay(self.live, self.overlay)]]
 
     def test_every_file_has_an_origin(self):
         self.assertEqual(self.problems(), [])
+        self.assertEqual(self.ledger["usr/bin/tool"], {"by": "packages", "names": ["tool"]})
+        self.assertEqual(self.ledger["etc/cache"], {"by": "build", "producer": "a hook", "why": "a cache"})
+        self.assertEqual(self.ledger["var/lib"], {"by": "holds", "path": "var/lib/pacman"})
+
+    def test_the_profile_replaces_a_packaged_file_only_with_a_reason(self):
+        self.write("root/var/lib/pacman/local/other-1-1/mtree").write_bytes(gzip.compress(
+            b"/set uid=0 gid=0 mode=644\n./etc/own.conf time=5.0 type=file sha256digest=0\n"))
+        self.assertEqual(self.problems(), [("implicit-replacement", "/etc/own.conf")])
+        self.replaced = {"etc/own.conf": "ours says more"}
+        self.assertEqual(self.problems(), [])
+        self.replaced["etc/off"] = "nothing there to replace"
+        self.assertEqual(self.problems(), [("unneeded-review", "/etc/off")])
+
+    def test_an_empty_directory_needs_an_owner_too(self):
+        (self.live / "var/scratch").mkdir()
+        self.assertEqual(self.problems(), [("unknown-path", "/var/scratch")])
 
     def test_unknown_changed_missing_and_profile_files_are_named(self):
         self.write("root/etc/stray")
@@ -179,9 +230,11 @@ class RootFilesTest(RootCase):
         self.write("root/var/lib/ferox/profiles/gaming.toml")
         self.link("root/etc/systemd/system/multi-user.target.wants/ferox-profiled.service", "/x")
         self.assertEqual(self.problems(), [
-            ("unknown-file", "/etc/stray"),
             ("profile-state", "/etc/systemd/system/multi-user.target.wants/ferox-profiled.service"),
-            ("profile-state", "/var/lib/ferox/profiles/gaming.toml"),
+            ("profile-state", "/var/lib/ferox/profiles"), ("profile-state", "/var/lib/ferox/profiles/gaming.toml"),
+            ("unknown-path", "/etc/stray"), ("unknown-path", "/etc/systemd"), ("unknown-path", "/etc/systemd/system"),
+            ("unknown-path", "/etc/systemd/system/multi-user.target.wants"),
+            ("unknown-path", "/var/lib/ferox"),
             ("missing-file", "/etc/off"), ("changed-file", "/etc/own.conf")])
 
     def test_a_packaged_file_must_be_as_its_package_made_it(self):
@@ -200,12 +253,20 @@ class RootFilesTest(RootCase):
             f"./usr/bin/tool time=100.0 mode=4755 size=2 sha256digest={digest(chr(10).join(('x', '')))}")).encode()))
 
         def found(changed):
-            return [(item.code, item.path, item.related) for item in root_files.check_packaged(self.live, self.overlay, changed)]
-        # The profile's own.conf takes the packaged one's place, and check_files compares it.
+            return [(item.code, item.path, item.related) for item in root_files.check_packaged(
+                inventory.take(self.live), native_root.contributions(root_files.records(self.live)),
+                root_files.files(self.overlay), changed, {})]
+        # The profile's own.conf takes the packaged one's place, and check_overlay compares it.
         self.assertEqual(found({}), [("package-delta", "/usr/bin/tool", ("mode",))])
-        self.assertEqual(found({"usr/bin/*": "a reason"}), [])
-        self.assertEqual(found({"usr/bin/tool": "a reason", "etc/a*": "none needed"}),
-                         [("reviewed-but-unchanged", "/etc/a*", ())])
+        self.assertEqual(found({"usr/bin/*": {"may": ["mode"], "why": "a reason"}}), [])
+        self.assertEqual(found({"usr/bin/tool": {"may": ["mode"], "why": "a reason"}, "etc/a*": {"may": ["time"], "why": "none"}}),
+                         [("reviewed-but-unchanged", "/etc/a*", ("time",))])
+        # A review of one property is none of another, and a file that is gone is a property of its own.
+        self.assertEqual(found({"usr/bin/tool": {"may": ["digest"], "why": "a reason"}}),
+                         [("package-delta", "/usr/bin/tool", ("mode",)), ("reviewed-but-unchanged", "/usr/bin/tool", ("digest",))])
+        (self.live / "usr/bin/tool").unlink()
+        self.assertEqual(found({"usr/bin/tool": {"may": ["mode"], "why": "a reason"}})[0], ("package-delta", "/usr/bin/tool", ("absent",)))
+        self.assertEqual(found({"usr/bin/tool": {"may": ["absent"], "why": "a reason"}}), [])
 
     def test_packages_are_the_locked_ones(self):
         lock = decode_lock((ROOT / "image/inputs.lock.json").read_bytes())
@@ -217,9 +278,9 @@ class RootFilesTest(RootCase):
 
     def test_no_reviewed_pattern_covers_profile_state(self):
         for path in ("etc/ferox/profiles/a", "var/lib/ferox/profile.json", "usr/share/ferox/desktop/x"):
-            self.assertRegex(path, f"^(?:{root_files.PROFILE_STATE.pattern})$")
+            self.assertRegex(path, f"^(?:{root_ledger.PROFILE_STATE.pattern})$")
         for path in ("var/lib/ferox/pacman-keyring-ready", "usr/share/ferox/os-release"):
-            self.assertIsNone(root_files.PROFILE_STATE.fullmatch(path))
+            self.assertIsNone(root_ledger.PROFILE_STATE.fullmatch(path))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-195",
+  "deliverable": "Native ownership lookup receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_195.py",
+    "revision": "30df2baf0abb2f64b78ea73c177927c77fc3160f3fc990e94f4a80da807849be"
+  },
+  "cases": [
+    {
+      "id": "core-files",
+      "role": "reference",
+      "situation": "Look up the owners of four core files. Then ask for all core files and a command, as a build does for its ledger.",
+      "inputs": {
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Lookups identify the exact admitted native package.",
+      "required": {
+        "ledger": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/bin/resize-disk": "image:core/disktools 3-1 sha256:0000000000000000000000000000000000000000000000000000000000000004",
+          "/usr/lib/ld-linux-x86-64.so.2": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002"
+        },
+        "owners": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libdisk.so.1": "image:core/diskio 4-1 sha256:0000000000000000000000000000000000000000000000000000000000000005"
+        },
+        "without": [
+          [
+            "orphan",
+            "/usr/lib/systemd/systemd"
+          ]
+        ]
+      },
+      "observed": {
+        "ledger": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/bin/resize-disk": "image:core/disktools 3-1 sha256:0000000000000000000000000000000000000000000000000000000000000004",
+          "/usr/lib/ld-linux-x86-64.so.2": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002"
+        },
+        "owners": {
+          "/etc/passwd": "image:core/filesystem 1-1 sha256:0000000000000000000000000000000000000000000000000000000000000001",
+          "/usr/bin/bash": "image:core/bash 5-1 sha256:0000000000000000000000000000000000000000000000000000000000000003",
+          "/usr/lib/libc.so.6": "image:core/glibc 2-1 sha256:0000000000000000000000000000000000000000000000000000000000000002",
+          "/usr/lib/libdisk.so.1": "image:core/diskio 4-1 sha256:0000000000000000000000000000000000000000000000000000000000000005"
+        },
+        "without": [
+          [
+            "orphan",
+            "/usr/lib/systemd/systemd"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "missing-record",
+      "role": "contrasting",
+      "situation": "Remove the record of one package and keep its files.",
+      "inputs": {
+        "image/inputs.lock.json": "d4d72cc92df91fc3ef31d9457c76fed3f41f178b0e6313355a139641f7eba186",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Report the orphan rather than assigning it to the nearest package.",
+      "required": {
+        "ledger": [
+          {
+            "at": "/usr/lib/libdisk.so.1",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "refused": [
+          {
+            "code": "orphan",
+            "path": "/usr/lib/libdisk.so.1",
+            "related": [],
+            "subject": "/usr/lib/libdisk.so.1"
+          }
+        ]
+      },
+      "observed": {
+        "ledger": [
+          {
+            "at": "/usr/lib/libdisk.so.1",
+            "code": "unknown-path",
+            "related": []
+          }
+        ],
+        "refused": [
+          {
+            "code": "orphan",
+            "path": "/usr/lib/libdisk.so.1",
+            "related": [],
+            "subject": "/usr/lib/libdisk.so.1"
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The lock rows of the made-up packages have made-up digests, and no made-up package has systemd. In a build, image-root.py review does the same lookups with the real lock and the records of the root, stops when one has no answer, and keeps them in contents.json.gz.",
+    "In a build, the records in the root have to be the lists of files inside the admitted packages, byte for byte, and pacman reads the same records in the live system."
+  ]
+}

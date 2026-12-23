@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-194",
+  "deliverable": "Target link audit",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_194.py",
+    "revision": "48d59a092b91685442590a1e3398e917633fd2164fdd7f4f7e32637274d5c9dd"
+  },
+  "cases": [
+    {
+      "id": "every-link",
+      "role": "reference",
+      "situation": "Follow every link of the small root, by its inventory alone.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+      },
+      "expected": "Each required link resolves to the intended guest object.",
+      "required": {
+        "found": [],
+        "leads": {
+          "bin": "usr/bin",
+          "etc/systemd/system/multi-user.target.wants/console.service": "usr/lib/systemd/system/check-disk.timer",
+          "lib64": "usr/lib",
+          "usr/bin/sh": "usr/bin/bash",
+          "usr/lib64": "usr/lib",
+          "usr/share/licenses/bash": "usr/share/licenses/glibc",
+          "var/run": "run"
+        }
+      },
+      "observed": {
+        "audit": {
+          "bin": {
+            "leads": "usr/bin",
+            "state": "found",
+            "target": "usr/bin"
+          },
+          "etc/systemd/system/multi-user.target.wants/console.service": {
+            "leads": "usr/lib/systemd/system/check-disk.timer",
+            "state": "found",
+            "target": "/usr/lib/systemd/system/check-disk.timer"
+          },
+          "lib64": {
+            "leads": "usr/lib",
+            "state": "found",
+            "target": "usr/lib"
+          },
+          "usr/bin/sh": {
+            "leads": "usr/bin/bash",
+            "state": "found",
+            "target": "bash"
+          },
+          "usr/lib64": {
+            "leads": "usr/lib",
+            "state": "found",
+            "target": "lib"
+          },
+          "usr/share/licenses/bash": {
+            "leads": "usr/share/licenses/glibc",
+            "state": "found",
+            "target": "glibc"
+          },
+          "var/run": {
+            "leads": "run",
+            "state": "found",
+            "target": "../run"
+          }
+        },
+        "found": [],
+        "leads": {
+          "bin": "usr/bin",
+          "etc/systemd/system/multi-user.target.wants/console.service": "usr/lib/systemd/system/check-disk.timer",
+          "lib64": "usr/lib",
+          "usr/bin/sh": "usr/bin/bash",
+          "usr/lib64": "usr/lib",
+          "usr/share/licenses/bash": "usr/share/licenses/glibc",
+          "var/run": "run"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-target",
+      "role": "contrasting",
+      "situation": "Let links lead to /etc/hosts, which every builder has and the root does not, out of the root, and in a circle.",
+      "inputs": {
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "3747a942e2e84ff67baef63da019a0643dcb506d2951fadcd2949faa7049217b"
+      },
+      "expected": "Flag the unresolved guest path even if the builder has that file.",
+      "required": {
+        "atStart": "proc/self/mounts",
+        "found": [
+          {
+            "at": "/etc/circle",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/circle"
+            ]
+          },
+          {
+            "at": "/etc/names",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/hosts"
+            ]
+          },
+          {
+            "at": "/etc/outside",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/hosts"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "atStart": "proc/self/mounts",
+        "found": [
+          {
+            "at": "/etc/circle",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/circle"
+            ]
+          },
+          {
+            "at": "/etc/names",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/hosts"
+            ]
+          },
+          {
+            "at": "/etc/outside",
+            "code": "unresolved-link",
+            "related": [
+              "/etc/hosts"
+            ]
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings."
+  ]
+}

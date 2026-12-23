@@ -1,30 +1,46 @@
 """Where every file of a finished root comes from: a locked package, the profile, or a known generator."""
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 import os
-import re
 
-from . import inventory, live_session, live_state, live_terminal, lock as input_lock
-from .documents import Diagnostic, Refusal, parse_json
+from . import account_residue, closure, inventory, live_session, live_state, live_terminal, lock as input_lock, native_root, root_ledger
+from .documents import Diagnostic, Refusal, parse_json, pointer
 from .lock import Fields, Lock
+from .native_root import Contributions
 
 LOCAL = "var/lib/pacman/local"
-# An optional Ferox profile would leave one of these. The first image has none.
-PROFILE_STATE = re.compile(r"(?:etc|usr/share|usr/lib|var/lib)/ferox/(?:profile|desktop)s?(?:/.*|\..*)?"
-                           r"|(?:etc|usr/lib)/systemd/(?:system|user)/(?:.*/)?ferox-profile[^/]*")
+GENERATED = {"by": str, "why": str}
+ATTRIBUTES = {"why": str, "values": dict}
+DECISION = {"mode": str, "owner": int, "group": int, "why": str}
+CHANGED = {"why": str, "may": list}
+PROPERTIES = ("absent", "digest", "group", "mode", "owner", "target", "time", "type")
 
 
-def decode(data: bytes) -> dict[str, dict[str, str]]:
-    """Read image/root-files.json: a pattern and a reason for files that nobody ships, and for changed packaged ones."""
+def decode(data: bytes) -> dict[str, dict]:
+    """Read image/root-files.json: what is reviewed about paths that are not simply as their package made them."""
     found: list[Diagnostic] = []
-    top = Fields(found, parse_json(data), (), "schemaVersion generated changed")
-    if top.value.get("schemaVersion") != 1:
-        top.wrong("unknown-version", "schemaVersion", "only version 1 is defined")
-    for part in ("generated", "changed"):
+    parts = {"generated": GENERATED, "changed": CHANGED, "replaced": str, "sharedFiles": str, "sharedDirectories": DECISION,
+             "links": str, "attributes": ATTRIBUTES, "programs": str}
+    top = Fields(found, parse_json(data), (), " ".join(("schemaVersion", *parts)))
+    if top.value.get("schemaVersion") != 2:
+        top.wrong("unknown-version", "schemaVersion", "only version 2 is defined")
+    for part, shape in parts.items():
         rows = top.value.get(part)
-        if not isinstance(rows, dict) or not all(isinstance(reason, str) and reason for reason in rows.values()):
+        if not isinstance(rows, dict):
+            top.wrong("wrong-type", part, "must be an object")
+        elif shape is str and not all(isinstance(reason, str) and reason for reason in rows.values()):
             top.wrong("missing-reason", part, "must be an object of patterns with a reason each")
+        elif isinstance(shape, dict):
+            for path, row in rows.items():
+                if not isinstance(row, dict) or {key: type(value) for key, value in row.items()} != shape or "" in row.values():
+                    found.append(
+                        Diagnostic("missing-field", pointer(part, path), f"must have exactly {', '.join(shape)}", subject=path))
+                elif shape is CHANGED and (not row["may"] or not all(name in PROPERTIES for name in row["may"])):
+                    found.append(
+                        Diagnostic("unknown-property", pointer(part, path, "may"), f"must name some of {', '.join(PROPERTIES)}",
+                                   subject=path))
     if found:
         raise Refusal(found)
     return top.value
@@ -47,29 +63,32 @@ def check_packages(root: Path, lock: Lock) -> list[Diagnostic]:
             for name in sorted(locked.keys() | present.keys()) if locked.get(name) != present.get(name)]
 
 
-def packaged_files(root: Path) -> set[str]:
-    owned = set()
-    for listing in (root / LOCAL).glob("*/files"):
-        section = ""
-        for line in listing.read_text(encoding="utf-8").splitlines():
-            if line.startswith("%"):
-                section = line
-            elif section == "%FILES%" and line and not line.endswith("/"):
-                owned.add(line)
-    return owned
+def records(root: Path) -> dict[str, bytes]:
+    """The list of files that pacman keeps for each package of a root, by the package's name."""
+    return {path.parent.name.rsplit("-", 2)[0]: path.read_bytes() for path in sorted((root / LOCAL).glob("*/mtree"))}
 
 
-def check_packaged(root: Path, overlay: Path, changed: Mapping[str, str]) -> list[Diagnostic]:
-    """Each packaged path must be as its package made it: bytes, link, owner, mode and time. The profile may replace some."""
-    declared: inventory.Inventory = {}
-    for record in sorted((root / LOCAL).glob("*/mtree")):
-        declared |= inventory.parse_mtree(record.read_bytes())
-    own = set(files(overlay))
-    found = [item for item in inventory.package_deltas(declared, inventory.take(root)) if item.subject not in own]
-    used = {pattern for pattern in changed for item in found if fnmatchcase(item.subject, pattern)}
-    return [item for item in found if not any(fnmatchcase(item.subject, pattern) for pattern in changed)] + [
-        Diagnostic("reviewed-but-unchanged", f"/{pattern}", "is as its package made it, so it needs no reason", subject=pattern)
-        for pattern in sorted(changed.keys() - used)]
+def check_packaged(rows: Mapping[str, dict], contributed: Contributions, own: Iterable[str], changed: Mapping[str, Mapping],
+                   decisions: Mapping[str, Mapping]) -> list[Diagnostic]:
+    """Each packaged path must be as its package made it: bytes, link, owner, mode and time. The profile may replace some.
+
+    A review names the properties that may differ. Another one is refused, and so is a name for one that does not differ.
+    """
+    declared = {path: next(iter(by.values())) for path, by in contributed.items()}
+    for path in decisions.keys() & declared.keys():
+        declared[path] = declared[path] | {key: decisions[path][key] for key in native_root.AGREED}
+    own, found, seen = set(own), [], {pattern: set() for pattern in changed}
+    for item in (item for item in inventory.package_deltas(declared, rows) if item.subject not in own):
+        patterns = [pattern for pattern in changed if fnmatchcase(item.subject, pattern)]
+        differs = set(item.related) if item.subject in rows else {"absent"}
+        for pattern in patterns:
+            seen[pattern] |= differs
+        left = differs.difference(*(changed[pattern]["may"] for pattern in patterns))
+        if left:
+            found.append(replace(item, related=tuple(sorted(left))) if patterns else item)
+    return found + [
+        Diagnostic("reviewed-but-unchanged", f"/{pattern}", "is as its package made it, so it needs no reason", subject=pattern,
+                   related=tuple(left)) for pattern, row in sorted(changed.items()) if (left := sorted(set(row["may"]) - seen[pattern]))]
 
 
 def files(root: Path) -> list[str]:
@@ -82,16 +101,10 @@ def files(root: Path) -> list[str]:
     return sorted(found)
 
 
-def check_files(root: Path, overlay: Path, generated: Mapping[str, str]) -> list[Diagnostic]:
-    found, present = [], files(root)
-    packaged, own = packaged_files(root), files(overlay)
-    for path in present:
-        if PROFILE_STATE.fullmatch(path):
-            found.append(Diagnostic("profile-state", f"/{path}", "belongs to an optional profile, and none is selected"))
-        elif path not in packaged and path not in own \
-                and not any(fnmatchcase(path, pattern) for pattern in generated):
-            found.append(Diagnostic("unknown-file", f"/{path}", "is from no package, not in the profile and not reviewed"))
-    for path in own:
+def check_overlay(root: Path, overlay: Path) -> list[Diagnostic]:
+    """Every file of the profile has to be in the root, unchanged."""
+    found = []
+    for path in files(overlay):
         source, copy = overlay / path, root / path
         if not copy.is_symlink() and not copy.is_file():
             found.append(Diagnostic("missing-file", f"/{path}", "is in the profile, but not in the root"))
@@ -102,17 +115,80 @@ def check_files(root: Path, overlay: Path, generated: Mapping[str, str]) -> list
     return found
 
 
-def review(image: Path, root: Path) -> list[Diagnostic]:
-    """Everything that a finished root must agree with, from the documents in the repository's image directory."""
+def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Mapping[str, Mapping],
+              lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
+    """The whole account of a root: origins, links, owners, attributes and needs. Returns it with everything that is wrong."""
+    contributed = native_root.contributions(records(root))
+    own = [name for name in inventory.take(overlay) if name != "."]
+    origins, found = root_ledger.account(rows, contributed, own, reviewed)
+    ledger: dict[str, object] = {"paths": origins}
+    for part, check, decisions in (("sharedDirectories", native_root.shared_directories, reviewed["sharedDirectories"]),
+                                   ("sharedFiles", native_root.shared_files, reviewed["sharedFiles"])):
+        try:
+            ledger[part] = check(contributed, decisions)
+        except Refusal as refusal:
+            found += refusal.diagnostics
+    ledger["links"], wrong = root_ledger.check_links(rows, reviewed["links"])
+    found += wrong
+    tables = [root_ledger.accounts((root / name).read_text(encoding="utf-8")) for name in ("etc/passwd", "etc/group")]
+    ledger["owners"], wrong = root_ledger.check_owners(rows, *tables)
+    wanted = {
+        path: {name: value for name, value in row["values"].items() if name not in lost}
+        for path, row in reviewed["attributes"].items()
+    }
+    found += wrong + root_ledger.check_attributes(rows, {path: values for path, values in wanted.items() if values})
+    ledger["programs"], wrong = closure.check(root, rows, reviewed["programs"])
+    return ledger, [*found, *wrong, *check_overlay(root, overlay), *check_packaged(
+        rows, contributed, files(overlay), reviewed["changed"], reviewed["sharedDirectories"])]
+
+
+def command(rows: Mapping[str, dict], search: Iterable[str], name: str) -> str | None:
+    """The file that a shell would start for this name."""
+    return next((place for directory in search if (place := closure.resolve(rows, f"{directory}/{name}"))), None)
+
+
+def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping[str, dict], commands: Iterable[str],
+             search: Iterable[str], tables: Mapping[str, Mapping[str, dict]]) -> dict[str, dict]:
+    """The reviewed minimum in one sorted sheet: why each package is there, who brings each command, and what may start.
+
+    A package is "requested" when the profile lists it, and otherwise says which package needs it. A unit that a package
+    brings and that does not start is "installed", so that having a service and starting it stay two things.
+    """
+    def owner(path: str) -> list[str]:
+        row = ledger.get(path, {})
+        return row.get("names") or [row.get("by", "nobody")]
+
+    packages = {step["package"].rpartition("/")[2]: {"version": step["version"], "for": step["for"]} for step in steps}
+    where = {name: command(rows, search, name) for name in commands}
+    units = {}
+    for manager, table in tables.items():
+        directories = (live_session.SYSTEM if manager == "system" else live_session.USER).directories
+        for unit, row in table.items():
+            place = next((f"{directory}/{unit}" for directory in directories if f"{directory}/{unit}" in rows), None)
+            units[f"{manager}/{unit}"] = {"from": owner(place) if place else ["systemd, or a template"], "state": row["state"],
+                                          **({"reason": row["reason"], "startedBy": row["by"]} if "by" in row else {})}
+    return {"packages": dict(sorted(packages.items())),
+            "commands": {name: {"path": place, "from": owner(place) if place else []} for name, place in sorted(where.items())},
+            "services": dict(sorted(units.items()))}
+
+
+def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None,
+           lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
+    """Everything that a finished root must agree with, from the documents in the repository's image directory.
+
+    `lost` names attributes that the root cannot have any more, because it was packed in between.
+    """
     policy = live_session.decode((image / "live-session.json").read_bytes())
     inputs = input_lock.decode((image / "inputs.lock.json").read_bytes())
-    reviewed = decode((image / "root-files.json").read_bytes())
-    overlay = image / "profile/airootfs"
     state = live_state.decode((image / "live-state.json").read_bytes())
     terminal = live_terminal.decode((image / "live-terminal.json").read_bytes())
     units = live_session.units_of(policy, root)
-    return [*live_session.check(policy, root), *live_state.check_writers(state, *live_state.writers(units)),
-            *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
-            *live_terminal.check_commands(terminal, root),
-            *live_terminal.check_consoles(terminal, image / "profile", units), *check_packages(root, inputs),
-            *check_files(root, overlay, reviewed["generated"]), *check_packaged(root, overlay, reviewed["changed"])]
+    residue, wrong = account_residue.check(root)
+    ledger, found = reconcile(root, inventory.take(root) if rows is None else rows, image / "profile/airootfs",
+                              decode((image / "root-files.json").read_bytes()), lost)
+    return ledger | {"accounts": residue}, [
+                    *live_session.check(policy, root), *wrong,
+                    *live_state.check_writers(state, *live_state.writers(units)),
+                    *live_state.check_log(state, root), *live_terminal.check_shell(terminal, root),
+                    *live_terminal.check_commands(terminal, root),
+                    *live_terminal.check_consoles(terminal, image / "profile", units), *check_packages(root, inputs), *found]

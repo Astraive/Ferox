@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/bld_008.py",
-    "revision": "7964103e3544d40f3bf0ae998031ad0778a467c4aa044f9adb447b294f29fbd0"
+    "revision": "39cf5c5e335b01fa004e7c7ce1498f8697a7a32ee326d96a8878f97c20a71af7"
   },
   "cases": [
     {
@@ -24,7 +24,7 @@
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
         "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
-        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
@@ -115,6 +115,100 @@
       "verdict": "Pass"
     },
     {
+      "id": "partition-order",
+      "role": "reference",
+      "situation": "Fill an EFI partition by the recipe's own function, from one directory that was filled in two orders.",
+      "inputs": {
+        "image/chroot-build.sh": "6b71b06aade7e55da381f1cbb16c7f92dd38a03169f58e1d786fa1c0e4650829"
+      },
+      "outputs": {
+        "one/loader/entries/00.conf": "822a1ccde0d47de8e010ec22700e8b77d29d6227adfffd5344407a276b99764b",
+        "one/loader/entries/01.conf": "cb249c94d0e0e9e052855ad07fc20e58de18c02b73e6fb17ee499232d9a50fd3",
+        "one/loader/entries/02.conf": "1fedb8b6f88c87cd5f16332dfa8bbf044ed4e4d470558f75aac3f6871e5a508f",
+        "one/loader/entries/03.conf": "41289cf40878962ba77546775067a26db95e3f0bf90aa93e53bcd4a523422560",
+        "one/loader/entries/04.conf": "99f3c099c42940a14734a1ccd07f97a3f2aa424f2a026a99f8439604df08d497",
+        "one/loader/entries/05.conf": "5113899999b739e98079deb9966077d6ab19a223ee4437e3c84e587618ca49a8",
+        "one/loader/entries/06.conf": "322a47b702c239bbbe969426635cc657460380fd013d9cf32c89f07a3e31c09a",
+        "one/loader/entries/07.conf": "84aae798dd92c9d3fc8d531977ddca4504eb0c74599540fdaa95d49f2a8bcfbb",
+        "one/loader/entries/08.conf": "50f28691f6315cbc1ac4553c21a32d065b9787e22759b9df924e5caff29d784c",
+        "one/loader/entries/09.conf": "58825cb9961cb513eef25c395045c532534a7063448b2d14825b220b97968a5f",
+        "one/loader/entries/10.conf": "87bf586783144ddcfe31201d81f27ee9407713bbeaf6b6241c8cd34832051aa4",
+        "one/loader/entries/11.conf": "674cac8ec14fd89088df22cf800291661f98208abed800eb9de62be7d6208c38",
+        "one/loader/entries/12.conf": "024bdd6faadd71dd71ef147da5b45f0ecacaf3a9ea12d7f4752344608a97b6be",
+        "one/loader/entries/13.conf": "12005e89c31417d914c4b0c247b85fef087e32700f62d64ca6ab2e407e531ab6",
+        "one/loader/entries/14.conf": "1b1317cd289d022e943f85f23921531257935eca525a0ce67563790e928abbbf",
+        "one/loader/entries/15.conf": "1790eefea7bce0dfc733f5d16d5b3a61767b767f8bee3046224c8f64903a9ef7",
+        "one/loader/entries/16.conf": "64214553dd554c055c46cbf88e4f9e471b5dc4e0dee1d823d8b898aed69d09f4",
+        "one/loader/entries/17.conf": "7aeabc7e98b157bb383e833cff57b77fd0771983fc5fde205814e7cb55a57dcc",
+        "one/loader/entries/18.conf": "fbbda925fd63b4d3f9d2e1fd39b6df7aab9b1ec38703789efd79a2ef250a238c",
+        "one/loader/entries/19.conf": "a385d5562898f3558a30d2fe5926266036c1d29e0ed003f98f39210ed367b0b9",
+        "one/loader/entries/20.conf": "d9f4ab1dca30b925fd8f91249b095d7d9fff24b0f113d3f6ce0a5ed8dca37ad9",
+        "one/loader/entries/21.conf": "7fd520df7b784217bc5ed956fc1fdc49a3f7bae84dd63e03f3d3c5e909331d78",
+        "one/loader/entries/22.conf": "498a9d430b18f3771c316828f0f995046d4fe2c65d356d8b201dde57c3b1417b",
+        "one/loader/entries/23.conf": "71c80d85abac51b3c2db9367c882323ac4b60c26c4f049bec543e9efff8296e2",
+        "two/loader/entries/00.conf": "822a1ccde0d47de8e010ec22700e8b77d29d6227adfffd5344407a276b99764b",
+        "two/loader/entries/01.conf": "cb249c94d0e0e9e052855ad07fc20e58de18c02b73e6fb17ee499232d9a50fd3",
+        "two/loader/entries/02.conf": "1fedb8b6f88c87cd5f16332dfa8bbf044ed4e4d470558f75aac3f6871e5a508f",
+        "two/loader/entries/03.conf": "41289cf40878962ba77546775067a26db95e3f0bf90aa93e53bcd4a523422560",
+        "two/loader/entries/04.conf": "99f3c099c42940a14734a1ccd07f97a3f2aa424f2a026a99f8439604df08d497",
+        "two/loader/entries/05.conf": "5113899999b739e98079deb9966077d6ab19a223ee4437e3c84e587618ca49a8",
+        "two/loader/entries/06.conf": "322a47b702c239bbbe969426635cc657460380fd013d9cf32c89f07a3e31c09a",
+        "two/loader/entries/07.conf": "84aae798dd92c9d3fc8d531977ddca4504eb0c74599540fdaa95d49f2a8bcfbb",
+        "two/loader/entries/08.conf": "50f28691f6315cbc1ac4553c21a32d065b9787e22759b9df924e5caff29d784c",
+        "two/loader/entries/09.conf": "58825cb9961cb513eef25c395045c532534a7063448b2d14825b220b97968a5f",
+        "two/loader/entries/10.conf": "87bf586783144ddcfe31201d81f27ee9407713bbeaf6b6241c8cd34832051aa4",
+        "two/loader/entries/11.conf": "674cac8ec14fd89088df22cf800291661f98208abed800eb9de62be7d6208c38",
+        "two/loader/entries/12.conf": "024bdd6faadd71dd71ef147da5b45f0ecacaf3a9ea12d7f4752344608a97b6be",
+        "two/loader/entries/13.conf": "12005e89c31417d914c4b0c247b85fef087e32700f62d64ca6ab2e407e531ab6",
+        "two/loader/entries/14.conf": "1b1317cd289d022e943f85f23921531257935eca525a0ce67563790e928abbbf",
+        "two/loader/entries/15.conf": "1790eefea7bce0dfc733f5d16d5b3a61767b767f8bee3046224c8f64903a9ef7",
+        "two/loader/entries/16.conf": "64214553dd554c055c46cbf88e4f9e471b5dc4e0dee1d823d8b898aed69d09f4",
+        "two/loader/entries/17.conf": "7aeabc7e98b157bb383e833cff57b77fd0771983fc5fde205814e7cb55a57dcc",
+        "two/loader/entries/18.conf": "fbbda925fd63b4d3f9d2e1fd39b6df7aab9b1ec38703789efd79a2ef250a238c",
+        "two/loader/entries/19.conf": "a385d5562898f3558a30d2fe5926266036c1d29e0ed003f98f39210ed367b0b9",
+        "two/loader/entries/20.conf": "d9f4ab1dca30b925fd8f91249b095d7d9fff24b0f113d3f6ce0a5ed8dca37ad9",
+        "two/loader/entries/21.conf": "7fd520df7b784217bc5ed956fc1fdc49a3f7bae84dd63e03f3d3c5e909331d78",
+        "two/loader/entries/22.conf": "498a9d430b18f3771c316828f0f995046d4fe2c65d356d8b201dde57c3b1417b",
+        "two/loader/entries/23.conf": "71c80d85abac51b3c2db9367c882323ac4b60c26c4f049bec543e9efff8296e2"
+      },
+      "expected": "The partition keeps the entries by name, not as the build computer's file system gives them.",
+      "required": {
+        "byName": true,
+        "identical": true
+      },
+      "observed": {
+        "byName": true,
+        "identical": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-order",
+      "role": "contrasting",
+      "situation": "Copy the loader's files into the partition in another order than that of their names.",
+      "inputs": {
+        "image/chroot-build.sh": "6b71b06aade7e55da381f1cbb16c7f92dd38a03169f58e1d786fa1c0e4650829"
+      },
+      "outputs": {
+        "work/iso/EFI/BOOT/BOOTIA32.EFI": "7fa8e1be410dc1e2260a6badb76ae0598e202f043d13d45f1dad2ebb386d4201",
+        "work/iso/EFI/BOOT/BOOTx64.EFI": "914f95cba22daba2559523905e5147a6bfa7d9f1cdbaa05b1f4c1bc32d86d458"
+      },
+      "expected": "The recipe refuses the partition and names the directory.",
+      "required": {
+        "named": [
+          "/EFI/BOOT"
+        ],
+        "status": 1
+      },
+      "observed": {
+        "named": [
+          "/EFI/BOOT"
+        ],
+        "status": 1
+      },
+      "verdict": "Pass"
+    },
+    {
       "id": "real-changes",
       "role": "contrasting",
       "situation": "Change the content of one file, the owner of a second and the mode of a third.",
@@ -125,7 +219,7 @@
         "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
         "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
         "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
-        "tests/toolchain/fixtures/small-medium/media-layout.json": "85c177ce25f97c27388f4a3d0be7f8f634ec06d5995d5c32af71c8a3f4b94006",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
         "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },

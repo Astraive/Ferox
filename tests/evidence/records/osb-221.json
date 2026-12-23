@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-221",
+  "deliverable": "Volume name compatibility report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_221.py",
+    "revision": "05c33820a7c5fdd337307154dc9e59a9841fc94cd85e663ee921c2094d391b73"
+  },
+  "cases": [
+    {
+      "id": "every-reader",
+      "role": "reference",
+      "situation": "Spell every name of the medium as each of its readers has it, and those of the partition as FAT has them.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Each reader resolves the intended unique path.",
+      "required": {
+        "distinct": true,
+        "kernel": {
+          "fat": "/ferox/boot/x86_64/vmlinuz-linux",
+          "iso9660": "/FEROX/BOOT/X86_64/VMLINUZ_LINUX",
+          "joliet": "/ferox/boot/x86_64/vmlinuz-linux",
+          "rockRidge": "/ferox/boot/x86_64/vmlinuz-linux"
+        }
+      },
+      "observed": {
+        "distinct": true,
+        "kernel": {
+          "fat": "/ferox/boot/x86_64/vmlinuz-linux",
+          "iso9660": "/FEROX/BOOT/X86_64/VMLINUZ_LINUX",
+          "joliet": "/ferox/boot/x86_64/vmlinuz-linux",
+          "rockRidge": "/ferox/boot/x86_64/vmlinuz-linux"
+        },
+        "views": {
+          "fat": {
+            "/EFI": "/EFI",
+            "/EFI/BOOT": "/EFI/BOOT",
+            "/EFI/BOOT/BOOTIA32.EFI": "/EFI/BOOT/BOOTIA32.EFI",
+            "/EFI/BOOT/BOOTx64.EFI": "/EFI/BOOT/BOOTx64.EFI",
+            "/ferox": "/ferox",
+            "/ferox/boot": "/ferox/boot",
+            "/ferox/boot/x86_64": "/ferox/boot/x86_64",
+            "/ferox/boot/x86_64/initramfs-linux.img": "/ferox/boot/x86_64/initramfs-linux.img",
+            "/ferox/boot/x86_64/vmlinuz-linux": "/ferox/boot/x86_64/vmlinuz-linux",
+            "/loader": "/loader",
+            "/loader/entries": "/loader/entries",
+            "/loader/entries/01-ferox.conf": "/loader/entries/01-ferox.conf",
+            "/loader/loader.conf": "/loader/loader.conf"
+          },
+          "iso9660": {
+            "/EFI": "/EFI",
+            "/EFI/BOOT": "/EFI/BOOT",
+            "/EFI/BOOT/BOOTIA32.EFI": "/EFI/BOOT/BOOTIA32.EFI",
+            "/EFI/BOOT/BOOTx64.EFI": "/EFI/BOOT/BOOTX64.EFI",
+            "/boot": "/BOOT",
+            "/boot/2026-12-15-10-20-30-40.uuid": "/BOOT/2026_12_15_10_20_30_40.UUID",
+            "/boot/grub": "/BOOT/GRUB",
+            "/boot/grub/grubenv": "/BOOT/GRUB/GRUBENV",
+            "/boot/syslinux": "/BOOT/SYSLINUX",
+            "/boot/syslinux/a.c32": "/BOOT/SYSLINUX/A.C32",
+            "/boot/syslinux/hdt": "/BOOT/SYSLINUX/HDT",
+            "/boot/syslinux/hdt/a": "/BOOT/SYSLINUX/HDT/A",
+            "/boot/syslinux/isohdpfx.bin": "/BOOT/SYSLINUX/ISOHDPFX.BIN",
+            "/boot/syslinux/isolinux.bin": "/BOOT/SYSLINUX/ISOLINUX.BIN",
+            "/boot/syslinux/lpxelinux.0": "/BOOT/SYSLINUX/LPXELINUX.0",
+            "/boot/syslinux/memdisk": "/BOOT/SYSLINUX/MEMDISK",
+            "/boot/syslinux/syslinux.cfg": "/BOOT/SYSLINUX/SYSLINUX.CFG",
+            "/ferox": "/FEROX",
+            "/ferox/boot": "/FEROX/BOOT",
+            "/ferox/boot/x86_64": "/FEROX/BOOT/X86_64",
+            "/ferox/boot/x86_64/initramfs-linux.img": "/FEROX/BOOT/X86_64/INITRAMFS_LINUX.IMG",
+            "/ferox/boot/x86_64/vmlinuz-linux": "/FEROX/BOOT/X86_64/VMLINUZ_LINUX",
+            "/ferox/grubenv": "/FEROX/GRUBENV",
+            "/ferox/pkglist.x86_64.txt": "/FEROX/PKGLIST_X86_64.TXT",
+            "/ferox/version": "/FEROX/VERSION",
+            "/ferox/x86_64": "/FEROX/X86_64",
+            "/ferox/x86_64/airootfs.sfs": "/FEROX/X86_64/AIROOTFS.SFS",
+            "/ferox/x86_64/airootfs.sha512": "/FEROX/X86_64/AIROOTFS.SHA512",
+            "/loader": "/LOADER",
+            "/loader/entries": "/LOADER/ENTRIES",
+            "/loader/entries/01-ferox.conf": "/LOADER/ENTRIES/01_FEROX.CONF",
+            "/loader/loader.conf": "/LOADER/LOADER.CONF"
+          },
+          "joliet": {
+            "/EFI": "/EFI",
+            "/EFI/BOOT": "/EFI/BOOT",
+            "/EFI/BOOT/BOOTIA32.EFI": "/EFI/BOOT/BOOTIA32.EFI",
+            "/EFI/BOOT/BOOTx64.EFI": "/EFI/BOOT/BOOTx64.EFI",
+            "/boot": "/boot",
+            "/boot/2026-12-15-10-20-30-40.uuid": "/boot/2026-12-15-10-20-30-40.uuid",
+            "/boot/grub": "/boot/grub",
+            "/boot/grub/grubenv": "/boot/grub/grubenv",
+            "/boot/syslinux": "/boot/syslinux",
+            "/boot/syslinux/a.c32": "/boot/syslinux/a.c32",
+            "/boot/syslinux/hdt": "/boot/syslinux/hdt",
+            "/boot/syslinux/hdt/a": "/boot/syslinux/hdt/a",
+            "/boot/syslinux/isohdpfx.bin": "/boot/syslinux/isohdpfx.bin",
+            "/boot/syslinux/isolinux.bin": "/boot/syslinux/isolinux.bin",
+            "/boot/syslinux/lpxelinux.0": "/boot/syslinux/lpxelinux.0",
+            "/boot/syslinux/memdisk": "/boot/syslinux/memdisk",
+            "/boot/syslinux/syslinux.cfg": "/boot/syslinux/syslinux.cfg",
+            "/ferox": "/ferox",
+            "/ferox/boot": "/ferox/boot",
+            "/ferox/boot/x86_64": "/ferox/boot/x86_64",
+            "/ferox/boot/x86_64/initramfs-linux.img": "/ferox/boot/x86_64/initramfs-linux.img",
+            "/ferox/boot/x86_64/vmlinuz-linux": "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/grubenv": "/ferox/grubenv",
+            "/ferox/pkglist.x86_64.txt": "/ferox/pkglist.x86_64.txt",
+            "/ferox/version": "/ferox/version",
+            "/ferox/x86_64": "/ferox/x86_64",
+            "/ferox/x86_64/airootfs.sfs": "/ferox/x86_64/airootfs.sfs",
+            "/ferox/x86_64/airootfs.sha512": "/ferox/x86_64/airootfs.sha512",
+            "/loader": "/loader",
+            "/loader/entries": "/loader/entries",
+            "/loader/entries/01-ferox.conf": "/loader/entries/01-ferox.conf",
+            "/loader/loader.conf": "/loader/loader.conf"
+          },
+          "rockRidge": {
+            "/EFI": "/EFI",
+            "/EFI/BOOT": "/EFI/BOOT",
+            "/EFI/BOOT/BOOTIA32.EFI": "/EFI/BOOT/BOOTIA32.EFI",
+            "/EFI/BOOT/BOOTx64.EFI": "/EFI/BOOT/BOOTx64.EFI",
+            "/boot": "/boot",
+            "/boot/2026-12-15-10-20-30-40.uuid": "/boot/2026-12-15-10-20-30-40.uuid",
+            "/boot/grub": "/boot/grub",
+            "/boot/grub/grubenv": "/boot/grub/grubenv",
+            "/boot/syslinux": "/boot/syslinux",
+            "/boot/syslinux/a.c32": "/boot/syslinux/a.c32",
+            "/boot/syslinux/hdt": "/boot/syslinux/hdt",
+            "/boot/syslinux/hdt/a": "/boot/syslinux/hdt/a",
+            "/boot/syslinux/isohdpfx.bin": "/boot/syslinux/isohdpfx.bin",
+            "/boot/syslinux/isolinux.bin": "/boot/syslinux/isolinux.bin",
+            "/boot/syslinux/lpxelinux.0": "/boot/syslinux/lpxelinux.0",
+            "/boot/syslinux/memdisk": "/boot/syslinux/memdisk",
+            "/boot/syslinux/syslinux.cfg": "/boot/syslinux/syslinux.cfg",
+            "/ferox": "/ferox",
+            "/ferox/boot": "/ferox/boot",
+            "/ferox/boot/x86_64": "/ferox/boot/x86_64",
+            "/ferox/boot/x86_64/initramfs-linux.img": "/ferox/boot/x86_64/initramfs-linux.img",
+            "/ferox/boot/x86_64/vmlinuz-linux": "/ferox/boot/x86_64/vmlinuz-linux",
+            "/ferox/grubenv": "/ferox/grubenv",
+            "/ferox/pkglist.x86_64.txt": "/ferox/pkglist.x86_64.txt",
+            "/ferox/version": "/ferox/version",
+            "/ferox/x86_64": "/ferox/x86_64",
+            "/ferox/x86_64/airootfs.sfs": "/ferox/x86_64/airootfs.sfs",
+            "/ferox/x86_64/airootfs.sha512": "/ferox/x86_64/airootfs.sha512",
+            "/loader": "/loader",
+            "/loader/entries": "/loader/entries",
+            "/loader/entries/01-ferox.conf": "/loader/entries/01-ferox.conf",
+            "/loader/loader.conf": "/loader/loader.conf"
+          }
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-name-for-two",
+      "role": "contrasting",
+      "situation": "Add a second kernel that differs from the first only in one sign, and one that differs only in case.",
+      "inputs": {
+        "image/profile/efiboot/loader/entries/01-ferox.conf": "64720ec6f8877b799fbb2e9072a456bbde89f189da39538191e35d29736565d7",
+        "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+        "image/media-layout.json": "99973f0cff615486ab417c65ea01a831f3564b4bdc39956e7f7909737d4b5dd5",
+        "image/profile/syslinux/syslinux.cfg": "9841b56e72aa4592b6411a98c78f2a2b884b33ce8612b70c34de624ec42f7f10"
+      },
+      "outputs": {},
+      "expected": "Reject the ambiguity before producing boot entries.",
+      "required": {
+        "partition": [
+          [
+            "name-collision",
+            "fat",
+            [
+              "/ferox/boot/x86_64/Vmlinuz-linux",
+              "/ferox/boot/x86_64/vmlinuz-linux"
+            ]
+          ]
+        ],
+        "refused": [
+          [
+            "name-collision",
+            "iso9660",
+            [
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/ferox/boot/x86_64/vmlinuz_linux"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "partition": [
+          [
+            "name-collision",
+            "fat",
+            [
+              "/ferox/boot/x86_64/Vmlinuz-linux",
+              "/ferox/boot/x86_64/vmlinuz-linux"
+            ]
+          ]
+        ],
+        "refused": [
+          [
+            "name-collision",
+            "iso9660",
+            [
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/ferox/boot/x86_64/vmlinuz_linux"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The loaders, the kernel, the initramfs and the root are short stand-ins; the layout and the boot entries are the image's own. Every build does the same with the real files, before and after xorriso writes them.",
+    "The rules for each view are those of ISO 9660 level 3, Joliet, Rock Ridge and FAT. After writing, a build reads the three trees of the ISO itself and compares every name and place."
+  ]
+}

@@ -12,7 +12,7 @@ mkdir -p "$out"
 export FEROX_FIXTURE_CACHE=${FEROX_FIXTURE_CACHE:-$out/cache}
 bad=0
 
-for variant in shell noisy login banner echo stall panic; do
+for variant in shell noisy imposter login banner echo stall panic; do
   "$here/make-fixture.sh" "$out/$variant.iso" "$variant"
 done
 digest=$(sha256sum < "$out/shell.iso")
@@ -54,12 +54,20 @@ check stall 1 '^live-userspace not reached' --iso "$out/stall.iso" --firmware bi
 check panic 1 '^live-userspace not reached.*Kernel panic' --iso "$out/panic.iso" --firmware bios --total-timeout 120
 check truncated-bios 1 '^live-userspace not reached' --iso "$out/truncated.iso" --firmware bios --total-timeout 60
 check truncated-uefi 1 '^live-userspace not reached.*grub rescue' --iso "$out/truncated.iso" --firmware uefi --total-timeout 60
-check not-ferox 1 "ID is 'fixture', not 'ferox'" --iso "$out/shell.iso" --firmware bios --subject-kind image
+check no-live-user 1 '^shell-prompt not reached' --iso "$out/shell.iso" --firmware bios --subject-kind image --total-timeout 60
+check not-ferox 1 "ID is 'fixture', not 'ferox'" --iso "$out/imposter.iso" --firmware bios --subject-kind image
+printf '{"kind": "ferox-image-build", "image": {"sha256": "%064d"}}\n' 0 > "$out/other-build.json"
+check other-build 2 'other-build.json is about 0000' --iso "$out/shell.iso" --firmware bios --subject-kind image \
+  --build-receipt "$out/other-build.json"
 check missing 2 'No such file' --iso "$out/absent.iso" --firmware bios
 if [[ ! -w /dev/kvm ]]; then
   check no-kvm 2 '/dev/kvm' --iso "$out/shell.iso" --firmware bios --accel kvm
 fi
 
 check rerun 0 "$pass" --iso "$out/shell.iso" --firmware bios
+# One receipt of each kind, for the log.
+for name in shell-bios shell-uefi banner panic other-build; do
+  echo "EXAMPLE $name $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$out/$name/receipt.json")"
+done
 [[ $(sha256sum < "$out/shell.iso") == "$digest" ]] || { echo "WRONG   the good medium changed"; bad=1; }
 exit $bad

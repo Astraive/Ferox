@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-204",
+  "deliverable": "Directory finalization diff",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_204.py",
+    "revision": "2cb8e11a42741a48e212120b33d435b192b43de002127c3dae6121562c1c9ef0"
+  },
+  "cases": [
+    {
+      "id": "two-orders",
+      "role": "reference",
+      "situation": "Fill one tree in two orders, and finish both.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {},
+      "expected": "Final generated directory times match policy.",
+      "required": {
+        "asReported": true,
+        "directories": [
+          0
+        ],
+        "package": -1000,
+        "same": true
+      },
+      "observed": {
+        "asReported": true,
+        "directories": [
+          0
+        ],
+        "package": -1000,
+        "same": true,
+        "tree": {
+          ".": [
+            "directory",
+            0
+          ],
+          "etc": [
+            "directory",
+            0
+          ],
+          "etc/conf.d": [
+            "directory",
+            0
+          ],
+          "etc/conf.d/a": [
+            "file",
+            0
+          ],
+          "etc/conf.d/b": [
+            "file",
+            0
+          ],
+          "etc/hosts": [
+            "file",
+            -1000
+          ],
+          "usr": [
+            "directory",
+            0
+          ],
+          "usr/lib": [
+            "directory",
+            0
+          ],
+          "usr/lib/x": [
+            "file",
+            0
+          ],
+          "usr/lib/y": [
+            "directory",
+            0
+          ],
+          "usr/lib/y/z": [
+            "file",
+            0
+          ],
+          "var": [
+            "directory",
+            0
+          ],
+          "var/empty": [
+            "directory",
+            0
+          ],
+          "var/empty/keep": [
+            "file",
+            0
+          ]
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "late-file",
+      "role": "contrasting",
+      "situation": "Add a file to a finished directory.",
+      "inputs": {
+        "image/inputs.json": "77fd4359eb27c1cc90956b523c0c38f02231b9157ad303bc529cd60a02ac7f15"
+      },
+      "outputs": {},
+      "expected": "Detect the now-stale directory record.",
+      "required": {
+        "differences": [
+          [
+            "etc/conf.d",
+            "metadata",
+            [
+              "time"
+            ]
+          ],
+          [
+            "etc/conf.d/late",
+            "content",
+            []
+          ]
+        ],
+        "late": [
+          "etc/conf.d",
+          "etc/conf.d/late"
+        ]
+      },
+      "observed": {
+        "differences": [
+          [
+            "etc/conf.d",
+            "metadata",
+            [
+              "time"
+            ]
+          ],
+          [
+            "etc/conf.d/late",
+            "content",
+            []
+          ]
+        ],
+        "late": [
+          "etc/conf.d",
+          "etc/conf.d/late"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Six small files. The owners are left out of this record, because they are those of whoever runs it."
+  ]
+}

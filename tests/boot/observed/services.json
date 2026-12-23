@@ -50,6 +50,7 @@
   "exit.target": {"state": "installed"},
   "factory-reset-now.target": {"state": "installed"},
   "factory-reset.target": {"state": "installed"},
+  "ferox-live-started.service": {"state": "enabled", "by": "sysinit.target wants", "reason": "Says on the console that the root which the initramfs handed over to runs.", "needs": [], "triggers": ""},
   "ferox-pacman-keyring.service": {"state": "enabled", "by": "multi-user.target wants", "reason": "Makes this machine's own pacman keyring.", "needs": ["sysinit.target"], "triggers": ""},
   "final.target": {"state": "installed"},
   "first-boot-complete.target": {"state": "enabled", "by": "systemd-random-seed.service wants", "reason": "a point in the start", "needs": [], "triggers": ""},

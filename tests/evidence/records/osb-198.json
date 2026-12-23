@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-198",
+  "deliverable": "File-owner reconciliation",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_198.py",
+    "revision": "abd9bb23b2c892b3a3259cdba46cf8e5f9fe9182b9bd2104a8ac17072e508e9d"
+  },
+  "cases": [
+    {
+      "id": "known-owners",
+      "role": "reference",
+      "situation": "Join the owners of the small root, one directory of the journal's service among them, to the guest's accounts.",
+      "inputs": {
+        "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "a9e7d905383593982de0376eb3598c593f93124a8686bdb2a458c97deb7712a0"
+      },
+      "expected": "All required owners resolve without host lookups.",
+      "required": {
+        "found": [],
+        "owners": {
+          "root:root": 39,
+          "systemd-journal-remote:systemd-journal-remote": 1
+        }
+      },
+      "observed": {
+        "found": [],
+        "owners": {
+          "root:root": 39,
+          "systemd-journal-remote:systemd-journal-remote": 1
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "unknown-owner",
+      "role": "contrasting",
+      "situation": "Give a required directory to number 4242.",
+      "inputs": {
+        "image/live-session.json": "822090ab33370a7adc19efc7dbb73112c02550ebceace70485fde97166de8a6f",
+        "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
+      },
+      "outputs": {
+        "used-root.json": "03ebb93239ee19578ac490bc113f5c81e2b163cde0461bfacf733284299990f4"
+      },
+      "expected": "Report the unresolved identity and affected path.",
+      "required": {
+        "found": [
+          {
+            "at": "/var/log",
+            "code": "unknown-owner",
+            "related": [
+              "user 4242"
+            ]
+          },
+          {
+            "at": "/var/log",
+            "code": "unknown-owner",
+            "related": [
+              "group 4243"
+            ]
+          }
+        ]
+      },
+      "observed": {
+        "found": [
+          {
+            "at": "/var/log",
+            "code": "unknown-owner",
+            "related": [
+              "user 4242"
+            ]
+          },
+          {
+            "at": "/var/log",
+            "code": "unknown-owner",
+            "related": [
+              "group 4243"
+            ]
+          }
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The packages and files are made up. Every build does the same with the real root before it packs it, and stops on the same findings.",
+    "The users are the reviewed ones of the live session."
+  ]
+}

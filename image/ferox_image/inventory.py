@@ -1,10 +1,10 @@
 """What a directory tree holds, path by path, and how two trees differ. See docs/architecture/clean-builds.md.
 
 The order is that of the bytes of the names, so it is the same under every locale. Names are never folded or
-composed: two that look alike stay two rows. The one property that is normalized is a time later than the build's own
-time, which mksquashfs replaces with it. Everything else is reported as it is.
+composed: two that look alike stay two rows. The one property that is normalized is a time later than that of the build's
+source, which becomes that time. Everything else is reported as it is.
 """
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 import gzip
 import json
@@ -14,7 +14,7 @@ import stat
 import unicodedata
 
 from .acquire import file_digest
-from .documents import Diagnostic, refuse, sha256
+from .documents import Diagnostic, Refusal, refuse, sha256
 
 TYPES = {stat.S_IFREG: "file", stat.S_IFDIR: "directory", stat.S_IFLNK: "link", stat.S_IFIFO: "fifo",
          stat.S_IFSOCK: "socket", stat.S_IFCHR: "character", stat.S_IFBLK: "block"}
@@ -61,6 +61,24 @@ def _row(path: Path, name: str, first: dict[tuple[int, int], str]) -> dict:
 def normalized(inventory: Mapping[str, dict], epoch: int) -> Inventory:
     """The tree as mksquashfs packs it: what was written during the build has the time of the build's source."""
     return {name: row | {"time": min(row["time"], epoch)} for name, row in inventory.items()}
+
+
+def late(inventory: Mapping[str, dict], epoch: int) -> list[str]:
+    """What was written during the build and still has the time of that. Empty for a finished tree."""
+    return [name for name, row in inventory.items() if row["time"] > epoch]
+
+
+def finish(tree: Path, epoch: int, inventory: Mapping[str, dict], drift: Iterable[Diagnostic] = ()) -> Inventory:
+    """Give everything that the build wrote the time of its source, and return the inventory after that.
+
+    This is the last step before a tree is packed, and a second run of it finds nothing to do. `drift` is what was found
+    about files of packages: with any, the tree is not touched, so that a changed package cannot look like a finished one.
+    """
+    if problems := tuple(drift):
+        raise Refusal(problems)
+    for name in late(inventory, epoch):
+        os.utime(tree / name, (epoch, epoch), follow_symlinks=False)
+    return normalized(inventory, epoch)
 
 
 def encode(inventory: Mapping[str, dict]) -> bytes:

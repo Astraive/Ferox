@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "IMG-003/reviewed-root",
     "source": {
-      "revision": "edc96de07c7f0fa0e3ad1549993c694b0a1d7632"
+      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1"
+      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
     },
     "target": {
       "id": "live-root-files",
@@ -17,15 +17,77 @@
     },
     "procedure": {
       "id": "scripts/check-live-root.py",
-      "revision": "c2689876d57c9d1ecff234e7c2143acaed4670bab153eff04d2606eecd81c0d8"
+      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
     },
     "observation": {
-      "capturedAt": "2026-12-22T22:57:46Z",
+      "capturedAt": "2026-12-23T12:25:59Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51191055407, attempt 1, job log",
-      "result": "189 packages, 48347 files; system units: 109 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages and files: 0.",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "result": "189 packages, 48352 files; system units: 110 enabled, 252 installed, 3 masked, 55 on demand; user units: 18 enabled, 17 installed, 15 on demand; 51716 paths with an owner, 9127 links, 2174 programs and libraries, 11 owners, 284 records of accounts. Differences from the reviewed accounts, home, services, writable places, shell, commands, consoles, packages, files, links, owners, attributes and libraries: 0.",
       "limitations": [
         "The files were read, and nothing was started. The receipts of the virtual machine tests cover the start."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-201/staged-root",
+    "source": {
+      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+    },
+    "target": {
+      "id": "live-root-files",
+      "modality": "synthetic",
+      "configuration": "The image's root sha256:36fca3233475f1c671040c92a1afb3bf71c4c2f4df93b086799deb79780088e2, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
+    },
+    "procedure": {
+      "id": "scripts/check-live-root.py",
+      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T12:26:05Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "result": "live reached bash 5.3.20(1)-release without a desktop, and 29 commands started. The root itself is unchanged: true.",
+      "limitations": [
+        "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
+        "The build does the same with the staged root before it is packed; its inventory is the same as this one's."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-201/missing-command",
+    "source": {
+      "revision": "3dfd51ece8844d0fad2d6c28c7399fb4122fc4ba"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "67538e3167006f141894380155e913941cf371c7149480a7f71393728ade256c"
+    },
+    "target": {
+      "id": "live-root-files",
+      "modality": "synthetic",
+      "configuration": "The image's root sha256:36fca3233475f1c671040c92a1afb3bf71c4c2f4df93b086799deb79780088e2, under an overlay in memory, in its own mount, process and network namespaces with the kernel of the build machine"
+    },
+    "procedure": {
+      "id": "scripts/check-live-root.py",
+      "revision": "7539512de4987ecfc6e7fde573c59dc4d25f2e4a194a344c13cf3c991bb2e2b5"
+    },
+    "observation": {
+      "capturedAt": "2026-12-23T12:26:09Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51328970735, attempt 1, job log",
+      "result": "With /usr/bin/less taken away in the overlay. Not ready: /commands: missing-command: is not on the search path (less). The root itself is unchanged: true.",
+      "limitations": [
+        "The kernel and the services of the image did not run, so this is no boot. The virtual machine tests are.",
+        "The build does the same with the staged root before it is packed; its inventory is the same as this one's."
       ]
     }
   }
