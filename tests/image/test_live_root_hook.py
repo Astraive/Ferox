@@ -1,0 +1,52 @@
+"""Parts of the initramfs hook that finds the live medium, with recorded inventories. The starts are in tests/boot/live_root_test.py."""
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+HOOK = ROOT / "image/profile/airootfs/etc/initcpio/hooks/ferox-live"
+IDENTITY = "2026-12-15-00-00-00-00"
+STICK, PARTITION = f"sda sda 7 2000000 iso9660 {IDENTITY} FEROX", f"sda sda1 7 1990000 iso9660 {IDENTITY} FEROX"
+OTHER = "vda vda 1 131072 ext4 1234 FEROX"
+
+
+class HookTest(unittest.TestCase):
+    def hook(self, inventories: list[list[str]], script: str) -> str:
+        """Run a script with the hook's functions. Each look at the devices gives the next of the inventories."""
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for number, rows in enumerate(inventories, 1):
+                (work / f"inventory.{number}").write_text("".join(f"{row}\n" for row in rows))
+            setup = f"""
+                . {HOOK}
+                record={work}/record devices={work}/devices archisosearchuuid={IDENTITY}
+                udevadm() {{ :; }}
+                getarg() {{ echo "$2"; }}
+                sleep() {{ :; }}
+                inventory() {{ echo x >>{work}/looks; cat "{work}/inventory.$(grep -c x {work}/looks)"; }}
+            """
+            run = subprocess.run(["sh", "-c", setup + script], capture_output=True, text=True, check=False)
+            self.assertEqual(run.stderr, "")
+            return run.stdout
+
+    def test_a_partition_that_appears_later_is_no_other_medium(self):
+        out = self.hook([[OTHER], [OTHER, STICK], [OTHER, STICK, PARTITION], [OTHER, PARTITION, STICK]],
+                        "find_medium && still_there && still_there && echo SAME")
+        self.assertIn("Using /dev/sda\n", out)
+        self.assertTrue(out.endswith("SAME\n"), out)
+
+    def test_another_medium_is_noticed(self):
+        for name, rows, code in (
+                ("same identity, new number", [STICK.replace(" 7 ", " 8 ")], "medium-replaced"),
+                ("other identity", [STICK.replace(IDENTITY, "2001")], "medium-replaced"),
+                ("gone", [OTHER], "medium-lost"),
+                ("a second one", [STICK, STICK.replace("sda", "sdb")], "ambiguous-medium")):
+            with self.subTest(name):
+                out = self.hook([[STICK, PARTITION], rows], "find_medium && still_there && echo SAME")
+                self.assertRegex(out, rf"STOP at medium: {code}: ")
+                self.assertNotIn("SAME", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
