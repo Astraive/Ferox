@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Look into a finished ISO. See docs/architecture/clean-builds.md.
 
-    image-contents.py describe --iso ISO --built ROOT --unpacked ROOT --epoch N --output contents.json.gz
-        check the medium against image/media-layout.json and its root against the one it was made from (needs root)
+    image-contents.py describe --iso ISO --built ROOT --packed SFS --unpacked ROOT --epoch N --output contents.json.gz
+        check the medium against image/media-layout.json and its root, SFS unpacked, against the one it was made from
+        (needs root)
     image-contents.py verify DIR [--lock LOCK]
         check the files of a build result against its receipt, and the receipt against the input lock
     image-contents.py compare DIR DIR [--output REPORT] [--receipt FILE]
@@ -30,6 +31,7 @@ PROCEDURE = ("scripts/image-contents.py", "image/ferox_image/contents.py", "imag
 def describe(args) -> int:
     layout = contents.read_layout((ROOT / "image/media-layout.json").read_bytes())
     result = contents.describe(args.iso, layout, inventory.take(args.built), inventory.take(args.unpacked), args.epoch)
+    contents.check_unpacked(result, args.packed)
     contents.write(result, args.output)
     media = result["media"]
     print(f"one packed root with {len(result['root']['paths'])} paths, {len(result['loader'])} boot files, "
@@ -95,7 +97,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     command = commands.add_parser("describe")
-    for name in ("--iso", "--built", "--unpacked", "--output"):
+    for name in ("--iso", "--built", "--packed", "--unpacked", "--output"):
         command.add_argument(name, type=Path, required=True)
     command.add_argument("--epoch", type=int, required=True)
     command.set_defaults(run=describe)
