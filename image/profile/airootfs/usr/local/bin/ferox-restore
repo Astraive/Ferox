@@ -10,7 +10,7 @@ readonly UNFINISHED="# ferox: unfinished installation"
 readonly NOTE=var/lib/ferox/snapshot # in a snapshot: when and why it was taken
 readonly PREPARED=@restoring
 
-work="" top="" changing="" done_already="" stage=""
+work="" top="" changing="" done_already="" stage="" leaving="" status=0
 
 usage() {
     cat <<'EOT'
@@ -38,10 +38,15 @@ die() { printf 'ferox-restore: %s\n' "$*" >&2; exit 1; }
 usage_error() { printf 'ferox-restore: %s\n' "$*" >&2; usage >&2; exit 2; }
 cancel() { say "Cancelled."; exit 1; }
 
+# The first signal, or the end, cleans up. What comes later must not stop it.
+on_signal() { [[ -n "$leaving" ]] || on_exit "$1"; }
+
 on_exit() {
-    local status=$?
-    trap - EXIT
+    status=${1:-$?} leaving=1
     trap '' INT TERM HUP
+    trap - EXIT
+    set +e  # nobody may be there to read the messages
+    [[ -z "${1:-}" ]] || say ""  # the line that asks a question has no end yet
     if [[ -n "$changing" && -z "$done_already" ]]; then
         # The copy was never a system that somebody used.
         [[ ! -d "$top/$PREPARED" ]] || btrfs --quiet subvolume delete "$top/$PREPARED" >/dev/null 2>&1 || true
@@ -446,7 +451,9 @@ delete() {
     done <<<"$inner"
     btrfs --quiet subvolume delete --commit-after "$root"
     clear_up
-    btrfs subvolume sync "$top" >/dev/null  # waits until the space is really free
+    # The space is free when Btrfs has taken the subvolume apart and written that down.
+    btrfs subvolume sync "$top" >/dev/null
+    btrfs filesystem sync "$top" >/dev/null
     say "Deleted: $name. Free space: $(size_of "$(free_bytes)")"
 }
 
@@ -485,8 +492,8 @@ done
 work=$(mktemp -d /run/ferox-restore.XXXXXX)
 mkdir "$work/top" "$work/efi"
 trap on_exit EXIT
-trap 'say "" || true; exit 130' INT
-trap 'say "" || true; exit 143' TERM HUP
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM HUP
 find_system "$disk"
 open_to_look
 
