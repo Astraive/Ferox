@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/ver_002.py",
-    "revision": "3925b8dd72b84d6766a2698e9596d1314a3096644fd13794ba2b878b91e4f3df"
+    "revision": "5fc8280b4dae74bacaf26904547c402155827cee1425552c049cde5146d1cb45"
   },
   "cases": [
     {
@@ -110,7 +110,7 @@
     {
       "id": "withheld",
       "role": "contrasting",
-      "situation": "Leave out what the check needs: the checksum of a row, its class, the file itself, the firmware's row, and the firmware in a virtual machine's receipt.",
+      "situation": "Leave out what the check needs: the checksum of a row, its class, the file itself, the firmware's row, and the firmware in a virtual machine's receipt, once with a verdict and once of a machine that was never started.",
       "inputs": {
         "tests/boot/fixtures.json": "a6b1d07f329815f7842651cb9d35636a41d3734eb9b542a8c695649a414cdf7c"
       },
@@ -142,6 +142,7 @@
             "/target/configuration"
           ]
         ],
+        "notStarted": [],
         "unnamed": [
           [
             "unknown-provenance",
@@ -171,6 +172,7 @@
             "/target/configuration"
           ]
         ],
+        "notStarted": [],
         "unnamed": [
           [
             "unknown-provenance",
