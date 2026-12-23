@@ -42,7 +42,7 @@
       "class": "reference-distribution",
       "place": "repository",
       "files": {
-        "tests/boot/make-fixture.sh": "sha256:46759a645b10495bbf853e1afb3222223dfa938b878662d0521e532b87429745"
+        "tests/boot/make-fixture.sh": "sha256:bb96e8e196b8ab41da8f9829ec1240ae33d500f862abababa5293c7cfe337a56"
       },
       "source": "This script, with the kernel package that Ubuntu 24.04's linux-image-generic names, its busybox and bash, and GRUB. Each medium gets a file with the package's version and the digests.",
       "scope": "Calibrates the boot harness: good stand-ins have to pass, broken ones have to fail. Its receipts have the subject kind fixture.",
