@@ -67,7 +67,7 @@ python3 scripts/image-contents.py verify build/image       # the files against t
 python3 scripts/check-evidence.py build/image RECEIPT...   # which test receipts are about exactly this image
 ```
 
-An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer.
+An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer. The check also stops when a virtual machine is not the one that the [evidence matrix](target-contract/boot-and-recovery-evidence-matrix.md#f1-targets) names.
 
 ## Two builds
 
