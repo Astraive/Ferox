@@ -80,7 +80,7 @@ payload() {
     unsquashfs -quiet -no-progress -dest unpacked work/iso/ferox/x86_64/airootfs.sfs
     mkdir partition
     mcopy -s -Q -i work/efiboot.img '::*' partition/
-    author -print-size | tail -n 1 >blocks.txt
+    author -print-size | tee print-size.log | grep --only-matching --extended-regexp '^[0-9]+$' >blocks.txt
 }
 
 # author [OPTION]: write the medium with mkarchiso's own arguments, and with the times and the identity that it does not set.
