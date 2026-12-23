@@ -12,6 +12,7 @@ import argparse
 from datetime import UTC, datetime
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import signal
@@ -283,6 +284,13 @@ def summarize(record, reason):
     return f"{reason}. {text}" if reason else text
 
 
+def evidence_pointer(transcript):
+    """The run whose artifact has the files, if there is one, and the digest of the raw transcript."""
+    server, repository, run = (os.environ.get(name) for name in ("GITHUB_SERVER_URL", "GITHUB_REPOSITORY", "GITHUB_RUN_ID"))
+    place = (f"{server}/{repository}/actions/runs/{run}, attempt {os.environ.get('GITHUB_RUN_ATTEMPT', '1')}, " if run else "")
+    return place + (f"transcript.jsonl sha256 {transcript}" if transcript else "facts.json")
+
+
 def build_receipt(args, record, identity, verdict, reason, revision, dirty):
     subject = {"kind": args.subject_kind, "identity": args.subject.name}
     if record["subjectSha256"]:
@@ -305,8 +313,7 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
     observation = {
         "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verdict": verdict,
-        "evidencePointer": f"transcript.jsonl sha256 {record['transcriptSha256']}"
-                           if record.get("transcriptSha256") else "facts.json",
+        "evidencePointer": evidence_pointer(record.get("transcriptSha256")),
         "result": "Nothing was booted." if verdict == "Not run" else summarize(record, reason) + record.get("build", ""),
         "limitations": limitations,
     }
