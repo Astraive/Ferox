@@ -67,6 +67,9 @@ inventory() {
         name="${path##*/}" disk="${path##*/}"
         case "$path" in */devices/virtual/* | */fd[0-9]) continue ;; esac
         if [ -e "$path/partition" ]; then disk="${path%/*}" disk="${disk##*/}"; fi
+        # The kernel shows a new disk first, then reads its partitions, and then tells udev. Before that the list of its
+        # names would not be complete.
+        [ -e "/run/udev/data/b$(cat "/sys/class/block/$disk/dev")" ] || continue
         if dd if="/dev/$name" of=/dev/null bs=2048 count=1 2>/dev/null; then
             probed="$(blkid --probe --output export "/dev/$name" 2>/dev/null)"
             echo "$disk $name $(cat "/sys/class/block/$disk/diskseq") $(cat "$path/size")" \
