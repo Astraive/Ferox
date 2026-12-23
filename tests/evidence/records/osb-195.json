@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Look up the owners of four core files.",
       "inputs": {
-        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249",
+        "image/inputs.lock.json": "f36ddf487fa425d3f42e9a0bf6d514565362fdceb09fae58de38bbd4e42f8144",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
@@ -48,7 +48,7 @@
       "role": "contrasting",
       "situation": "Remove the record of one package and keep its files.",
       "inputs": {
-        "image/inputs.lock.json": "4c2a8d8ec54a881c68d16791f59fc589aa2730863a40d7f8920dc6a6504a1249",
+        "image/inputs.lock.json": "f36ddf487fa425d3f42e9a0bf6d514565362fdceb09fae58de38bbd4e42f8144",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
