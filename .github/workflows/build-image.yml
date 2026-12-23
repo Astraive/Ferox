@@ -7,7 +7,9 @@ name: Build and test the Ferox image
       - scripts/admit-image-inputs.py
       - scripts/build-iso.sh
       - scripts/build-job.py
+      - scripts/check-evidence.py
       - scripts/check-image.py
+      - scripts/check-live-root.py
       - scripts/draft-release.sh
       - scripts/image-contents.py
       - tests/**
