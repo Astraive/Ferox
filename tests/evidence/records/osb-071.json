@@ -19,7 +19,7 @@
       "situation": "Trace the kernel package in the input lock to its recipe and sources.",
       "inputs": {
         "image/kernel/baseline.json": "871c14af7c3c40b906d26b1e6831534c4b9c842b4e49ac6537ab1f83eb6830fd",
-        "image/inputs.lock.json": "a17878c299c371f8098f1d74edd01b0456342a800ec6e1836d24860baa4c90e2"
+        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b"
       },
       "outputs": {},
       "expected": "Record source revision, origin and review method.",
