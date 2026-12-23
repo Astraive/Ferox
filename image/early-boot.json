@@ -76,7 +76,7 @@
     ]
   },
   "entry": "init",
-  "commands": ["hooks/ferox-live", "hooks/udev", "sbin/modprobe", "usr/bin/ash", "usr/bin/awk", "usr/bin/blkid", "usr/bin/cat", "usr/bin/cp", "usr/bin/cut", "usr/bin/dd", "usr/bin/env", "usr/bin/grep", "usr/bin/head", "usr/bin/hexdump", "usr/bin/kmod", "usr/bin/ln", "usr/bin/losetup", "usr/bin/mkdir", "usr/bin/modprobe", "usr/bin/mount", "usr/bin/paste", "usr/bin/readlink", "usr/bin/rm", "usr/bin/sed", "usr/bin/sh", "usr/bin/sha512sum", "usr/bin/sleep", "usr/bin/sort", "usr/bin/stat", "usr/bin/switch_root", "usr/bin/systemd-tmpfiles", "usr/bin/tail", "usr/bin/tee", "usr/bin/udevadm", "usr/bin/umount", "usr/bin/uname", "usr/lib/systemd/systemd-udevd"],
+  "commands": ["hooks/ferox-live", "hooks/udev", "sbin/modprobe", "usr/bin/ash", "usr/bin/awk", "usr/bin/blkid", "usr/bin/cat", "usr/bin/cp", "usr/bin/cut", "usr/bin/dd", "usr/bin/env", "usr/bin/grep", "usr/bin/head", "usr/bin/hexdump", "usr/bin/kmod", "usr/bin/ln", "usr/bin/losetup", "usr/bin/mkdir", "usr/bin/modprobe", "usr/bin/mount", "usr/bin/paste", "usr/bin/readlink", "usr/bin/rm", "usr/bin/sed", "usr/bin/sh", "usr/bin/sha512sum", "usr/bin/sleep", "usr/bin/sort", "usr/bin/stat", "usr/bin/switch_root", "usr/bin/systemd-tmpfiles", "usr/bin/tail", "usr/bin/tee", "usr/bin/udevadm", "usr/bin/umount", "usr/bin/uname", "usr/lib/systemd/systemd-udevd", "usr/lib/udev/ata_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/scsi_id"],
   "directories": ["dev", "etc", "hooks", "proc", "run", "sys", "sysroot", "tmp", "usr", "usr/bin", "usr/lib", "usr/local", "usr/local/bin", "usr/local/lib", "usr/local/sbin", "var"],
   "contents": [
     {"paths": ["init", "init_functions"], "source": "usr/lib/initcpio/", "consumer": "The first program and its functions."},
