@@ -17,6 +17,7 @@
       "/etc/profile.d/80-systemd-osc-context.sh": "Marks where a command starts and ends, for terminals that show it.",
       "/etc/profile.d/debuginfod.sh": "Names Arch's debug symbol server for a debugger; nothing contacts it.",
       "/etc/profile.d/gawk.sh": "Helper functions for awk's paths.",
+      "/etc/profile.d/ferox-snapshot.sh": "Says when the boot menu of an installed system has started a snapshot.",
       "/etc/profile.d/gpm.sh": "Nothing without a mouse service.",
       "/etc/profile.d/locale.sh": "Language, from /etc/locale.conf or C.UTF-8.",
       "/etc/profile.d/perlbin.sh": "Adds Perl's directories to the search path.",
@@ -28,7 +29,7 @@
   },
   "searchPath": ["/usr/local/sbin", "/usr/local/bin", "/usr/bin"],
   "commands": [
-    "bash", "cat", "cp", "ferox-install", "ferox-status", "find", "grep", "ip", "journalctl", "less", "ls", "lsblk", "man",
+    "bash", "cat", "cp", "ferox-install", "ferox-restore", "ferox-status", "find", "grep", "ip", "journalctl", "less", "ls", "lsblk", "man",
     "mkdir", "mount", "mv", "nano", "nmtui", "pacman", "passwd", "poweroff", "ps", "reboot", "rm", "sed", "sudo", "systemctl",
     "tar", "timedatectl", "umount"
   ],
