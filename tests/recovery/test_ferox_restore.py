@@ -138,7 +138,7 @@ class RestoreTest(unittest.TestCase):
         status, output = self.run_command()
         self.assertEqual(status, 0, output)
         self.assertRegex(output, r"installed +\d{4}-\d\d-\d\d \d\d:\d\d:\d\d")
-        self.assertRegex(output, r"free about [\d.]+ GiB")
+        self.assertRegex(output, r"free about [\d.]+ [GM]iB")
         status, output = self.run_command("--snapshot", "installed")
         self.assertEqual(status, 0, output)
         for text in ("packages that would go:       nano-1-1", "accounts that would go:       bert", "older password is valid:   anna",
@@ -346,7 +346,7 @@ class RestoreTest(unittest.TestCase):
         for options in (("--take", "more"), ("--snapshot", "installed", "--restore", "--confirm", "installed")):
             status, output = self.run_command(*options)
             self.assertEqual(status, 1, output)
-            self.assertRegex(output, r"only 0\.\d GiB is free .* Delete a snapshot or files first")
+            self.assertRegex(output, r"only \d+ MiB is free .* Delete a snapshot or files first")
         self.assertEqual(self.edit(snapshots), before)
 
     # --- cancelling -----------------------------------------------------------------------------------
