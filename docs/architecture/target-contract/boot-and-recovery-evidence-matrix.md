@@ -1,37 +1,86 @@
 # Minimum boot and recovery evidence matrix
 
-**Proposed review record for [FND-002 #6](https://github.com/Astraive/Ferox/issues/6).**
-This is a test specification, not target approval or a compatibility statement.
-No Ferox image was built, booted, installed or restored for this change. No
-physical device was tested.
+**Status: accepted for F1.** On 23 December 2026 the project owner accepted
+x86_64 virtual machines, with BIOS and with UEFI, as the F1 targets
+([record](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285)).
+The exact machines and what F1 leaves out are project choices, checked in the
+review of [pull request 304](https://github.com/Astraive/Ferox/pull/304); they
+were not put to the owner. Leaving out USB is still the owner's choice. The F2
+and F5 rows are proposals.
+
+This is the review record for
+[FND-002 #6](https://github.com/Astraive/Ferox/issues/6). An independent
+review of the first version found nothing that blocks it as a specification
+([review](https://github.com/Astraive/Ferox/pull/181#pullrequestreview-6380979080)).
+The F1 targets below are newer and have their review in the pull request that
+adds them. Nothing here says that a computer is supported, and no physical
+device was tested.
 
 The [deployment vision](../../product/vision.md#8-deployment-reliability-and-compatibility)
 requires a headless path. The [architecture](../ecosystem-architecture.md#architecture-invariants)
 keeps a graphical desktop optional. The [F0 acceptance gate](../../project/management/delivery/acceptance-gates.md#what-qualifies-as-evidence)
-accepts design records only; later gates need observed results. This matrix
-uses the [OSB-009 candidate route](select-a-first-guest-architecture-using-available-evidence.md)
-without adopting it as a support decision.
+accepts design records only; later gates need observed results.
 
-## Proposed first target
+## F1 targets
 
-Propose an **x86_64 Linux host and x86_64 headless guest** with QEMU 10.0.13,
-`pc-i440fx-10.0`, pinned SeaBIOS and TCG. Boot the **actual Ferox live ISO as
-read-only optical media through firmware**, with serial on `ttyS0,115200n8`.
+F1 needs a Pass in both rows of this table, for the same ISO: an **x86_64
+guest on an x86_64 Linux host with KVM**, once with BIOS and once with UEFI.
+
+| Row | Emulator and machine | Firmware image and SHA-256 |
+| --- | --- | --- |
+| `BOOT-KVM-BIOS` | `QEMU 8.2.2`, `machine pc-i440fx-8.2`, `accelerator kvm` | SeaBIOS, `bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735` |
+| `BOOT-KVM-UEFI` | `QEMU 8.2.2`, `machine pc-q35-8.2`, `accelerator kvm` | OVMF, `OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083`, `OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e` |
+
+Both rows share the rest: Secure Boot off, the ISO as read-only optical
+media, 2048 MiB of memory, two processors of the host's own model, no network
+card, no disk, and serial on `ttyS0,115200n8`. UEFI starts with a fresh copy
+of the variable store. The guest starts through its firmware and the medium's
+own boot loader, never with a kernel that QEMU loads itself.
+
+These are the machines that the [image workflow](../../../.github/workflows/image-job.yml)
+uses. Its log of
+[23 December 2026](https://github.com/Astraive/Ferox/actions/runs/51316151714)
+shows them on a hosted Ubuntu 24.04 runner, with the packages
+`qemu-system-x86` 1:8.2.2+ds-0ubuntu1.20, `seabios` 1.16.3-2 and `ovmf`
+2024.02-2ubuntu0.10. The runner installs the newest package of that Ubuntu
+release, so these can change. `scripts/check-evidence.py` compares every
+value in code marks in the table with the receipts of each image run, and a
+[test](../../../tests/verification/test_matrix_targets.py) compares them with
+the committed receipts. Another QEMU version, machine or firmware file stops
+the check. It is another target: review it, change this table, and repeat the
+row. A new package revision of the same QEMU version does not stop it; the
+boot receipt names the revision.
+
 The checkpoint is a login followed by a successful nonce-bound shell command
 on that serial console. A banner, firmware menu, kernel message, or direct
-kernel launch does not meet the checkpoint.
+kernel launch does not meet the checkpoint. An attempt that falls back to
+software emulation (TCG) fails the KVM criterion, even if the guest reaches a shell.
 
-Consider x86_64 UEFI separately: pin the machine option, OVMF code digest,
-fresh variable-store template digest, Secure Boot state and serial mapping
-before running that row. Treat KVM as another variant: record the host
-capability, verify QEMU really initialized KVM, and record the actual firmware
-and guest configuration. Neither TCG throughput nor a SeaBIOS result
-establishes a KVM or UEFI result. A run that silently falls back to TCG fails
-the KVM criterion, even if the guest reaches a shell.
+The [boot test](../../../tests/boot/boot_test.py) names its receipts
+`BOOT-KVM/serial` for both rows; the firmware in the target tells them apart.
+Its time limits are part of the test. The run above passed on both machines.
+It is a **trial**: no target was accepted when it ran, so both rows still say
+**Not run**. F1 repeats them with its own candidate after the acceptance.
 
-Use an isolated non-graphical VM with networking disabled for the boot
-checkpoint. For each run use only its read-only media and explicitly listed
-scratch images. Never attach a host disk, live user home, persistent shared
+### What F1 does not need
+
+| Left out of F1 | Reason |
+| --- | --- |
+| Software emulation, `BOOT-BIOS-TCG` and `BOOT-UEFI-TCG` | It would start the same firmware and boot loaders again on a slower emulated processor. The tests can still use it where KVM is missing. |
+| Secure Boot | Nothing in the first image is [signed for it](../image-targets.md). |
+| The ISO as a USB drive | [OSB-014](decide-which-media-transports-the-first-iso-must-cover.md) recommends it as a second way in and leaves the choice to the owner. Tests of it stay welcome; F1 does not wait for them. |
+| `INSTALL-VM`, `RESTORE-VM`, `PRESERVE-USER-DATA` | [F2](../../project/management/planning/milestones.md#f2--installation--recovery) decides about them. |
+| `PHYSICAL-BOOT`, `PHYSICAL-DEVICE` | [F5](../../project/management/planning/milestones.md#f5--hardware--deployment) decides about them. |
+
+A host package transaction has no row yet. F3 adds one before it tests one.
+
+The studies OSB-009 to OSB-016 use QEMU 10.0.13, `pc-i440fx-10.0` and TCG for
+comparisons on paper. They remain as written; this table names the F1 targets.
+
+### Limits of every run
+
+Use only the read-only media and explicitly listed scratch images of a run.
+Never attach a host disk, live user home, persistent shared
 write mount or physical passthrough device to a VM. Install and restore each
 use a fresh disposable target; only that run's target can be written. Keep
 before/after observations and the preservation record outside that writable
@@ -66,22 +115,24 @@ record; they can demonstrate the lab path but not a Ferox Pass. An altered
 artifact, accelerator, device, firmware or Secure Boot state is a different
 tuple. Re-run affected rows rather than transferring the old verdict.
 
-## Matrix for reviewer acceptance
+## Matrix
 
 All proposed receipt aliases below are placeholders, not links to completed
-evidence. Every row has **Not run** as its actual initial verdict. A row not
-included in a future approved gate still needs an explicit scope disposition.
+evidence. Every row has **Not run** as its actual verdict. The last part of a
+row's first cell says which gate needs it. A gate that leaves a row out still
+records the accepted reason.
 
 | Row and target configuration | Expected observation for Pass | Observed now and artifact SHA-256 | Owner and proposed receipt |
 | --- | --- | --- | --- |
-| `BOOT-BIOS-TCG`: x86_64 Linux to x86_64 QEMU PC, SeaBIOS + TCG, read-only ISO, serial only | The identified Ferox ISO boots through its firmware and optical path; observed serial login and run-bound test nonce response occur before the pinned stop. No GUI, network or persistent storage is needed. | **Not run**; Ferox ISO SHA-256 pending. | VM verifier · `BOOT-BIOS-TCG/serial` |
-| `BOOT-UEFI-TCG`: same ISA, separately pinned QEMU machine and OVMF + TCG, fresh variable store | Actual UEFI optical loading and the same serial checkpoint are captured; firmware digest and Secure Boot state are explicit. | **Not run**; Ferox ISO and OVMF SHA-256 pending. | VM verifier · `BOOT-UEFI-TCG/serial` |
-| `BOOT-KVM`: x86_64 Linux to x86_64 QEMU, KVM and one explicitly pinned firmware path | Logs confirm the selected KVM accelerator, firmware and optical media; the Ferox serial checkpoint is observed without fallback. Another firmware path needs another receipt. | **Not run**; Ferox ISO SHA-256 and an eligible KVM fixture pending. | VM verifier · `BOOT-KVM/serial` |
-| `INSTALL-VM`: pinned VM and firmware tuple, read-only Ferox media and a fresh disposable install target | Record the write target and final layout, finish with zero writes outside the target, then detach the live ISO and reach a usable console from the installed system. A live console or installer exit alone cannot pass. | **Not run**; input ISO and installed artifact SHA-256 pending. | Installer verifier · `INSTALL-VM/layout-and-reboot` |
-| `RESTORE-VM`: separately pinned VM tuple, disposable installed state, known recovery input and rollback point | Restore to the identified version/layout, restart from that disk, verify boot choice, system/version and ownership records, and link a passing `PRESERVE-USER-DATA` receipt for the same run. An installer pass or snapshot alone cannot pass restore. | **Not run**; original, rollback set and restored artifact SHA-256 pending. | Recovery verifier · `RESTORE-VM/restore-and-reboot` |
-| `PRESERVE-USER-DATA`: independent verifier for the exact install or restore run, using read-only inspection of synthetic data | Seed known unrelated user files before the run. Compare exact paths, content SHA-256, and expected owner and permissions with the pre-run baseline; check the unrelated region was not overwritten. Record each discrepancy and the source of the baseline. Same author/recovery logs alone cannot attest preservation. | **Not run**; paired run and before/after manifest SHA-256 pending. | Independent data verifier · `PRESERVE-USER-DATA/before-after` |
-| `PHYSICAL-BOOT`: one explicitly approved lab device (record actual model, ISA, firmware-mode, storage and console) | Capture that device booting the exact identified Ferox media through its own firmware to its declared console checkpoint. No VM result or different device substitutes for it. | **Not run**; approved device and Ferox media SHA-256 pending. | Hardware verifier · `PHYSICAL-BOOT/device-console` |
-| `PHYSICAL-DEVICE`: capability-specific row for that exact lab device (record hardware revision, firmware and driver versions) | Run the named device check and observe its predeclared capability result. A physical boot alone does not demonstrate graphics, networking, storage, power management or any other device capability. | **Not run**; approved device check and Ferox artifact SHA-256 pending. | Hardware verifier · `PHYSICAL-DEVICE/capability` |
+| `BOOT-BIOS-TCG`: x86_64 Linux to x86_64 QEMU PC, SeaBIOS + TCG, read-only ISO, serial only. **No gate.** | The identified Ferox ISO boots through its firmware and optical path; observed serial login and run-bound test nonce response occur before the pinned stop. No GUI, network or persistent storage is needed. | **Not run**; Ferox ISO SHA-256 pending. | VM verifier · `BOOT-BIOS-TCG/serial` |
+| `BOOT-UEFI-TCG`: same ISA, separately pinned QEMU machine and OVMF + TCG, fresh variable store. **No gate.** | Actual UEFI optical loading and the same serial checkpoint are captured; firmware digest and Secure Boot state are explicit. | **Not run**; Ferox ISO and OVMF SHA-256 pending. | VM verifier · `BOOT-UEFI-TCG/serial` |
+| `BOOT-KVM-BIOS`: the [machine above](#f1-targets) with SeaBIOS. **F1.** | Logs confirm KVM, the firmware and the optical media; the Ferox serial checkpoint is observed without fallback and before the pinned stop. No GUI, network or persistent storage is needed. | **Not run**; the F1 candidate's SHA-256 pending. | VM verifier · `BOOT-KVM/serial`, target `x86_64-qemu-bios-kvm-optical` |
+| `BOOT-KVM-UEFI`: the [machine above](#f1-targets) with OVMF, a fresh variable store and Secure Boot off. **F1.** | The same as for BIOS, in a run and a receipt of its own. | **Not run**; the F1 candidate's SHA-256 pending. | VM verifier · `BOOT-KVM/serial`, target `x86_64-qemu-uefi-kvm-optical` |
+| `INSTALL-VM`: pinned VM and firmware tuple, read-only Ferox media and a fresh disposable install target. **F2.** | Record the write target and final layout, finish with zero writes outside the target, then detach the live ISO and reach a usable console from the installed system. A live console or installer exit alone cannot pass. | **Not run**; input ISO and installed artifact SHA-256 pending. | Installer verifier · `INSTALL-VM/layout-and-reboot` |
+| `RESTORE-VM`: separately pinned VM tuple, disposable installed state, known recovery input and rollback point. **F2.** | Restore to the identified version/layout, restart from that disk, verify boot choice, system/version and ownership records, and link a passing `PRESERVE-USER-DATA` receipt for the same run. An installer pass or snapshot alone cannot pass restore. | **Not run**; original, rollback set and restored artifact SHA-256 pending. | Recovery verifier · `RESTORE-VM/restore-and-reboot` |
+| `PRESERVE-USER-DATA`: independent verifier for the exact install or restore run, using read-only inspection of synthetic data. **F2.** | Seed known unrelated user files before the run. Compare exact paths, content SHA-256, and expected owner and permissions with the pre-run baseline; check the unrelated region was not overwritten. Record each discrepancy and the source of the baseline. Same author/recovery logs alone cannot attest preservation. | **Not run**; paired run and before/after manifest SHA-256 pending. | Independent data verifier · `PRESERVE-USER-DATA/before-after` |
+| `PHYSICAL-BOOT`: one explicitly approved lab device (record actual model, ISA, firmware-mode, storage and console). **F5.** | Capture that device booting the exact identified Ferox media through its own firmware to its declared console checkpoint. No VM result or different device substitutes for it. | **Not run**; approved device and Ferox media SHA-256 pending. | Hardware verifier · `PHYSICAL-BOOT/device-console` |
+| `PHYSICAL-DEVICE`: capability-specific row for that exact lab device (record hardware revision, firmware and driver versions). **F5.** | Run the named device check and observe its predeclared capability result. A physical boot alone does not demonstrate graphics, networking, storage, power management or any other device capability. | **Not run**; approved device check and Ferox artifact SHA-256 pending. | Hardware verifier · `PHYSICAL-DEVICE/capability` |
 
 `PRESERVE-USER-DATA` also accompanies any install that claims preservation; a
 fresh blank-disk install cannot make that claim. The program that produces a
@@ -104,8 +155,7 @@ assumed by each scenario; in a real run they require actual receipts.
 | Completed restore attempt with correct reboot but no independent preservation receipt | **Fail** for restore (incomplete proof); **Not run** for the independent data check. Do not infer data loss or successful preservation. |
 | Intended KVM run actually used TCG | **Fail** for the KVM row, even with an interactive shell. |
 
-Before closing FND-002, an independent reviewer should record the exact
-document revision, classify at least the serial login, unavailable physical
-device and incomplete restore cases, and link the accepted matrix from
-[issue #6](https://github.com/Astraive/Ferox/issues/6). Use the matrix itself
-as the F0 design artifact, not a synthetic Pass or an F1 boot sign-off.
+Issue #6 closed the design of this matrix, not the acceptance of a target.
+The owner's acceptance of the F1 targets is recorded in
+[FQA-F0 #8](https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285).
+It is not an F1 boot sign-off.

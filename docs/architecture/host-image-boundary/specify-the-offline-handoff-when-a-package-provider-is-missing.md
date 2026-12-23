@@ -56,7 +56,8 @@ own a future resolver handoff design within that boundary. Neither is
 decided here.
 
 **Review record:** Sol 6.2 High prepared the proposed paper comparison.
-Independent planning reviewer and dated decision or hold: pending.
+An independent planning reviewer approved it on 17 December 2026
+([review](https://github.com/Astraive/Ferox/pull/279#issuecomment-7811057224)).
 Classifying the reference as complete is not independent sign-off or
 authorization to stage, build, release, or advance F0.
 

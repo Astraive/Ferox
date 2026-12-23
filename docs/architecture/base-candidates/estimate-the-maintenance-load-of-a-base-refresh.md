@@ -118,7 +118,8 @@ review roles. **AC2:** Removing both sources of exact old binaries holds
 only dependent original outputs and rollback; an unrelated paper receipt
 or existing identified artifact is not the lost input. **AC3:** The
 fixture records both prerequisite revisions and ten separate verdicts per
-candidate. An independent dated disposition is pending.
+candidate. An independent reviewer approved this study on 17 December 2026
+([record](https://github.com/Astraive/Ferox/issues/15#issuecomment-7806954453)).
 
 **Recommendation:** budget a separate original-snapshot retention and
 restore review for either route before proposing activation. The alternative

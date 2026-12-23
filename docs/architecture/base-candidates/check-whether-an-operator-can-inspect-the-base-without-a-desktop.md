@@ -148,10 +148,11 @@ usable local terminal adds a small amount of guest tooling to check later;
 a desktop or remote account would add an avoidable dependency. Do not pick a
 base on this comparison alone.
 
-**Prepared:** 2026-12-17 UTC, Sol 6.2 High. **Independent reviewer:** pending;
-record the dated verdict, exact read revisions and any dissent. No dissent
-has been solicited or resolved by this draft. **Remaining decision owner:**
-the Ferox project owner on [FND-001](https://github.com/Astraive/Ferox/issues/5).
+**Prepared:** 2026-12-17 UTC, Sol 6.2 High. **Independent reviewer:**
+approved this study on the same day
+([review](https://github.com/Astraive/Ferox/pull/273#issuecomment-7810450675)).
+**Decision since:** the Ferox project owner accepted Arch Linux on
+[FND-001](../image-input-policy.md).
 No distribution choice, installed package list, security or release decision,
 support statement, or [F0 acceptance](https://github.com/Astraive/Ferox/issues/8)
 is implied.

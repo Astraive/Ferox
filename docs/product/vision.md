@@ -459,7 +459,8 @@ This is the agreed product direction, not a fixed implementation schedule. Retai
 | Agreed | Profile export and import using portable `.zip` archives, including selected or all profiles |
 | Agreed | Full control, optional declarative configuration, package freedom, isolation, recovery, offline use and community extensions |
 | Agreed | Desktop/workstation and server/enterprise scope; no mandatory GUI on server |
-| Proposed | Arch-derived host, Rust system orchestration, Btrfs, OCI and systemd |
+| Decided for the first image | Arch Linux as the base, from the package snapshot of 15 December 2026 ([input policy](../architecture/image-input-policy.md)) |
+| Proposed | Rust system orchestration, Btrfs, OCI and systemd |
 | Proposed | Scud independently installable on other Linux distributions; final CLI/API, profile manifest schema and ZIP archive layout |
 | Open | Exact release channels, host compatibility matrix, supported hardware, license compliance, security policy, project name/trademark availability, and maintenance model |
 
