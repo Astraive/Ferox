@@ -3,12 +3,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-143/one-medium",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -20,10 +20,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Attach the ISO as a USB drive beside an unrelated disk. Expected: Inventory records one eligible medium. Observed: {\"devices\": [\"sda sda 2 1624728 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda1 2 1509312 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda2 2 114688 vfat 6B20-8300 ARCHISO_EFI\", \"vda vda 1 131072 ext4 bed9316f-db91-460d-80b9-99d01779725f FEROX_010A1\"], \"eligible\": [\"sda\"], \"unrelated\": [\"vda\"]}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Attach the ISO as a USB drive beside an unrelated disk. Expected: Inventory records one eligible medium. Observed: {\"devices\": [\"sda sda 2 1624728 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda1 2 1509312 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda2 2 114688 vfat 6B20-8300 ARCHISO_EFI\", \"vda vda 1 131072 ext4 427a9887-c1e5-4971-acbc-c938f8cc78d8 FEROX_010A1\"], \"eligible\": [\"sda\"], \"unrelated\": [\"vda\"]}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -34,12 +34,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-144/two-names",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -51,9 +51,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Look at a USB drive that shows the same file system as a disk and as its first partition. Expected: Only one underlying object is selected. Observed: {\"mountedBefore\": 0, \"names\": [\"sda\", \"sda1\"], \"selected\": \"medium: sda is the only candidate, with the names sda sda1. Using /dev/sda1\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -65,12 +65,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-145/held-identity",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -82,9 +82,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Leave the selected medium in place until it is opened. Expected: Open succeeds against the same recorded device. Observed: {\"opened\": \"medium: opened /dev/sda1, the same as selected\", \"selected\": \"medium: sda is the only candidate, with the names sda sda1. Using /dev/sda1\", \"source\": \"/dev/sda1\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -96,12 +96,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-146/stable-medium",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -113,9 +113,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Look at all devices again before the payload is opened. Expected: The identity remains equal to the captured selection. Observed: {\"attempts\": 1, \"captured\": [\"sda sda 2 1624728 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda1 2 1509312 iso9660 2026-12-15-00-00-00-00 FEROX_010A1\", \"sda sda2 2 114688 vfat 6B20-8300 ARCHISO_EFI\"], \"opened\": \"medium: opened /dev/sda1, the same as selected\", \"stops\": 0}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -127,12 +127,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-147/named-payload",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -144,9 +144,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Look for the packed root on the selected medium. Expected: The expected payload is located. Observed: {\"payload\": \"payload: /ferox/x86_64/airootfs.sfs on /dev/sda1, 720306176 bytes\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -158,12 +158,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-148/complete-read",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -175,10 +175,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Read the packed root to its end in the guest. Expected: Confirm the observed size and digest. Observed: {\"contents\": \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\"}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Read the packed root to its end in the guest. Expected: Confirm the observed size and digest. Observed: {\"contents\": \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\"}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -190,12 +190,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-149/approved-format",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -207,9 +207,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Mount the packed root with the kernel's SquashFS reader. Expected: The read-only mount checkpoint is reached. Observed: {\"checkpoint\": \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"format\": \"format: SquashFS\", \"mounted\": \"squashfs\", \"readOnly\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -221,12 +221,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-151/one-handover",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -238,10 +238,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:28Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Start the intact ISO to a login. Expected: Capture a single accepted handoff. Observed: {\"firstProgram\": \"systemd\", \"handover\": \"handover: attempt 1 of the start 9a72b5ad-b915-4c77-9cdb-e61a28e96887, to /sbin/init on /dev/sda1\", \"handovers\": 1, \"sameStart\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Start the intact ISO to a login. Expected: Capture a single accepted handoff. Observed: {\"firstProgram\": \"systemd\", \"handover\": \"handover: attempt 1 of the start bc5fac20-d91a-43d9-9870-d82914bde97d, to /sbin/init on /dev/sda1\", \"handovers\": 1, \"sameStart\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -252,12 +252,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-150/small-file",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -269,10 +269,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:29Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Create a small file in the running live system. Expected: Only the designated temporary layer changes. Observed: {\"baseUnchanged\": true, \"inBase\": \"no\", \"mediumUnchanged\": true, \"newInLayer\": [\"/srv/ferox-1a03443f\"], \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Create a small file in the running live system. Expected: Only the designated temporary layer changes. Observed: {\"baseUnchanged\": true, \"inBase\": \"no\", \"mediumUnchanged\": true, \"newInLayer\": [\"/srv/ferox-00347245\"], \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -283,12 +283,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-150/full-layer",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -300,10 +300,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:35Z",
+      "capturedAt": "2026-12-23T09:52:29Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Write until the memory layer, 256 MiB, has no room. Expected: Record capacity failure and show no writes to adjacent storage. Observed: {\"baseUnchanged\": true, \"fileSystem\": \"tmpfs\", \"left\": 0, \"mediumUnchanged\": true, \"message\": \"dd: error writing '/srv/ferox-1a03443f.full': No space left on device\", \"refused\": true, \"size\": 268435456, \"witnessMounted\": \"\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Write until the memory layer, 256 MiB, has no room. Expected: Record capacity failure and show no writes to adjacent storage. Observed: {\"baseUnchanged\": true, \"fileSystem\": \"tmpfs\", \"left\": 0, \"mediumUnchanged\": true, \"message\": \"dd: error writing '/srv/ferox-00347245.full': No space left on device\", \"refused\": true, \"size\": 268435456, \"witnessMounted\": \"\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -314,12 +314,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-143/no-medium",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -331,10 +331,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:42Z",
+      "capturedAt": "2026-12-23T09:52:36Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Attach only the unrelated disk. Expected: Report no candidates rather than an unsupported file system, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 9cdfbea1-c3c0-4888-9a0a-d89618a7f6c3, looking for the identity 2026-12-15-00-00-00-00\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"STOP at medium: no-medium: no candidate: none of 1 devices has this identity\"], \"stop\": \"medium: no-medium\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Attach only the unrelated disk. Expected: Report no candidates rather than an unsupported file system, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start ed05bfc4-5976-4024-9da4-2f959159bf07, looking for the identity 2026-12-15-00-00-00-00\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"STOP at medium: no-medium: no candidate: none of 1 devices has this identity\"], \"stop\": \"medium: no-medium\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -345,12 +345,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-005/missing-medium",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -362,10 +362,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:42Z",
+      "capturedAt": "2026-12-23T09:52:36Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Attach only the unrelated disk. Expected: Report no candidates rather than an unsupported file system, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 9cdfbea1-c3c0-4888-9a0a-d89618a7f6c3, looking for the identity 2026-12-15-00-00-00-00\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"STOP at medium: no-medium: no candidate: none of 1 devices has this identity\"], \"stop\": \"medium: no-medium\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Attach only the unrelated disk. Expected: Report no candidates rather than an unsupported file system, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start ed05bfc4-5976-4024-9da4-2f959159bf07, looking for the identity 2026-12-15-00-00-00-00\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"STOP at medium: no-medium: no candidate: none of 1 devices has this identity\"], \"stop\": \"medium: no-medium\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -376,12 +376,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-144/two-media",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -393,10 +393,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:47Z",
+      "capturedAt": "2026-12-23T09:52:43Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Attach the ISO as a disc and a clone of it as a USB drive. Expected: Require disambiguation without mounting either as the live root, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 85165512-43e0-4fca-bb6f-ae0f1841356b, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\", \"format: SquashFS\", \"STOP at medium: ambiguous-medium: sda sr0 have the same identity. None is used. Leave one of them\"], \"stop\": \"medium: ambiguous-medium\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Attach the ISO as a disc and a clone of it as a USB drive. Expected: Require disambiguation without mounting either as the live root, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start bde7e214-6934-4123-83e6-59a4e664cd8d, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\", \"format: SquashFS\", \"STOP at medium: ambiguous-medium: sda sr0 have the same identity. None is used. Leave one of them\"], \"stop\": \"medium: ambiguous-medium\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -407,12 +407,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-005/two-media",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -424,10 +424,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:47Z",
+      "capturedAt": "2026-12-23T09:52:43Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Attach the ISO as a disc and a clone of it as a USB drive. Expected: Require disambiguation without mounting either as the live root, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 85165512-43e0-4fca-bb6f-ae0f1841356b, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\", \"format: SquashFS\", \"STOP at medium: ambiguous-medium: sda sr0 have the same identity. None is used. Leave one of them\"], \"stop\": \"medium: ambiguous-medium\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Attach the ISO as a disc and a clone of it as a USB drive. Expected: Require disambiguation without mounting either as the live root, and name the stage. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start bde7e214-6934-4123-83e6-59a4e664cd8d, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\", \"format: SquashFS\", \"STOP at medium: ambiguous-medium: sda sr0 have the same identity. None is used. Leave one of them\"], \"stop\": \"medium: ambiguous-medium\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -438,12 +438,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-145/unplugged",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -455,10 +455,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:52Z",
+      "capturedAt": "2026-12-23T09:52:47Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Unplug the USB drive after it was selected and before it is opened. Expected: Report loss of the selected source rather than trying its neighbor. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 687101a7-a93e-4238-bb08-9bb5c27c93cd, looking for the identity 2026-12-15-00-00-00-00\", \"device sda of sda: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device sda1 of sda: 1509312 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device sda2 of sda: 114688 sectors, vfat, identity 6B20-8300, label ARCHISO_EFI\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"medium: sda is the only candidate, with the names sda sda1. Using /dev/sda1\", \"STOP at medium: medium-lost: sda with the selected medium is gone. No other device is used\"], \"stop\": \"medium: medium-lost\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Unplug the USB drive after it was selected and before it is opened. Expected: Report loss of the selected source rather than trying its neighbor. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 0a10c757-11ed-4035-9a3c-793381153575, looking for the identity 2026-12-15-00-00-00-00\", \"device sda of sda: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device sda1 of sda: 1509312 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device sda2 of sda: 114688 sectors, vfat, identity 6B20-8300, label ARCHISO_EFI\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"medium: sda is the only candidate, with the names sda sda1. Using /dev/sda1\", \"STOP at medium: medium-lost: sda with the selected medium is gone. No other device is used\"], \"stop\": \"medium: medium-lost\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -469,12 +469,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-146/replaced-disc",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -486,10 +486,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:56Z",
+      "capturedAt": "2026-12-23T09:52:52Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Change the disc in the drive after the selection. Then put the first one back and leave the shell. Expected: Require fresh discovery instead of trusting the device path. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": \"STOP at medium: medium-replaced: sr0 has another medium now, with the identity 2001-01-01-00-00-00-00. A new search is needed\", \"record\": [\"attempt 1 of the start 2bfcafda-b886-4499-aeb4-93a73445e53b, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 48f1ed14-4bef-4f3e-86c7-3d4d8010be35, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"STOP at medium: medium-replaced: sr0 has another medium now, with the identity 2001-01-01-00-00-00-00. A new search is needed\"], \"searches\": [1, 2], \"selected\": \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"selectedAgain\": \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"stop\": \"medium: medium-replaced\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Change the disc in the drive after the selection. Then put the first one back and leave the shell. Expected: Require fresh discovery instead of trusting the device path. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": \"STOP at medium: medium-replaced: sr0 has another medium now, with the identity 2001-01-01-00-00-00-00. A new search is needed\", \"record\": [\"attempt 1 of the start 2eea9a2e-1555-4527-80d1-759335bf0bc0, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity c03b905c-8344-4d47-aee0-1d9c5579f235, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"STOP at medium: medium-replaced: sr0 has another medium now, with the identity 2001-01-01-00-00-00-00. A new search is needed\"], \"searches\": [1, 2], \"selected\": \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"selectedAgain\": \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"stop\": \"medium: medium-replaced\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -500,12 +500,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-147/no-payload",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -517,10 +517,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:39:58Z",
+      "capturedAt": "2026-12-23T09:52:55Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Take only the packed root's name off a copy. Expected: Report the absent payload while retaining the successful volume match. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start b44eb35c-6b0b-45c2-add5-2418cf1446aa, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 6fa8c82e-63dc-4aa8-b737-4959ad0316ca, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"STOP at payload: missing-payload: the medium on /dev/sr0 fits, but it has no /ferox/x86_64/airootfs.sfs\"], \"stop\": \"payload: missing-payload\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Take only the packed root's name off a copy. Expected: Report the absent payload while retaining the successful volume match. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 00ace8bf-ed7e-4c93-b79a-052d10afda2d, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity aba73002-68ea-4f7a-a35b-e10029623fc9, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"STOP at payload: missing-payload: the medium on /dev/sr0 fits, but it has no /ferox/x86_64/airootfs.sfs\"], \"stop\": \"payload: missing-payload\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -532,12 +532,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-148/cut-medium",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -549,10 +549,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:02Z",
+      "capturedAt": "2026-12-23T09:53:00Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Cut a copy in the middle of the packed root. Expected: Classify incomplete input separately from an incorrect full-length digest. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 9e4d9ed2-da1a-4e05-ba24-bf92fe031cf1, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 804028 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 6fa8c82e-63dc-4aa8-b737-4959ad0316ca, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"STOP at contents: incomplete-payload: /dev/sr0 stopped giving data before the end of the packed root\"], \"stop\": \"contents: incomplete-payload\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Cut a copy in the middle of the packed root. Expected: Classify incomplete input separately from an incorrect full-length digest. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 911df544-c50a-4282-a0cf-dfd701829a14, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 804036 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity aba73002-68ea-4f7a-a35b-e10029623fc9, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"STOP at contents: incomplete-payload: /dev/sr0 stopped giving data before the end of the packed root\"], \"stop\": \"contents: incomplete-payload\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -564,12 +564,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-148/short-file",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -581,10 +581,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:04Z",
+      "capturedAt": "2026-12-23T09:53:03Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Let the directory of a copy name only 1 MiB of the packed root. Expected: Classify incomplete input separately from an incorrect full-length digest. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start c8827585-c5f9-47b4-9134-77b89ab6c7fd, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 6fa8c82e-63dc-4aa8-b737-4959ad0316ca, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 1048576 bytes\", \"STOP at contents: incomplete-payload: 1048576 bytes are there, and the packed root has 720304009\"], \"stop\": \"contents: incomplete-payload\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Let the directory of a copy name only 1 MiB of the packed root. Expected: Classify incomplete input separately from an incorrect full-length digest. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start a778cbea-1443-4ad8-bbe4-e30def7b2c1f, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity aba73002-68ea-4f7a-a35b-e10029623fc9, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 1048576 bytes\", \"STOP at contents: incomplete-payload: 1048576 bytes are there, and the packed root has 720304220\"], \"stop\": \"contents: incomplete-payload\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -596,12 +596,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-148/altered-byte",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -613,10 +613,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:10Z",
+      "capturedAt": "2026-12-23T09:53:10Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Change one bit in the middle of the packed root of a copy. Expected: An incorrect digest over the full length is reported as such. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start a5f23276-f2f4-4f8c-a7f4-6e89e7a6144a, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 6fa8c82e-63dc-4aa8-b737-4959ad0316ca, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"STOP at contents: wrong-payload: all 720306176 bytes were read, and have the digest 2f8a7d4443a05f79ececfb0925ea922e575aada1d8e53cb26620042271c30a615e56364bcaf7e4275e9ffbe464e6752dbdb991a3cbd07759c6bebb62941478a6, not 66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\"], \"stop\": \"contents: wrong-payload\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Change one bit in the middle of the packed root of a copy. Expected: An incorrect digest over the full length is reported as such. Observed: {\"checked\": false, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start b754a834-a237-4013-a318-d09af37c9287, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity aba73002-68ea-4f7a-a35b-e10029623fc9, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"STOP at contents: wrong-payload: all 720306176 bytes were read, and have the digest 428b135b5c07dae2c36de7d9746d7a12050b46afc903962dd25516e07169d86a986863e355939d97126243997abbf7bd0e62c084049ea8053a9dec158d728d11, not bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\"], \"stop\": \"contents: wrong-payload\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -628,12 +628,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-149/other-format",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -645,10 +645,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:16Z",
+      "capturedAt": "2026-12-23T09:53:18Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Give a copy a root of an unknown format, with a record that fits. Expected: Stop at format selection without requesting disk initialization. Observed: {\"checked\": true, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start 5b28bfea-aeeb-4786-9857-08aa7e28d960, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 6fa8c82e-63dc-4aa8-b737-4959ad0316ca, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:c47107ddcc7f59fda7fdcc811cbf7d1f7290abdc59afafc2ccf7eaaf212f2991f32323aec3eaf81182d807c4594392abbd8aa4d57d1a1a3b64c2e6ee3d571f39\", \"STOP at format: unsupported-format: the packed root is what was recorded, but starts with 6e6f6e65, and only SquashFS can be mounted\"], \"stop\": \"format: unsupported-format\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Give a copy a root of an unknown format, with a record that fits. Expected: Stop at format selection without requesting disk initialization. Observed: {\"checked\": true, \"handovers\": 0, \"medium\": \"medium: opened /dev/sr0, the same as selected\", \"mounted\": [], \"reason\": true, \"record\": [\"attempt 1 of the start f0b61138-e908-4f3f-87e9-026aec8db9d7, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity aba73002-68ea-4f7a-a35b-e10029623fc9, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:b2322fb0bf6876a34bce2381379a8d2de0ab26d3ba7f5aabbd7386946bb11c2ac043a279831805e35f995678e669448659918b76084268f25ca38556581a28e3\", \"STOP at format: unsupported-format: the packed root is what was recorded, but starts with 6e6f6e65, and only SquashFS can be mounted\"], \"stop\": \"format: unsupported-format\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",
@@ -660,12 +660,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-005/corrected",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -677,10 +677,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:35Z",
+      "capturedAt": "2026-12-23T09:53:44Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Ask for a memory layer of an impossible size. Then take the setting away and leave the shell. Expected: The stop leaves nothing behind, and the second search starts the system. Observed: {\"attempts\": 2, \"copies\": \"0\", \"handover\": 2, \"handovers\": 0, \"loops\": \"0\", \"mounted\": [], \"record\": [\"attempt 1 of the start 8f443240-ea70-4e37-9e91-719db4947037, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity bf2a9b95-2963-48a9-986d-3eedf7795520, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"STOP at root: no-memory-layer: changes cannot be kept in memory, and nothing else may take them\"], \"stop\": \"root: no-memory-layer\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Ask for a memory layer of an impossible size. Then take the setting away and leave the shell. Expected: The stop leaves nothing behind, and the second search starts the system. Observed: {\"attempts\": 2, \"copies\": \"0\", \"handover\": 2, \"handovers\": 0, \"loops\": \"0\", \"mounted\": [], \"record\": [\"attempt 1 of the start 48729fce-eb14-4e48-a451-df672b3a3525, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 34acd352-a879-4a47-91cc-f45696c985e6, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"STOP at root: no-memory-layer: changes cannot be kept in memory, and nothing else may take them\"], \"stop\": \"root: no-memory-layer\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -691,12 +691,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-005/corrected-in-memory",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -708,10 +708,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:57Z",
+      "capturedAt": "2026-12-23T09:54:12Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "The same with the root copied to memory. Then take the setting away and leave the shell. Expected: The stop leaves nothing behind, and the second search starts the system. Observed: {\"attempts\": 2, \"copies\": \"1\", \"handover\": 2, \"handovers\": 0, \"loops\": \"0\", \"mounted\": [], \"record\": [\"attempt 1 of the start d9ca9832-572d-4779-b555-9be5c815c7f9, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity bf2a9b95-2963-48a9-986d-3eedf7795520, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: copied to memory\", \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/copytoram/airootfs.sfs\", \"STOP at root: no-memory-layer: changes cannot be kept in memory, and nothing else may take them\"], \"stop\": \"root: no-memory-layer\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "The same with the root copied to memory. Then take the setting away and leave the shell. Expected: The stop leaves nothing behind, and the second search starts the system. Observed: {\"attempts\": 2, \"copies\": \"1\", \"handover\": 2, \"handovers\": 0, \"loops\": \"0\", \"mounted\": [], \"record\": [\"attempt 1 of the start ae528b23-7f5a-4456-bbb0-9ab830628abf, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 34acd352-a879-4a47-91cc-f45696c985e6, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: copied to memory\", \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/copytoram/airootfs.sfs\", \"STOP at root: no-memory-layer: changes cannot be kept in memory, and nothing else may take them\"], \"stop\": \"root: no-memory-layer\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -722,12 +722,12 @@
     "schemaVersion": "1.0",
     "criterionId": "SYS-005/signature-check",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -739,9 +739,9 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:40:59Z",
+      "capturedAt": "2026-12-23T09:54:15Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
       "result": "Ask for the signature check of archiso's own hook, and for a store on a disk. Expected: Say that there is no such check, before any device is read. Observed: {\"handovers\": 0, \"mounted\": [], \"reason\": true, \"record\": [\"STOP at options: unsupported-option: verify=y asks for a signature check, and there is none\"], \"stop\": \"options: unsupported-option\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
@@ -753,12 +753,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-151/failed-init",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -770,10 +770,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:41:13Z",
+      "capturedAt": "2026-12-23T09:54:31Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Let the first program of the root end at once. Expected: Stop at the documented failure state without cycling through alternate roots. Observed: {\"afterwards\": [], \"attempts\": 1, \"failure\": \"Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100\", \"handover\": \"handover: attempt 1 of the start 7257e4e9-a708-46ae-8fcd-0d5e3c95ac0b, to /usr/bin/false on /dev/sr0\", \"handovers\": 1, \"panics\": 1, \"started\": false, \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Let the first program of the root end at once. Expected: Stop at the documented failure state without cycling through alternate roots. Observed: {\"afterwards\": [], \"attempts\": 1, \"failure\": \"Kernel panic - not syncing: Attempted to kill init! exitcode=0x00000100\", \"handover\": \"handover: attempt 1 of the start 5c2a597a-9950-4c50-ad22-10bf58f40c51, to /usr/bin/false on /dev/sr0\", \"handovers\": 1, \"panics\": 1, \"started\": false, \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
@@ -784,12 +784,12 @@
     "schemaVersion": "1.0",
     "criterionId": "OSB-151/no-init",
     "source": {
-      "revision": "2d3415a160c5eaf3c951bb82e81e830ed68b61c9"
+      "revision": "fdac0d72ea5d46faac230a193b7f25b3381fcdb8"
     },
     "subject": {
       "kind": "image",
       "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
-      "sha256": "b2d4416f39bf8b587da8de1d044b322567d2513db8f9d6a8ea3b4e357f13f5cc"
+      "sha256": "f983d82db8928b906b5f4865043e93446ae1e6ec05863e8523f1d7d87beddfc0"
     },
     "target": {
       "id": "x86-64-qemu-bios-kvm-direct",
@@ -801,10 +801,10 @@
       "revision": "45f96966cc5ea5fb1ce6563c99adf6d995958f0d42ced71344827447f8341493"
     },
     "observation": {
-      "capturedAt": "2026-12-23T07:41:19Z",
+      "capturedAt": "2026-12-23T09:54:38Z",
       "verdict": "Pass",
-      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51273878894, attempt 1, job log",
-      "result": "Name a first program that the root does not have. Expected: Stop at the documented failure state, before a handover. Observed: {\"handovers\": 0, \"mounted\": [\"/run/archiso/bootmnt\", \"/run/archiso/airootfs\", \"/run/archiso/cowspace\", \"/sysroot\"], \"record\": [\"attempt 1 of the start 5301b39b-fbe9-476c-97a4-6e9245e5b6e3, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity b7f5657f-d88f-42e0-b699-33068f042659, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:66d7f473b4205d75b07891594fab8c359cd7d3ba17e69510910db10ed9a4fd2aa014ef99dcdbe156151f57de241e3b31716da009db4be38c355c1151cc454fb8\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"root: changes go to 256M of memory over it\", \"STOP at handover: missing-init: the root has no /usr/bin/ferox-absent that can be started\"], \"stop\": \"handover: missing-init\", \"witnessUnchanged\": true}",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51297901325, attempt 1, job log",
+      "result": "Name a first program that the root does not have. Expected: Stop at the documented failure state, before a handover. Observed: {\"handovers\": 0, \"mounted\": [\"/run/archiso/bootmnt\", \"/run/archiso/airootfs\", \"/run/archiso/cowspace\", \"/sysroot\"], \"record\": [\"attempt 1 of the start b7291c69-a810-40e1-9357-134028a497be, looking for the identity 2026-12-15-00-00-00-00\", \"device sr0 of sr0: 1624728 sectors, iso9660, identity 2026-12-15-00-00-00-00, label FEROX_010A1\", \"device vda of vda: 131072 sectors, ext4, identity 3aaff923-f33e-43c8-8209-686f190b36ef, label FEROX_010A1\", \"medium: sr0 is the only candidate, with the names sr0. Using /dev/sr0\", \"medium: opened /dev/sr0, the same as selected\", \"payload: /ferox/x86_64/airootfs.sfs on /dev/sr0, 720306176 bytes\", \"contents: 720306176 bytes with the recorded digest sha512:bc40e227164fd4c247d5e78877f77a0160eda448415f656b8bebed7c7ebd62b70ee0dd715710919d7016039a467e5e55c46d80b12708736862565b6713a5e03f\", \"format: SquashFS\", \"root: /dev/loop0 squashfs ro,relatime,errors=continue,threads=single from /run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"root: changes go to 256M of memory over it\", \"STOP at handover: missing-init: the root has no /usr/bin/ferox-absent that can be started\"], \"stop\": \"handover: missing-init\", \"witnessUnchanged\": true}",
       "limitations": [
         "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
         "QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used."
