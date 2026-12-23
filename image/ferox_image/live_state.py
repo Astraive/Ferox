@@ -7,13 +7,14 @@ import re
 
 from .documents import Diagnostic, Refusal, parse_json
 from .lock import Fields
-from .units import RUNTIME, Units, suffix
+from .units import PROGRAM, RUNTIME, Units, suffix
 
 RETENTIONS = ("read-only", "logout", "power-off")
 UNIT_DIRECTORIES = {"StateDirectory": "/var/lib", "CacheDirectory": "/var/cache", "LogsDirectory": "/var/log",
                     "RuntimeDirectory": "/run", "ConfigurationDirectory": "/etc"}
 TMPFILES = ("etc/tmpfiles.d", "usr/local/lib/tmpfiles.d", "usr/lib/tmpfiles.d")
 CREATES = "fFwdDqQvLcbpC"  # the tmpfiles.d(5) types that make or change a file
+MAKES_DIRECTORY = "dqQv"  # those among them that at most add an empty directory; D and an age also empty it
 
 
 @dataclass(frozen=True)
@@ -57,13 +58,16 @@ def decode(data: bytes) -> Policy:
     return policy
 
 
-def check_writers(policy: Policy, writers: Mapping[str, str]) -> list[Diagnostic]:
-    """Every path that something writes needs a listed place, and none of them may be the medium itself."""
+def check_writers(policy: Policy, writers: Mapping[str, str], directories: Mapping[str, str] = {}) -> list[Diagnostic]:
+    """Every path that something writes needs a listed place, and none of them may be the medium itself.
+
+    A path of `directories` is only made, not filled, so it may also be one that leads to a listed place, such as /var.
+    """
+    leading = {str(parent) for path in policy.paths for parent in PurePosixPath(path).parents}
+    only_made = {path: writer for path, writer in directories.items() if path == "/" or path not in leading}
     found = []
-    for path, writer in sorted(writers.items()):
+    for path, writer in sorted((only_made | dict(writers)).items()):
         place = policy.place(path)
-        if place is None and path != "/" and any(PurePosixPath(path) in PurePosixPath(one).parents for one in policy.paths):
-            continue  # a directory such as /var, which only leads to listed places
         if place is None:
             found.append(Diagnostic("unmapped-writer", path, f"{writer} writes where no owner and lifetime is recorded",
                                     subject=writer))
@@ -72,12 +76,12 @@ def check_writers(policy: Policy, writers: Mapping[str, str]) -> list[Diagnostic
     return found
 
 
-def writers(units: Units) -> dict[str, str]:
-    """What the units of a root and its tmpfiles.d lines say that they write."""
+def writers(units: Units) -> tuple[dict[str, str], dict[str, str]]:
+    """What the units of a root and its tmpfiles.d lines say that they write, and the directories that they only make."""
     found: dict[str, str] = {}
     started = units.started("default.target")
     for name in {**started, **units.indirect(started)}:
-        if name.startswith("program:") or suffix(name) in RUNTIME:
+        if name.startswith(PROGRAM) or suffix(name) in RUNTIME:
             continue
         unit = units.unit(name)
         for key, base in UNIT_DIRECTORIES.items():
@@ -85,6 +89,7 @@ def writers(units: Units) -> dict[str, str]:
                 found.setdefault(f"{base}/{directory.split(':')[0]}", name)
         for path in unit.words("Service", "ReadWritePaths"):
             found.setdefault(path.lstrip("-+"), name)
+    made: dict[str, str] = {}
     files: dict[str, Path] = {}
     for directory in reversed(TMPFILES):
         files |= {path.name: path for path in (units.root / directory).glob("*.conf")}
@@ -94,8 +99,9 @@ def writers(units: Units) -> dict[str, str]:
         for line in path.read_text(encoding="utf-8").splitlines():
             words = line.split()
             if len(words) > 1 and words[0][0] in CREATES:
-                found.setdefault(words[1].strip('"').rstrip("/") or "/", f"tmpfiles.d/{path.name}")
-    return found
+                only_makes = words[0][0] in MAKES_DIRECTORY and words[5:6] in ([], ["-"])
+                (made if only_makes else found).setdefault(words[1].strip('"').rstrip("/") or "/", f"tmpfiles.d/{path.name}")
+    return found, made
 
 
 def check_log(policy: Policy, root: Path) -> list[Diagnostic]:
