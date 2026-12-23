@@ -79,7 +79,7 @@ class Lab:
         with self.iso.open("rb") as stream:
             data = bytearray(stream.read(1 << 20))
         volume = 16 * iso_layout.SECTOR
-        data[volume + 830:volume + 846] = OTHER.replace("-", "").encode() + b"00"  # when it was modified
+        data[volume + 830:volume + 846] = OTHER.replace("-", "").encode()  # when it was modified
         with path.open("wb") as stream:
             stream.write(data)
             stream.truncate(self.iso.stat().st_size)
