@@ -22,7 +22,7 @@
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
         "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
         "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832",
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0",
         "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4"
       },
       "outputs": {
@@ -68,7 +68,7 @@
         "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
         "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
         "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832",
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0",
         "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4"
       },
       "outputs": {
