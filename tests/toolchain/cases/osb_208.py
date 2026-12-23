@@ -7,9 +7,9 @@ from ferox_image import contents, inventory
 from small_medium import EPOCH, FIXTURE, pack, unpack
 
 ticket = evidence.Ticket(
-    "OSB-208", "Link topology witness",
-    limits=("Three small files. Every build compares the names of each file of the real root in the same way, before it is packed and in the unpacked "
-            "result.",))
+    "OSB-208", "Link topology witness", limits=
+    ("Three small files. Every build compares the names of each file of the real root in the same way, before it is packed and in the unpacked "
+     "result.",))
 NAMES = ("tool", "tool-again", "copy")
 
 
@@ -35,10 +35,12 @@ def groups(rows) -> list[list[str]]:
     return sorted(sorted(group) for group in found.values())
 
 
-@ticket.reference("Stage two linked names and an equal file of its own, pack them and unpack them again.",
-                  expected="Only the original pair shares an object.",
-                  require={"staged": [["copy"], ["tool", "tool-again"]], "packed": [["copy"], ["tool", "tool-again"]], "oneDigest": True, "problems": [],
-                           "objects": 3}, inputs=(FIXTURE,))
+@ticket.reference(
+    "Stage two linked names and an equal file of its own, pack them and unpack them again.",
+    expected="Only the original pair shares an object.", require={
+        "staged": [["copy"], ["tool", "tool-again"]], "packed": [["copy"], ["tool", "tool-again"]], "oneDigest": True,
+        "problems": [], "objects": 3
+    }, inputs=(FIXTURE,))
 def linked_pair(work):
     root = tree(work, linked=True)
     staged = inventory.take(root)

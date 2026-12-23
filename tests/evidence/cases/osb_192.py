@@ -19,18 +19,23 @@ def private(data):
     data["packages"]["bash"]["files"][f"{PLACE}/"] = {"mode": "0700", "group": 5}
 
 
-@ticket.contrasting("Let one of the two want another mode and group.", expected="Report the conflicting records before reconciliation.",
-                    require={"refused": [{"code": "directory-conflict", "path": f"/{PLACE}", "subject": PLACE,
-                                          "related": ["bash: 0700 0:5", "glibc: 0755 0:0"]}]}, inputs=INPUTS)
+@ticket.contrasting(
+    "Let one of the two want another mode and group.", expected="Report the conflicting records before reconciliation.", require={
+        "refused": [{
+            "code": "directory-conflict", "path": f"/{PLACE}", "subject": PLACE, "related": ["bash: 0700 0:5", "glibc: 0755 0:0"]
+        }]
+    }, inputs=INPUTS)
 def contradiction(work):
     contributed = Lab(work, private).contributed
     return {"refused": evidence.refusals(lambda: shared_directories(contributed, {}))}
 
 
-@ticket.contrasting("Decide the same contradiction in image/root-files.json, and one that is none.",
-                    expected="The decision is used with both contributors kept, and the unneeded one is refused.",
-                    require={"decided": {"packages": ["bash", "glibc"], "mode": "0755", "owner": 0, "group": 0},
-                             "unneeded": [{"code": "unneeded-decision", "path": f"/{PLACE}", "subject": PLACE, "related": []}]}, inputs=INPUTS)
+@ticket.contrasting(
+    "Decide the same contradiction in image/root-files.json, and one that is none.",
+    expected="The decision is used with both contributors kept, and the unneeded one is refused.", require={
+        "decided": {"packages": ["bash", "glibc"], "mode": "0755", "owner": 0, "group": 0},
+        "unneeded": [{"code": "unneeded-decision", "path": f"/{PLACE}", "subject": PLACE, "related": []}]
+    }, inputs=INPUTS)
 def decision(work):
     agreed = {PLACE: {"mode": "0755", "owner": 0, "group": 0, "why": "Everybody may read licenses."}}
     plain = Lab(work).contributed

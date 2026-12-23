@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Install one locked package into an empty root, with its file in the cache and no route to a network.",
       "inputs": {
-        "image/inputs.lock.json": "a17878c299c371f8098f1d74edd01b0456342a800ec6e1836d24860baa4c90e2",
+        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b",
         "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
       },
       "outputs": {},
@@ -54,7 +54,7 @@
       "role": "contrasting",
       "situation": "Take the package file out of the cache.",
       "inputs": {
-        "image/inputs.lock.json": "a17878c299c371f8098f1d74edd01b0456342a800ec6e1836d24860baa4c90e2",
+        "image/inputs.lock.json": "253c898f5761ed3e75ca883e405b232d440f26f51bba5791a711956eaea4f00b",
         "image/profile/pacman.conf": "dce6b158d75ae9b550af97bbb88c6fc59bb0b28fce596ef081cd2e23c1797ffd"
       },
       "outputs": {},

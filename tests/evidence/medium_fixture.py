@@ -7,10 +7,12 @@ import tempfile
 from ferox_image import contents, medium
 
 LAYOUT = "image/media-layout.json"
-ENTRIES = ("image/profile/syslinux/syslinux.cfg", "image/profile/efiboot/loader/entries/01-ferox.conf", "image/profile/efiboot/loader/loader.conf")
+ENTRIES = ("image/profile/syslinux/syslinux.cfg", "image/profile/efiboot/loader/entries/01-ferox.conf",
+           "image/profile/efiboot/loader/loader.conf")
 INPUTS = (LAYOUT, *ENTRIES)
-LIMIT = ("The loaders, the kernel, the initramfs and the root are short stand-ins; the layout and the boot entries are the image's own. "
-         "Every build does the same with the real files, before and after xorriso writes them.")
+LIMIT = (
+    "The loaders, the kernel, the initramfs and the root are short stand-ins; the layout and the boot entries are the image's own. "
+    "Every build does the same with the real files, before and after xorriso writes them.")
 IDENTITY = "2026-12-15-10-20-30-40"
 WORDS = {"%INSTALL_DIR%": "ferox", "%ARCH%": "x86_64", "%ARCHISO_UUID%": IDENTITY}
 KERNEL, INITRAMFS = "ferox/boot/x86_64/vmlinuz-linux", "ferox/boot/x86_64/initramfs-linux.img"
@@ -26,8 +28,11 @@ class Lab:
     def __enter__(self):
         self.root = Path(tempfile.mkdtemp(prefix="ferox-medium-"))
         entry = {name: self.filled(name) for name in ("syslinux.cfg", "01-ferox.conf", "loader.conf")}
-        both = {"EFI/BOOT/BOOTx64.EFI": "UEFI loader", "EFI/BOOT/BOOTIA32.EFI": "32-bit UEFI loader", KERNEL: "kernel", INITRAMFS: "initramfs",
-                "loader/loader.conf": entry["loader.conf"], "loader/entries/01-ferox.conf": entry["01-ferox.conf"]}
+        both = {
+            "EFI/BOOT/BOOTx64.EFI": "UEFI loader", "EFI/BOOT/BOOTIA32.EFI": "32-bit UEFI loader", KERNEL: "kernel",
+            INITRAMFS: "initramfs", "loader/loader.conf": entry["loader.conf"],
+            "loader/entries/01-ferox.conf": entry["01-ferox.conf"]
+        }
         medium_only = {name: name for pattern in (*self.layout["boot"], *self.layout["records"], self.layout["root"]["path"])
                        if (name := pattern.lstrip("/").replace("*", "a")) not in both and not name.endswith("boot.cat")}
         medium_only |= {"boot/syslinux/syslinux.cfg": entry["syslinux.cfg"], f"boot/{IDENTITY}.uuid": ""}

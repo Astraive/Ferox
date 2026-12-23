@@ -74,13 +74,16 @@ def asset_map(layout: Mapping, files: Mapping[str, Path], partition: Mapping[str
         for name in names:
             pattern = next((pattern for pattern in plan if fnmatchcase(name, pattern)), None)
             if pattern is None:
-                found.append(Diagnostic("unplanned-file", f"{place}{name}", "image/media-layout.json does not name it", subject=name))
+                found.append(
+                    Diagnostic("unplanned-file", f"{place}{name}", "image/media-layout.json does not name it", subject=name))
             else:
                 rows[f"{place}{name}"] = {key: plan[pattern][1][key] for key in ("owner", "consumer")}
         # xorriso writes the boot catalog itself.
-        found += [Diagnostic("unsatisfied-input", f"{place}{pattern}", f"is not there, and {row['consumer']} needs it", subject=pattern,
-                             related=(row["consumer"],)) for pattern, (_, row) in plan.items()
-                  if row["owner"] != "xorriso" and not any(fnmatchcase(name, pattern) for name in names)]
+        found += [
+            Diagnostic("unsatisfied-input", f"{place}{pattern}", f"is not there, and {row['consumer']} needs it", subject=pattern,
+                       related=(row["consumer"],)) for pattern, (_, row) in plan.items()
+            if row["owner"] != "xorriso" and not any(fnmatchcase(name, pattern) for name in names)
+        ]
         for name, path in names.items():
             if re.fullmatch(r"/loader/entries/.+\.conf", name) or not place and name.endswith("/syslinux.cfg"):
                 rows[f"{place}{name}"]["leadsTo"] = targets = references(name, path.read_text(encoding="utf-8"))
@@ -131,7 +134,8 @@ def check_names(names: Iterable[str], views: Iterable[str]) -> dict[str, dict[st
                 found.append(Diagnostic("name-collision", name, f"is {spelling} for a reader of {view}, and so is {first}",
                                         subject=view, related=(first, name)))
             if len(posixpath.basename(spelling)) > limit:
-                found.append(Diagnostic("shortened-name", name, f"a reader of {view} sees at most {limit} characters", subject=view))
+                found.append(
+                    Diagnostic("shortened-name", name, f"a reader of {view} sees at most {limit} characters", subject=view))
     if found:
         raise Refusal(found)
     return result
@@ -146,7 +150,8 @@ def compare_names(planned: Mapping[str, Mapping[str, str]], iso: Path) -> dict[s
             if wanted is None or names.get(wanted) != place:
                 found.append(Diagnostic("other-name", name, f"a reader of {view} does not find it as {wanted}", subject=view))
         if len(names) != len(actual["rockRidge"]):
-            found.append(Diagnostic("other-tree", "/", f"{view} has {len(names)} files, not {len(actual['rockRidge'])}", subject=view))
+            found.append(
+                Diagnostic("other-tree", "/", f"{view} has {len(names)} files, not {len(actual['rockRidge'])}", subject=view))
     if found:
         raise Refusal(found)
     return {view: len(names) for view, names in actual.items()}
@@ -160,8 +165,10 @@ def check_extents(regions: Iterable[Mapping], bound: int, shared: Mapping[frozen
     rows, found, shared = sorted(regions, key=lambda row: (row["start"], row["end"], row["owner"])), [], shared or {}
     for number, row in enumerate(rows):
         if row["end"] > bound:
-            found.append(Diagnostic("incomplete-extent", f"/{row['owner'].lstrip('/')}", f"goes from {row['start']} to {row['end']}, and "
-                                    f"the medium ends at {bound}", subject=row["owner"], related=(str(row["start"]), str(row["end"]), str(bound))))
+            found.append(
+                Diagnostic("incomplete-extent", f"/{row['owner'].lstrip('/')}", f"goes from {row['start']} to {row['end']}, and "
+                           f"the medium ends at {bound}", subject=row["owner"],
+                           related=(str(row["start"]), str(row["end"]), str(bound))))
         for other in rows[number + 1:]:
             if other["start"] >= row["end"]:
                 break
@@ -169,8 +176,9 @@ def check_extents(regions: Iterable[Mapping], bound: int, shared: Mapping[frozen
                 continue
             start, end = other["start"], min(row["end"], other["end"])
             if frozenset((row["owner"], other["owner"])) not in shared:
-                found.append(Diagnostic("overlapping-extents", "/regions", f"{row['owner']} and {other['owner']} both have the bytes "
-                                        f"{start} to {end}", subject=other["owner"], related=(row["owner"], str(start), str(end))))
+                found.append(
+                    Diagnostic("overlapping-extents", "/regions", f"{row['owner']} and {other['owner']} both have the bytes "
+                               f"{start} to {end}", subject=other["owner"], related=(row["owner"], str(start), str(end))))
     if found:
         raise Refusal(found)
     return [dict(row) for row in rows]
@@ -231,7 +239,9 @@ def compare_extents(planned: Iterable[Mapping], actual: Iterable[Mapping]) -> di
 
 def index(layout: Mapping, files: Mapping[str, Path], partition: Mapping[str, Path], identity: str) -> dict:
     """The digest of every file that a start reads, by its place on the medium."""
-    names = [name for name in files if name == layout["root"]["path"] or any(fnmatchcase(name, pattern) for pattern in layout["boot"])]
+    names = [
+        name for name in files if name == layout["root"]["path"] or any(fnmatchcase(name, pattern) for pattern in layout["boot"])
+    ]
     return {"identity": identity, "files": {
         **{name: file_digest(files[name]) for name in names},
         **{f"{ESP}{name}": file_digest(path) for name, path in partition.items()}}}

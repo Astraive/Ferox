@@ -46,7 +46,8 @@ def plan(args) -> None:
         raise Refusal(root_ledger.Diagnostic("unneeded-package", "/packages", row["reason"], subject=row["package"],
                                              related=tuple(row["requiredBy"])) for row in result["excluded"])
     records = {name: native_root.record(args.packages / package.filename) for name, package in packages.items()}
-    contributed, reviewed, found = native_root.contributions(records), root_files.decode((IMAGE / "root-files.json").read_bytes()), []
+    contributed, reviewed, found = native_root.contributions(records), root_files.decode(
+        (IMAGE / "root-files.json").read_bytes()), []
     for part, check in LISTS.items():
         try:
             result[part] = check(contributed, reviewed[part])
@@ -54,17 +55,22 @@ def plan(args) -> None:
             found += refusal.diagnostics
     root_ledger.refuse_all(found)
     write(args.output, result | {"records": native_root.record_digests(records)})
-    print(f"{len(result['steps'])} packages in order, {len(contributed)} paths; {len(result['sharedDirectories'])} directories and "
-          f"{len(result['sharedFiles'])} files of more than one package, all agreed")
+    print(
+        f"{len(result['steps'])} packages in order, {len(contributed)} paths; {len(result['sharedDirectories'])} directories and "
+        f"{len(result['sharedFiles'])} files of more than one package, all agreed")
 
 
 def review(args) -> None:
     lock, planned = locked(), parse_json(args.plan.read_bytes())
     needs = {package.name: package.requires for package in lock.packages if package.target == "image"}
-    found = native_root.check_order(planned["steps"], needs, native_root.installed_order(args.log.read_text(encoding="utf-8", errors="replace")))
+    found = native_root.check_order(planned["steps"], needs,
+                                    native_root.installed_order(args.log.read_text(encoding="utf-8", errors="replace")))
     records = native_root.record_digests(root_files.records(args.root))
-    found += [root_ledger.Diagnostic("other-record", f"/{root_files.LOCAL}", "is not the list of files that the admitted package has", subject=name)
-              for name in sorted(records.keys() | planned["records"].keys()) if records.get(name) != planned["records"].get(name)]
+    found += [
+        root_ledger.Diagnostic("other-record", f"/{root_files.LOCAL}", "is not the list of files that the admitted package has",
+                               subject=name) for name in sorted(records.keys() | planned["records"].keys())
+        if records.get(name) != planned["records"].get(name)
+    ]
     rows = inventory.take(args.root)
     ledger, wrong = root_files.review(IMAGE, args.root, rows)
     # Nothing is touched when anything is wrong, so a changed file keeps the time that shows it.
@@ -74,11 +80,13 @@ def review(args) -> None:
         (live_session, "live-session.json"), (live_terminal, "live-terminal.json")))
     tables = {"system": live_session.service_states(policy.system, live_session.units_of(policy, args.root)),
               "user": live_session.service_states(policy.user, live_session.user_units_of(policy, args.root))}
-    ledger["baseline"] = root_files.baseline(planned["steps"], ledger["paths"], rows, terminal.commands, terminal.search_path, tables)
+    ledger["baseline"] = root_files.baseline(planned["steps"], ledger["paths"], rows, terminal.commands, terminal.search_path,
+                                             tables)
     write(args.ledger, ledger)
     args.frozen.write_bytes(gzip.compress(inventory.encode(frozen), 1, mtime=0))
-    print(f"{len(frozen)} paths, each with an owner and a reason; {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "
-          f"libraries, {len(ledger['owners'])} owners; {late} times set; frozen as {inventory.identity(frozen)}")
+    print(
+        f"{len(frozen)} paths, each with an owner and a reason; {len(ledger['links'])} links, {len(ledger['programs']['needs'])} programs and "
+        f"libraries, {len(ledger['owners'])} owners; {late} times set; frozen as {inventory.identity(frozen)}")
 
 
 def start(args) -> int:
@@ -91,7 +99,8 @@ def start(args) -> int:
     except Refusal:
         print(transcript, file=sys.stderr)
         raise
-    print(f"{result['user']} reaches {result['shell']} in the staged root, and all {len(result['commands'])} commands start there")
+    print(
+        f"{result['user']} reaches {result['shell']} in the staged root, and all {len(result['commands'])} commands start there")
     return 0
 
 
@@ -103,8 +112,10 @@ def packed(args) -> None:
     policy = packing.decode((IMAGE / "packed-root.json").read_bytes())
     packing.decide(policy, kernel.read_options((IMAGE / "kernel/config.x86_64").read_bytes()))
     header = contents.packed_root(args.packed, {"start": 0, "bytes": args.packed.stat().st_size})
-    profile = re.search(r"^airootfs_image_tool_options=\((.*)\)$", (IMAGE / "profile/profiledef.sh").read_text(encoding="utf-8"), re.MULTILINE)
-    version = next(package.version for package in locked().packages if (package.target, package.name) == ("build", policy["writer"]["package"]))
+    profile = re.search(r"^airootfs_image_tool_options=\((.*)\)$", (IMAGE / "profile/profiledef.sh").read_text(encoding="utf-8"),
+                        re.MULTILINE)
+    version = next(package.version for package in locked().packages
+                   if (package.target, package.name) == ("build", policy["writer"]["package"]))
     settings = packing.fingerprint(policy, version, args.options.read_text(encoding="utf-8", errors="replace"),
                                    ["-noappend", *re.findall(r"'([^']+)'", profile[1])], header)
     layout = contents.read_layout((IMAGE / "media-layout.json").read_bytes())

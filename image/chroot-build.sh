@@ -48,7 +48,7 @@ root() {
     fi
     # What the writer can be told, so that no setting of it stays unknown. It ends with status 1 after its help.
     command mksquashfs -help-all >mksquashfs-options.txt 2>&1 || true
-    # shellcheck disable=SC2329  # mkarchiso calls it
+    # shellcheck disable=SC2317,SC2329  # mkarchiso calls it
     mksquashfs() { : >"$out/root.whole"; exit 0; }
     export -f mksquashfs
     export out
@@ -61,7 +61,7 @@ payload() {
     local initramfs identity
     identity="$(<"$base/medium-identity")"
     # xorriso would begin the medium. Its arguments are kept for the next stage. `command` below gets the program itself.
-    # shellcheck disable=SC2329
+    # shellcheck disable=SC2317,SC2329
     xorriso() { printf '%s\0' "$@" >"$out/xorriso.arguments"; exit 0; }
     export -f xorriso
     export out

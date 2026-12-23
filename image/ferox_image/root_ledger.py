@@ -100,7 +100,8 @@ def check_links(rows: Mapping[str, dict], reviewed: Mapping[str, str]) -> tuple[
             used.add(pattern)
             audit[path] |= {"state": "reviewed", "why": reviewed[pattern]}
         else:
-            found.append(Diagnostic("unresolved-link", f"/{path}", f"the root has no /{target}", subject=path, related=(f"/{target}",)))
+            found.append(
+                Diagnostic("unresolved-link", f"/{path}", f"the root has no /{target}", subject=path, related=(f"/{target}",)))
     found += [Diagnostic("unneeded-review", f"/{pattern}", "no link of this name leads nowhere", subject=pattern)
               for pattern in reviewed if pattern not in used]
     return audit, found
@@ -114,7 +115,8 @@ def accounts(table: str) -> dict[int, str]:
     return {int(line.split(":")[2]): line.split(":")[0] for line in table.splitlines() if line}
 
 
-def check_owners(rows: Mapping[str, dict], users: Mapping[int, str], groups: Mapping[int, str]) -> tuple[dict[str, int], list[Diagnostic]]:
+def check_owners(rows: Mapping[str, dict], users: Mapping[int, str],
+                 groups: Mapping[int, str]) -> tuple[dict[str, int], list[Diagnostic]]:
     """How many paths each owner has. A number that the guest has no name for is refused with its path."""
     counts: dict[str, int] = {}
     found = []
@@ -131,9 +133,11 @@ def check_owners(rows: Mapping[str, dict], users: Mapping[int, str], groups: Map
 def check_attributes(rows: Mapping[str, dict], reviewed: Mapping[str, Mapping[str, str]]) -> list[Diagnostic]:
     """Extended attributes give rights that no mode shows, so each one is reviewed with its value."""
     present = {path: row["attributes"] for path, row in rows.items() if "attributes" in row}
-    return [Diagnostic("attribute-delta", f"/{path}", f"has {present.get(path, 'none')}, the review has {reviewed.get(path, 'none')}",
-                       subject=path, related=tuple(sorted({*present.get(path, {}), *reviewed.get(path, {})})))
-            for path in sorted(present.keys() | reviewed.keys()) if present.get(path) != reviewed.get(path)]
+    return [
+        Diagnostic("attribute-delta", f"/{path}", f"has {present.get(path, 'none')}, the review has {reviewed.get(path, 'none')}",
+                   subject=path, related=tuple(sorted({*present.get(path, {}), *reviewed.get(path, {})})))
+        for path in sorted(present.keys() | reviewed.keys()) if present.get(path) != reviewed.get(path)
+    ]
 
 
 def refuse_all(problems: Iterable[Diagnostic]) -> None:

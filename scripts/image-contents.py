@@ -87,14 +87,17 @@ def as_receipt(report: dict, receipts: tuple[dict, dict]) -> dict:
                         "The receipts of the two builds are compared by their inputs. Their times and random names differ."]}
     if not same:
         observation["rationale"] = f"{report['gate']}; the first layer that differs is {report['firstLayer']}"
-    return {"schemaVersion": "1.0", "criterionId": "IMG-006/two-clean-builds", "source": {"revision": built["source"]["revision"]},
-            "subject": {"kind": "image", "identity": built["image"]["filename"], "sha256": built["image"]["sha256"]},
-            "target": {"id": "hosted-linux-builders", "modality": "synthetic",
-                       "configuration": f"scripts/build-iso.sh in two separate job directories; host tools: {hosts}; "
-                                        "nothing was started"},
-            "procedure": {"id": "scripts/image-contents.py compare", "revision": hashlib.sha256(
-                b"".join((ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()},
-            "observation": observation}
+    return {
+        "schemaVersion": "1.0", "criterionId": "IMG-006/two-clean-builds", "source": {"revision": built["source"]["revision"]},
+        "subject": {"kind": "image", "identity": built["image"]["filename"], "sha256": built["image"]["sha256"]}, "target": {
+            "id": "hosted-linux-builders", "modality": "synthetic",
+            "configuration": f"scripts/build-iso.sh in two separate job directories; host tools: {hosts}; "
+            "nothing was started"
+        }, "procedure": {
+            "id": "scripts/image-contents.py compare", "revision": hashlib.sha256(b"".join(
+                (ROOT / name).read_bytes() for name in PROCEDURE)).hexdigest()
+        }, "observation": observation
+    }
 
 
 def main() -> int:

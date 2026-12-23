@@ -45,14 +45,18 @@ def two_orders(work):
             "package": taken[0]["etc/hosts"]["time"] - EPOCH, "asReported": results == taken, "tree": view(taken[0])}
 
 
-@ticket.contrasting("Add a file to a finished directory.", expected="Detect the now-stale directory record.",
-                    require={"differences": [["etc/conf.d", "metadata", ["time"]], ["etc/conf.d/late", "content", []]], "late": ["etc/conf.d", "etc/conf.d/late"]},
-                    inputs=(FIXTURE,))
+@ticket.contrasting(
+    "Add a file to a finished directory.", expected="Detect the now-stale directory record.", require={
+        "differences": [["etc/conf.d", "metadata", ["time"]], ["etc/conf.d/late", "content", []]],
+        "late": ["etc/conf.d", "etc/conf.d/late"]
+    }, inputs=(FIXTURE,))
 def late_file(work):
     with tempfile.TemporaryDirectory() as scratch:
         make(Path(scratch), NAMES)
         frozen = finish(Path(scratch))
         (Path(scratch) / "etc/conf.d/late").write_text("late")
         now = inventory.take(Path(scratch))
-    return {"differences": [[row["path"], row["kind"], sorted(row.get("fields", []))] for row in inventory.differences(frozen, now)],
-            "late": inventory.late(now, EPOCH)}
+    return {
+        "differences": [[row["path"], row["kind"], sorted(row.get("fields", []))] for row in inventory.differences(frozen, now)],
+        "late": inventory.late(now, EPOCH)
+    }

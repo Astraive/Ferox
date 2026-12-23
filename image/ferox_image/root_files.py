@@ -32,7 +32,8 @@ def decode(data: bytes) -> dict[str, dict]:
         elif isinstance(shape, dict):
             for path, row in rows.items():
                 if not isinstance(row, dict) or {key: type(value) for key, value in row.items()} != shape or "" in row.values():
-                    found.append(Diagnostic("missing-field", pointer(part, path), f"must have exactly {', '.join(shape)}", subject=path))
+                    found.append(
+                        Diagnostic("missing-field", pointer(part, path), f"must have exactly {', '.join(shape)}", subject=path))
     if found:
         raise Refusal(found)
     return top.value
@@ -115,7 +116,10 @@ def reconcile(root: Path, rows: Mapping[str, dict], overlay: Path, reviewed: Map
     found += wrong
     tables = [root_ledger.accounts((root / name).read_text(encoding="utf-8")) for name in ("etc/passwd", "etc/group")]
     ledger["owners"], wrong = root_ledger.check_owners(rows, *tables)
-    wanted = {path: {name: value for name, value in row["values"].items() if name not in lost} for path, row in reviewed["attributes"].items()}
+    wanted = {
+        path: {name: value for name, value in row["values"].items() if name not in lost}
+        for path, row in reviewed["attributes"].items()
+    }
     found += wrong + root_ledger.check_attributes(rows, {path: values for path, values in wanted.items() if values})
     ledger["programs"], wrong = closure.check(root, rows, reviewed["programs"])
     return ledger, [*found, *wrong, *check_overlay(root, overlay), *check_packaged(
@@ -134,7 +138,10 @@ def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping
         return row.get("names") or [row.get("by", "nobody")]
 
     packages = {step["package"].rpartition("/")[2]: {"version": step["version"], "for": step["for"]} for step in steps}
-    where = {name: next((place for directory in search if (place := closure.resolve(rows, f"{directory}/{name}"))), None) for name in commands}
+    where = {
+        name: next((place for directory in search if (place := closure.resolve(rows, f"{directory}/{name}"))), None)
+        for name in commands
+    }
     units = {}
     for manager, table in tables.items():
         directories = (live_session.SYSTEM if manager == "system" else live_session.USER).directories
@@ -147,7 +154,8 @@ def baseline(steps: Iterable[Mapping], ledger: Mapping[str, dict], rows: Mapping
             "services": dict(sorted(units.items()))}
 
 
-def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None, lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
+def review(image: Path, root: Path, rows: Mapping[str, dict] | None = None,
+           lost: Iterable[str] = ()) -> tuple[dict, list[Diagnostic]]:
     """Everything that a finished root must agree with, from the documents in the repository's image directory.
 
     `lost` names attributes that the root cannot have any more, because it was packed in between.

@@ -45,8 +45,10 @@ def plan(packages: Iterable[Package], mandatory: Iterable[str]) -> dict:
             row = {"step": len(steps) + 1, "package": known[name].key, "version": known[name].version,
                    "digest": known[name].digest, "for": wanted[name] or "the list of the profile"}
             steps.append(row | ({"together": [other for other in group if other != name]} if len(group) > 1 else {}))
-    excluded = [{"package": known[name].key, "requiredBy": sorted(package.key for package in known.values() if name in package.requires),
-                 "reason": "no mandatory package needs it"} for name in sorted(known.keys() - wanted.keys())]
+    excluded = [{
+        "package": known[name].key, "requiredBy": sorted(package.key for package in known.values()
+                                                         if name in package.requires), "reason": "no mandatory package needs it"
+    } for name in sorted(known.keys() - wanted.keys())]
     return {"mandatory": list(mandatory), "steps": steps, "excluded": excluded}
 
 
@@ -144,8 +146,9 @@ def shared_directories(contributed: Contributions, agreed: Mapping[str, Mapping]
         elif decision:
             values = {key: decision[key] for key in AGREED}
         else:
-            found.append(Diagnostic("directory-conflict", f"/{path}", "packages want another owner or mode for it", subject=path,
-                                    related=tuple(f"{name}: {row['mode']} {row['owner']}:{row['group']}" for name, row in said.items())))
+            found.append(
+                Diagnostic("directory-conflict", f"/{path}", "packages want another owner or mode for it", subject=path,
+                           related=tuple(f"{name}: {row['mode']} {row['owner']}:{row['group']}" for name, row in said.items())))
             continue
         rows[path] = {"packages": list(by), **values}
     found += [Diagnostic("unneeded-decision", f"/{path}", "no two packages have it", subject=path)

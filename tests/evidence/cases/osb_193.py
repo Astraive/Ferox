@@ -4,7 +4,8 @@ from ferox_image.documents import sha256
 from ferox_image.native_root import shared_files
 from root_fixture import INPUTS, LIMIT, Lab
 
-ticket = evidence.Ticket("OSB-193", "Path collision record", limits=(LIMIT, "The real packages have no file in common, so no approval is in use."))
+ticket = evidence.Ticket("OSB-193", "Path collision record",
+                         limits=(LIMIT, "The real packages have no file in common, so no approval is in use."))
 PLACE = "usr/share/licenses/common.txt"
 APPROVED = {PLACE: "Both bring the same text."}
 
@@ -16,14 +17,16 @@ def both(first: str, second: str):
     return edit
 
 
-@ticket.reference("Let two packages bring the same approved file.", expected="Record all approved contributors and the content identity.",
-                  require={"record": {PLACE: {"packages": ["bash", "glibc"], "content": sha256(b"common\n"), "reason": APPROVED[PLACE]}}},
-                  inputs=INPUTS)
+@ticket.reference(
+    "Let two packages bring the same approved file.", expected="Record all approved contributors and the content identity.",
+    require={"record": {PLACE: {"packages": ["bash", "glibc"], "content": sha256(b"common\n"),
+                                "reason": APPROVED[PLACE]}}}, inputs=INPUTS)
 def approved_file(work):
     return {"record": shared_files(Lab(work, both("common\n", "common\n")).contributed, APPROVED)}
 
 
-@ticket.contrasting("Let two packages bring two versions of a file that nobody approved.", expected="Refuse implicit last-writer selection.",
+@ticket.contrasting("Let two packages bring two versions of a file that nobody approved.",
+                    expected="Refuse implicit last-writer selection.",
                     require={"codes": ["unapproved-collision"], "contributors": 2}, inputs=INPUTS)
 def two_versions(work):
     contributed = Lab(work, both("one\n", "two\n")).contributed
@@ -41,7 +44,8 @@ def approved_but_different(work):
 
 @ticket.contrasting("Take the review of /etc/issue away, a packaged file whose place the profile takes.",
                     expected="The profile does not win silently either.",
-                    require={"found": [{"code": "implicit-replacement", "at": "/etc/issue", "related": ["filesystem"]}]}, inputs=INPUTS)
+                    require={"found": [{"code": "implicit-replacement", "at": "/etc/issue",
+                                        "related": ["filesystem"]}]}, inputs=INPUTS)
 def unreviewed_profile_file(work):
     from root_fixture import found
     return {"found": found(Lab(work, lambda data: data["reviewed"]["replaced"].clear()).account()[1])}

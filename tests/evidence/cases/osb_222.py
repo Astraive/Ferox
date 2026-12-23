@@ -10,8 +10,11 @@ ticket = evidence.Ticket(
 ROOT = "/ferox/x86_64/airootfs.sfs"
 
 
-@ticket.reference("Index the staged kernel, initramfs, root and boot files.", expected="Each mapped identity resolves to the intended media object.",
-                  require={"matches": [f"/{KERNEL}", f"/{INITRAMFS}", ROOT, f"partition/{KERNEL}", f"partition/{INITRAMFS}"], "stale": []}, inputs=INPUTS)
+@ticket.reference(
+    "Index the staged kernel, initramfs, root and boot files.",
+    expected="Each mapped identity resolves to the intended media object.",
+    require={"matches": [f"/{KERNEL}", f"/{INITRAMFS}", ROOT, f"partition/{KERNEL}", f"partition/{INITRAMFS}"],
+             "stale": []}, inputs=INPUTS)
 def staged_files(work):
     def look(lab):
         made = lab.index()
@@ -22,12 +25,16 @@ def staged_files(work):
     return with_lab(work, look)
 
 
-@ticket.contrasting("Replace the staged kernel after the index was made, and take the root away.", expected="Detect the stale entry before authoring.",
+@ticket.contrasting("Replace the staged kernel after the index was made, and take the root away.",
+                    expected="Detect the stale entry before authoring.",
                     require={"stale": [["stale-entry", f"/{KERNEL}"], ["stale-entry", ROOT]]}, inputs=INPUTS)
 def replaced_kernel(work):
     def look(lab):
         made = lab.index()
         lab.write("tree", {KERNEL: "another kernel"})
         (lab.root / f"tree{ROOT}").unlink()
-        return {"stale": sorted([item["code"], item["subject"]] for item in evidence.refusals(lambda: check_index(made, lab.tree, lab.partition)))}
+        return {
+            "stale": sorted([item["code"], item["subject"]]
+                            for item in evidence.refusals(lambda: check_index(made, lab.tree, lab.partition)))
+        }
     return with_lab(work, look)

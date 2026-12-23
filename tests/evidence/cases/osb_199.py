@@ -16,9 +16,11 @@ def table(work, links) -> dict:
         present |= links
     with live.session(work, edit) as (policy, units):
         states = service_states(policy.system, units)
-        return {"states": states, "problems": live.found(check_starts(policy.system, units)),
-                "optional": states[OPTIONAL], "withoutReason": sorted(name for name, row in states.items()
-                                                                       if row["state"] in ("enabled", "on demand") and not row["reason"])}
+        return {
+            "states": states, "problems": live.found(check_starts(policy.system, units)), "optional": states[OPTIONAL],
+            "withoutReason": sorted(name for name, row in states.items()
+                                    if row["state"] in ("enabled", "on demand") and not row["reason"])
+        }
 
 
 @ticket.reference("Compare the units that packages bring, an optional one among them, with those that start.",
@@ -28,9 +30,11 @@ def installed_only(work):
     return table(work, {})
 
 
-@ticket.contrasting("Enable the optional unit with nothing but a link, as a preset does. No package is added.",
-                    expected="Expose the activation even when no package was added.",
-                    require={"withoutReason": [OPTIONAL], "problems": [
-                        {"code": "unapproved-start", "at": "/multi-user.target", "subject": OPTIONAL, "related": []}]}, inputs=live.INPUTS)
+@ticket.contrasting(
+    "Enable the optional unit with nothing but a link, as a preset does. No package is added.",
+    expected="Expose the activation even when no package was added.", require={
+        "withoutReason": [OPTIONAL],
+        "problems": [{"code": "unapproved-start", "at": "/multi-user.target", "subject": OPTIONAL, "related": []}]
+    }, inputs=live.INPUTS)
 def enabled_by_a_link(work):
     return table(work, {f"etc/systemd/system/multi-user.target.wants/{OPTIONAL}": f"/{live.SYSTEM}/{OPTIONAL}"})

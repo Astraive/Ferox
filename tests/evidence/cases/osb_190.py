@@ -23,11 +23,13 @@ def locked_packages(work):
     result = plan(packages, mandatory)
     names = [step["package"].rpartition("/")[2] for step in result["steps"]]
     needs = {package.name: package.requires for package in packages}
-    return {"packages": len(packages), "steps": len(names), "distinct": len(set(names)), "excluded": result["excluded"],
-            "early": [str(item) for item in check_order(result["steps"], needs, names)],
-            "listed": sum(step["for"] == "the list of the profile" for step in result["steps"]),
-            "needEachOther": sorted({tuple(sorted([step["package"], *step["together"]])) for step in result["steps"] if "together" in step}),
-            "plan": {str(step["step"]): f"{step['package']} {step['version']}, for {step['for']}" for step in result["steps"]}}
+    return {
+        "packages": len(packages), "steps": len(names), "distinct": len(set(names)), "excluded": result["excluded"],
+        "early": [str(item) for item in check_order(result["steps"], needs, names)],
+        "listed": sum(step["for"] == "the list of the profile" for step in result["steps"]), "needEachOther": sorted({
+            tuple(sorted([step["package"], *step["together"]])) for step in result["steps"] if "together" in step
+        }), "plan": {str(step["step"]): f"{step['package']} {step['version']}, for {step['for']}" for step in result["steps"]}
+    }
 
 
 @ticket.contrasting("Add a package that only an optional desktop profile would need, and one that it needs in turn.",
@@ -38,8 +40,11 @@ def locked_packages(work):
                          "reason": "no mandatory package needs it"}]}, inputs=(LOCK,))
 def optional_package(work):
     packages, mandatory = approved(work)
-    extra = [Package("image", "extra", name, "1-1", "x86_64", name, f"{name}-1-1-x86_64.pkg.tar.zst", 1, "sha256:" + "0" * 64, ("MIT",),
-                     needs, "unreviewed") for name, needs in (("desktop-shell", ("desktop-toolkit",)), ("desktop-toolkit", ("glibc",)))]
+    extra = [
+        Package("image", "extra", name, "1-1", "x86_64", name, f"{name}-1-1-x86_64.pkg.tar.zst", 1, "sha256:" + "0" * 64,
+                ("MIT",), needs, "unreviewed")
+        for name, needs in (("desktop-shell", ("desktop-toolkit",)), ("desktop-toolkit", ("glibc",)))
+    ]
     result = plan([*packages, *extra], mandatory)
     return {"steps": len(result["steps"]), "excluded": result["excluded"]}
 
