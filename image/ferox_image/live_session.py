@@ -147,7 +147,11 @@ def check_accounts(policy: Policy, root: Path) -> list[Diagnostic]:
     planned = {identity.name: identity for identity in policy.identities}
     present, found = {}, []
     for line in (root / "etc/passwd").read_text(encoding="utf-8").splitlines():
-        name, _, uid, gid, _, home, shell = line.split(":")
+        name, secret, uid, gid, _, home, shell = line.split(":")
+        if name in present:
+            found.append(Diagnostic("repeated-account", "/etc/passwd", "an earlier line has the same name", subject=name))
+        if secret != "x" and not secret.startswith(("!", "*")):  # an empty field opens the account, whatever shadow says
+            found.append(Diagnostic("usable-password", "/etc/passwd", "no account may have a password or do without", subject=name))
         role = planned[name].role if name in planned else "service"
         present[name] = Identity(name, int(uid), int(gid), role, home, shell)
     for name in sorted(planned.keys() | present.keys()):
