@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/brg_001.py",
-    "revision": "97871a7076da93a83f2a04438854f439a0967fd971d443c31f166c4b39e7b07b"
+    "revision": "fda7e3d38a9fbef4927e9d5e399bdb70c4489f65fb61bb250f95beefa2c81240"
   },
   "cases": [
     {
@@ -18,11 +18,12 @@
       "role": "reference",
       "situation": "Follow the start of the small root twice: with packages of Scud and Glint beside the native ones, and without them.",
       "inputs": {
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/input-roles.json": "a23cf1545e0bb9eaa92eb86b4f649f876e0370a4614b4ac8313843598c68a790",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "109141da97bdefeaa16c811aad919b6a033fd91181211ed1782ff92de7eb7547"
+        "used-root.json": "0ca3b753e730d2e9debc94aad6d89695b79a567b4f6a3572307aa755f2f9db2d"
       },
       "expected": "The two boot closures have identical native identities, and neither consumes an optional payload.",
       "required": {
@@ -100,13 +101,14 @@
     {
       "id": "hook-of-scud",
       "role": "contrasting",
-      "situation": "Add a hook of the initramfs whose interpreter is only in Scud's package. Then let the shell's package need Scud.",
+      "situation": "Put a hook whose interpreter is only in Scud's package into the root and into mkinitcpio's HOOKS. image/early-boot.json does not declare it. Then let the shell's package need Scud. Then leave the hook out of HOOKS, and then HOOKS out of the configuration.",
       "inputs": {
+        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
         "image/input-roles.json": "a23cf1545e0bb9eaa92eb86b4f649f876e0370a4614b4ac8313843598c68a790",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
       "outputs": {
-        "used-root.json": "7eb3df1f64a1f7b0ab514e74259c0ec21a45b32b959fd3f8673721d99e8e7c38"
+        "used-root.json": "9fe22f88ce3e064bb12f0c805fe99dbcec02d14f2e5d1a51c4451313f3eb0a41"
       },
       "expected": "Name the hook and the interpreter, and refuse the root before it is packed.",
       "required": {
@@ -120,6 +122,7 @@
             "of": "image:core/scud"
           }
         ],
+        "notInHooks": [],
         "package": [
           {
             "at": "/packages/bash",
@@ -131,6 +134,9 @@
           }
         ],
         "scud": "optional Scud integration",
+        "withoutHooks": [
+          "unknown-hooks"
+        ],
         "withoutThePayload": [
           {
             "at": "/etc/initcpio/hooks/small",
@@ -154,6 +160,7 @@
             "of": "image:core/scud"
           }
         ],
+        "notInHooks": [],
         "package": [
           {
             "at": "/packages/bash",
@@ -165,6 +172,9 @@
           }
         ],
         "scud": "optional Scud integration",
+        "withoutHooks": [
+          "unknown-hooks"
+        ],
         "withoutThePayload": [
           {
             "at": "/etc/initcpio/hooks/small",
