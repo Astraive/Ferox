@@ -22,7 +22,7 @@ sys.path[:0] = [str(ROOT / "image"), str(ROOT / "tests/boot")]
 from boot_test import repository_state  # noqa: E402
 from ferox_image import (contents, first_start, integration, inventory, live_session, live_terminal, lock as input_lock,  # noqa: E402
                          roles, root_files)  # noqa: E402
-from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.documents import Refusal, parse_json  # noqa: E402
 from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import sha256  # noqa: E402
 
@@ -30,7 +30,7 @@ PROCEDURE = ("scripts/check-live-root.py", "image/ferox_image/live_session.py", 
              "image/ferox_image/live_state.py", "image/ferox_image/live_terminal.py", "image/ferox_image/units.py",
              "image/ferox_image/account_residue.py", "image/ferox_image/closure.py", "image/ferox_image/first_start.py",
              "image/ferox_image/native_root.py", "image/ferox_image/root_ledger.py",
-             "image/ferox_image/roles.py", "image/input-roles.json",
+             "image/ferox_image/roles.py", "image/input-roles.json", "image/early-boot.json",
              "image/live-session.json", "image/live-state.json", "image/live-terminal.json", "image/media-layout.json",
              "image/root-files.json")
 WITHOUT = "usr/bin/less"  # a command of image/live-terminal.json that nothing at the login needs
@@ -84,9 +84,13 @@ def try_start(iso: Path, root: Path, policy: live_session.Policy) -> dict[str, d
 def split(iso: Path, root: Path, policy: live_session.Policy, ledger: dict) -> tuple[dict[str, dict], dict]:
     """Both cases of BRG-001 on the packages of the image, and the document from which a reviewer can repeat them."""
     lock = input_lock.decode((ROOT / "image/inputs.lock.json").read_bytes())
-    facts = roles.of_root(ROOT / "image", root, inventory.take(root), ledger["programs"]["needs"], lock, policy)
+    rows = inventory.take(root)
+    facts = roles.of_root(ROOT / "image", root, rows, ledger["programs"]["needs"], lock, policy)
+    # The hook is one more file of the root and one more name in HOOKS. image/early-boot.json does not know it.
+    with_hook = roles.early(rows | {roles.HOOK: {"type": "file"}}, parse_json((ROOT / "image/early-boot.json").read_bytes())["contents"],
+                            [*roles.boot_hooks(root), Path(roles.HOOK).name])
     without, control, negative = (roles.report(**one) for one in (
-        facts, roles.with_payload(facts), roles.with_payload(facts, hook=True)))
+        facts, roles.with_payload(facts), roles.with_payload(facts, with_hook)))
     installed = root_files.installed_packages(root)
     listed = integration.native_inventory("\n".join(f"{name} {version}" for name, version in installed.items()))
     same = without[0]["boot"] == control[0]["boot"]
@@ -104,7 +108,7 @@ def split(iso: Path, root: Path, policy: live_session.Policy, ledger: dict) -> t
             f"{len(without[0]['optional'])}; edges of the start to one: {len(without[1]) + len(control[1])}.",
             ([] if same else ["the two boot closures differ"]) + [str(item) for item in (*without[1], *control[1])], limits),
         "input-split-hook-receipt": receipt(
-            iso, "BRG-001/hook-of-scud", target, f"With a boot hook whose interpreter only the optional package has: {refused}. "
+            iso, "BRG-001/hook-of-scud", target, f"With one more boot hook in HOOKS, whose interpreter only the optional package has: {refused}. "
             "scripts/image-root.py stops a build at such a finding, before the root is packed.",
             [] if refused == wanted else [f"expected {wanted}"], limits)}
     identity = {"image": f"sha256:{sha256(iso)}", "revision": repository_state()[0], "target": "live-root-files"}

@@ -9,6 +9,7 @@ from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 import posixpath
+import re
 import shlex
 
 from . import live_session
@@ -38,9 +39,34 @@ def decode(data: bytes) -> dict[str, dict]:
 # --- Where the start begins ------------------------------------------------------------
 
 
-def early(rows: Mapping[str, dict], contents: Iterable[Mapping]) -> dict[str, str]:
-    """The files of the root that the kernel and the initramfs are, by the reviewed contents in image/early-boot.json."""
+CONFIG = "etc/mkinitcpio.conf"
+HOOK_PLACES = ("etc/initcpio", "usr/lib/initcpio")  # mkinitcpio takes the first
+
+
+def boot_hooks(root: Path) -> list[str]:
+    """The hooks that mkinitcpio builds into the initramfs, by its own configuration and the directory beside it."""
+    names: list[str] | None = None
+    for path in (root / CONFIG, *sorted((root / f"{CONFIG}.d").glob("*.conf"))):
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        for more, listed in re.findall(r"^[ \t]*HOOKS(\+?)=\(([^)]*)\)", text, re.MULTILINE):
+            names = [*(names or [] if more else []), *shlex.split(listed, comments=True)]
+    if names is None:
+        raise Refusal([Diagnostic("unknown-hooks", f"/{CONFIG}", "names no HOOKS, so nobody can say what the initramfs starts")])
+    return names
+
+
+def early(rows: Mapping[str, dict], contents: Iterable[Mapping], hooks: Iterable[str]) -> dict[str, str]:
+    """The files of the root that the kernel and the initramfs are.
+
+    The hooks come from mkinitcpio's configuration, so that one which nobody declared counts too. The rest is in the reviewed
+    contents of image/early-boot.json.
+    """
     found = {path: "the boot loaders start it" for path in rows if fnmatchcase(path, "usr/lib/modules/*/vmlinuz")}
+    for name in hooks:
+        for part, why in (("install", "mkinitcpio runs it for the initramfs"), ("hooks", "/init runs it")):
+            path = next((path for place in HOOK_PLACES if (path := f"{place}/{part}/{name}") in rows), None)
+            if path and (place := resolve(rows, path)):
+                found[path] = found[place] = f"the initramfs hook {name}: {why}"
     for row in contents:
         source = row.get("source", "")
         for pattern in row["paths"] if source or "generated" not in row else ():
@@ -126,7 +152,7 @@ def of_root(image: Path, root: Path, rows: Mapping[str, dict], needs: Mapping[st
             session: live_session.Policy) -> dict:
     """What `report` has to know about a finished root, by its own files and the documents in image/."""
     managers = ((session.system, live_session.units_of(session, root)), (session.user, live_session.user_units_of(session, root)))
-    entries = early(rows, parse_json((image / "early-boot.json").read_bytes())["contents"])
+    entries = early(rows, parse_json((image / "early-boot.json").read_bytes())["contents"], boot_hooks(root))
     for startup, units in managers:
         entries |= started(rows, units, live_session.service_states(startup, units))
     for program, why in (("usr/bin/login", "agetty starts it for the login"), (session.live_user.shell, "the shell of the login")):
@@ -141,15 +167,16 @@ def of_root(image: Path, root: Path, rows: Mapping[str, dict], needs: Mapping[st
 HOOK = "etc/initcpio/hooks/made-up"
 
 
-def with_payload(facts: Mapping, hook: bool = False) -> dict:
-    """The same root with made-up packages of Scud and Glint beside it, and maybe a boot hook that only Scud's shell can read."""
+def with_payload(facts: Mapping, early_files: Mapping[str, str] | None = None) -> dict:
+    """The same root with made-up packages of Scud and Glint beside it. `early_files` is what `early` found once the root had
+    HOOK too, a boot hook that only Scud's shell can read."""
     row = facts["packages"][0]
     made = {"scud": ("usr/bin/scud", "usr/bin/scud-sh"), "glint": ("usr/bin/glint",)}
     packages = [replace(row, repository="made-up", name=name, base=name, filename=name, version="1-1", digest=f"sha256:{number:064x}",
                         requires=("glibc",)) for number, name in enumerate(made)]
     files = {path: {name: {"type": "file"}} for name, paths in made.items() for path in paths}
     changed = dict(facts) | {"packages": [*facts["packages"], *packages], "contributed": {**facts["contributed"], **files}}
-    if hook:
-        changed["entries"] = facts["entries"] | {HOOK: "the initramfs hook made-up"}
+    if early_files:
+        changed["entries"] = facts["entries"] | early_files
         changed["needs"] = {**facts["needs"], HOOK: {"/usr/bin/scud-sh": "usr/bin/scud-sh"}}
     return changed
