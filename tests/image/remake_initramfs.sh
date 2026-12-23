@@ -39,9 +39,9 @@ exec unshare --mount --pid --fork --kill-child --net -- bash -euo pipefail -c '
 
     order first >"$out/orders.txt"
     make first /mnt/first -s
-    chmod 0700 "$root/usr/bin/lsblk"
+    chmod 0700 "$root/usr/bin/losetup"
     make changed /mnt/changed
-    chmod 0755 "$root/usr/bin/lsblk"
+    chmod 0755 "$root/usr/bin/losetup"
     for folder in firmware/intel-ucode "modules/$release"; do
         mkdir "$root/tmp/copy"
         mount -t tmpfs copy "$root/tmp/copy"

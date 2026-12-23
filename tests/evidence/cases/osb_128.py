@@ -11,7 +11,7 @@ ticket = evidence.Ticket(
 
 @ticket.reference("Read the finished archive and compare it with the entries it was made of.",
                   expected="Match file types, content digests, links and execution bits.",
-                  require={"differences": [], "kinds": {"directory": 38, "file": 63, "link": 26}, "executable": 23}, inputs=INPUTS)
+                  require={"differences": [], "kinds": {"directory": 37, "file": 56, "link": 34}, "executable": 19}, inputs=INPUTS)
 def complete_archive(work):
     members = open_lab(work).members()
     (_, found), = read_archive(zstd(cpio(members.values()))).segments

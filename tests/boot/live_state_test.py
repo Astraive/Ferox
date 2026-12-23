@@ -23,7 +23,7 @@ from ferox_image.lock import decode as decode_lock  # noqa: E402
 POLICY = live_state.decode((ROOT / "image/live-state.json").read_bytes())
 PACKAGES = sum(package.target == "image" for package in decode_lock((ROOT / "image/inputs.lock.json").read_bytes()).packages)
 LOWER = "/run/archiso/airootfs"
-UPPER = "/run/archiso/cowspace/persistent_/x86_64/upperdir"
+UPPER = "/run/archiso/cowspace/upperdir"
 BASE = "/run/archiso/bootmnt/ferox/x86_64/airootfs.sfs"
 PLACES = ("/home/live", "/etc", "/tmp", "/var/tmp", "/var/lib", "/run", "/root")
 MIB = 1024 ** 2
