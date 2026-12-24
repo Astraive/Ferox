@@ -357,11 +357,13 @@ def rescue(cases):
         # Asked for by its administrator, on a system that works.
         vm.settle()
         vm.send("systemctl --no-block rescue\r")
-        vm.expect("You are in rescue mode", 120 * cases.slow)
+        vm.expect("User name: ", 120 * cases.slow, consume=False)
         answers = {}
-        for name, password in (("", None), ("root", None), ("nobody", None), ("no-such", None), (USER, "wrong")):
+        rescue_login(cases, vm, "", None)
+        answers["nothing, the text again"] = vm.expect(rf"You are in rescue mode|{ROOT_PROMPT}", 60 * cases.slow)[0] == "You are in rescue mode"
+        for name, password in (("root", None), ("nobody", None), ("no-such", None), (USER, "wrong")):
             rescue_login(cases, vm, name, password)
-            answers[f"{name or 'nothing'}, {'no password asked' if password is None else 'a wrong password'}"] = vm.expect(
+            answers[f"{name}, {'no password asked' if password is None else 'a wrong password'}"] = vm.expect(
                 rf"That did not work|{ROOT_PROMPT}", 60 * cases.slow)[0] == "That did not work"
         rescue_login(cases, vm, USER, cases.password)
         vm.expect(ROOT_PROMPT, 60 * cases.slow)
@@ -384,7 +386,9 @@ def rescue(cases):
         vm.settle()
         vm.send("not this one\r")
         refused = vm.expect(rf"That did not work|{ROOT_PROMPT}", 60 * cases.slow)[0] == "That did not work"
-        # The computer's own keyboard first, while the serial line waits.
+        # The computer's own keyboard first, while the serial line waits. Enter alone shows the text again.
+        vm.type_on_keyboard("\n")
+        time.sleep(1 * cases.slow)
         vm.type_on_keyboard(USER + "\n")
         time.sleep(3 * cases.slow)
         vm.type_on_keyboard(cases.password + "\n")
@@ -398,7 +402,8 @@ def rescue(cases):
         def ask(command):
             return vm.run(command, ROOT_PROMPT, 60 * cases.slow)[1]
         ask("export SYSTEMD_COLORS=0 SYSTEMD_PAGER=")
-        screen = {"rootShell": ask("cat /root/from-the-screen"), "text": "You are in emergency mode" in ask("tr -d '\\0' </dev/vcs1")}
+        shown = ask("tr -d '\\0' </dev/vcs1 | fold -w $(stty -F /dev/tty1 size | cut -d' ' -f2)")
+        screen = {"rootShell": ask("cat /root/from-the-screen"), "text": "You are in emergency mode" in shown}
         failed = ask("systemctl list-units --failed --plain --no-legend; systemctl is-active home.mount")
         same = ask("cat /usr/share/ferox/recovery.txt | head -n1")
         ask("rm /etc/sudoers.d/20-test; sed -i -E 's|^UUID=00000000-[^ ]+( +/home .*)x-systemd.device-timeout=5,|UUID='$(findmnt -no UUID /)'\\1|' /etc/fstab; systemctl daemon-reload; sync -f /")
@@ -415,7 +420,8 @@ def rescue(cases):
                require={"steps": [True] * 3, "passwordAsked": True, "wrongIsRefused": True, "screen": {"rootShell": "0", "text": True}, "goesOn": True, "after": HEALTHY,
                         "text": "FEROX: GO BACK TO A STATE THAT WORKED"},
                observed={"steps": [step in text for step in steps], "passwordAsked": asked, "wrongIsRefused": refused, "screen": screen, "failed": failed.splitlines(),
-                         "goesOn": goes_on, "stateAfterGoingOn": health, "after": after, "text": same, "shown": text.splitlines()})
+                         "goesOn": goes_on, "stateAfterGoingOn": health, "after": after, "text": same, "shown": text.splitlines(),
+                         "onTheScreen": squeezed(shown).splitlines()[-30:]})
     disk.unlink()
 
 

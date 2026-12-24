@@ -18,9 +18,8 @@ allowed() {
     sudo --non-interactive --list --other-user="$1" /usr/bin/bash >/dev/null 2>&1
 }
 
-if [[ "$1" == --console ]]; then
-    stty sane
-    if [[ "$2" == rescue ]]; then
+explain() {
+    if [[ "$1" == rescue ]]; then
         echo "You are in rescue mode: most of this system was stopped."
     else
         echo "You are in emergency mode: this system did not start completely."
@@ -34,10 +33,19 @@ Nothing was deleted. There are three ways to go on:
   3. Start the Ferox live medium, and use ferox-restore there.
 
 All steps are in /usr/share/ferox/recovery.txt, also on the live medium.
+Press Enter without a name to read this again.
 EOF
+}
+
+if [[ "$1" == --console ]]; then
+    # Whatever had this console before is just ending, and can still take lines with it.
+    sleep 1
+    stty sane
+    explain "$2"
     while true; do
         echo
         read -rp "User name: " user || exit 1
+        [[ -n "$user" ]] || { explain "$2"; continue; }
         allowed "$user" && break
         echo "That did not work. It needs the name and the password of a person who may use sudo."
         sleep 2
