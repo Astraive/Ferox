@@ -493,6 +493,14 @@ class InstallerSafetyTest(unittest.TestCase):
                 if name == "damaged-table":  # partx has read the second copy for the kernel
                     self.assertIn('ext4 "still-there"', output)
 
+    def test_the_plan_of_an_installed_system_is_the_same_each_time(self):
+        disk_contents.ferox_finished(self.image)
+        disk = self.attach()
+        first = self.plan(disk)
+        self.assertIn("now.4.holds=Ferox Linux (prototype)", first)
+        for _ in range(40):
+            self.assertEqual(self.plan(disk), first)
+
     def test_a_mount_would_have_changed_a_disk_that_was_cut_off(self):
         disk_contents.linux_cut_off(self.image)
         before = fingerprint(self.image)
