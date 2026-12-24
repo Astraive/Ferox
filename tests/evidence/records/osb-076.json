@@ -22,7 +22,7 @@
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
         "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
-        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {},
       "expected": "The fallback has its own evidence and eligibility conditions.",
@@ -62,7 +62,7 @@
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
         "image/kernel/patch-series.json": "ec7c96e530966a9a7476138987b42cd25fb36dbf7cbce482e210a500706f36f2",
-        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {
         "newer.lock.json": "6337bdbda3a93ffcd0b7b9ec544b40b202e602bf85613240573bd49bb74d6277"

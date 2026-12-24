@@ -115,7 +115,7 @@ not present here. The comparison does not select an operating-system base.
 
 An independent planning reviewer approved this study on 17 December 2026
 ([review](https://github.com/Astraive/Ferox/pull/268#issuecomment-7805948415)). The base has been accepted
-since; the [kernel baseline](../kernel-baseline.md) is a proposal. The Ferox build
-maintainer owns collecting the exact artifacts and compatibility evidence; the
-Ferox owner owns the pending sourcing decision. This does not amend
+since, and on 24 December 2026 so was Arch's stock kernel: the
+[kernel baseline](../kernel-baseline.md) records it. The Ferox build maintainer
+owns collecting the exact artifacts and compatibility evidence. This does not amend
 [FND-001](https://github.com/Astraive/Ferox/issues/5) or sign off [F0](https://github.com/Astraive/Ferox/issues/8).
