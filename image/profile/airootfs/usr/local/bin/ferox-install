@@ -24,7 +24,7 @@ readonly UNFINISHED="# ferox: unfinished installation"
 
 work="" source_root="" target="" plan="" copying=""
 # Set once the first write to the disk is about to happen; the exit message depends on it.
-writing="" finished="" stage="" leaving="" status=0
+writing="" finished="" stage="" leaving="" status=0 terminal=""
 
 usage() {
     cat <<'EOF'
@@ -79,6 +79,7 @@ on_exit() {
     trap '' INT TERM HUP
     trap - EXIT
     set +e  # nobody may be there to read the messages
+    [[ -z "$terminal" ]] || stty "$terminal" 2>/dev/null  # a password question may have ended while it hid the input
     [[ -z "${1:-}" ]] || say ""  # the line that asks a question has no end yet
     unmount_all || say "Warning: something is still mounted under $work." >&2
     if [[ -n "$finished" ]]; then
@@ -485,6 +486,7 @@ ask_user() {
 
 ask_password() {
     local again
+    terminal=$(stty -g)
     # IFS= keeps spaces at either end, which are part of the password.
     IFS= read -rsp "Password for $user: " password || { say ""; cancel; }
     say ""
