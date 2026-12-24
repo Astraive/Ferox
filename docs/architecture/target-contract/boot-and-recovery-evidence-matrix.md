@@ -111,6 +111,12 @@ of the tests and not rows of their own:
 | A system that stops early, and the rescue login | Needed | Needed | |
 | The steps of the recovery text | Needed | Needed | |
 
+The receipts of one run are in
+[tests/installer/observed](../../../tests/installer/observed). A
+[test](../../../tests/verification/test_observed_receipts.py) checks that they
+are about one image and one commit, name every ticket, and fit the rows. They
+are a trial until the owner approves the rows.
+
 A physical computer stays **Not run** in F2. It belongs to F5, and no virtual
 machine stands in for it. Secure Boot is left out for the reason that F1 gives.
 

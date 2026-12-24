@@ -1,0 +1,814 @@
+[
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-001/preview-and-cancel",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:32:39Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview a restore, cancel one, and name a snapshot that does not exist. Expected: The list of subvolumes is unchanged, and the preview says what goes, what comes back and how to undo it. Observed: {\"cancelled\": 1, \"missing\": 1, \"missingSaid\": [\"there is no such snapshot\", \"Nothing was changed.\"], \"preview\": 0, \"sameSubvolumes\": true, \"shown\": {\"/var/lib/machines\": true, \"GRUB\": true, \"bert\": true, \"less-999-1\": true, \"nano-\": true, \"tester\": true, \"undo\": true}, \"text\": [\"Snapshot:  before, on /dev/vda3\", \"Taken:     2026-12-24 06:31:39 the test begins\", \"\", \"Restoring it would take back everything in / to that state: programs and their package records,\", \"the kernel, settings in /etc, accounts and passwords, and the data of services in /var/lib.\", \"  packages that would go:       less-999-1 linux-999-1 mtools-1:4.0.50-1\", \"  packages that would come:     less-1:710-1 linux-7.3.8.arch1-1 nano-9.3-1\", \"  accounts that would go:       bert (their files in /home stay)\", \"  an older password is valid:   tester\", \"  GRUB's modules in /boot stay, because they belong to the newer boot code on the disk\", \"\", \"Not touched: /home, /var/log, the other snapshots, the boot code on the disk, and every other disk.\", \"Not taken along: /var/lib/machines/inside. These are subvolumes of their own and stay in the replaced system.\", \"\", \"The current system is kept as replaced-DATE. To undo the restore, restore that name in the same way.\", \"\", \"Preview only: nothing was changed. To restore: ferox-restore --snapshot before --restore\"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-001/restore",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:32:39Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Restore the snapshot, and compare the new system with it before the restart. Expected: It equals the snapshot, but for GRUB's modules, which belong to the newer boot code. The replaced system can be mounted. Observed: {\"differences\": [], \"listing\": [\"Ferox on /dev/vda3, file system 5da0cb98-610a-4ca2-b776-f18b5b17d59a:\", \"\", \"In use now: not the current system. The current one starts after a restart.\", \"\", \"Snapshots and replaced systems:\", \"  before                       2026-12-24 06:31:39  the test begins\", \"      deleting it would free about 0 MiB\", \"  installed                    2026-12-24 06:29:59  the finished installation\", \"      deleting it would free about 0 MiB\", \"  replaced-20261224-063232     2026-12-24 06:29:05  set aside by a restore, in use now\", \"      deleting it would free about 181 MiB\", \"\", \"Free space: 5.5 GiB\", \"Next: ferox-restore --snapshot NAME\"], \"replacedCanBeRead\": \"mine\", \"said\": [\"Not taken along: /var/lib/machines/inside. These are subvolumes of their own and stay in the replaced system.\", \"\", \"The current system is kept as replaced-DATE. To undo the restore, restore that name in the same way.\", \"\", \"==> Reading all of the snapshot\", \"==> Making a writable copy\", \"==> Exchanging the two systems\", \"==> Keeping the replaced system\", \"\", \"Restored: before. The replaced system is replaced-20261224-063232.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-063232 --restore\"], \"status\": 0, \"taken\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-007/packages",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:10Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Add a package, remove one and replace two with pacman, without a network. Restore, and compare pacman's records, the reasons and its own check of the files with the state before. Expected: Nothing differs, and the machine can install the same package again. Observed: {\"changedInBetween\": true, \"check\": [\"warning: database file for 'core' does not exist (use '-Sy' to download)\", \"warning: database file for 'extra' does not exist (use '-Sy' to download)\", \"warning: filesystem: /usr/lib/os-release (Modification time mismatch)\", \"warning: filesystem: /usr/lib/os-release (Size mismatch)\", \"warning: filesystem: /usr/lib/os-release (SHA256 checksum mismatch)\"], \"differences\": [], \"installAgain\": 0, \"packages\": 191, \"removed\": true, \"said\": [\"(1/1) removing nano                                [----------------------]   0%\", \"(1/1) removing nano                                [######################] 100%\", \":: Running post-transaction hooks...\", \"(1/1) Arming ConditionNeedsUpdate...\"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The replaced packages are the locked ones, packed again as version 999 with one changed file."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-007/files-without-records",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:10Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Check the restored files against the newer records of the replaced system. Expected: The same check reports the difference, so it would have noticed one. Observed: {\"reported\": true, \"said\": \"mtools: 78 total files, 69 missing files\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-002/examples",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:10Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Look at a password, an account, a database and a subvolume of its own that changed after the snapshot. Expected: As docs/architecture/rollback-boundary.md says: the old password is valid, the account is gone but not its home, the newer row is only in the replaced system, and the inner subvolume stays there. Observed: {\"accountIsGone\": \"1\", \"innerSubvolume\": \"\", \"oldPasswordIsValid\": true, \"ownerOfItsHome\": \"1001\", \"replaced\": [\"row 2\", \"inside\"], \"rows\": \"row 1\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-005/updates",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:30Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install another kernel and the boot code of another GRUB after the snapshot, start that, restore, and start on both firmwares. Expected: Both reach a login with the restored versions, without extra commands. Observed: {\"before\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"changed\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"grub\": [\"grub-install (GRUB) 2:2.16-1\", \"/boot/grub/i386-pc/normal.mod:2.12-1ubuntu7.3\", \"/boot/grub/x86_64-efi/normal.mod:2.12-1ubuntu7.3\"], \"grubChanged\": 2, \"kernelChanged\": true, \"kernelIsBack\": true, \"modules\": [\"0\", \"7.3.8-arch1-1\", \"7.3.8-arch1-1\"], \"otherFirmware\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"restored\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The other GRUB is Ubuntu's. The other kernel is the same one with bytes behind its end."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "PRESERVE-USER-DATA",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "preserve_check.py",
+   "revision": "02e0e39808bf755e2f1510e5f792d2b774bd0ee99fce56b727a45d99cea5c3c5"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:30Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compared 29 paths in home, 11 paths in log, 10 paths in other disk with the baseline from before the restore: 0 differences. Manifests: before sha256 665e9c3f3165f2201050d9a4f99580f1ce62f246397244064f6dc6413faa5ef3, after sha256 665e9c3f3165f2201050d9a4f99580f1ce62f246397244064f6dc6413faa5ef3.",
+   "limitations": [
+    "Synthetic data in disk images of a virtual machine. The subvolume @ returns on purpose and is not compared. The shell history of the user and the journal are written by every session and are left out."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-006/separate-check",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:34:03Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let a program that shares no code with the restore compare /home, the seeded logs and the second disk from outside, and then do the same with a copy in which one byte, one mode and one file were changed. Expected: Everything that has to stay is identical, and each change of the copy is reported. Observed: {\"damagedCopy\": 1, \"kept\": 0, \"reported\": {\"byte\": true, \"lost\": true, \"mode\": true}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-010/undo",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed 12 GiB virtio disk, a 512 MiB disk with a file system labelled ferox, a disk with packages"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:35:22Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Copy one file out of the replaced system, restore that system, restart, and delete both replaced systems. Expected: The changed files are there again, /home is unchanged, the deletion frees space, and the running system still starts. Observed: {\"after\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"bytes\": [10103726080, 10208272384], \"cancelledDeletion\": 1, \"cancelledSaid\": [\"ferox-restore: this asks a question and needs a terminal; see --confirm in --help\", \"Nothing was changed.\"], \"copied\": \"mine\", \"deleted\": [0, 0], \"deletionInUse\": [1, true], \"freed\": true, \"status\": 0, \"systemsLeft\": 0, \"undone\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"home\": \"a letter in /home/tester\", \"issue\": \"changed\", \"packages\": true, \"rows\": \"row 2\"}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/cut-reading-all-of-the-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:37:13Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power of a restore: Reading all of the snapshot. Start the disk, and restore again. Expected: It starts into one of the two complete systems, says so when something was left over, and the second restore succeeds. Observed: {\"again\": 0, \"clearedUp\": [], \"events\": [\"power cut 1 s after '==> Reading all of the snapshot'\"], \"last\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"newer\": \"\"}, \"nothingLeftOver\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"system\": \"the newer one\", \"toldOfTheCut\": false}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/cut-making-a-writable-copy",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:39:01Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power of a restore: Making a writable copy. Start the disk, and restore again. Expected: It starts into one of the two complete systems, says so when something was left over, and the second restore succeeds. Observed: {\"again\": 0, \"clearedUp\": [\"Cleared up after a restore that was cut off before it changed the current system.\"], \"events\": [\"power cut at '==> Making a writable copy'\"], \"last\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"newer\": \"\"}, \"nothingLeftOver\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"system\": \"the newer one\", \"toldOfTheCut\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/cut-exchanging-the-two-systems",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:40:51Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power of a restore: Exchanging the two systems. Start the disk, and restore again. Expected: It starts into one of the two complete systems, says so when something was left over, and the second restore succeeds. Observed: {\"again\": 0, \"clearedUp\": [\"Cleared up after a restore that was cut off at its end. The replaced system is now replaced-20261224-064021.\"], \"events\": [\"power cut at '==> Exchanging the two systems'\"], \"last\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"newer\": \"\"}, \"nothingLeftOver\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"system\": \"the snapshot's\", \"toldOfTheCut\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/cut-keeping-the-replaced-system",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:40Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power of a restore: Keeping the replaced system. Start the disk, and restore again. Expected: It starts into one of the two complete systems, says so when something was left over, and the second restore succeeds. Observed: {\"again\": 0, \"clearedUp\": [\"Cleared up after a restore that was cut off at its end. The replaced system is now replaced-20261224-064211.\"], \"events\": [\"power cut at '==> Keeping the replaced system'\"], \"last\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"newer\": \"\"}, \"nothingLeftOver\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"system\": \"the snapshot's\", \"toldOfTheCut\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/cut-after-the-last-step",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:44:31Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power of a restore: after the last step. Start the disk, and restore again. Expected: It starts into one of the two complete systems, says so when something was left over, and the second restore succeeds. Observed: {\"again\": 0, \"clearedUp\": [], \"events\": [\"power cut at 'Restored: good.'\"], \"last\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"newer\": \"\"}, \"nothingLeftOver\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"system\": \"the snapshot's\", \"toldOfTheCut\": false}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-002/manual-steps",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:45:41Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Do the same with the manual steps that the guide had before, and cut after the second one. Expected: The disk does not start, so this test can see the fault. Observed: {\"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"shown\": \"no system\", \"starts\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-003/start-a-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:47:58Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Destroy the current initramfs, choose the last good snapshot in the boot menu over the serial line, change files in that session, and restore the snapshot from there. Expected: It reaches a login that says what it is. The snapshot stays the same, the session's changes to the system are gone after the restart, and the restored system starts. Observed: {\"after\": {\"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"session\": [\"/etc/motd\", \"/home/ferox-menu-test\", \"/usr/bin/less\"], \"snapshot\": true}, \"brokenShows\": \"no system\", \"brokenStarts\": false, \"deletionRefused\": true, \"greeting\": true, \"listedAsInUse\": true, \"restored\": 0, \"root\": \"overlay\", \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-064728.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-064728 --restore\"], \"sameDuring\": true, \"state\": \"running\", \"written\": \"written\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-003/deleted-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:20Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Delete that snapshot, and look at the menu of the next start. Expected: Its entry is gone, and the current system still starts. Observed: {\"deleted\": 0, \"entry\": false, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-004/no-kernel",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed disk, and another disk with an installed Ferox"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:27Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Break the installed system: no-kernel. Restore it from the live medium, take the medium away, and start. Expected: It did not start before, and reaches a login afterwards. With two Ferox disks the person has to choose. Observed: {\"broken\": true, \"hasToChoose\": true, \"healthyBefore\": true, \"restored\": 0, \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065039.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065039 --restore\"], \"screen\": [\"Booting from 0000:7c00\"], \"shows\": \"no system\", \"startsAgain\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-004/damaged-initramfs",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed disk, and another disk with an installed Ferox"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:27Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Break the installed system: damaged-initramfs. Restore it from the live medium, take the medium away, and start. Expected: It did not start before, and reaches a login afterwards. With two Ferox disks the person has to choose. Observed: {\"broken\": true, \"hasToChoose\": true, \"healthyBefore\": true, \"restored\": 0, \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065227.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065227 --restore\"], \"screen\": [\"Booting from 0000:7c00\"], \"shows\": \"no system\", \"startsAgain\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-004/wrong-fstab",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed disk, and another disk with an installed Ferox"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:27Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Break the installed system: wrong-fstab. Restore it from the live medium, take the medium away, and start. Expected: It did not start before, and reaches a login afterwards. With two Ferox disks the person has to choose. Observed: {\"broken\": true, \"hasToChoose\": true, \"healthyBefore\": true, \"restored\": 0, \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065416.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065416 --restore\"], \"screen\": [\"Booting from 0000:7c00\"], \"shows\": \"no system\", \"startsAgain\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-004/deleted-library",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed disk, and another disk with an installed Ferox"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:27Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Break the installed system: deleted-library. Restore it from the live medium, take the medium away, and start. Expected: It did not start before, and reaches a login afterwards. With two Ferox disks the person has to choose. Observed: {\"broken\": true, \"hasToChoose\": true, \"healthyBefore\": true, \"restored\": 0, \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065604.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065604 --restore\"], \"screen\": [\"Booting from 0000:7c00\"], \"shows\": \"no system\", \"startsAgain\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-004/other-data",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, the installed disk, and another disk with an installed Ferox"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:29Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compare the other Ferox disk with what it held before, and look at a file in /home. Expected: Only the chosen disk changed, and /home is unchanged. Observed: {\"home\": \"precious\", \"otherDiskUnchanged\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-009/refusals",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:59:46Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Try to restore with a full disk, without a kernel in the snapshot, from a snapshot that can be written, from a damaged one, with boot code that belongs to neither system and a full EFI partition, without the EFI partition, and on a file system that an error made read-only. Expected: Each is refused before a change with a reason, and the current system still starts. Observed: {\"count\": 8, \"damagedPlaces\": true, \"results\": {\"boot-code-of-neither\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"damaged-snapshot\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"full-disk\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"no-efi-partition\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"no-kernel\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"read-only-file-system\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"snapshot-on-a-full-disk\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}, \"writable-snapshot\": {\"reason\": true, \"refused\": true, \"sameSubvolumes\": true}}, \"said\": {\"boot-code-of-neither\": [\"ferox-restore: the boot code on the disk belongs neither to this snapshot nor to the current system.\", \"Install it again first, see 'When the boot code does not fit' in the guide\", \"Nothing was changed.\"], \"damaged-snapshot\": [\"\", \"==> Reading all of the snapshot\", \"ferox-restore: the snapshot is damaged:\", \"cat: ./opt/pattern: Input/output error\", \"\", \"Not restored. It stopped at: Reading all of the snapshot. The current system is still in place and unchanged.\"], \"full-disk\": [\"\", \"The current system is kept as replaced-DATE. To undo the restore, restore that name in the same way.\", \"\", \"ferox-restore: only 331 MiB is free on /dev/vda3, and 512 MiB is needed. Delete a snapshot or files first\", \"\", \"Not restored. It stopped at: . The current system is still in place and unchanged.\"], \"no-efi-partition\": [\"ferox-restore: the disk has no EFI partition of Ferox, so the restored system might not start. Nothing is restored\", \"Nothing was changed.\"], \"no-kernel\": [\"ferox-restore: no-kernel cannot be restored:\", \"it has no kernel\", \"its boot menu starts /boot/vmlinuz-linux, which it does not have\", \"Nothing was changed.\"], \"read-only-file-system\": [\"mount: /run/ferox-restore.5ktQRs/top: wrong fs type, bad option, bad superblock on /dev/vda3, missing codepage or helper program, or other error.\", \"       dmesg(1) may have more information after failed mount system call.\", \"ferox-restore: the file system on /dev/vda3 is read-only, as after an error of the disk\", \"Nothing was changed.\"], \"snapshot-on-a-full-disk\": [\"ferox-restore: only 331 MiB is free on /dev/vda3, and 512 MiB is needed. Delete a snapshot or files first\", \"No snapshot was taken.\"], \"writable-snapshot\": [\"ferox-restore: writable cannot be restored:\", \"it can be written, so it was not finished or has been changed\", \"Nothing was changed.\"]}, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-005/full-efi-partition",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:59:46Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Fill the EFI partition while the boot code on it still fits, restore, and start the disk on both firmwares. Expected: The restore succeeds, because it never writes there, and both starts end at a login with the partition still full. Observed: {\"room\": \"0\", \"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065818.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065818 --restore\"], \"starts\": {\"bios\": {\"room\": \"0\", \"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"room\": \"0\", \"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-009/without-the-fault",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:59:46Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Take the faults away and try again. Expected: The restore succeeds, and the system starts. Observed: {\"said\": [\"\", \"Restored: good. The replaced system is replaced-20261224-065924.\", \"Restart now: what is written to / before that goes to the replaced system.\", \"To undo: ferox-restore --snapshot replaced-20261224-065924 --restore\"], \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-008/little-space",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:59:46Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Take a snapshot on a full disk. Expected: It is refused with a reason. Observed: {\"reason\": true, \"refused\": true, \"said\": [\"ferox-restore: only 331 MiB is free on /dev/vda3, and 512 MiB is needed. Delete a snapshot or files first\", \"No snapshot was taken.\"], \"sameSubvolumes\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-009/signals-at-the-exchange",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_restore_test.py",
+   "revision": "9fe1cc907af0dd8cc2c852d2b4471e748de43dcd4faff55764b3a497e915689b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T07:00:50Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Restore twelve times, and send SIGTERM or SIGINT 0 to 50 ms after the line that announces the exchange. Expected: The system that was current before each run is still on the disk, the message says what was done, and the disk starts. Observed: {\"leftOver\": 0, \"lost\": 0, \"restored\": 12, \"runs\": 12, \"said\": [\"run TERM 0 status=0 there=yes restored=yes said=yes left=no\", \"run INT 0 status=0 there=yes restored=yes said=yes left=no\", \"run TERM 0 status=0 there=yes restored=yes said=yes left=no\", \"run INT 1 status=0 there=yes restored=yes said=yes left=no\", \"run TERM 2 status=0 there=yes restored=yes said=yes left=no\", \"run INT 3 status=0 there=yes restored=yes said=yes left=no\", \"run TERM 5 status=0 there=yes restored=yes said=yes left=no\", \"run INT 8 status=0 there=yes restored=yes said=yes left=no\", \"run TERM 13 status=0 there=yes restored=yes said=yes left=no\", \"run INT 20 status=0 there=yes restored=yes said=yes left=no\", \"run TERM 30 status=0 there=yes restored=yes said=yes left=no\", \"run INT 50 status=0 there=yes restored=yes said=yes left=no\"], \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"wrongMessage\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ }
+]

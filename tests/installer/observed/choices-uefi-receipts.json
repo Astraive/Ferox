@@ -1,0 +1,519 @@
+[
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-016/where-the-hash-is",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:31:50Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Search every file of the installed disk for the hash and for the password of the first user, search the whole disk for the password, and read the snapshot as that user. Expected: The hash is only in the account files of the system and of its snapshot, which only root reads. The password is nowhere. Observed: {\"elsewhere\": [], \"groups\": \"tester wheel\", \"hash\": true, \"inTheAccounts\": true, \"modes\": [\"600 root:root\"], \"password\": [], \"placesOnTheDisk\": 0, \"readByTheUser\": [false, false, false, false, false], \"root\": \"L\", \"user\": \"P\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-016/an-older-password",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:02Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Change the password, look at what a restore of the first snapshot would do, restore it, and log in with both. Expected: The text says before that the older password is valid again. Then it is, and the newer one is refused. Observed: {\"newerIsRefused\": true, \"olderWorks\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0, \"told\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-012/windows",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks that held windows, linux-lvm, old-mbr, stale-raid, ferox"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:39:43Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that held this: windows. Look for what is left of it, and start the disk on both firmwares. Expected: Only the new table, partitions and file systems are found, and only the new system starts. A part of a storage set is refused until --erase-set-member is given. Observed: {\"finished\": true, \"left\": [], \"old\": [], \"previewChangedNothing\": true, \"refusedWithoutTheOption\": true, \"rows\": [\"vda   gpt   \", \"vda   gpt   \", \"vda   PMBR  \", \"vda2  vfat  FEROX_EFI\", \"vda2  vfat  FEROX_EFI\", \"vda2  vfat  FEROX_EFI\", \"vda3  btrfs ferox\", \"DEVNAME=/dev/vda\", \"PTUUID=686e15dd-9b5d-42f9-8ac5-7609456f27c9\", \"PTTYPE=gpt\", \"DEVNAME=/dev/vda1\", \"PART_ENTRY_SCHEME=gpt\"], \"saysNotErasedForGood\": true, \"shown\": [\"holds partitions\", \"holds the boot files of Windows\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds Windows\"], \"signatures\": [\"2vfat\", \"3btrfs\", \"PMBR\", \"gpt\"], \"startFiles\": [\"./EFI/BOOT/BOOTX64.EFI\", \"./EFI/ferox/grubx64.efi\"], \"starts\": {\"bios\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The earlier systems are made up, but for Ferox: their tables, file systems and labels are real, their programs are not."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-012/linux-lvm",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks that held windows, linux-lvm, old-mbr, stale-raid, ferox"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:40:31Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that held this: linux-lvm. Look for what is left of it, and start the disk on both firmwares. Expected: Only the new table, partitions and file systems are found, and only the new system starts. A part of a storage set is refused until --erase-set-member is given. Observed: {\"finished\": true, \"left\": [], \"old\": [], \"previewChangedNothing\": true, \"refusedWithoutTheOption\": true, \"rows\": [\"vdb   gpt   \", \"vdb   gpt   \", \"vdb   PMBR  \", \"vdb2  vfat  FEROX_EFI\", \"vdb2  vfat  FEROX_EFI\", \"vdb2  vfat  FEROX_EFI\", \"vdb3  btrfs ferox\", \"DEVNAME=/dev/vdb\", \"PTUUID=f07fb1e0-eb5d-4a8b-aa77-4e495a465768\", \"PTTYPE=gpt\", \"DEVNAME=/dev/vdb1\", \"PART_ENTRY_SCHEME=gpt\"], \"saysNotErasedForGood\": true, \"shown\": [\"holds partitions\", \"holds the boot files of other\", \"holds a part of a storage set (LVM2_member). Other disks of the set can become unreadable without it\"], \"signatures\": [\"2vfat\", \"3btrfs\", \"PMBR\", \"gpt\"], \"startFiles\": [\"./EFI/BOOT/BOOTX64.EFI\", \"./EFI/ferox/grubx64.efi\"], \"starts\": {\"bios\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The earlier systems are made up, but for Ferox: their tables, file systems and labels are real, their programs are not."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-012/old-mbr",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks that held windows, linux-lvm, old-mbr, stale-raid, ferox"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:41:18Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that held this: old-mbr. Look for what is left of it, and start the disk on both firmwares. Expected: Only the new table, partitions and file systems are found, and only the new system starts. A part of a storage set is refused until --erase-set-member is given. Observed: {\"finished\": true, \"left\": [], \"old\": [], \"previewChangedNothing\": true, \"refusedWithoutTheOption\": true, \"rows\": [\"vdc   gpt   \", \"vdc   gpt   \", \"vdc   PMBR  \", \"vdc2  vfat  FEROX_EFI\", \"vdc2  vfat  FEROX_EFI\", \"vdc2  vfat  FEROX_EFI\", \"vdc3  btrfs ferox\", \"DEVNAME=/dev/vdc\", \"PTUUID=27347950-030c-4484-91fd-c52c90ed8b2a\", \"PTTYPE=gpt\", \"DEVNAME=/dev/vdc1\", \"PART_ENTRY_SCHEME=gpt\"], \"saysNotErasedForGood\": true, \"shown\": [\"holds partitions\", \"holds files, but no system that is recognised\", \"holds data that is not recognised\", \"holds files, but no system that is recognised\"], \"signatures\": [\"2vfat\", \"3btrfs\", \"PMBR\", \"gpt\"], \"startFiles\": [\"./EFI/BOOT/BOOTX64.EFI\", \"./EFI/ferox/grubx64.efi\"], \"starts\": {\"bios\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The earlier systems are made up, but for Ferox: their tables, file systems and labels are real, their programs are not."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-012/stale-raid",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks that held windows, linux-lvm, old-mbr, stale-raid, ferox"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:05Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that held this: stale-raid. Look for what is left of it, and start the disk on both firmwares. Expected: Only the new table, partitions and file systems are found, and only the new system starts. A part of a storage set is refused until --erase-set-member is given. Observed: {\"finished\": true, \"left\": [], \"old\": [], \"previewChangedNothing\": true, \"refusedWithoutTheOption\": true, \"rows\": [\"vdd   gpt   \", \"vdd   gpt   \", \"vdd   PMBR  \", \"vdd2  vfat  FEROX_EFI\", \"vdd2  vfat  FEROX_EFI\", \"vdd2  vfat  FEROX_EFI\", \"vdd3  btrfs ferox\", \"DEVNAME=/dev/vdd\", \"PTUUID=00eabe7f-a84d-4c5a-aa5b-b73f3b3d8f28\", \"PTTYPE=gpt\", \"DEVNAME=/dev/vdd1\", \"PART_ENTRY_SCHEME=gpt\"], \"saysNotErasedForGood\": true, \"shown\": [\"holds a part of a storage set (linux_raid_member). Other disks of the set can become unreadable without it\"], \"signatures\": [\"2vfat\", \"3btrfs\", \"PMBR\", \"gpt\"], \"startFiles\": [\"./EFI/BOOT/BOOTX64.EFI\", \"./EFI/ferox/grubx64.efi\"], \"starts\": {\"bios\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The earlier systems are made up, but for Ferox: their tables, file systems and labels are real, their programs are not."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-012/ferox",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks that held windows, linux-lvm, old-mbr, stale-raid, ferox"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:52Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that held this: ferox. Look for what is left of it, and start the disk on both firmwares. Expected: Only the new table, partitions and file systems are found, and only the new system starts. A part of a storage set is refused until --erase-set-member is given. Observed: {\"finished\": true, \"left\": [], \"old\": [], \"previewChangedNothing\": true, \"refusedWithoutTheOption\": true, \"rows\": [\"vde   gpt   \", \"vde   gpt   \", \"vde   PMBR  \", \"vde2  vfat  FEROX_EFI\", \"vde2  vfat  FEROX_EFI\", \"vde2  vfat  FEROX_EFI\", \"vde3  btrfs ferox\", \"DEVNAME=/dev/vde\", \"PTUUID=ac6648dc-82d8-4d8f-8cad-0f5ba9dfe7d7\", \"PTTYPE=gpt\", \"DEVNAME=/dev/vde1\", \"PART_ENTRY_SCHEME=gpt\"], \"saysNotErasedForGood\": true, \"shown\": [\"holds partitions\", \"holds data that is not recognised\", \"holds the boot files of ferox\", \"holds Ferox Linux (prototype)\"], \"signatures\": [\"2vfat\", \"3btrfs\", \"PMBR\", \"gpt\"], \"startFiles\": [\"./EFI/BOOT/BOOTX64.EFI\", \"./EFI/ferox/grubx64.efi\"], \"starts\": {\"bios\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"uefi\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "The earlier systems are made up, but for Ferox: their tables, file systems and labels are real, their programs are not."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-017/unknown-names",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:45:02Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Ask for a keyboard, a language and a time zone that do not exist. Expected: Each is refused before the first write, with the command that lists what there is, and that command works. Observed: {\"blocks\": 0, \"listed\": [\"1\", \"1\", \"1\"], \"refused\": {\"keymap\": [1, true], \"locale\": [1, true], \"timeZone\": [1, true]}, \"said\": [\"ferox-install: there is no keyboard layout 'german'. This lists them: localectl list-keymaps\", \"ferox-install: there is no language 'de_XX.UTF-8'. This lists them: grep UTF-8 /usr/share/i18n/SUPPORTED\", \"ferox-install: there is no time zone 'Europe/Nowhere'. This lists them: timedatectl list-timezones\"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-017/german",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:45:44Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "On the keyboard of the machine, choose a German keyboard, German and Berlin's time, and type a password with y, z and signs that have other places there. Start the disk, and log in over the serial line and on that keyboard. Expected: The password is the one that a German keyboard gives, and the three choices are those of the installed system. Observed: {\"charset\": \"UTF-8\", \"console\": \"KEYMAP=de-latin1\", \"day\": \"Donnerstag\", \"health\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"locale\": \"LANG=de_DE.UTF-8\", \"record\": [\"settings.locale=de_DE.UTF-8\", \"settings.keymap=de-latin1\", \"settings.time-zone=Europe/Berlin\"], \"told\": true, \"typed\": \"lazy-day\", \"zone\": [\"CET\", \"CEST\"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Programs speak German only where their packages bring a translation."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-019/without-the-choice",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, a blank disk, and a disk that another boot entry points to"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:01Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install on a computer that has another boot entry, and compare all variables of its firmware. Expected: They are the same before and after. Observed: {\"count\": 38, \"entries\": [\"Boot0000* UiApp\", \"Boot0001* UEFI QEMU DVD-ROM QM00011 \", \"Boot0002* UEFI Misc Device\", \"Boot0003* UEFI Misc Device 2\", \"Boot0004* EFI Internal Shell\", \"Boot0005* Other System\"], \"otherEntry\": true, \"status\": 0, \"variables\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-019/with-the-choice",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, a blank disk, and a disk that another boot entry points to"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:24Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install again with --boot-entry. Start the disk with the same variables, and take the entry away as the text says. Expected: The preview shows the list and the change. Exactly one entry is new and the first one, the others stay, and nothing else changes. Observed: {\"changed\": [\"BootOrder\", \"Boot0006\"], \"first\": true, \"gone\": [], \"listAtTheStart\": [\"BootCurrent: 0006\", \"Timeout: 0 seconds\", \"BootOrder: 0006,0002,0000,0004\", \"Boot0000* UiApp\\tFvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)\", \"Boot0002* UEFI Misc Device\\tPciRoot(0x0)/Pci(0x2,0x0){auto_created_boot_option}\", \"Boot0004* EFI Internal Shell\\tFvVol(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(7c04a583-9e3e-4f1c-ad65-e05268d0b4d1)\", \"Boot0006* Ferox\\tHD(2,GPT,f2adebca-6db4-4105-885f-292a33366eca,0x1000,0x100000)/\\\\EFI\\\\ferox\\\\grubx64.efi\"], \"new\": [\"Ferox\"], \"said\": [\"choose this disk in the computer's own boot menu.\", \"==> Adding the boot entry\", \"Added: the boot entry Boot0006. This computer now starts Ferox first.\", \"To take it away: sudo efibootmgr --delete-bootnum --bootnum 0006\"], \"shown\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0, \"undoShown\": true, \"undone\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-019/refused-by-the-firmware",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, a blank disk, and a disk that another boot entry points to"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:32Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Fill the firmware's store of variables, and install with --boot-entry. Expected: The installation finishes and says that there is no entry. The list is as before, and the disk starts by the default path. Observed: {\"finished\": true, \"left\": [], \"said\": [\"choose this disk in the computer's own boot menu.\", \"==> Adding the boot entry\", \"The computer did not take the boot entry: Could not prepare Boot variable: No space left on device\", \"Ferox is installed all the same. Choose this disk in the computer's own boot menu.\"], \"sameList\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0, \"store\": [\"cat: write error: No space left on device\"], \"told\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-011/ordinary-start",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:51:22Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Look for a shell on a normal start. Then ask for the rescue mode, and answer without a password, as root, as other accounts and with a wrong password. Expected: No shell without a login on a normal start, and each of these answers is refused. The first user's password opens a root shell. Observed: {\"emergency\": [\"inactive\", \"inactive\"], \"refused\": {\"no-such, no password asked\": true, \"nobody, no password asked\": true, \"nothing, the text again\": true, \"root, no password asked\": true, \"tester, a wrong password\": true}, \"rescueLogins\": \"0\", \"rescued\": 0, \"shells\": [\"tester ttyS0\"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "REC-011/broken-fstab",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:52:29Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Name a disk for /home that does not exist, start, and follow the text: once on the machine's keyboard, once over the serial line. sudo is set to ask for no password. Expected: Both show the text with three ways to go on and open a root shell for the first user's password, not without it. After the repair the start goes on. Observed: {\"after\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"failed\": [\"inactive\"], \"goesOn\": true, \"onTheScreen\": [\"You are in emergency mode: this system did not start completely.\", \"Nothing was deleted. There are three ways to go on:\", \"  1. Repair it here. Log in below as a person who may use sudo.\", \"  2. Start an earlier system: press Ctrl-Alt-Delete or switch the computer off\", \"     and on, press s in the boot menu, and choose a snapshot.\", \"  3. Start the Ferox live medium, and use ferox-restore there.\", \"All steps are in /usr/share/ferox/recovery.txt, also on the live medium.\", \"Press Enter without a name to read this again.\", \"User name:\", \"You are in emergency mode: this system did not start completely.\", \"Nothing was deleted. There are three ways to go on:\", \"  1. Repair it here. Log in below as a person who may use sudo.\", \"  2. Start an earlier system: press Ctrl-Alt-Delete or switch the computer off\", \"     and on, press s in the boot menu, and choose a snapshot.\", \"  3. Start the Ferox live medium, and use ferox-restore there.\", \"All steps are in /usr/share/ferox/recovery.txt, also on the live medium.\", \"Press Enter without a name to read this again.\", \"User name: tester\", \"Password:\", \"You are root. This shows what went wrong:  journalctl -b -p err\", \"If a file cannot be changed:               mount -o remount,rw /\", \"To go back to a snapshot:                  ferox-restore\", \"\\\"exit\\\" tries to go on with the start, and \\\"reboot\\\" starts again.\", \"[root@ferox ~]# mount -o remount,rw /\", \"[root@ferox ~]# id -u >/root/from-the-screen\", \"[root@ferox ~]#\"], \"passwordAsked\": true, \"screen\": {\"rootShell\": \"0\", \"text\": true}, \"shown\": [\"You are in emergency mode: this system did not start completely.\", \"Nothing was deleted. There are three ways to go on:\", \"\", \"  1. Repair it here. Log in below as a person who may use sudo.\", \"  2. Start an earlier system: press Ctrl-Alt-Delete or switch the computer off\", \"     and on, press s in the boot menu, and choose a snapshot.\", \"  3. Start the Ferox live medium, and use ferox-restore there.\", \"\", \"All steps are in /usr/share/ferox/recovery.txt\"], \"stateAfterGoingOn\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"steps\": [true, true, true], \"text\": \"FEROX: GO BACK TO A STATE THAT WORKED\", \"wrongIsRefused\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-021/transcript",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:53:59Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install over a serial line with 80 columns and TERM=dumb, and read what was shown from the top. Expected: Before the confirmation it names the disk, what is lost and how to cancel. Nothing but lines of text is sent, no line before the confirmation is longer than the terminal, and a long step shows that it goes on. Observed: {\"cancel\": true, \"cancelFirst\": true, \"controlBytes\": [], \"disk\": true, \"finished\": true, \"longest\": true, \"loss\": true, \"steps\": true, \"stillAtWork\": [15, 15], \"transcript\": [\"ferox-install --disk /dev/vda --install\", \"Nothing is written before the last question. Ctrl-C cancels at any time.\", \"Name of the first user: tester\", \"Keyboard layout, such as de-latin1 (Enter: us): \", \"Language, such as de_DE.UTF-8 (Enter: C.UTF-8): \", \"Time zone, such as Europe/Berlin (Enter: UTC): \", \"Start Ferox first, by a new entry in the boot list? yes or no (Enter: no): \", \"Disk:    /dev/vda\", \"Model:   not known, serial ferox-disk0, virtio\", \"Size:    12.0 GiB (12884901888 bytes, sectors of 512)\", \"\", \"What is on it now (all of it would be lost):\", \"  /dev/vda  12.0 GiB\", \"      holds nothing that is recognised, and only zeros where it was sampled\", \"Signatures found:\", \"  none\", \"\", \"What an installation would write to /dev/vda, and to no other disk:\", \"  new GPT partition table, replacing the current one\", \"  1  1 MiB       GRUB for BIOS, which also uses the disk's boot sector\", \"  2  512 MiB     GRUB for UEFI: EFI partition, FAT32, mounted at /efi\", \"  3  11.5 GiB    Btrfs, label ferox, with the subvolumes\", \"       @ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\", \"  a copy of this live system without its live-only files, the kernel in /boot,\", \"  one user with sudo (tester), root login locked, and the read-only snapshot\", \"  /.snapshots/installed of the finished system\", \"Settings: host name ferox, language C.UTF-8, keyboard us, time zone UTC\", \"Not changed: every other disk, and the computer's own list of boot entries.\", \"The old data is not securely erased: parts of it stay on the disk until\", \"something else is written over them.\", \"\", \"Password for tester: \", \"The same password again: \", \"\", \"Disk: /dev/vda, model not known, 12.0 GiB\", \"Lost: /dev/vda\", \"  holds nothing that is recognised, and only zeros where it was sampled\", \"This ERASES ALL of /dev/vda. To go ahead, type the full disk path.\", \"Anything else cancels: /dev/vda\", \"==> Partitioning /dev/vda\", \"sfdisk: /dev/vda: device already locked, waiting to get lock ... OK\", \"==> Making filesystems\", \"==> Copying the system (this takes a while)\", \"    still at work, since 15 seconds\", \"==> Configuring\", \"userdel: live mail spool (/var/spool/mail/live) not found\", \"==> Making it bootable\", \"==> Building image from preset: /etc/mkinitcpio.d/linux.preset: 'default'\", \"==> Using default configuration file: '/etc/mkinitcpio.conf'\", \"  -> -k /boot/vmlinuz-linux -g /boot/initramfs-linux.img\", \"==> Using drop-in configuration file: 'ferox.conf'\", \"==> Starting build: '7.3.8-arch1-1'\", \"  -> Running build hook: [base]\", \"  -> Running build hook: [systemd]\", \"  -> Running build hook: [autodetect]\", \"  -> Running build hook: [microcode]\", \"  -> Running build hook: [modconf]\", \"  -> Running build hook: [kms]\", \"  -> Running build hook: [keyboard]\", \"  -> Running build hook: [sd-vconsole]\", \"  -> Running build hook: [block]\", \"  -> Running build hook: [filesystems]\", \"  -> Running build hook: [fsck]\", \"  -> Running build hook: [ferox-snapshot]\", \"==> Generating module dependencies\", \"==> Creating zstd-compressed initcpio image: '/boot/initramfs-linux.img'\", \"  -> Early uncompressed CPIO image generation successful\", \"==> Initcpio image generation successful\", \"Installing for i386-pc platform.\", \"Installation finished. No error reported.\", \"Installing for x86_64-efi platform.\", \"Installation finished. No error reported.\", \"Installing for x86_64-efi platform.\", \"Installation finished. No error reported.\", \"Generating grub configuration file ...\", \"Found linux image: /boot/vmlinuz-linux\", \"Found initrd image: /boot/intel-ucode.img /boot/initramfs-linux.img\", \"Warning: os-prober will not be executed to detect other bootable partitions.\", \"Systems on them will not be added to the GRUB boot configuration.\", \"Check GRUB_DISABLE_OS_PROBER documentation entry.\", \"Adding boot menu entry for UEFI Firmware Settings ...\", \"done\", \"==> Comparing the copy with the image\", \"    still at work, since 15 seconds\", \"==> Taking the first snapshot\", \"==> Finishing\", \"\", \"Ferox is installed on /dev/vda (root filesystem UUID b79cbeec-c88a-420b-a909-ca94de471404).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\", \"[root@ferox ~]# \"]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "DOCX-002/commands",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:55:59Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Take a snapshot, delete the kernel, and get the system back from the live medium, with nothing but the commands of the recovery text, as they are on the medium and on the installed system. Expected: Each command works as the text has it. The text is the same in both places, and says first what does not come back and that a snapshot is no backup. Observed: {\"columns\": true, \"commands\": [\"sudo ferox-restore\", \"sudo ferox-restore --snapshot NAME\", \"sudo ferox-restore --snapshot NAME --restore\", \"sudo reboot\", \"sudo ferox-restore --disk DISK --snapshot NAME --restore\", \"sudo ferox-restore --take NAME --reason \\\"REASON\\\"\", \"sudo ferox-restore --delete NAME\"], \"first\": [true, true], \"greeting\": true, \"healthy\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"last\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"otherDiskUnchanged\": true, \"ran\": [0, 0, 0, 0, 0, 0, 0], \"sameText\": true, \"several\": [1, true]}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "VER-006/same-result",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-uefi-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_choices_test.py",
+   "revision": "937eec4084a3f64250edbe6f469301f17c634d59decc2ca78f93df17399bab5a"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:58:01Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Run the tests of the account a second time, after all the others that began with the same installed disk. Then compare that disk with what it was at first. Expected: Both runs observed the same, and the disk is unchanged. Observed: {\"cases\": 2, \"different\": [], \"disk\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ }
+]
