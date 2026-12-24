@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "ferox-evidence-record",
   "criterionId": "SYS-001",
-  "deliverable": "Proposed kernel source and initial configuration",
+  "deliverable": "Kernel source and initial configuration of the first image",
   "target": {
     "id": "repository-tools",
     "modality": "synthetic",
@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/sys_001.py",
-    "revision": "04c2332e7bfd71a3d201d35d686b0bfe169bc077db0a375a14f6320586645dda"
+    "revision": "9186b499ae37daa7783e50eb693fc20cc81b54712675da80066175402cd8ff2a"
   },
   "cases": [
     {
@@ -405,7 +405,7 @@
     }
   ],
   "limitations": [
-    "The proposed decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no kernel.",
+    "The accepted decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no kernel.",
     "The virtual machine results named by each target are in the receipts of that workflow run.",
     "A driver in the configuration is not support for a device. No physical device was tested."
   ]
