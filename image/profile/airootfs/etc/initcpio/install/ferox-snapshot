@@ -1,0 +1,11 @@
+#!/usr/bin/bash
+# For an installed system: lets the initramfs start a snapshot with a layer in memory over it. See 42_ferox_snapshots.
+
+build() {
+    add_module overlay
+    add_systemd_unit systemd-volatile-root.service
+}
+
+help() {
+    echo "Adds what the kernel option systemd.volatile=overlay needs, for starting a snapshot without changing it."
+}

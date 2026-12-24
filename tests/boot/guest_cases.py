@@ -130,8 +130,8 @@ class Cases:
 
 def procedure_revision(procedure):
     digest = hashlib.sha256()
-    # A test that is not beside this file can share steps with its neighbours, in files named *_cases.py.
-    shared = sorted(path for path in procedure.parent.glob("*_cases.py") if path.parent != HERE)
+    # The tests of an installation share their steps in tests/installer/*_cases.py.
+    shared = sorted((HERE.parent / "installer").glob("*_cases.py")) if procedure.parent != HERE else []
     for path in (procedure, *shared, HERE / "guest_cases.py", HERE / "serial_vm.py"):
         digest.update(path.read_bytes())
     return digest.hexdigest()
