@@ -44,6 +44,7 @@ With no options, or with only --disk, it shows a preview and writes nothing.
   --time-zone NAME    such as Europe/Berlin (default: UTC)
   --boot-entry        with UEFI: also add Ferox to the computer's own list of boot
                       entries, as the first one. Without this the list is not changed
+  --no-boot-entry     leave the list as it is, and do not ask
   --erase-set-member  also accept a disk that is an unused part of a RAID, LVM, ZFS,
                       bcache or Btrfs set. The other disks of that set can become
                       unreadable
@@ -965,6 +966,7 @@ while (($#)); do
         --password-stdin) password_stdin=1; shift ;;
         --print-plan) print_plan=1; shift ;;
         --boot-entry) boot_entry=yes; shift ;;
+        --no-boot-entry) boot_entry=no; shift ;;
         --erase-set-member) set_member=1; shift ;;
         --help | -h) usage; exit 0 ;;
         *) usage_error "unknown option: $1" ;;
