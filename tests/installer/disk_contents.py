@@ -204,7 +204,7 @@ def ferox(image, menu):
             command("btrfs", "subvolume", "create", str(root / "@"))
             write(root, "@/usr/lib/os-release", 'PRETTY_NAME="Ferox Linux (prototype)"\nID=ferox\n')
             if menu:
-                write(root, "@/boot/grub/grub.cfg", menu + "\n")
+                write(root, "@/boot/grub/grub.cfg", menu + "\n" + "# as long as a real one\n" * 2000)
 
 
 def ferox_finished(image):
