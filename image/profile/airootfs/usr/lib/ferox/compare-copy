@@ -4,8 +4,9 @@
 #   compare-copy SOURCE TARGET LIVE-ONLY DIFFERENCES
 #
 # Prints a line for each path whose type, mode, owner, content, link or extended attributes differ, unless one of the two
-# lists expects it. LIVE-ONLY has the paths that must be missing. A line of DIFFERENCES is "missing", "added" or "changed"
-# and a path, in which * stands for any text. Status 0 when everything could be read, whatever was found.
+# lists expects it. LIVE-ONLY has the paths that must be missing, and one that is still there is printed too. A line of
+# DIFFERENCES is "missing", "added" or "changed" and a path, in which * stands for any text. "changed" allows another
+# content or link, but not another type, mode or owner. Status 0 when everything could be read, whatever was found.
 set -euo pipefail
 shopt -s inherit_errexit
 
@@ -24,7 +25,8 @@ facts() {
         return 1
     fi
     {
-        find . "${skipped[@]}" -printf '%P\t%y %#m %U:%G %l\n'
+        find . "${skipped[@]}" -printf '%P\t%y %#m %U:%G\n'
+        find . "${skipped[@]}" -type l -printf '%P\tto %l\n'
         find . "${skipped[@]}" -type f -print0 | xargs -0 -r sha256sum --zero -- | tr '\0' '\n' |
             sed -E 's|^([0-9a-f]{64}) [ *]\./(.*)|\2\t\1|'
         # File capabilities. An access control list is set by the running system, and the image has none.
@@ -48,18 +50,25 @@ trap 'rm -f "$before" "$after"' EXIT
 facts "$source" >"$before"
 facts "$target" >"$after"
 found=$(LC_ALL=C awk -F '\t' '
-    FILENAME == ARGV[1] { was[$1] = was[$1] $2 ";"; next }
-    { is[$1] = is[$1] $2 ";" }
-    function line(kind, path) { return kind " /" path "\034" was[path] "\034" is[path] }
+    # The fact that has the type, mode and owner.
+    function what(fact) { return fact ~ /^[a-z] / ? fact : "" }
+    FILENAME == ARGV[1] { was[$1] = was[$1] $2 ";"; kind_was[$1] = kind_was[$1] what($2); next }
+    { is[$1] = is[$1] $2 ";"; kind_is[$1] = kind_is[$1] what($2) }
+    function line(kind, path) {
+        return kind " /" path "\034" (kind != "changed" || kind_was[path] == kind_is[path]) "\034" was[path] "\034" is[path]
+    }
     END {
         for (path in was) if (!(path in is)) print line("missing", path); else if (was[path] != is[path]) print line("changed", path)
         for (path in is) if (!(path in was)) print line("added", path)
     }' "$before" "$after" | LC_ALL=C sort -t ' ' -k 2)
-while IFS=$'\034' read -r line was is; do
+while IFS=$'\034' read -r line same_kind was is; do
     [[ -n "$line" ]] || continue
-    if expected "${line%% *}" "${line#* }"; then
+    if [[ "$same_kind" == 1 ]] && expected "${line%% *}" "${line#* }"; then
         [[ -z "${FEROX_SHOW_EXPECTED:-}" ]] || printf 'expected %s\n' "$line"
     else
         printf '%s: %s in the image, %s on the disk\n' "$line" "${was:-nothing}" "${is:-nothing}"
     fi
 done <<<"$found"
+while read -r path; do
+    [[ "$path" != /* || ! ( -e "$target$path" || -L "$target$path" ) ]] || printf 'left %s: it belongs to the live system only\n' "$path"
+done <"$live_only"

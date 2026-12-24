@@ -293,13 +293,17 @@ chmod +x /run/full/cp /run/damage/systemd-id128""")
               ["Input/output error"])
         result = during("==> Copying the system", lambda: vm.fail(0, "write"))
         judge("INS-014/writes-in-the-middle", "Let every write fail from the start of the copy on.", "It stops, with the reason.", result,
-              ["Copying", "Configuring", "Making", "Comparing"], [])
+              ["Copying", "Configuring", "Making", "Comparing"], ["Input/output error"])
         result = during("==> Copying the system", lambda: vm.fail(0, "flush"))
         judge("INS-014/flush", "Let the disk take every write, but fail each flush.", "It stops, with the reason.", result,
-              ["Copying", "Configuring", "Making", "Comparing"], [])
+              ["Copying", "Configuring", "Making", "Comparing"], ["Input/output error"])
         result = during("==> Configuring", lambda: vm.fail(0, "write", once=True))
         judge("INS-014/one-write-back", "Let a single write fail, when the copied data is written back later.",
-              "The disk's own count of errors is looked at before success is claimed.", result, ["Configuring", "Making", "Comparing"], [])
+              "It stops, with the reason.", result, ["Configuring", "Making", "Comparing"], ["Input/output error"])
+        # No other program meets this one. The installer's own last check has to.
+        result = during("==> Comparing the copy", lambda: vm.fail(0, "flush"))
+        judge("INS-014/last-flush", "Let each flush fail when everything has been copied and configured.",
+              "The installer itself refuses to call that finished.", result, ["Comparing"], ["/dev/vda did not take all data"])
         here.ask("echo 3 >/proc/sys/vm/drop_caches")
         vm.fail("medium", "read", sector=middle)
         result = here.install("/dev/vda")

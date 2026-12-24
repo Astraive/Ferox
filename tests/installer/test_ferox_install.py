@@ -559,7 +559,7 @@ class CompareCopyTest(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.image, self.disk = Path(directory.name) / "image", Path(directory.name) / "disk"
-        for name in ("usr/bin/less", "usr/bin/nano", "usr/lib/system-systemd\\x2dcryptsetup.slice", "etc/fstab", "version",
+        for name in ("usr/bin/less", "usr/bin/nano", "usr/lib/system-systemd\\x2dcryptsetup.slice", "etc/fstab", "etc/shadow", "version",
                      "home/live/.bashrc", "proc/ignored", "usr/bin/newuidmap"):
             disk_contents.write(self.image, name, f"{name}\n")
         (self.image / "usr/bin/more").symlink_to("less")
@@ -595,10 +595,17 @@ class CompareCopyTest(unittest.TestCase):
                 ("mode", change("usr/bin/nano", lambda path: path.chmod(0o4755)), "changed /usr/bin/nano"),
                 ("link", change("usr/bin/more", lambda path: (path.unlink(), path.symlink_to("nano"))), "changed /usr/bin/more"),
                 ("capability", change("usr/bin/newuidmap", lambda path: command("setcap", "-r", str(path))), "changed /usr/bin/newuidmap"),
-                ("more", change("usr/bin/new", Path.touch), "added /usr/bin/new")):
+                ("more", change("usr/bin/new", Path.touch), "added /usr/bin/new"),
+                # A path that may have another content may still not have another mode, owner or type.
+                ("mode of a listed file", change("etc/shadow", lambda path: path.chmod(0o666)), "changed /etc/shadow"),
+                ("owner of a listed file", change("etc/shadow", lambda path: os.chown(path, 0, 5)), "changed /etc/shadow"),
+                ("type of a listed file", change("etc/fstab", lambda path: (path.unlink(), path.symlink_to("other"))), "changed /etc/fstab"),
+                ("a path of the live system", change("version", lambda path: shutil.copy2(self.image / "version", path)), "left /version")):
             with self.subTest(name):
                 shutil.rmtree(self.disk)
                 command("cp", "--archive", str(self.image), str(self.disk))
+                (self.disk / "version").unlink()
+                (self.disk / "etc/shadow").write_text("anna:hash\n")
                 damage()
                 result = self.compare()
                 self.assertEqual(result.returncode, 0, result.stderr)
