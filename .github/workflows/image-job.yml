@@ -34,7 +34,8 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             pacman-package-manager shellcheck \
             qemu-system-x86 ovmf seabios \
-            btrfs-progs cpio dmsetup dosfstools e2fsprogs fdisk squashfs-tools
+            btrfs-progs cpio dmsetup dosfstools e2fsprogs fdisk squashfs-tools \
+            attr cryptsetup-bin mtools ntfs-3g
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
@@ -44,7 +45,7 @@ jobs:
           shellcheck "${scripts[@]}" image/profile/airootfs/usr/local/bin/ferox-install \
             image/profile/airootfs/usr/local/bin/ferox-status \
             image/profile/airootfs/etc/initcpio/install/ferox-live image/profile/airootfs/etc/initcpio/hooks/ferox-live \
-            image/profile/airootfs/usr/lib/ferox/live-started
+            image/profile/airootfs/usr/lib/ferox/live-started image/profile/airootfs/usr/lib/ferox/compare-copy
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
           # Real pacman against the profile's hooks; it can only work as root.
@@ -230,13 +231,15 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-bios"
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-bios" \
+            --contents "$RUNNER_TEMP/image/contents.json.gz" --build-receipt "$RUNNER_TEMP/image/build-receipt.json"
 
       - name: Install test, UEFI
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           python3 -B tests/installer/vm_install_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
-            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-uefi"
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/install-uefi" \
+            --contents "$RUNNER_TEMP/image/contents.json.gz" --build-receipt "$RUNNER_TEMP/image/build-receipt.json"
 
       - name: Check the receipts' form
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -324,6 +327,112 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/draft-release.sh "$VERSION" "$RUNNER_TEMP/image" "$RUNNER_TEMP/sources" "$RUNNER_TEMP/results"
+
+  # The installer's long tests, each part on both firmwares at the same time. They need an ISO, which is never uploaded, so
+  # each computer builds the same one again.
+  installer:
+    if: ${{ !inputs.draft-release }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [disks, interrupted]
+    name: installer, ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            qemu-system-x86 qemu-utils ovmf seabios \
+            btrfs-progs cryptsetup-bin dosfstools e2fsprogs fdisk mtools ntfs-3g
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+
+      - name: Choose the accelerator
+        id: accelerator
+        run: |
+          # The runner user may not open /dev/kvm by default. This machine is thrown away after the job.
+          if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; fi
+          # Create a virtual machine: the device can be there without working.
+          if python3 -I - <<'PY'
+          import fcntl, os
+          KVM_GET_API_VERSION, KVM_CREATE_VM = 0xAE00, 0xAE01
+          device = os.open("/dev/kvm", os.O_RDWR | os.O_CLOEXEC)
+          assert fcntl.ioctl(device, KVM_GET_API_VERSION, 0) == 12
+          os.close(fcntl.ioctl(device, KVM_CREATE_VM, 0))
+          PY
+          then accel=kvm; else accel=tcg; echo "::warning::KVM does not work here; using slow software emulation"; fi
+          echo "accel=$accel" | tee -a "$GITHUB_OUTPUT"
+
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          restore-keys: image-input-store-
+
+      - name: Build the ISO
+        run: |
+          sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+          sudo rm -rf "$RUNNER_TEMP/work"
+
+      - name: Prepare disks with something on them
+        if: ${{ matrix.part == 'disks' }}
+        run: sudo python3 -B tests/installer/disk_contents.py "$RUNNER_TEMP/contents"
+
+      - name: Test on BIOS and UEFI
+        env:
+          ACCEL: ${{ steps.accelerator.outputs.accel }}
+          PART: ${{ matrix.part }}
+        run: |
+          options=()
+          [[ "$PART" != disks ]] || options=(--contents "$RUNNER_TEMP/contents")
+          for firmware in bios uefi; do
+            python3 -B "tests/installer/vm_${PART}_test.py" --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+              --firmware "$firmware" --accel "$ACCEL" --memory 3072 --out "$RUNNER_TEMP/results/$PART-$firmware" "${options[@]}" \
+              >"$RUNNER_TEMP/$firmware.log" 2>&1 &
+            started[$!]="$firmware"
+          done
+          failed=0
+          for process in "${!started[@]}"; do
+            status=0
+            wait "$process" || status=$?
+            echo "::group::${started[$process]}, status $status"
+            cat "$RUNNER_TEMP/${started[$process]}.log"
+            echo "::endgroup::"
+            ((status == 0)) || failed=1
+          done
+          exit "$failed"
+
+      - name: Check the receipts' form
+        if: ${{ !cancelled() }}
+        run: |
+          mapfile -t receipts < <(find "$RUNNER_TEMP/results" -name '*receipt.json')
+          (( ${#receipts[@]} ))
+          for receipt in "${receipts[@]}"; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done
+          python3 -B scripts/check-evidence.py "$RUNNER_TEMP/image" "${receipts[@]}"
+
+      - name: Upload receipts and logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-${{ matrix.part }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/results
+            !${{ runner.temp }}/results/**/*.img
+            !${{ runner.temp }}/results/**/*.qcow2
+            !${{ runner.temp }}/results/**/*.writes
+            !${{ runner.temp }}/results/**/*.fd
 
   # The same candidate from another computer that has nothing of the first build but the locked inputs.
   second-build:

@@ -2,8 +2,9 @@
 """Install Ferox from its ISO onto a blank virtual disk, boot that disk, then restore its snapshot.
 
 One run on one firmware and accelerator:
-  1. boot the ISO with a blank target disk and a second "sentinel" disk; preview, cancel, install
-  2. power off; the sentinel must be byte-identical
+  1. boot the ISO with a blank target disk and a second "sentinel" disk; preview, cancel, install from a printed plan
+  2. power off; the sentinel must be byte-identical. With --contents, the image's own list of files, compare the new system
+     with it from outside (compare_installed.py, which needs sudo)
   3. boot the target alone, log in as the new user and inspect the installed system
   4. boot the same disk with the other firmware
   5. change the system, restore the first snapshot by the documented manual steps, and compare
@@ -31,6 +32,8 @@ BOOT_TESTS = ROOT / "tests" / "boot"
 PROCEDURE = "install-boot-restore-over-serial"
 sys.path.insert(0, str(BOOT_TESTS))
 
+sys.path.insert(0, str(ROOT / "image"))
+from ferox_image import iso_layout  # noqa: E402
 from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
                        VMUnavailable, sha256)
 
@@ -137,18 +140,58 @@ class InstallTest:
             vm.settle(quiet=1)
             vm.send(self.password + "\r", secret=True)
             vm.expect(ROOT_PROMPT, 60)
-            output = self.ask(vm, f"ferox-install --disk /dev/vda --erase-disk /dev/vda --user {USER} "
-                                  '--password-stdin <<<"$PASSWORD"', 900)
+            self.ask(vm, f"ferox-install --disk /dev/vda --user {USER} --print-plan >/run/plan", 120)
+            self.plan = dict(line.split("=", 1) for line in self.ask(vm, "cat /run/plan").splitlines())
+            self.target_is_untouched(vm, "printing the plan")
+            install = (f"ferox-install --disk /dev/vda --erase-disk /dev/vda --user {USER} --password-stdin "
+                       '--plan /run/{} <<<"$PASSWORD"')
+            self.ask(vm, "sed 's/^layout.2.size-mib=.*/layout.2.size-mib=1024/' /run/plan >/run/changed; "
+                         "sed 's/^ferox-install-plan=.*/ferox-install-plan=99/' /run/plan >/run/unknown")
+            for name, reason in (("changed", "Different: layout.2.size-mib"), ("unknown", "only version 1 is known")):
+                status, output = vm.run(install.format(name), timeout=120 * self.slow)
+                self.check(f"a plan that is {name} is refused", status == 1 and reason in output, output[-200:])
+            self.target_is_untouched(vm, "a refused plan")
+            output = self.ask(vm, install.format("plan"), 900)
             done = re.search(r"Ferox is installed on /dev/vda \(root filesystem UUID ([0-9a-f-]{36})\)", output)
             self.check("the installer reports the finished disk", done, output[-300:] if not done else "")
             self.root_uuid = done[1]
             self.check("the password is not in the installer's output", self.password not in output)
+            self.check_layout(vm)
             leftovers = self.ask(vm, "findmnt -rno TARGET | grep ferox-install || true")
             self.check("nothing stays mounted", not leftovers, leftovers)
             self.stop(vm, "poweroff", "guest-shutdown")
         self.check("the sentinel disk is byte-identical", sha256(self.sentinel) == self.sentinel_sha256,
                    self.sentinel_sha256)
         self.installed_sha256 = sha256(self.target)
+        if self.args.contents:
+            compare = [sys.executable, "-B", HERE / "compare_installed.py", "--disk", self.target, "--contents", self.args.contents]
+            result = subprocess.run((["sudo", "-n"] if os.geteuid() else []) + compare, capture_output=True, text=True)
+            self.check("the installed files differ from the image only as listed, and in every listed way", result.returncode == 0,
+                       result.stdout.strip() or result.stderr[-1000:])
+
+    def check_layout(self, vm):
+        """The disk has what the plan said, field by field."""
+        rows = [line.split() for line in self.ask(
+            vm, "udevadm settle; lsblk -bnro PARTN,PARTLABEL,PARTTYPE,START,SIZE,FSTYPE,LABEL /dev/vda").splitlines()][1:]
+        rows = [[*row, "", ""][:7] for row in rows]
+        found = {f"layout.{row[0]}.{field}": value for row in rows for field, value in (
+            ("name", row[1]), ("type", row[2].upper()), ("start-mib", str(int(row[3]) // 2048)), ("size-mib", str(int(row[4]) >> 20)),
+            ("file-system", row[5]), ("label", row[6])) if value}
+        found["layout.table"] = self.ask(vm, "blkid -p -s PTTYPE -o value /dev/vda")
+        mounted = self.ask(vm, "mount -o ro,subvolid=5 /dev/vda3 /mnt && btrfs subvolume list /mnt | sed 's/.* path //'; cat /mnt/@/etc/fstab; umount /mnt")
+        subvolumes = {line for line in mounted.splitlines() if line.startswith("@")}
+        found["layout.3.subvolumes"] = " ".join(
+            f"{line.rsplit('/', 1)[-1].split()[0]}:{line.split()[1]}" for line in mounted.splitlines() if "subvol=/@" in line)
+        if subvolumes == {"@", "@home", "@log", "@snapshots", "@snapshots/installed"}:
+            found["layout.3.snapshot"] = "/.snapshots/installed"
+        found["layout.2.mounted"] = next((line.split()[1] for line in mounted.splitlines() if " vfat " in line), "")
+        start = self.ask(vm, "head -c 440 /dev/vda | tr -d '\\0' | wc -c; mount -o ro /dev/vda2 /mnt && ls /mnt/EFI/BOOT /mnt/EFI/ferox; umount /mnt")
+        found["layout.boot-code"] = " ".join(
+            name for name, there in (("bios", start.split()[0] != "0"), ("uefi", {"BOOTX64.EFI", "grubx64.efi"} <= set(start.split()))) if there)
+        planned = {name: value for name, value in self.plan.items() if name.startswith("layout.")}
+        self.check("the written layout is the planned one", found == planned,
+                   {name: [planned.get(name), found.get(name)] for name in found.keys() | planned.keys()
+                    if found.get(name) != planned.get(name)} or f"{len(planned)} fields")
 
     # --- the installed system -----------------------------------------------------
 
@@ -205,10 +248,37 @@ class InstallTest:
         self.check("the snapshot holds a kernel and its initramfs",
                    self.ask(vm, f"cd {SNAPSHOT}/boot && ls vmlinuz-* initramfs-*.img grub/grub.cfg && cd"))
 
+    def check_record(self, vm):
+        """What the installed system says about its origin agrees with the plan, the disk and the image's build receipt."""
+        text = self.ask(vm, "cat /var/lib/ferox/installation")
+        record = dict(line.split("=", 1) for line in text.splitlines())
+        kept = {name: value for name, value in self.plan.items()
+                if name.startswith(("image.", "layout.", "settings.")) or name in ("disk.bytes", "disk.sector-bytes")}
+        self.check("the record has the plan's image, layout and settings", kept.items() <= record.items(),
+                   {name: value for name, value in kept.items() if record.get(name) != value} or f"{len(kept)} lines")
+        self.check("the record names this disk", record["written.root-uuid"] == self.root_uuid
+                   and record["written.efi-uuid"] == self.ask(vm, "findmnt -no UUID /efi")
+                   and record["written.table-uuid"] == self.ask(vm, "lsblk -dno PTUUID /dev/vda"))
+        if self.args.build_receipt:
+            receipt = json.loads(self.args.build_receipt.read_text())
+            with self.args.iso.open("rb") as iso:
+                place = iso_layout.files(self.args.iso)[0]["/ferox/x86_64/airootfs.sfs"]
+                iso.seek(place["start"])
+                payload = hashlib.sha512(iso.read(place["bytes"])).hexdigest()
+            self.check("the record names the image of the build receipt",
+                       record["image.root-sha512"] == payload and record["image.source"] in json.dumps(receipt)
+                       and f"ferox-{record['image.version']}-" in receipt["image"]["filename"], record["image.source"])
+        hashed = self.ask(vm, f"grep ^{USER}: /etc/shadow").split(":")[1]
+        found = [name for name, secret in (("password", self.password), ("hash", hashed), ("serial number", "ferox-disk0")) if secret in text]
+        self.check("the record has no password, hash or serial number", hashed and not found, found)
+        state = self.ask(vm, f"stat -c '%U:%G %a' /var/lib/ferox/installation; cmp /var/lib/ferox/installation {SNAPSHOT}/var/lib/ferox/installation && echo same")
+        self.check("the record belongs to root and is in the first snapshot", state.split() == ["root:root", "644", "same"], state)
+
     def first_boot(self):
         with self.boot("installed", disks=(self.target,)) as vm:
             self.login(vm)
             self.inspect_installed(vm)
+            self.check_record(vm)
             self.stop(vm, "poweroff", "guest-shutdown")
 
     def other_firmware_and_restore(self):
@@ -265,7 +335,7 @@ def repository_state():
 
 def procedure_revision():
     digest = hashlib.sha256()
-    for path in (Path(__file__).resolve(), BOOT_TESTS / "serial_vm.py"):
+    for path in (Path(__file__).resolve(), HERE / "compare_installed.py", BOOT_TESTS / "serial_vm.py"):
         digest.update(path.read_bytes())
     return digest.hexdigest()
 
@@ -337,6 +407,8 @@ def parse_arguments(argv):
     parser.add_argument("--accel", choices=("tcg", "kvm"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--memory", type=int, default=3072, metavar="MiB")
+    parser.add_argument("--contents", type=Path, help="contents.json.gz of the image; needs sudo without a password")
+    parser.add_argument("--build-receipt", type=Path, help="build-receipt.json of the image")
     parser.add_argument("--keep-disks", action="store_true", help="keep the disk images in --out")
     parser.add_argument("--subject-kind", choices=("image", "fixture"), default="image")
     return parser.parse_args(argv)

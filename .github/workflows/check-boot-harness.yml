@@ -5,6 +5,7 @@ name: Check the boot test harness
       - tests/boot/boot_test.py
       - tests/boot/serial_vm.py
       - tests/boot/check-harness.sh
+      - tests/boot/power_and_fault_test.py
       - tests/boot/trace_view.py
       - tests/boot/make-fixture.sh
       - tests/boot/fixtures.json
@@ -38,7 +39,8 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
-            qemu-system-x86 ovmf seabios busybox-static cpio grub-common grub-pc-bin grub-efi-amd64-bin mtools ncurses-term xorriso
+            qemu-system-x86 ovmf seabios busybox-static cpio grub-common grub-pc-bin grub-efi-amd64-bin mtools ncurses-term xorriso \
+            qemu-utils e2fsprogs
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 

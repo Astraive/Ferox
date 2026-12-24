@@ -12,5 +12,6 @@
 - Every image has an identity of its own, by which it finds its medium. Its [root](docs/architecture/image-root.md) is accounted for path by path and tried before it is packed, and its [medium](docs/architecture/image-medium.md) is planned before it is written.
 - The live medium [checks its packed root](docs/architecture/live-root.md) at each start, and stops with a reason when its medium is absent, doubled, changed or damaged. Archiso's options for a store on a disk have no effect any more, and `verify=y` stops the start. Each stage prints a line with the start that it belongs to, and the running system confirms the last one.
 - `ferox-status` says which optional parts of Ferox a system has. Nothing asks for them before.
+- The installer carries out exactly the plan that it showed, stops when the disk has changed since, and compares the copy with the image before it calls the system installed. A disk with an unfinished installation says so when it starts. See [where an installation writes](docs/architecture/installed-system.md).
 
 No software releases have shipped.

@@ -8,13 +8,23 @@ readonly MIN_BYTES=$((8 * 1024 * 1024 * 1024))
 readonly MIB=$((1024 * 1024))
 readonly ESP_MIB=512
 readonly SNAPSHOT=installed
+readonly PLAN_VERSION=1
 readonly LIVE_ONLY=/usr/share/ferox/live-only.txt
+readonly DIFFERENCES=/usr/share/ferox/installed-differences.txt
+readonly COMPARE=/usr/lib/ferox/compare-copy
+# On the installed system: where it came from, in the form of the plan.
+readonly RECORD=/var/lib/ferox/installation
 readonly LIVE_BOOT=/usr/share/ferox/live/boot
+# What the start of the live system decided. The hook ferox-live writes it.
+readonly LIVE_RECORD=/run/initramfs/live-root
 readonly KERNEL_CONSOLES="console=tty0 console=ttyS0,115200"
 
-work="" source_root="" target=""
+# The first line of the boot menu until everything else is on the disk.
+readonly UNFINISHED="# ferox: unfinished installation"
+
+work="" source_root="" target="" plan="" copying=""
 # Set once the first write to the disk is about to happen; the exit message depends on it.
-writing="" finished=""
+writing="" finished="" stage="" leaving="" status=0 terminal=""
 
 usage() {
     cat <<'EOF'
@@ -29,12 +39,14 @@ With no options, or with only --disk, it shows a preview and writes nothing.
   --user NAME         login name of the first user (gets sudo)
   --hostname NAME     name of this computer (default: ferox)
   --password-stdin    read the user's password from the first line of standard input
+  --print-plan        print the plan behind the preview, for programs; writes nothing
+  --plan FILE         install only if the plan is still exactly the one in FILE
   --help              show this text
 EOF
 }
 
 say() { printf '%s\n' "$*"; }
-step() { printf '==> %s\n' "$*"; }
+step() { stage=$*; printf '==> %s\n' "$*"; }
 die() { printf 'ferox-install: %s\n' "$*" >&2; exit 1; }
 usage_error() { printf 'ferox-install: %s\n' "$*" >&2; usage >&2; exit 2; }
 cancel() { say "Cancelled."; exit 1; }
@@ -42,7 +54,12 @@ cancel() { say "Cancelled."; exit 1; }
 unmount_all() {
     [[ -n "$work" ]] || return 0
     local dir left=""
-    for dir in "$work/target" "$work/top" "$work/source"; do
+    if [[ -n "$copying" ]]; then
+        kill "$copying" 2>/dev/null || true
+        wait "$copying" 2>/dev/null || true
+        copying=""
+    fi
+    for dir in "$work/target" "$work/top" "$work/look" "$work/source"; do
         mountpoint -q "$dir" || continue
         # A process that is just ending can keep a mount busy for a moment.
         umount -R "$dir" 2>/dev/null || { sleep 2; umount -R "$dir"; } || left=1
@@ -52,10 +69,18 @@ unmount_all() {
     work=""
 }
 
+# A closed terminal sends several signals, and also ends the question that is waiting. Whatever comes first cleans up, and
+# what comes later must not stop it.
+on_signal() { [[ -n "$leaving" ]] || on_exit "$1"; }
+
 on_exit() {
-    local status=$?
-    trap - EXIT
+    # shellcheck disable=SC2319  # without an argument, this is the status that the script ends with
+    status=${1:-$?} leaving=1
     trap '' INT TERM HUP
+    trap - EXIT
+    set +e  # nobody may be there to read the messages
+    [[ -z "$terminal" ]] || stty "$terminal" 2>/dev/null  # a password question may have ended while it hid the input
+    [[ -z "${1:-}" ]] || say ""  # the line that asks a question has no end yet
     unmount_all || say "Warning: something is still mounted under $work." >&2
     if [[ -n "$finished" ]]; then
         exit "$status"
@@ -64,6 +89,7 @@ on_exit() {
             say ""
             say "The installation did NOT finish. $disk has been partly written:"
             say "its previous contents are gone and it is not a usable system."
+            say "It stopped at: $stage."
             say "No other disk was written. You can run ferox-install on it again."
         } >&2
     elif [[ -n "${disk:-}" ]]; then
@@ -81,6 +107,10 @@ same_disk() { [[ -n "$shown_disk" && "$(disk_number "$disk")" == "$shown_disk" ]
 
 disk_bytes() { lsblk -dnbro SIZE "$1"; }
 gib() { awk -v b="$1" 'BEGIN { printf "%.1f GiB", b / (1024 ^ 3) }'; }
+
+# Print sample NUMBER of a device, from the device itself and not from memory.
+readonly SAMPLE=65536
+sample() { dd if="$1" bs=$SAMPLE skip="$2" count=1 iflag=direct status=none 2>/dev/null; }
 
 # Print the disk itself and its partitions.
 disk_and_partitions() { lsblk -nrpo NAME,TYPE "$1" | awk '$2 == "disk" || $2 == "part" || $2 == "loop" { print $1 }'; }
@@ -132,8 +162,13 @@ refusals() {
     esac
     # A card reader without a card is a disk that cannot be opened.
     (: <"$candidate") 2>/dev/null || { say "it cannot be read"; return; }
-    [[ "$(blockdev --getro "$candidate")" == 0 ]] || say "it is read-only"
     bytes=$(disk_bytes "$candidate")
+    # A disk that answers no question about its content must not look like an empty one.
+    if ((bytes >= 2 * SAMPLE)) && { ! sample "$candidate" 0 || ! sample "$candidate" $((bytes / SAMPLE - 1)); } >/dev/null; then
+        say "it cannot be read: the disk reports errors"
+        return
+    fi
+    [[ "$(blockdev --getro "$candidate")" == 0 ]] || say "it is read-only"
     ((bytes >= MIN_BYTES)) || say "it is too small: $(gib "$bytes"), at least $(gib "$MIN_BYTES") is needed"
     ! is_live_medium "$candidate" || say "it is the medium this live system was started from"
 
@@ -176,31 +211,239 @@ list_disks() {
     done < <(lsblk -dnrpo NAME,TYPE | awk '$2 == "disk" { print $1 }')
 }
 
+# --- What is on a disk (read only) -----------------------------------------------
+
+# What 64 samples, spread over a device, hold: zeros, data, or errors.
+samples() {
+    local node=$1 last count number
+    last=$(($(disk_bytes "$node") / SAMPLE - 1))
+    ((last >= 0)) || { say data; return; }
+    for number in {0..63}; do
+        count=$(set -o pipefail; sample "$node" $((last * number / 63)) | tr -d '\0' | wc -c) || { say errors; return; }
+        ((count == 0)) || { say data; return; }
+    done
+    say zeros
+}
+
+# Print the first line of a file below a mounted file system. A link that leads out of it, for example
+# into this live system, is not followed.
+inside() {
+    local real
+    real=$(realpath -e -- "$1/$2" 2>/dev/null) || return 0
+    [[ "$real" == "$1"/* && -f "$real" ]] || return 0
+    LC_ALL=C head -c 16384 -- "$real" | LC_ALL=C tr -cd '\n\40-\176'
+}
+
+# Print the name of each system in the file system that is mounted at DIR. Files are only read, nothing is started.
+systems_in() {
+    local dir=$1 root release name loader folder
+    for root in . @ @rootfs root; do
+        release=$(inside "$dir" "$root/etc/os-release")
+        [[ -n "$release" ]] || release=$(inside "$dir" "$root/usr/lib/os-release")
+        [[ -n "$release" ]] || continue
+        name=$(sed -n '/^PRETTY_NAME=/ { s///p; q }' <<<"$release" | tr -d "\"'")
+        name="${name:-a Linux system without a name}"
+        if grep -qxE 'ID="?ferox"?' <<<"$release"; then
+            # Not through head: it would end the pipe early, which counts as a failure here.
+            loader=$(inside "$dir" "$root/boot/grub/grub.cfg")
+            loader=${loader%%$'\n'*}
+            [[ -n "$loader" && "$loader" != "$UNFINISHED" ]] || name="an unfinished installation of Ferox"
+        fi
+        say "$name"
+    done
+    [[ ! -d "$dir/Windows/System32" ]] || say "Windows"
+    for folder in "$dir"/[Ee][Ff][Ii]/*/; do
+        name=${folder%/} name=${name##*/}
+        case "${name,,}" in
+            '*') ;;
+            microsoft) say "the boot files of Windows" ;;
+            boot) ;;
+            *) say "the boot files of $(LC_ALL=C tr -cd '\40-\176' <<<"$name")" ;;
+        esac
+    done
+}
+
+# Say what a disk or partition holds, and set `used` to the bytes in use where the file system tells. Mounting even
+# read-only can write to a disk, to repair a journal. Behind a read-only loop device it cannot.
+look_at() {
+    local node=$1 type=$2 name=$3 options systems
+    used=""
+    case "$type" in
+        crypto_LUKS | BitLocker) holds="encrypted ($type): its content cannot be shown"; return ;;
+        swap) holds="swap space"; return ;;
+        ext2 | ext3 | ext4) type=ext4 options=noload ;;
+        btrfs) options=rescue=nologreplay,subvolid=5 ;;
+        xfs) options=norecovery ;;
+        vfat | exfat) options=noexec ;;
+        ntfs) type=ntfs3 options=noexec ;;
+        "")
+            case "$(samples "$node")" in
+                zeros) holds="nothing that is recognised, and only zeros where it was sampled" ;;
+                data) holds="data that is not recognised" ;;
+                *) holds="something that cannot be read" ;;
+            esac
+            [[ "$name" != ferox-root ]] || holds="an unfinished installation of Ferox"
+            return ;;
+        *) holds="$type, which is not looked into"; return ;;
+    esac
+    if ! timeout 60 mount -t "$type" -o "loop,ro,nosuid,nodev,noexec,$options" "$node" "$work/look" 2>/dev/null; then
+        holds="a file system ($type) that cannot be read"
+        return
+    fi
+    systems=$(systems_in "$work/look" | paste -sd , | sed 's/,/, /g')
+    [[ -n "$systems" || "$name" != ferox-root ]] || systems="an unfinished installation of Ferox"
+    holds="${systems:-files, but no system that is recognised}"
+    used=$(df -B1 --output=used "$work/look" | tail -n1 | tr -d ' ')
+    umount "$work/look" || { sleep 2; umount "$work/look"; }
+}
+
+# One property of a device, as the device itself says. blkid makes special characters harmless.
+property() { sed -n "s/^$1=//p" <<<"$probed"; }
+
+# --- The plan ----------------------------------------------------------------------
+
+# The plan is a text of `name=value` lines in a fixed order. It says what is on the disk, what an installation would write
+# and with which settings. The preview is made from it, and the installation reads its layout from it. The same computer
+# state gives the same text, but `disk.sequence` is new whenever the disk is connected or the computer is started.
+make_plan() {
+    local bytes sector number=0 node probed table type name holds used line end code
+    bytes=$(disk_bytes "$disk") sector=$(blockdev --getss "$disk")
+    say "ferox-install-plan=$PLAN_VERSION"
+    say "varies=disk.sequence"
+    say "image.version=$(sed -n 's/^VERSION_ID=//p' /usr/share/ferox/os-release 2>/dev/null | tr -d '"')"
+    # The start of the live system wrote both down when it checked the packed root.
+    say "image.source=$(tr ' ' '\n' </proc/cmdline | sed -n 's/^ferox\.image=//p' | tail -n1)"
+    say "image.root-sha512=$(sed -n 's/.* with the recorded digest sha512://p' "$LIVE_RECORD" 2>/dev/null | tail -n1)"
+    say "disk.path=$disk"
+    say "disk.sequence=$shown_disk"
+    for name in MODEL SERIAL TRAN; do
+        line=$(lsblk -dnro "$name" "$disk")
+        case "$name" in TRAN) name=connection ;; esac
+        say "disk.${name,,}=$line"
+    done
+    say "disk.bytes=$bytes"
+    say "disk.sector-bytes=$sector"
+
+    # The table as it is on the disk, also when the kernel has not read it again.
+    table=$(sfdisk --dump "$disk" 2>/dev/null) || table=""
+    say "now.table=$(blkid -p -s PTTYPE -o value "$disk" 2>/dev/null || true)"
+    say "now.table-sha256=$(sha256sum <<<"$table" | cut -d ' ' -f 1)"
+    while read -r node; do
+        number=$((number + 1))
+        # Several signatures at once make blkid give no answer, which is one too.
+        probed=$(blkid -p -o export "$node" 2>/dev/null) || probed=""
+        type=$(property TYPE) name=$(property PART_ENTRY_NAME) holds="" used=""
+        if [[ "$node" == "$disk" && -z "$type" && -n "$(property PTTYPE)" ]]; then
+            holds="partitions"
+            line=$(grep -c ': start=' <<<"$table") || true
+            ((line + 1 == $(disk_and_partitions "$disk" | wc -l))) ||
+                holds="a partition table that the kernel does not follow. Partitions in the table: $line"
+        else
+            look_at "$node" "$type" "$name"
+        fi
+        say "now.$number.path=$node"
+        say "now.$number.bytes=$(disk_bytes "$node")"
+        say "now.$number.name=$name"
+        say "now.$number.type=$type"
+        say "now.$number.label=$(property LABEL)"
+        say "now.$number.uuid=$(property UUID)"
+        say "now.$number.holds=$holds"
+        say "now.$number.used-bytes=$used"
+    done < <(disk_and_partitions "$disk")
+    # Without --all or --offset, wipefs only lists.
+    number=0
+    while read -r line; do
+        number=$((number + 1))
+        say "now.signature.$number=$line"
+    done < <(disk_and_partitions "$disk" | xargs wipefs --noheadings --output DEVICE,OFFSET,TYPE,LABEL,UUID | tr -s ' ')
+
+    # The last MiB is left for the table's copy.
+    end=$((bytes / MIB - 1))
+    code="bios uefi"
+    ((sector == 512)) || code=uefi  # a BIOS and GRUB's code for it count in 512 bytes
+    say "layout.table=gpt"
+    say "layout.1.name=ferox-bios"
+    say "layout.1.type=21686148-6449-6E6F-744E-656564454649"
+    say "layout.1.start-mib=1"
+    say "layout.1.size-mib=1"
+    say "layout.2.name=ferox-efi"
+    say "layout.2.type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+    say "layout.2.start-mib=2"
+    say "layout.2.size-mib=$ESP_MIB"
+    say "layout.2.file-system=vfat"
+    say "layout.2.label=FEROX_EFI"
+    say "layout.2.mounted=/efi"
+    say "layout.3.name=ferox-root"
+    say "layout.3.type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709"
+    say "layout.3.start-mib=$((2 + ESP_MIB))"
+    say "layout.3.size-mib=$((end - 2 - ESP_MIB))"
+    say "layout.3.file-system=btrfs"
+    say "layout.3.label=ferox"
+    say "layout.3.subvolumes=@:/ @home:/home @log:/var/log @snapshots:/.snapshots"
+    say "layout.3.snapshot=/.snapshots/$SNAPSHOT"
+    say "layout.boot-code=$code"
+    say "settings.user=$user"
+    say "settings.hostname=$hostname"
+    say "settings.locale=C.UTF-8"
+    say "settings.keymap=us"
+    say "settings.time-zone=UTC"
+    say "unchanged=every other disk, and the computer's own list of boot entries"
+}
+
+# One value of the plan.
+planned() {
+    local line
+    while read -r line; do
+        [[ "$line" != "$1="* ]] || { say "${line#*=}"; return; }
+    done <<<"$plan"
+    die "the plan has no $1"
+}
+
+# Print the names of the lines in which two plans differ.
+plan_differences() { diff <(say "$1") <(say "$2") | sed -n 's/^[<>] \([^=]*\)=.*/\1/p' | sort -u | paste -sd ' '; }
+
 preview() {
-    local bytes
-    bytes=$(disk_bytes "$disk")
-    say "Disk:    $disk"
-    say "Model:   $(lsblk -dno MODEL,SERIAL "$disk" | awk '{ $1 = $1; print }')"
-    say "Size:    $(gib "$bytes") ($bytes bytes)"
+    local number=1 line
+    local -A now=()
+    while IFS= read -r line; do now[${line%%=*}]=${line#*=}; done <<<"$plan"
+    say "Disk:    ${now[disk.path]}"
+    say "Model:   ${now[disk.model]:-not known}${now[disk.serial]:+, serial ${now[disk.serial]}}${now[disk.connection]:+, ${now[disk.connection]}}"
+    say "Size:    $(gib "${now[disk.bytes]}") (${now[disk.bytes]} bytes, sectors of ${now[disk.sector-bytes]})"
     say ""
     say "What is on it now (all of it would be lost):"
-    lsblk -po NAME,SIZE,TYPE,PARTLABEL,MOUNTPOINTS "$disk" | sed 's/^/  /'
+    while [[ -n "${now[now.$number.path]:-}" ]]; do
+        line="${now[now.$number.path]}  $(gib "${now[now.$number.bytes]}")"
+        line+="${now[now.$number.name]:+, partition \"${now[now.$number.name]}\"}"
+        line+="${now[now.$number.type]:+, ${now[now.$number.type]}}${now[now.$number.label]:+ \"${now[now.$number.label]}\"}"
+        say "  $line"
+        say "      holds ${now[now.$number.holds]}"
+        [[ -z "${now[now.$number.used-bytes]}" ]] || say "      $(gib "${now[now.$number.used-bytes]}") in use"
+        number=$((number + 1))
+    done
     say "Signatures found:"
-    local -a nodes
-    mapfile -t nodes < <(disk_and_partitions "$disk")
-    # Without --all or --offset, wipefs only lists.
-    { wipefs --output DEVICE,OFFSET,TYPE,LABEL,UUID "${nodes[@]}" | grep . || say "none"; } | sed 's/^/  /'
+    number=1
+    [[ -n "${now[now.signature.1]:-}" ]] || say "  none"
+    while [[ -n "${now[now.signature.$number]:-}" ]]; do
+        say "  ${now[now.signature.$number]}"
+        number=$((number + 1))
+    done
     say ""
-    say "What an installation would write to $disk, and to no other disk:"
+    say "What an installation would write to ${now[disk.path]}, and to no other disk:"
     say "  new GPT partition table, replacing the current one"
-    say "  1  1 MiB       BIOS boot partition (GRUB for BIOS; also the disk's boot sector)"
-    say "  2  $ESP_MIB MiB     EFI system partition, FAT32, mounted at /efi (GRUB for UEFI)"
-    say "  3  $(gib $((bytes - (ESP_MIB + 3) * MIB)))    Btrfs, label ferox, with the subvolumes"
-    say "       @ -> /    @home -> /home    @log -> /var/log    @snapshots -> /.snapshots"
+    if [[ "${now[layout.boot-code]}" == uefi ]]; then
+        say "  1  ${now[layout.1.size-mib]} MiB       unused: with sectors of ${now[disk.sector-bytes]} bytes the disk starts only with UEFI"
+    else
+        say "  1  ${now[layout.1.size-mib]} MiB       BIOS boot partition (GRUB for BIOS; also the disk's boot sector)"
+    fi
+    say "  2  ${now[layout.2.size-mib]} MiB     EFI system partition, FAT32, mounted at ${now[layout.2.mounted]} (GRUB for UEFI)"
+    say "  3  $(gib $((${now[layout.3.size-mib]} * MIB)))    Btrfs, label ${now[layout.3.label]}, with the subvolumes"
+    line=" ${now[layout.3.subvolumes]}"
+    say "      ${line//:/ -> }"
     say "  a copy of this live system without its live-only files, the kernel in /boot,"
-    say "  one user with sudo, root login locked, and the read-only snapshot"
-    say "  /.snapshots/$SNAPSHOT of the finished system"
-    say "Firmware boot entries are not changed."
+    say "  one user with sudo${now[settings.user]:+ (${now[settings.user]})}, root login locked, and the read-only snapshot"
+    say "  ${now[layout.3.snapshot]} of the finished system"
+    say "Settings: host name ${now[settings.hostname]}, language ${now[settings.locale]}, keyboard ${now[settings.keymap]}, time zone ${now[settings.time-zone]}"
+    say "Not changed: ${now[unchanged]}."
     say ""
 }
 
@@ -223,7 +466,7 @@ find_source() {
 
 check_source() {
     local path
-    for path in "$LIVE_ONLY" /usr/bin/mkinitcpio /usr/share/mkinitcpio/hook.preset /usr/bin/sudo \
+    for path in "$LIVE_ONLY" "$DIFFERENCES" "$COMPARE" /usr/bin/mkinitcpio /usr/share/mkinitcpio/hook.preset /usr/bin/sudo \
         /etc/default/grub /usr/lib/grub/i386-pc /usr/lib/grub/x86_64-efi; do
         [[ -e "$source_root$path" ]] || die "the live image is incomplete: $path is missing"
     done
@@ -238,13 +481,14 @@ check_names() {
     [[ "$hostname" =~ ^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$ ]] || die "'$hostname' cannot be a host name"
 }
 
-ask_details() {
-    local again typed
+ask_user() {
     [[ -t 0 ]] || die "--install asks questions and needs a terminal; see --help for the other way"
-    if [[ -z "$user" ]]; then
-        read -rp "Name of the first user: " user || cancel
-    fi
-    check_names
+    [[ -n "$user" ]] || read -rp "Name of the first user: " user || cancel
+}
+
+ask_password() {
+    local again
+    terminal=$(stty -g)
     # IFS= keeps spaces at either end, which are part of the password.
     IFS= read -rsp "Password for $user: " password || { say ""; cancel; }
     say ""
@@ -252,10 +496,25 @@ ask_details() {
     say ""
     [[ "$password" == "$again" ]] || die "the two passwords differ"
     [[ -n "$password" ]] || die "the password is empty"
+}
+
+ask_confirmation() {
+    local typed
     say ""
     say "This ERASES ALL of $disk. To go ahead, type the full disk path."
     read -rp "Anything else cancels: " typed || { say ""; cancel; }
     [[ "$typed" == "$disk" ]] || cancel
+}
+
+# Is the plan in the file the one of this moment? A plan that was edited, or that is about another state, is not.
+check_plan_file() {
+    local given first
+    given=$(<"$1") || die "$1 cannot be read"
+    first=${given%%$'\n'*}
+    [[ "$first" == ferox-install-plan=* ]] || die "$1 is not a plan of ferox-install"
+    [[ "$first" == "ferox-install-plan=$PLAN_VERSION" ]] ||
+        die "$1 has the version ${first#*=}, and only version $PLAN_VERSION is known"
+    [[ "$given" == "$plan" ]] || die "$1 is not the plan of this moment. Different: $(plan_differences "$given" "$plan")"
 }
 
 # --- Writing -------------------------------------------------------------------
@@ -269,34 +528,44 @@ in_target() {
 
 partition() {
     local -a nodes
+    local number written
     mapfile -t nodes < <(disk_and_partitions "$disk")
     # Clear the old filesystems too, or one that starts at a new partition's offset could reappear.
     # The disk itself comes last: without its partition table the others are gone.
     if ((${#nodes[@]} > 1)); then wipefs --quiet --all --lock "${nodes[@]:1}"; fi
     wipefs --quiet --all --lock "$disk"
+    # sfdisk keeps old boot code, which could start something of the old system.
+    dd if=/dev/zero of="$disk" bs=1M count=2 conv=notrunc,fsync status=none
     # --lock keeps udev from probing the disk while its partition table changes.
-    sfdisk --quiet --lock --wipe always --wipe-partitions always "$disk" <<EOF
-label: gpt
-size=1MiB, type=21686148-6449-6E6F-744E-656564454649, name=ferox-bios
-size=${ESP_MIB}MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, name=ferox-efi
-type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name=ferox-root
-EOF
+    {
+        say "label: $(planned layout.table)"
+        for number in 1 2 3; do
+            say "start=$(planned "layout.$number.start-mib")MiB, size=$(planned "layout.$number.size-mib")MiB," \
+                "type=$(planned "layout.$number.type"), name=$(planned "layout.$number.name")"
+        done
+    } | sfdisk --quiet --lock --wipe always --wipe-partitions always "$disk"
     udevadm settle --timeout=30 || true
     local prefix=$disk _
     [[ "$disk" != *[0-9] ]] || prefix=${disk}p
     esp=${prefix}2 root=${prefix}3
     for _ in {1..20}; do
-        [[ ! -b "$esp" || ! -b "$root" ]] || return 0
+        [[ ! -b "$esp" || ! -b "$root" ]] || break
         sleep 0.5
     done
-    die "the new partitions of $disk did not appear"
+    [[ -b "$esp" && -b "$root" ]] || die "the new partitions of $disk did not appear"
+    for number in 1 2 3; do
+        # The kernel counts in 512 bytes, whatever the disk does.
+        written="$(<"/sys/class/block/${prefix##*/}$number/start") $(<"/sys/class/block/${prefix##*/}$number/size")"
+        [[ "$written" == "$(($(planned "layout.$number.start-mib") * 2048)) $(($(planned "layout.$number.size-mib") * 2048))" ]] ||
+            die "partition $number of $disk is not where the plan has it"
+    done
 }
 
 make_filesystems() {
     local name
     same_disk || die "$disk is not the same disk any more"
-    mkfs.fat -F 32 -n FEROX_EFI "$esp" >/dev/null
-    mkfs.btrfs --quiet --force --label ferox "$root"
+    mkfs.fat -F 32 -n "$(planned layout.2.label)" "$esp" >/dev/null
+    mkfs.btrfs --quiet --force --label "$(planned layout.3.label)" "$root"
     udevadm trigger --settle "$esp" "$root" 2>/dev/null || true
     esp_uuid=$(blkid -p -s UUID -o value "$esp")
     root_uuid=$(blkid -p -s UUID -o value "$root")
@@ -316,9 +585,19 @@ make_filesystems() {
     mount -t vfat -o umask=0077 "$esp" "$target/efi"
 }
 
+# cp goes on after an error, through every other file. One is enough here.
+copy_tree() {
+    cp --archive --no-target-directory "$source_root" "$target" 2>"$work/errors" &
+    copying=$!
+    while kill -0 "$copying" 2>/dev/null && [[ ! -s "$work/errors" ]]; do sleep 0.2; done
+    [[ ! -s "$work/errors" ]] || die "the copy failed:"$'\n'"$(head -n 5 "$work/errors")"
+    wait "$copying" || die "the copy failed"
+    copying=""
+}
+
 copy_system() {
     local path dir kernel
-    cp --archive --no-target-directory "$source_root" "$target"
+    copy_tree
     # archiso empties /boot in the image. The profile keeps the microcode, and the kernel package keeps
     # its own copy of the kernel beside the modules.
     if [[ -d "$source_root$LIVE_BOOT" ]]; then cp --archive "$source_root$LIVE_BOOT/." "$target/boot/"; fi
@@ -356,10 +635,10 @@ UUID=$esp_uuid  /efi  vfat  rw,relatime,umask=0077,nofail  0 2
 EOF
     rm -f "$target/etc/machine-id"
     systemd-id128 new | install -m 0444 /dev/stdin "$target/etc/machine-id"
-    say "$hostname" >"$target/etc/hostname"
-    say "LANG=C.UTF-8" >"$target/etc/locale.conf"
-    say "KEYMAP=us" >"$target/etc/vconsole.conf"
-    ln -sfn ../usr/share/zoneinfo/UTC "$target/etc/localtime"
+    planned settings.hostname >"$target/etc/hostname"
+    say "LANG=$(planned settings.locale)" >"$target/etc/locale.conf"
+    say "KEYMAP=$(planned settings.keymap)" >"$target/etc/vconsole.conf"
+    ln -sfn "../usr/share/zoneinfo/$(planned settings.time-zone)" "$target/etc/localtime"
 
     # The live session's own user. Its login, sudo rule and templates are in the live-only list.
     in_target userdel --remove live
@@ -373,6 +652,22 @@ EOF
 
     # systemd does this on a first boot, but a system that already has a machine id has none.
     in_target systemctl --quiet preset-all --preset-mode=enable-only
+
+    # mkinitcpio's "autodetect" adds only what this computer needs for the disk now. With these, the disk also starts
+    # behind another connection. The drivers for SATA, SCSI and virtio are part of the kernel.
+    say "MODULES+=(nvme vmd usb_storage uas mmc_block sdhci_pci)" >"$target/etc/mkinitcpio.conf.d/ferox-drives.conf"
+}
+
+# No serial number, model, password or hash: the record can be shown to others.
+write_record() {
+    {
+        say "ferox-installation=1"
+        say "installed-at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        grep -E '^(image\.|disk\.(bytes|sector-bytes)=|layout\.|settings\.)' <<<"$plan"
+        say "written.table-uuid=$(blkid -p -s PTUUID -o value "$disk")"
+        say "written.efi-uuid=$esp_uuid"
+        say "written.root-uuid=$root_uuid"
+    } | install -D -m 0644 /dev/stdin "$target$RECORD"
 }
 
 check_live_parts_gone() {
@@ -388,7 +683,7 @@ check_live_parts_gone() {
 }
 
 make_bootable() {
-    local kernel
+    local kernel menu="$target/boot/grub/grub.cfg"
     # Appended because this file is a shell script: the last value wins and the packaged text stays.
     cat >>"$target/etc/default/grub" <<EOF
 
@@ -401,24 +696,70 @@ EOF
     for kernel in "$target"/boot/vmlinuz-*; do
         [[ -s "$target/boot/initramfs-${kernel##*/vmlinuz-}.img" ]] || die "no initramfs for ${kernel##*/} was made"
     done
+    # Until the last step the boot code finds this instead of a menu, so that an unfinished system does not start.
+    mkdir -p "$target/boot/grub"
+    cat >"$menu" <<EOF
+$UNFINISHED
+if serial --unit=0 --speed=115200; then terminal_output console serial; fi
+echo "The installation of Ferox on this disk did not finish. It is not a usable system."
+echo "Start the Ferox live medium, and run ferox-install again."
+while true; do sleep 60; done
+EOF
+    sync --file-system "$target"
     same_disk || die "$disk is not the same disk any more"
-    in_target grub-install --target=i386-pc "$disk"
+    if [[ " $(planned layout.boot-code) " == *" bios "* ]]; then in_target grub-install --target=i386-pc "$disk"; fi
     # --no-nvram: the firmware's own boot list belongs to the owner, and it is not on this disk.
     in_target grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=ferox --no-nvram
     in_target grub-install --target=x86_64-efi --efi-directory=/efi --removable --no-nvram
-    in_target grub-mkconfig -o /boot/grub/grub.cfg
+    in_target grub-mkconfig -o /boot/grub/finished.cfg
     # grub-mkconfig silently falls back to a device name, which changes between machines.
-    grep -q "root=UUID=$root_uuid .*subvol=@.*$KERNEL_CONSOLES" "$target/boot/grub/grub.cfg" ||
+    grep -q "root=UUID=$root_uuid .*subvol=@.*$KERNEL_CONSOLES" "$target/boot/grub/finished.cfg" ||
         die "the boot menu does not start the installed system by its UUID"
 }
 
+# Everything that was written so far has to be on the disk, without an error on the way.
+flush() {
+    local path
+    for path in "$target" "$target/efi"; do
+        sync --file-system "$path" || die "$disk did not take all data"
+    done
+    btrfs device stats --check "$target" >"$work/errors" ||
+        die "$disk reported errors:"$'\n'"$(grep -v ' 0$' "$work/errors")"
+    sync "$disk" "$esp" "$root" || die "$disk did not take all data"
+}
+
+# Compare what is on the disk with the image, path by path.
+compare_copy() {
+    local found dir
+    # The kernel's own file systems lie over directories that are part of the copy.
+    for dir in run dev sys proc; do
+        umount -R "$target/$dir" 2>/dev/null || { sleep 2; umount -R "$target/$dir"; }
+    done
+    flush
+    echo 3 >/proc/sys/vm/drop_caches  # read the disk, not the memory
+    found=$("$source_root$COMPARE" "$source_root" "$target" "$source_root$LIVE_ONLY" "$source_root$DIFFERENCES") ||
+        die "the copy could not be compared with the image"
+    [[ -z "$found" ]] || die "the copy on $disk differs from the image:"$'\n'"$(head -n 20 <<<"$found")"
+}
+
+# The snapshot gets the finished boot menu first, and the system itself as the very last write.
+take_snapshot() {
+    local snapshot="$target/.snapshots/$SNAPSHOT"
+    btrfs --quiet subvolume snapshot "$target" "$snapshot"
+    mv --no-target-directory "$snapshot/boot/grub/finished.cfg" "$snapshot/boot/grub/grub.cfg"
+    btrfs property set -t subvol "$snapshot" ro true
+}
+
 install_to_disk() {
-    local why
+    local why now
     local -a nodes
     # Look again: time has passed since the preview.
     same_disk || die "$disk is not the disk that was shown any more; start again"
     why=$(refusals "$disk")
     [[ -z "$why" ]] || die "$disk can no longer be used: $why"
+    now=$(make_plan)
+    [[ "$now" == "$plan" ]] ||
+        die "$disk has changed since the preview; look at a new one. Different: $(plan_differences "$plan" "$now")"
     # This only opens each device for exclusive use. It catches a use that is invisible from here,
     # such as a mount in a container.
     mapfile -t nodes < <(disk_and_partitions "$disk")
@@ -434,13 +775,19 @@ install_to_disk() {
     step "Configuring"
     configure_system
     check_live_parts_gone
+    write_record
     step "Making it bootable"
     make_bootable
+    step "Comparing the copy with the image"
+    compare_copy
     step "Taking the first snapshot"
-    btrfs --quiet subvolume snapshot -r "$target" "$target/.snapshots/$SNAPSHOT"
-    step "Unmounting"
-    sync
+    take_snapshot
+    step "Finishing"
+    flush
+    mv --no-target-directory "$target/boot/grub/finished.cfg" "$target/boot/grub/grub.cfg"
+    flush
     unmount_all
+    sync "$disk" "$esp" "$root" || die "$disk did not take all data"
     blockdev --flushbufs "$disk"
     finished=1
     say ""
@@ -451,20 +798,22 @@ install_to_disk() {
 
 # --- Main ------------------------------------------------------------------------
 
-disk_arg="" erase="" interactive="" password_stdin="" user="" hostname=ferox password=""
+disk_arg="" erase="" interactive="" password_stdin="" print_plan="" plan_file="" user="" hostname=ferox password=""
 while (($#)); do
     case "$1" in
-        --disk | --erase-disk | --user | --hostname)
+        --disk | --erase-disk | --user | --hostname | --plan)
             [[ $# -ge 2 && -n "$2" ]] || usage_error "$1 needs a value"
             case "$1" in
                 --disk) disk_arg=$2 ;;
                 --erase-disk) erase=$2 ;;
                 --user) user=$2 ;;
                 --hostname) hostname=$2 ;;
+                --plan) plan_file=$2 ;;
             esac
             shift 2 ;;
         --install) interactive=1; shift ;;
         --password-stdin) password_stdin=1; shift ;;
+        --print-plan) print_plan=1; shift ;;
         --help | -h) usage; exit 0 ;;
         *) usage_error "unknown option: $1" ;;
     esac
@@ -472,7 +821,9 @@ done
 
 [[ -z "$interactive" || -z "$erase$password_stdin" ]] ||
     usage_error "--install asks; it does not go with --erase-disk or --password-stdin"
-[[ -n "$disk_arg" || -z "$interactive$erase" ]] || usage_error "name the disk with --disk"
+[[ -n "$disk_arg" || -z "$interactive$erase$print_plan" ]] || usage_error "name the disk with --disk"
+[[ -z "$print_plan" || -z "$interactive$erase$plan_file" ]] || usage_error "--print-plan only prints"
+[[ -z "$plan_file" || -n "$interactive$erase" ]] || usage_error "--plan goes with --install or --erase-disk"
 ((EUID == 0)) || die "run this as the administrator: sudo ferox-install"
 
 if [[ -z "$disk_arg" ]]; then
@@ -486,19 +837,16 @@ disk=$(realpath -e -- "$disk_arg" 2>/dev/null) || die "$disk_arg does not exist"
 [[ -b "$disk" ]] || die "$disk_arg is not a disk"
 readonly disk
 trap on_exit EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM HUP
+trap 'on_signal 130' INT
+trap 'on_signal 143' TERM HUP
 
 shown_disk=$(disk_number "$disk")
 readonly shown_disk
 reasons=$(refusals "$disk")
 [[ -z "$reasons" ]] || die "$disk cannot be used:"$'\n'"$reasons"
 [[ -n "$shown_disk" ]] || die "the kernel does not say which disk $disk is"
-preview
-
-if [[ -z "$interactive$erase" ]]; then
-    say "Preview only. To install: ferox-install --disk $disk --install"
-    exit 0
+if [[ "$(blockdev --getss "$disk")" != 512 && ! -d /sys/firmware/efi ]]; then
+    die "$disk has sectors of $(blockdev --getss "$disk") bytes. A computer that starts with BIOS, like this one now, cannot start from it"
 fi
 
 if [[ -n "$erase" ]]; then
@@ -506,19 +854,32 @@ if [[ -n "$erase" ]]; then
     [[ -n "$user" ]] || die "--erase-disk needs --user"
     [[ -n "$password_stdin" ]] || die "--erase-disk needs --password-stdin"
 fi
-
-for tool in sfdisk wipefs mkfs.fat mkfs.btrfs btrfs udevadm unshare systemd-id128; do
+for tool in sfdisk wipefs mkfs.fat mkfs.btrfs btrfs udevadm unshare systemd-id128 getfattr diff; do
     command -v "$tool" >/dev/null || die "$tool is missing from this live system"
 done
 work=$(mktemp -d /run/ferox-install.XXXXXX)
-mkdir "$work/source" "$work/top" "$work/target"
+mkdir "$work/source" "$work/top" "$work/target" "$work/look"
 find_source
 check_source
+if [[ -n "$interactive" ]]; then ask_user; fi
+if [[ -n "$interactive$erase$user" ]]; then check_names; fi
+
+plan=$(make_plan)
+if [[ -n "$print_plan" ]]; then
+    say "$plan"
+    exit 0
+fi
+preview
+if [[ -z "$interactive$erase" ]]; then
+    say "Preview only. To install: ferox-install --disk $disk --install"
+    exit 0
+fi
+if [[ -n "$plan_file" ]]; then check_plan_file "$plan_file"; fi
 
 if [[ -n "$interactive" ]]; then
-    ask_details
+    ask_password
+    ask_confirmation
 else
-    check_names
     IFS= read -r password || [[ -n "$password" ]] || die "no password on standard input"
     [[ -n "$password" ]] || die "the password is empty"
 fi

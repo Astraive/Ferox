@@ -1,0 +1,41 @@
+# Live medium only. In what an installed system may differ from the image, besides the paths of live-only.txt. ferox-install
+# stops when it finds another difference. "missing", "added" or "changed", then a path, in which * stands for any text.
+
+# The mounts of the other subvolumes and of the EFI partition.
+added /.snapshots
+added /efi
+
+# The first user takes the place of the live user.
+changed /etc/group
+changed /etc/group-
+changed /etc/gshadow
+changed /etc/gshadow-
+changed /etc/passwd
+changed /etc/passwd-
+changed /etc/shadow
+changed /etc/shadow-
+changed /etc/subgid
+changed /etc/subuid
+added /etc/subgid-
+added /etc/subuid-
+added /etc/sudoers.d/10-wheel
+added /home/*
+missing /home/live
+missing /home/live/*
+
+# NetworkManager's preset brings this along. Nothing on the way to a login wants network-online.target.
+added /etc/systemd/system/network-online.target.wants
+added /etc/systemd/system/network-online.target.wants/NetworkManager-wait-online.service
+
+# This computer.
+added /var/lib/ferox
+added /var/lib/ferox/installation
+changed /etc/fstab
+changed /etc/hostname
+changed /etc/localtime
+changed /etc/machine-id
+
+# Starting from the disk.
+added /boot/*
+added /etc/mkinitcpio.conf.d/ferox-drives.conf
+changed /etc/default/grub

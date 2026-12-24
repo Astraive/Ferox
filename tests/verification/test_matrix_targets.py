@@ -58,5 +58,37 @@ class MatrixTargetsTest(unittest.TestCase):
                 CHECK.matrix_targets(text)
 
 
+class InstallRowsTest(unittest.TestCase):
+    """The F2 rows, with the words that vm_install_test.py writes into its receipts."""
+
+    def setUp(self):
+        self.rows = CHECK.install_rows(TEXT)
+
+    def configuration(self, firmware):
+        emulator, machine, accelerator, _, memory, target, sentinel = self.rows[firmware]
+        return (f"x86_64 {emulator}, {machine}, {accelerator} (requested kvm), firmware {firmware} [x sha256 0], {memory}, 2 vCPU, "
+                f"no network card, {target}, {sentinel}")
+
+    def test_a_receipt_of_the_install_test_fits_one_row(self):
+        for firmware in self.rows:
+            one = receipt(self.configuration(firmware)) | {"criterionId": "INSTALL-VM"}
+            self.assertEqual(CHECK.fitting_rows(self.rows, one), [firmware])
+            self.assertEqual(CHECK.without_row(self.rows, [("one", one)]), [])
+
+    def test_another_disk_or_machine_fits_none(self):
+        for old, new in (("12 GiB", "8 GiB"), ("virtio", "nvme"), ("12 GiB", "112 GiB"), ("3072 MiB", "2048 MiB"),
+                         ("accelerator kvm", "accelerator tcg"), ("64 MiB random sentinel disk", "no other disk")):
+            other = receipt(self.configuration("bios").replace(old, new)) | {"criterionId": "RESTORE-VM"}
+            with self.subTest(new=new):
+                self.assertEqual(CHECK.without_row(self.rows, [("other", other)]), ["other: fits 0 rows of the F2 targets, not one"])
+
+    def test_other_criteria_are_not_judged(self):
+        self.assertEqual(CHECK.without_row(self.rows, [("boot", receipt("anything") | {"criterionId": "BOOT-KVM/serial"})]), [])
+
+    def test_an_incomplete_table_is_refused(self):
+        with self.assertRaises(ValueError):
+            CHECK.install_rows(TEXT.replace("`3072 MiB`", "3 GiB"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -15,6 +15,7 @@ firmware-debug.log, qemu.log and qemu-command.json.
 import base64
 from bisect import bisect_left
 import codecs
+import ctypes
 from dataclasses import dataclass
 import hashlib
 import json
@@ -24,6 +25,7 @@ import re
 import secrets
 import shutil
 import socket
+import struct
 import subprocess
 import threading
 import time
@@ -63,6 +65,20 @@ class SerialTimeout(Exception):
 
 class SerialClosed(SerialTimeout):
     """QEMU went away, so the expected text can no longer arrive."""
+
+
+@dataclass(frozen=True)
+class Disk:
+    """A raw image and the way it is connected. A plain path stands for the first way, with sectors of 512 bytes."""
+
+    path: Path
+    connection: str = "virtio"  # one of CONNECTIONS
+    sector: int = 512
+
+
+# The device of each connection, and the controller that it needs.
+CONNECTIONS = {"virtio": ("virtio-blk-pci", None), "nvme": ("nvme", None), "sata": ("ide-hd", "ich9-ahci"),
+               "usb": ("usb-storage", None)}
 
 
 @dataclass(frozen=True)
@@ -410,6 +426,52 @@ def _option_path(path):
     return str(path).replace(",", ",,")
 
 
+def replay_writes(log, image, end=None):
+    """Write what QEMU's log of a disk holds to its image: everything, or, with `end`, only what the guest had flushed when the
+    log was that long. Returns how many writes were kept and how many were lost.
+
+    The log has the form of the kernel's dm-log-writes: a sector with the header, then for each operation a sector with
+    its place, length and kind, followed by the data of a write.
+    """
+    flush, fua, discard, mark = 1, 2, 4, 8
+    entries, durable, place = [], 0, 512
+    size = os.path.getsize(log)
+    with open(log, "rb") as source, open(image, "r+b") as target:
+        while place < (size if end is None else min(size, end)):
+            source.seek(place)
+            sector, sectors, flags, length = struct.unpack("<QQQQ", source.read(32).ljust(32, b"\0"))
+            if not (sectors or flags):
+                break  # the rest of the file was only reserved
+            place += 512
+            entries.append((sector, sectors, flags, place))
+            if not flags & (discard | mark):
+                place += sectors * 512
+            if flags & (flush | fua):
+                durable = len(entries)
+        kept = entries if end is None else entries[:durable]
+        for sector, sectors, flags, data in kept:
+            if flags & mark or not sectors:
+                continue
+            if flags & discard:
+                _punch(target, sector * 512, sectors * 512)
+                continue
+            source.seek(data)
+            target.seek(sector * 512)
+            for start in range(0, sectors * 512, 1 << 20):
+                target.write(source.read(min(1 << 20, sectors * 512 - start)))
+    writes = [sum(1 for _, sectors, flags, _ in part if sectors and not flags & (discard | mark)) for part in (kept, entries)]
+    return writes[0], writes[1] - writes[0]
+
+
+def _punch(file, start, length):
+    """Turn a part of a file into a hole."""
+    file.flush()
+    keep_size, punch_hole = 1, 2
+    if ctypes.CDLL(None, use_errno=True).fallocate(file.fileno(), keep_size | punch_hole, ctypes.c_int64(start),
+                                                   ctypes.c_int64(length)):
+        raise OSError(ctypes.get_errno(), "a hole could not be made")
+
+
 class SerialVM(SerialChannel):
     """A headless x86_64 guest. Use as a context manager; QEMU never outlives it.
 
@@ -426,16 +488,22 @@ class SerialVM(SerialChannel):
     the ISO as a USB drive instead of an optical disc, and `usb_drive` attaches another image as one. Writes to a USB drive
     go to a temporary file, or with `usb_writes` to the file itself: then give it a copy. `later` is an image that
     plug_medium() attaches as a USB drive while the guest runs.
+
+    An entry of `disks` is a path or a Disk. With `lossy`, the images stay as they are until the machine ends: the guest writes to
+    a file beside them, and each write and flush is logged. Then the images get what a real disk would have. After an
+    ordinary end that is everything. After cut_power() it is only what the guest had flushed: a disk may lose the rest.
+    fail() makes a disk or the disc return errors from that moment on.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
                  out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1,
                  kernel=None, initramfs=None, append="", usb=False,
-                 usb_drive=None, usb_writes=False, later=None):
+                 usb_drive=None, usb_writes=False, later=None, lossy=False):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
-        self.disks = tuple(disks)
+        self.disks = tuple(disk if isinstance(disk, Disk) else Disk(Path(disk)) for disk in disks)
+        self.lossy = lossy
         self.firmware = firmware
         self.accel = accel
         self.memory = memory
@@ -453,6 +521,9 @@ class SerialVM(SerialChannel):
         self.usb_writes = usb_writes
         self.later = later
         self.identity = {}
+        self.events = []  # what the test did to the machine, in words, with the time
+        self._faults = 0
+        self._cut = None  # the length of each log when the power was cut
         self.exit_reason = None
         self._process = None
         self._qmp = None
@@ -498,30 +569,51 @@ class SerialVM(SerialChannel):
             index = 1  # QEMU itself starts the kernel under the first index
         if self.initramfs:
             command += ["-initrd", str(self.initramfs)]
-        if self.usb or self.usb_drive or self.later:
+        if self.usb or self.usb_drive or self.later or any(disk.connection == "usb" for disk in self.disks):
             command += ["-device", "qemu-xhci"]
         if self.later:
             command += ["-drive", f"if=none,id=later,snapshot=on,format=raw,file={_option_path(self.later)}"]
         if self.iso:
             kind = ("snapshot=off" if self.usb_writes else "snapshot=on") if self.usb else "media=cdrom,readonly=on"
-            command += ["-drive", f"if=none,id=cd0,{kind},format=raw,"
+            command += ["-drive", f"if=none,id=cd0,node-name=medium-0,{kind},format=raw,"
                         f"file={_option_path(self.iso)}",
                         "-device", f"{'usb-storage' if self.usb else 'ide-cd'},id=medium,drive=cd0,bootindex={index}"]
             index += 1
         if self.usb_drive:
             command += ["-drive", f"if=none,id=usb0,snapshot=on,format=raw,file={_option_path(self.usb_drive)}",
                         "-device", "usb-storage,drive=usb0"]
+        if any(disk.connection == "sata" for disk in self.disks):
+            command += ["-device", f"{CONNECTIONS['sata'][1]},id=sata"]
         for number, disk in enumerate(self.disks):
-            snapshot = ",snapshot=on" if self.snapshot else ""
-            command += ["-drive", f"if=none,id=disk{number},format=raw{snapshot},file={_option_path(disk)}",
-                        "-device", f"virtio-blk-pci,drive=disk{number},serial=ferox-disk{number},"
-                        f"bootindex={index}"]
+            device = f"{CONNECTIONS[disk.connection][0]},id=device-disk{number},drive=disk{number}," \
+                     f"serial=ferox-disk{number},bootindex={index}"
+            if disk.connection == "sata":
+                device += f",bus=sata.{number}"
+            if disk.sector != 512:
+                device += f",logical_block_size={disk.sector},physical_block_size={disk.sector}"
+            if self.lossy:
+                command += ["-blockdev", json.dumps({
+                    "driver": "blklogwrites", "node-name": f"disk{number}", "log-sector-size": 512,
+                    "file": {"driver": "qcow2", "discard": "unmap",
+                             "file": {"driver": "file", "filename": str(self._overlay(number))}},
+                    "log": {"driver": "file", "filename": str(self._writes(number))}})]
+            else:
+                snapshot = ",snapshot=on" if self.snapshot else ""
+                command += ["-drive", f"if=none,id=disk{number},node-name=disk{number}-0,format=raw{snapshot},"
+                            f"file={_option_path(disk.path)}"]
+            command += ["-device", device]
             index += 1
         for name, value in self.credentials.items():
             encoded = base64.b64encode(value.encode()).decode()
             command += ["-smbios", f"type=11,value=io.systemd.credential.binary:{name}={encoded}"]
         command += (["-nic", "user,model=virtio-net-pci"] if self.network else ["-nic", "none"])
         return command
+
+    def _overlay(self, number):
+        return self.out_dir / f"disk{number}.qcow2"
+
+    def _writes(self, number):
+        return self.out_dir / f"disk{number}.writes"
 
     def __enter__(self):
         qemu = shutil.which("qemu-system-x86_64")
@@ -530,6 +622,13 @@ class SerialVM(SerialChannel):
         if self.accel == "kvm" and not os.access("/dev/kvm", os.R_OK | os.W_OK):
             raise VMUnavailable("/dev/kvm is missing or not accessible to this user")
         self.out_dir.mkdir(parents=True, exist_ok=True)
+        if self.lossy:
+            if not shutil.which("qemu-img"):
+                raise VMUnavailable("qemu-img not found")
+            for number, disk in enumerate(self.disks):
+                subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "-F", "raw", "-b", Path(disk.path).resolve(),
+                                self._overlay(number)], check=True)
+                self._writes(number).write_bytes(b"")
         console, console_guest = socket.socketpair()
         control, control_guest = socket.socketpair()
         with (self.out_dir / "qemu.log").open("wb") as log, console_guest, control_guest:
@@ -585,6 +684,13 @@ class SerialVM(SerialChannel):
             self._qmp.close()
         if self._vars:
             self._vars.unlink(missing_ok=True)
+        if self.lossy:
+            for number, disk in enumerate(self.disks):
+                self._overlay(number).unlink(missing_ok=True)
+                kept, lost = replay_writes(self._writes(number), disk.path, self._cut and self._cut[number])
+                self._writes(number).unlink()
+                if self._cut:
+                    self.events.append(f"disk{number} kept {kept} writes that were flushed, and lost {lost} that were not")
 
     def type_on_keyboard(self, text):
         """Type on the machine's own keyboard, which belongs to the console on its screen. A line end is Enter."""
@@ -612,11 +718,54 @@ class SerialVM(SerialChannel):
         self.note(f"disc changed to {Path(path).name}")
         self._qmp.execute("blockdev-change-medium", id="medium", filename=str(path), format="raw", force=True)
 
-    def cut_power(self):
-        """End the machine at once. The guest gets no chance to write anything."""
-        self.note("power cut")
+    def event(self, content):
+        """Keep something that the test did, for the trace and for the receipt."""
+        self.note(content)
+        self.events.append(f"{content}, {self.elapsed():.1f} s after the launch")
+
+    def cut_power(self, moment=""):
+        """End the machine at once. The guest gets no chance to write anything. With `lossy`, what it had not flushed is lost."""
+        self.event(f"power cut{f' {moment}' if moment else ''}")
+        if self.lossy:
+            # Writes that are under way now still get their place in the log, so that it has no gap. What comes after
+            # these lengths belongs to stopping the machine and not to the guest.
+            self._cut = [self._writes(number).stat().st_size for number in range(len(self.disks))]
+            self._qmp.execute("stop")
         self._process.kill()
         self._process.wait()
+
+    def cut_at(self, pattern, timeout, delay=0):
+        """Cut the power when the guest prints a line, or `delay` seconds later."""
+        match = self.expect(pattern, timeout)
+        time.sleep(delay)
+        self.cut_power(f"{f'{delay} s after' if delay else 'at'} {match[0].strip()!r}")
+        return match
+
+    def fail(self, disk, operation, sector=None, once=False, error=5):
+        """Let a disk (its number) or the "medium" fail from now on: each read, write or flush, or only what touches a sector
+        of 512 bytes. `error` is the number of the error, 5 for one of input or output."""
+        self._faults += 1
+        device, node = ("medium", "medium") if disk == "medium" else (f"device-disk{disk}", f"disk{disk}")
+        below = node if disk != "medium" and self.lossy else f"{node}-0"
+        rule = {"event": "none", "iotype": operation, "errno": error, "once": once} | (
+            {} if sector is None else {"sector": sector})
+        self._qmp.execute("blockdev-add", **{"driver": "blkdebug", "node-name": f"fault{self._faults}", "image": below,
+                                             "inject-error": [rule], "read-only": disk == "medium"})
+        self._qmp.execute("qom-set", path=f"/machine/peripheral/{device}", property="drive", value=f"fault{self._faults}")
+        self.event(f"{device} fails {'once' if once else 'always'} to {operation}"
+                   f"{'' if sector is None else f' at sector {sector}'} with error {error}")
+
+    def heal(self, disk):
+        """Let a disk or the "medium" work again."""
+        device, node = ("medium", "medium-0") if disk == "medium" else (
+            f"device-disk{disk}", f"disk{disk}" if self.lossy else f"disk{disk}-0")
+        self._qmp.execute("qom-set", path=f"/machine/peripheral/{device}", property="drive", value=node)
+        self.event(f"{device} works again")
+
+    def unplug_disk(self, number):
+        """Take a USB disk away while the guest runs."""
+        self.event(f"disk{number} unplugged")
+        self._qmp.execute("device_del", id=f"device-disk{number}")
 
     def _ended_by(self):
         """QEMU's word for how the guest ended, if it did so itself."""
