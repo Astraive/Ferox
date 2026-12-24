@@ -37,7 +37,7 @@ def procedures() -> dict[str, str]:
     live_root = util.module_from_spec(spec)
     spec.loader.exec_module(live_root)
     guests = [*sorted((ROOT / "tests/boot").glob("live_*_test.py")),
-              *(ROOT / f"tests/{name}_test.py" for name in ("installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
+              *(ROOT / f"tests/{name}_test.py" for name in ("installer/vm_choices", "installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
     return {boot_test.PROCEDURE: boot_test.procedure_revision(), vm_install_test.PROCEDURE: vm_install_test.procedure_revision(),
             live_root.PROCEDURE[0]: live_root.procedure_revision(),
             early_boot_test.PROCEDURE[0]: early_boot_test.procedure_revision(),
