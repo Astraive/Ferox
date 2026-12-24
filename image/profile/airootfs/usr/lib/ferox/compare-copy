@@ -1,0 +1,65 @@
+#!/usr/bin/bash
+# Live medium only. ferox-install compares the system that it copied with the image that it copied from.
+#
+#   compare-copy SOURCE TARGET LIVE-ONLY DIFFERENCES
+#
+# Prints a line for each path whose type, mode, owner, content, link or extended attributes differ, unless one of the two
+# lists expects it. LIVE-ONLY has the paths that must be missing. A line of DIFFERENCES is "missing", "added" or "changed"
+# and a path, in which * stands for any text. Status 0 when everything could be read, whatever was found.
+set -euo pipefail
+shopt -s inherit_errexit
+
+source=$(realpath -e "$1") target=$(realpath -e "$2") live_only=$3 differences=$4
+
+command -v getfattr >/dev/null || { echo "compare-copy: getfattr is missing" >&2; exit 1; }
+
+# Kernel file systems, other systems and the EFI partition are not part of the copy.
+skipped=(! '(' -regextype posix-extended -regex '\./(proc|sys|dev|run|efi|\.snapshots)/.*' -prune ')')
+
+# A sorted line for each fact: the path, a tab, and the fact.
+facts() {
+    cd "$1"
+    if [[ -n "$(find . "${skipped[@]}" -name $'*[\n\t]*' -print -quit)" ]]; then
+        echo "compare-copy: $1 has a name with a line end or a tab" >&2
+        return 1
+    fi
+    {
+        find . "${skipped[@]}" -printf '%P\t%y %#m %U:%G %l\n'
+        find . "${skipped[@]}" -type f -print0 | xargs -0 -r sha256sum --zero -- | tr '\0' '\n' |
+            sed -E 's|^([0-9a-f]{64}) [ *]\./(.*)|\2\t\1|'
+        # File capabilities. An access control list is set by the running system, and the image has none.
+        find . "${skipped[@]}" -type f -print0 | xargs -0 -r getfattr --no-dereference --name=security.capability \
+            --encoding=hex -- 2>/dev/null | awk '/^# file: / { path = substr($0, 11) } /^security/ { print path "\t" $0 }' || true
+    } | LC_ALL=C sort
+}
+
+expected() {
+    local kind=$1 path=$2 rule wanted
+    while read -r rule wanted; do
+        # shellcheck disable=SC2053  # a pattern
+        [[ "$rule" != "$kind" || "$path" != $wanted ]] || return 0
+    done <<<"$rules"
+    return 1
+}
+
+rules=$({ grep -v -e '^#' -e '^$' "$live_only" | sed 's/^/missing /'; grep -v -e '^#' -e '^$' "$differences"; })
+before=$(mktemp) after=$(mktemp)
+trap 'rm -f "$before" "$after"' EXIT
+facts "$source" >"$before"
+facts "$target" >"$after"
+found=$(LC_ALL=C awk -F '\t' '
+    FILENAME == ARGV[1] { was[$1] = was[$1] $2 ";"; next }
+    { is[$1] = is[$1] $2 ";" }
+    function line(kind, path) { return kind " /" path "\034" was[path] "\034" is[path] }
+    END {
+        for (path in was) if (!(path in is)) print line("missing", path); else if (was[path] != is[path]) print line("changed", path)
+        for (path in is) if (!(path in was)) print line("added", path)
+    }' "$before" "$after" | LC_ALL=C sort -t ' ' -k 2)
+while IFS=$'\034' read -r line was is; do
+    [[ -n "$line" ]] || continue
+    if expected "${line%% *}" "${line#* }"; then
+        [[ -z "${FEROX_SHOW_EXPECTED:-}" ]] || printf 'expected %s\n' "$line"
+    else
+        printf '%s: %s in the image, %s on the disk\n' "$line" "${was:-nothing}" "${is:-nothing}"
+    fi
+done <<<"$found"
