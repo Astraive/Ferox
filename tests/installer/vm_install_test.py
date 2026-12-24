@@ -119,7 +119,7 @@ class InstallTest:
             status, output = vm.run("ferox-install --disk /dev/sr0", timeout=60 * self.slow)
             self.check("the live medium is refused", status == 1 and "not a whole disk" in output, output)
 
-            vm.send("ferox-install --disk /dev/vda --install\r")
+            vm.send("ferox-install --disk /dev/vda --install --keymap us --locale C.UTF-8 --time-zone UTC --no-boot-entry\r")
             for question, answer in (("Name of the first user: ", USER), ("Password for [^\n]*: ", self.password),
                                      ("The same password again: ", self.password),
                                      ("Anything else cancels: ", "/dev/vd")):

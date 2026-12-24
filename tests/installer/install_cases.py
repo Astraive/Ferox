@@ -15,6 +15,7 @@ USER_PROMPT = rf"\[{USER}@ferox [^\]]*\]\$ "
 GIB = 1024 ** 3
 TARGET_BYTES = 12 * GIB
 FINISHED = r"Ferox is installed on (/dev/\S+) \(root filesystem UUID ([0-9a-f-]{36})\)"
+CHOICES = "--keymap us --locale C.UTF-8 --time-zone UTC --no-boot-entry"  # answers the questions about the choices
 PROCESS = "'^bash [^ ]*/ferox-install'"  # for pgrep and pkill
 UNFINISHED = "The installation did NOT finish."
 # The installer's steps, and how many seconds after its line each is under way.

@@ -19,7 +19,7 @@ import disk_contents  # noqa: E402
 from disk_contents import DISKS, PASSPHRASE, fingerprint  # noqa: E402
 from ferox_image import iso_layout  # noqa: E402
 from guest_cases import main  # noqa: E402
-from install_cases import (FINISHED, GIB, HEALTHY, PROCESS, UNFINISHED, Installer, blank, last_reason, log_in, slug,  # noqa: E402
+from install_cases import (CHOICES, FINISHED, GIB, HEALTHY, PROCESS, UNFINISHED, Installer, blank, last_reason, log_in, slug,  # noqa: E402
                            start, stopped_at)
 from serial_vm import ROOT_PROMPT, Disk  # noqa: E402
 
@@ -92,7 +92,7 @@ def unsafe_disks(cases):
                    observed={"seen": seen, "said": said, "freeDiskIsUsable": usable, "raid": raid.splitlines()[-1:][0] if raid else ""})
 
         vm.settle()
-        vm.send(f"ferox-install --disk {free} --install --user tester\r")
+        vm.send(f"ferox-install --disk {free} --install --user tester {CHOICES}\r")
         for _ in range(2):
             vm.expect(r"(Password for tester|The same password again): ", 120 * cases.slow)
             vm.settle()
@@ -171,7 +171,7 @@ def lost_line(cases):
         # systemd ends the session on the line and hangs it up, as a modem or a USB adapter does when it is pulled out.
         here.ask("systemd-run --quiet --on-active=25 systemctl restart serial-getty@ttyS0.service")
         vm.settle()
-        vm.send("ferox-install --disk /dev/vda --install --user tester\r")
+        vm.send(f"ferox-install --disk /dev/vda --install --user tester {CHOICES}\r")
         for _ in range(2):
             vm.expect(r"(Password for tester|The same password again): ", 60 * cases.slow)
             vm.settle()

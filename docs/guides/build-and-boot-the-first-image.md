@@ -65,7 +65,7 @@ It asks for these, and Enter takes the default. Each can be given as an option t
 | `--keymap` | `us` | It holds from the password question on, so that you type the password on the keyboard that you will have. `localectl list-keymaps` lists them. A serial line brings its own keyboard, and the boot menu always has a US one. |
 | `--locale` | `C.UTF-8`, which is English | Ferox itself is not translated. `grep UTF-8 /usr/share/i18n/SUPPORTED` lists them. |
 | `--time-zone` | `UTC` | `timedatectl list-timezones` lists them. |
-| `--boot-entry` | no | Only with UEFI. |
+| `--boot-entry`, `--no-boot-entry` | no | Only with UEFI. |
 
 Without `--boot-entry` the computer's own list of boot entries stays as it is. If another system starts, choose the disk in the computer's boot menu. With it, the preview shows the list, and Ferox gets an entry that comes first. The others stay, and the last lines say how to take the new one away. If the computer refuses the entry, Ferox is installed all the same and starts by the boot menu.
 
