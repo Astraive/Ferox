@@ -14,10 +14,12 @@
 /etc/systemd/system/sysinit.target.wants/ferox-live-started.service
 /etc/systemd/system/systemd-firstboot.service
 /etc/systemd/system/systemd-loop@.service
+/usr/lib/ferox/compare-copy
 /usr/lib/ferox/live-started
 /usr/lib/systemd/system/ferox-live-started.service
 /usr/lib/sysusers.d/ferox-live.conf
 /usr/lib/tmpfiles.d/ferox-live.conf
+/usr/share/ferox/installed-differences.txt
 /usr/share/ferox/live-only.txt
 /usr/share/ferox/live/boot/intel-ucode.img
 /usr/share/libalpm/hooks/95-ferox-live-keep-boot.hook

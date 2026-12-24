@@ -65,6 +65,9 @@ if [[ ! -w /dev/kvm ]]; then
   check no-kvm 2 '/dev/kvm' --iso "$out/shell.iso" --firmware bios --accel kvm
 fi
 
+# Power cuts and failing disks do what they say, in ten cuts at the same moment.
+python3 "$here/power_and_fault_test.py" --iso "$out/shell.iso" --accel "$accel" --out "$out/power-and-faults" || bad=1
+
 check rerun 0 "$pass" --iso "$out/shell.iso" --firmware bios
 # How each capture ended, by its trace alone.
 for expected in shell-bios:complete shell-uefi:complete noisy-bios:complete banner:incomplete stall:incomplete panic:failed truncated-uefi:failed; do

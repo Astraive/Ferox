@@ -7,6 +7,7 @@ import pty
 import re
 import shutil
 import socket
+import struct
 import subprocess
 import tempfile
 import threading
@@ -51,6 +52,57 @@ class TerminalTextTests(unittest.TestCase):
         self.assertEqual(clean(b"\x1b]3008;start=1\r\nnext line"), "\nnext line")
         self.assertEqual(clean(b"\x1b[3\r\nnext line"), "\nnext line")
         self.assertEqual(clean(b"\x1b]0;x\x1b[0mtext"), "text")
+
+
+class ReplayTests(unittest.TestCase):
+    """What a disk keeps of QEMU's log of its writes."""
+
+    SECTOR = 512
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.log, self.image = Path(directory.name) / "log", Path(directory.name) / "image"
+        self.image.write_bytes(b"." * 8 * self.SECTOR)
+
+    def record(self, *entries):
+        """Each entry is a sector, the letters to write there, and the flags."""
+        data = b"header".ljust(self.SECTOR, b"\0")
+        ends = []
+        for sector, letters, flags in entries:
+            sectors = letters if isinstance(letters, int) else len(letters)
+            data += struct.pack("<QQQQ", sector, sectors, flags, 0).ljust(self.SECTOR, b"\0")
+            if not isinstance(letters, int):
+                data += b"".join(letter.encode() * self.SECTOR for letter in letters)
+            ends.append(len(data))
+        self.log.write_bytes(data + bytes(3 * self.SECTOR))
+        return ends
+
+    def letters(self):
+        data = self.image.read_bytes()
+        return "".join(chr(data[place]) if data[place] else "0" for place in range(0, len(data), self.SECTOR))
+
+    def test_everything_is_kept_after_an_ordinary_end(self):
+        self.record((0, "ab", 0), (0, 0, 1), (3, "c", 0))
+        self.assertEqual(serial_vm.replay_writes(self.log, self.image), (2, 0))
+        self.assertEqual(self.letters(), "ab.c....")
+
+    def test_only_flushed_writes_survive_a_cut(self):
+        ends = self.record((0, "ab", 0), (0, 0, 1), (3, "c", 0), (4, "d", 0))
+        self.assertEqual(serial_vm.replay_writes(self.log, self.image, ends[-1]), (1, 2))
+        self.assertEqual(self.letters(), "ab......")
+
+    def test_a_flush_after_the_cut_saves_nothing(self):
+        ends = self.record((0, "a", 0), (0, 0, 1), (1, "b", 0), (0, 0, 1))
+        self.assertEqual(serial_vm.replay_writes(self.log, self.image, ends[2]), (1, 1))
+        self.assertEqual(self.letters(), "a.......")
+
+    def test_later_writes_win_and_a_discarded_area_reads_as_zeros(self):
+        page = 8  # sectors; a file system makes holes of whole pages
+        self.image.write_bytes(b"." * 2 * page * self.SECTOR)
+        self.record((0, "a", 0), (0, "b", 0), (page, page, 4), (0, 0, 1))
+        serial_vm.replay_writes(self.log, self.image)
+        self.assertEqual(self.letters(), "b......." + "0" * page)
 
 
 class ChannelTestCase(unittest.TestCase):
