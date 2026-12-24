@@ -22,7 +22,7 @@
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "tests/evidence/fixtures/early-boot-lab.json": "0bf9b350966e51cf709bcb023322152a1f1a8d0b04f74fa50e31ad50679dc54f",
         "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
-        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {},
       "expected": "Both readers are available before the root mount.",

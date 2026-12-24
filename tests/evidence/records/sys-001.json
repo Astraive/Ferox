@@ -22,7 +22,7 @@
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
-        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {},
       "expected": "Known target entries are traceable.",
@@ -39,7 +39,6 @@
         "configuration": "sha256:8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "kernel": "sha256:2c9f4ee952d896612d1ed42837e388028339443666916f5dc0c3574c5683c121",
         "openQuestions": [
-          "Does the project owner accept this kernel, its facilities and its exclusions?",
           "Which physical computers does this kernel run on?",
           "Does the text console on a screen work?",
           "Will Ferox keep Arch's kernel or build its own?",
@@ -385,7 +384,7 @@
         "image/kernel/config-differences.txt": "8afb45ef89bbe5aae457c22aa2a4092fdbc61a77a42c139d2d99cf5c174a6203",
         "image/kernel/config.x86_64": "8cd138e323903cbed284b44296e2c25905dc99eed8ecc85bf56fd5664e93b8fd",
         "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
-        "image/kernel/review.json": "12ae0b68007f426ad2e5bb3d055b20ae545b66452efbc9abea975eabfd80cd8f"
+        "image/kernel/review.json": "251b98184b300eeeef71a4a8e52a49cf7135f92302780131182ab9b99c60b756"
       },
       "outputs": {},
       "expected": "Real device coverage stays explicitly unverified.",
