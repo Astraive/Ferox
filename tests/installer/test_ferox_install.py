@@ -465,7 +465,7 @@ class InstallerSafetyTest(unittest.TestCase):
         self.assertLess(screen.index("What is on it now (all of it would be lost)"), screen.index("Password for someone"))
         last = screen[screen.index("The same password again"):question].splitlines()
         self.assertEqual([line.split(",")[0] for line in last if line.startswith("Disk: ")], [f"Disk: {disk}"])
-        self.assertIn(f"Lost: {disk}p1 holds files, but no system that is recognised", last)
+        self.assertEqual(last[last.index(f"Lost: {disk}p1") + 1], "  holds files, but no system that is recognised")
         self.assertEqual(last[-1], f"This ERASES ALL of {disk}. To go ahead, type the full disk path.")
 
     def test_a_long_step_says_that_it_goes_on(self):

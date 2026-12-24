@@ -78,13 +78,13 @@ def replaced(cases):
             more = "--erase-set-member" if member else ""
             preview = here.ask(f"ferox-install --disk {disk} {more}", 120)
             result = here.install(disk, more)
-            rows = here.ask(f"udevadm settle; wipefs --noheadings --raw --output DEVICE,TYPE,LABEL {disk} {disk}[0-9]*")
-            found = {(match[1], match[2]) for match in re.finditer(r"^vd[a-z](\d?) (\S+)", rows, re.MULTILINE)}
-            rows += here.ask(f"for n in {disk} {disk}[0-9]*; do blkid -p -o export $n; done; lsblk -nro NAME,LABEL,PARTLABEL,FSTYPE {disk}")
+            rows = here.ask(f"udevadm settle; wipefs --noheadings --output DEVICE,TYPE,LABEL {disk} {disk}[0-9]*")
+            found = {(match[1], match[2]) for match in re.finditer(r"^vd[a-z](\d?) +(\S+)", rows, re.MULTILINE)}
+            rows += "\n" + here.ask(f"for n in {disk} {disk}[0-9]*; do blkid -p -o export $n; done; lsblk -nro NAME,LABEL,PARTLABEL,FSTYPE {disk}")
             files = here.ask(f"mount -o ro {disk}2 /mnt && (cd /mnt && find . -type f | sort); umount /mnt")
             seen[name] = {"refusedWithoutTheOption": refused == 1 and "--erase-set-member accepts it" in said if member else refused == 0,
                           "previewChangedNothing": untouched, "saysNotErasedForGood": "not securely erased" in preview,
-                          "status": result["status"], "finished": bool(re.search(FINISHED, result["output"])), "left": result["left"],
+                          "status": result["status"], "finished": bool(re.search(FINISHED, result["output"])), "left": result["left"], "rows": rows.splitlines()[:12],
                           "signatures": sorted("".join(pair) for pair in found), "old": sorted(set(re.findall(OLD, rows))),
                           "startFiles": files.split(), "shown": [line.strip() for line in preview.splitlines() if line.startswith("      holds")]}
         here.power_off()
@@ -181,6 +181,10 @@ def on_german_keys(text):
     return "".join(GERMAN.get(char, char) for char in text)
 
 
+def squeezed(text):
+    return "\n".join(line.rstrip() for line in text.splitlines() if line.strip())
+
+
 def screen_shows(here, pattern, timeout):
     """Wait for a text on the first screen, which another console reads from the memory of that screen."""
     end = time.monotonic() + timeout
@@ -189,7 +193,7 @@ def screen_shows(here, pattern, timeout):
         if re.search(pattern, text):
             return text
         time.sleep(1)
-    raise SerialTimeout(f"the screen did not show {pattern!r}: {text}")
+    raise SerialTimeout(f"the screen did not show {pattern!r}: {squeezed(text)}")
 
 
 def language(cases):
@@ -224,7 +228,7 @@ def language(cases):
                observed={"refused": {name: [status, "This lists them: " in output] for name, (status, output) in refusals.items()}, "blocks": blocks,
                          "listed": listed.split(), "said": [output.splitlines()[0] for _, output in refusals.values()]})
     if "Ferox is installed on" not in end:
-        raise SerialTimeout(f"the installation on the screen did not finish: {end[-1500:]}")
+        raise SerialTimeout(f"the installation on the screen did not finish: {squeezed(end)[-3000:]}")
     with start(cases, target, "language-start") as vm:
         here = Machine(cases, vm, password)
         seen = {"health": here.health, "locale": here.ask("cat /etc/locale.conf"), "console": here.ask("cat /etc/vconsole.conf"),
@@ -300,7 +304,7 @@ def boot_entries(cases):
                         "undoShown": True, "starts": HEALTHY, "undone": True},
                observed={"status": asked["status"], "new": [line.split(" ", 1)[1] for line in new], "gone": [line for line in entries if line not in entries_after],
                          "first": order[:1] == [number], "changed": sorted(changed, reverse=True) if changed else [],
-                         "shown": all(line in shown for line in entries) and 'An entry "Ferox" would be added and come first' in shown,
+                         "shown": all(line.strip() in shown for line in entries) and 'An entry "Ferox" would be added and come first' in shown,
                          "undoShown": f"efibootmgr --delete-bootnum --bootnum {number}" in asked["output"], "starts": starts,
                          "undone": not any(line.startswith(f"Boot{number}") for line in undone), "said": asked["output"].splitlines()[-4:], "listAtTheStart": now.splitlines()})
     store.unlink()
@@ -400,7 +404,7 @@ def rescue(cases):
         ask("rm /etc/sudoers.d/20-test; sed -i -E 's|^UUID=00000000-[^ ]+( +/home .*)x-systemd.device-timeout=5,|UUID='$(findmnt -no UUID /)'\\1|' /etc/fstab; systemctl daemon-reload; sync -f /")
         vm.settle()
         vm.send("exit\r")
-        goes_on = vm.expect(r"ferox login: |You are in emergency mode", 180 * cases.slow)[0] == "ferox login: "
+        goes_on = vm.expect(r"ferox login: |You are in emergency mode", 180 * cases.slow, consume=False)[0] == "ferox login: "
         health = Machine(cases, vm, cases.password).health
     with start(cases, disk, "rescue-after") as vm:
         after = log_in(cases, vm, cases.password)
@@ -446,7 +450,7 @@ def plain_terminal(cases):
                expected="Before the confirmation it names the disk, what is lost and how to cancel. Nothing but lines of text is sent, no line before the confirmation is "
                         "longer than the terminal, and a long step shows that it goes on.",
                require={"disk": True, "loss": True, "cancel": True, "cancelFirst": True, "controlBytes": [], "longest": True, "finished": True, "steps": True},
-               observed={"disk": "This ERASES ALL of /dev/vda" in early, "loss": "Lost: /dev/vda holds nothing that is recognised" in early
+               observed={"disk": "This ERASES ALL of /dev/vda" in early, "loss": "Lost: /dev/vda\n  holds nothing that is recognised" in early
                          and early.index("(all of it would be lost)") < early.index("Password for"), "cancel": early.rstrip().endswith("type the full disk path."),
                          "cancelFirst": "Ctrl-C cancels at any time" in early[:early.index("Name of the first user")],
                          "controlBytes": sorted(set(bytes_shown) - set(range(32, 127)) - {10, 13}),
