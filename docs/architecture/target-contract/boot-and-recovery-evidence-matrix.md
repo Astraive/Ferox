@@ -104,6 +104,12 @@ of the tests and not rows of their own:
 | Target with sectors of 4096 bytes | Refusal only | Needed | A BIOS, and GRUB's code for it, count in 512 bytes. |
 | A power cut and a signal in each step of an installation | Needed | Needed | |
 | Unsafe, failing and vanishing disks | Needed | Needed | |
+| A disk that held Windows, LVM, an MBR table, a RAID part or Ferox | Needed | Needed | |
+| The first account: where its hash is, and which password holds after a restore | Needed | Needed | |
+| Another keyboard, language and time zone | Needed | Needed | |
+| The computer's list of boot entries | Refusal only | Needed | A BIOS has none. |
+| A system that stops early, and the rescue login | Needed | Needed | |
+| The steps of the recovery text | Needed | Needed | |
 
 A physical computer stays **Not run** in F2. It belongs to F5, and no virtual
 machine stands in for it. Secure Boot is left out for the reason that F1 gives.

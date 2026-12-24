@@ -347,7 +347,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
     limitations = [
         "One functional observation of this exact tuple in a virtual machine; not a milestone or release "
         "decision and not evidence about physical hardware.",
-        "The installer ran on a blank target disk; replacing an existing system is not covered here.",
+        "The installer ran on a blank target disk; vm_choices_test.py replaces earlier systems.",
         "The virtual machine configuration is a proposal, not an owner-approved target.",
     ]
     if criterion == "RESTORE-VM":
@@ -447,6 +447,7 @@ def main(argv=None):
         receipt = build_receipt(args, test, criterion, phases, iso_sha256, reason)
         (args.out / name).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         print(f"{criterion}: {receipt['observation']['verdict']}: {receipt['observation']['result']}")
+        print("RECEIPT " + json.dumps(receipt))  # also in the log, where a reviewer can read it without the artifact
     if reason:
         print(f"Stopped at: {reason}")
         return EXIT_STATUS["Fail" if started else "Not run"]
