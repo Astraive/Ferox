@@ -269,7 +269,7 @@ chmod +x /run/full/cp /run/damage/systemd-id128""")
                        require={"failed": True, "saysUnfinished": True, "saysInstalled": False, "stage": True, "reason": True, "left": []},
                        observed={"failed": result["status"] not in (0, None), "saysUnfinished": UNFINISHED in output,
                                  "saysInstalled": "Ferox is installed" in output, "stage": any(stage in (stopped_at(output) or "") for stage in stages),
-                                 "stoppedAt": stopped_at(output), "reason": all(text in output for text in wanted), "left": result["left"],
+                                 "stoppedAt": stopped_at(output), "reason": all(re.search(text, output) for text in wanted), "left": result["left"],
                                  "said": last_reason(output), "events": vm.events[-2:]},
                        limits=("Fault made by QEMU between the guest and the image file; not a broken physical disk.",))
 
@@ -286,6 +286,8 @@ chmod +x /run/full/cp /run/damage/systemd-id128""")
             # The lines before the pattern were consumed. The stage is in what follows.
             return {"status": int(end[2]), "output": "==> " + end[1], "left": [] if left == "0" else left}
 
+        # The program that writes next meets the error itself, or finds that Btrfs has stopped taking writes because of it.
+        failing = "Input/output error|Read-only file system"
         vm.fail(0, "write", sector=0)
         result = here.install("/dev/vda")
         vm.heal(0)
@@ -293,13 +295,13 @@ chmod +x /run/full/cp /run/damage/systemd-id128""")
               ["Input/output error"])
         result = during("==> Copying the system", lambda: vm.fail(0, "write"))
         judge("INS-014/writes-in-the-middle", "Let every write fail from the start of the copy on.", "It stops, with the reason.", result,
-              ["Copying", "Configuring", "Making", "Comparing"], ["Input/output error"])
+              ["Copying", "Configuring", "Making", "Comparing"], [failing])
         result = during("==> Copying the system", lambda: vm.fail(0, "flush"))
         judge("INS-014/flush", "Let the disk take every write, but fail each flush.", "It stops, with the reason.", result,
-              ["Copying", "Configuring", "Making", "Comparing"], ["Input/output error"])
+              ["Copying", "Configuring", "Making", "Comparing"], [failing])
         result = during("==> Configuring", lambda: vm.fail(0, "write", once=True))
         judge("INS-014/one-write-back", "Let a single write fail, when the copied data is written back later.",
-              "It stops, with the reason.", result, ["Configuring", "Making", "Comparing"], ["Input/output error"])
+              "It stops, with the reason.", result, ["Configuring", "Making", "Comparing"], [failing])
         # No other program meets this one. The installer's own last check has to.
         result = during("==> Comparing the copy", lambda: vm.fail(0, "flush"))
         judge("INS-014/last-flush", "Let each flush fail when everything has been copied and configured.",
