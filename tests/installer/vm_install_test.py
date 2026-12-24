@@ -34,6 +34,7 @@ sys.path.insert(0, str(BOOT_TESTS))
 
 sys.path.insert(0, str(ROOT / "image"))
 from ferox_image import iso_layout  # noqa: E402
+from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
                        VMUnavailable, sha256)
 
@@ -368,7 +369,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
     observation = {
         "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verdict": verdict,
-        "evidencePointer": f"facts.json sha256 {sha256(facts)}",
+        "evidencePointer": f"{evidence_pointer()}; facts.json sha256 {sha256(facts)}",
         "result": result,
         "limitations": limitations,
     }
