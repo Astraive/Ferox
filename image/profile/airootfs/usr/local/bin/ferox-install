@@ -582,10 +582,21 @@ ask_user() {
     [[ ! -d /sys/firmware/efi ]] || ask_choice boot_entry "Start Ferox first, by a new entry in the boot list? yes or no" no
 }
 
+# Does somebody type on this computer's own keyboard? sudo gives its command a terminal of its own, so the programs that
+# started this one are asked as well.
+on_own_keyboard() {
+    local process=$$ name
+    while ((process > 1)); do
+        read -r name process < <(ps -o tty=,ppid= -p "$process") || return 1
+        [[ ! "$name" =~ ^tty[0-9]+$ ]] || return 0
+    done
+    return 1
+}
+
 # The password is typed on the keyboard that the installed system will have. A serial line brings its own.
 use_keyboard() {
-    [[ "$(tty)" =~ ^/dev/tty[0-9]+$ ]] || return 0
-    loadkeys --quiet "$keymap" || die "the keyboard layout $keymap cannot be used here"
+    on_own_keyboard || return 0
+    loadkeys --quiet --console=/dev/tty0 "$keymap" || die "the keyboard layout $keymap cannot be used here"
     say "This keyboard now has the layout $keymap, until the live system ends."
 }
 
@@ -607,7 +618,8 @@ ask_confirmation() {
     name=$(planned disk.model)
     say "Disk: $disk, ${name:-model not known}, $(gib "$(planned disk.bytes)")"
     while [[ "$plan" == *$'\n'"now.$number.path="* ]]; do
-        say "Lost: $(planned "now.$number.path") holds $(planned "now.$number.holds")"
+        say "Lost: $(planned "now.$number.path")"
+        say "  holds $(planned "now.$number.holds")"
         number=$((number + 1))
     done
     say "This ERASES ALL of $disk. To go ahead, type the full disk path."
