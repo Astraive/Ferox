@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Look up the shell, its libraries and terminal types, and its start files.",
       "inputs": {
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832"
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0"
       },
       "outputs": {},
       "expected": "Initialization uses only declared local files.",
@@ -35,7 +35,7 @@
       "role": "contrasting",
       "situation": "Remove the line editing library, and in another root add a start file that is not listed.",
       "inputs": {
-        "image/live-terminal.json": "58f5349eb4209f15b2f0224ff9cb895e3acfb4229522518edd075b1b5dd3e832"
+        "image/live-terminal.json": "c6d2e1351d34a5303b4530a58593f9bec79ab03cc77adfe4c962df01d0d7f9e0"
       },
       "outputs": {},
       "expected": "Report the incomplete shell before the image is promoted.",
