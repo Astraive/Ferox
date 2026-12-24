@@ -573,13 +573,13 @@ top=/run/signals-top; mkdir -p $top; mount -o subvolid=5 /dev/vda3 $top
 number=0
 for delay in 0 0 0 1 2 3 5 8 13 20 30 50; do
   number=$((number + 1)); [ $((number % 2)) = 0 ] && signal=INT || signal=TERM
-  old=$(btrfs inspect-internal rootid $top/@); : >/run/log
-  (until grep -q '==> Exchanging' /run/log; do :; done; sleep 0.0$(printf %02d $delay); pkill -$signal --oldest --full '^bash [^ ]*/ferox-restore ') &
-  ferox-restore --snapshot good --restore --confirm good >/run/log 2>&1; status=$?; wait
+  old=$(btrfs inspect-internal rootid $top/@); : >/run/signals-log
+  (n=0; until grep -q '==> Exchanging' /run/signals-log || [ $((n += 1)) -gt 60000 ]; do :; done; sleep 0.0$(printf %02d $delay); pkill -$signal --oldest --full '^bash [^ ]*/ferox-restore ') &
+  ferox-restore --snapshot good --restore --confirm good >/run/signals-log 2>&1; status=$?; wait
   new=$(btrfs inspect-internal rootid $top/@); there=no
   for place in $top/@ $top/@replaced-*; do [ "$(btrfs inspect-internal rootid $place)" = "$old" ] && there=yes; done
   [ "$new" = "$old" ] && restored=no || restored=yes
-  said=nothing; grep -q '^Restored: good\.' /run/log && said=yes; grep -q '^Not restored\.' /run/log && said=no
+  said=nothing; grep -q '^Restored: good\.' /run/signals-log && said=yes; grep -q '^Not restored\.' /run/signals-log && said=no
   left=no; [ -e $top/@restoring ] && left=yes
   echo "run $signal $delay status=$status there=$there restored=$restored said=$said left=$left"
 done
