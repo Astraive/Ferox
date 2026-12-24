@@ -39,6 +39,22 @@ exec python3 -c 'import ctypes, os, sys
 if ctypes.CDLL(None, use_errno=True).renameat2(-100, sys.argv[1].encode(), -100, sys.argv[2].encode(), 2):
     sys.exit(os.strerror(ctypes.get_errno()))' "$before" "$last"
 """
+# Counts each command of the script itself, and sends it a signal right before the one with the given number. A signal that
+# arrives while another program runs is the same: the shell acts on it when that program has ended.
+STOP = """
+stop_number=0
+stop_here() {
+    [[ $BASHPID == $$ ]] || return 0
+    ((++stop_number))
+    case "$STOP_AT" in
+        log) printf '%s %s\\n' "$stop_number" "${BASH_COMMAND%%$'\\n'*}" >>"$STOP_LOG" ;;
+        "$stop_number") kill -s "$STOP_WITH" $$ ;;
+        *) ((stop_number < STOP_AT)) || [[ -z "$STOP_AGAIN" ]] || kill -s "$STOP_WITH" $$ ;;
+    esac
+}
+set -o functrace
+trap stop_here DEBUG
+"""
 
 
 def snapshots(root):
@@ -107,7 +123,7 @@ class RestoreTest(unittest.TestCase):
             with mounted(f"{disk}p3") as top:
                 return act(top)
 
-    def run_command(self, *options, images=(), stdin="", own=False, path=None):
+    def run_command(self, *options, images=(), stdin="", own=False, path=None, stop=None, clean=True):
         """Run it with the disk attached. own=True: this computer runs from the system on that disk."""
         disks = []
         for image in images or (self.image,):
@@ -117,8 +133,9 @@ class RestoreTest(unittest.TestCase):
             cmdline = f"root=UUID={self.uuid} rw" if own else "archisobasedir=ferox"
             options = [option.format(*disks) for option in options]
             result = subprocess.run(self.arguments(cmdline, options), input=stdin, capture_output=True, text=True, timeout=120,
-                                    env=self.environment(path))
-            self.assertEqual(self.left.read_text(), "")
+                                    env=self.environment(path) | (stop or {}))
+            if clean:
+                self.assertEqual(self.left.read_text(), "")
             return result.returncode, result.stdout + result.stderr
         finally:
             for disk in disks:
@@ -175,7 +192,11 @@ class RestoreTest(unittest.TestCase):
                 (f"boot/{KERNEL}", None, "it has no kernel"), ("boot/initramfs-linux.img", "", "its kernel linux is not complete"),
                 ("etc/fstab", "UUID=other / btrfs\n", "does not name this file system"), ("usr/bin/bash", None, "no shell"),
                 ("usr/lib/os-release", "ID=arch\n", "holds no Ferox"), ("usr/lib/modules/7.0.0/modules.dep", None, "no kernel modules"),
-                ("boot/grub/grub.cfg", "# ferox: unfinished installation\n", "no boot menu")):
+                ("boot/grub/grub.cfg", "# ferox: unfinished installation\n", "no boot menu"),
+                ("boot/grub/grub.cfg", f"linux /@/boot/vmlinuz-linux-lts root=UUID={self.uuid} rw\ninitrd /@/boot/initramfs-linux.img\n",
+                 "its boot menu starts /boot/vmlinuz-linux-lts, which it does not have"),
+                ("boot/grub/grub.cfg", f"linux /@/boot/{KERNEL} root=UUID={self.uuid} rw\ninitrd /@/boot/intel-ucode.img /@/boot/initramfs-linux.img\n",
+                 "its boot menu starts /boot/intel-ucode.img, which it does not have")):
             with self.subTest(path):
                 self.edit(damaged(path, change))
                 output = self.refused(restore, reason)
@@ -332,6 +353,17 @@ class RestoreTest(unittest.TestCase):
         self.assertEqual(self.edit(snapshots).keys(), {"@", "@home", "@log", "@snapshots", "@snapshots/installed"})
         self.assertIn("It is the last snapshot", self.refused(("--delete", "installed"), "needs a terminal"))
 
+    def test_a_name_that_leads_elsewhere_is_not_followed(self):
+        # The list of subvolumes has a line for each. A name with a line end in it can look like another subvolume.
+        def prepare(top):
+            command("btrfs", "subvolume", "snapshot", str(top / "@"), str(top / "@replaced-1"))
+            (top / "@replaced-1/link").symlink_to("/run")
+            directory = top / "@replaced-1/x\nID 999 gen 9 top level 5 path @replaced-1/link"
+            directory.mkdir(parents=True)
+            command("btrfs", "subvolume", "create", str(directory / "sub"))
+        self.edit(prepare)
+        self.refused(("--delete", "replaced-1", "--confirm", "replaced-1"), "has a name that this does not work with")
+
     def test_deleting_frees_space(self):
         self.edit(lambda top: write(top, "@/opt/only-here", os.urandom(100 * 1024 ** 2)))
         output = self.run_command("--snapshot", "installed", "--restore", "--confirm", "installed")[1]
@@ -356,6 +388,136 @@ class RestoreTest(unittest.TestCase):
             self.assertEqual(status, 1, output)
             self.assertRegex(output, r"only \d+ MiB is free .* Delete a snapshot or files first")
         self.assertEqual(self.edit(snapshots), before)
+
+    # --- stopping it at every moment -----------------------------------------------------------------
+
+    def each_stop(self, options, judge, first="open_to_change", signals=("TERM",)):
+        """Run it once for each of its commands from `first` on, with a signal right before that command, always from the same
+        disk. judge(before, after, status, output, killed) looks at the subvolumes. Returns how many runs there were."""
+        base, log, script = self.work / "base.img", self.work / "commands", write(self.work, "stop", STOP)
+        command("cp", "--sparse=always", str(self.image), str(base))
+        before = self.edit(snapshots)
+        stop = {"BASH_ENV": str(script), "STOP_LOG": str(log), "STOP_AT": "log", "STOP_WITH": "", "STOP_AGAIN": ""}
+        status, output = self.run_command(*options, stop=stop)
+        self.assertEqual(status, 0, output)
+        judge(before, self.edit(snapshots), status, output, False)
+        commands = log.read_text().splitlines()
+        start = next(number for number, line in enumerate(commands, 1) if line.split(" ", 1)[1] == first)
+        runs = 0
+        for name in signals:
+            for number in range(start, len(commands) + 1):
+                with self.subTest(signal=name, before=commands[number - 1]):
+                    command("cp", "--sparse=always", str(base), str(self.image))
+                    more = {"STOP_AT": str(number), "STOP_WITH": name.split()[0], "STOP_AGAIN": name.partition(" ")[2]}
+                    killed = name == "KILL"
+                    status, output = self.run_command(*options, stop=stop | more, clean=not killed)
+                    judge(before, self.edit(snapshots), status, output, killed)
+                    runs += 1
+        return runs
+
+    def test_a_restore_that_is_stopped_never_loses_a_system(self):
+        def judge(before, after, status, output, killed):
+            self.assertLessEqual(set(before.values()), set(after.values()), output)  # nothing that was there is gone
+            same = self.edit(lambda top: subprocess.run(["diff", "-rq", top / "@", top / "@snapshots/installed"], capture_output=True).returncode == 0)
+            if killed:
+                # Nothing could clean up. The next change does.
+                self.assertTrue(same or after["@"] == before["@"], output)
+                status, output = self.run_command("--take", "next")
+                self.assertEqual(status, 0, output)
+                after = self.edit(snapshots)
+                self.assertLessEqual(set(before.values()), set(after.values()), output)
+                self.assertEqual(len(after), len(before) + 1 + (after["@"] != before["@"]), output)
+            elif after["@"] == before["@"]:
+                self.assertEqual(after, before, output)
+                self.assertNotEqual(status, 0, output)
+                self.assertRegex(output, "Not restored.*in place and unchanged|Nothing was changed")
+                self.assertNotIn("Restored:", output)
+            else:
+                self.assertTrue(same, output)
+                self.assertEqual(sum(name.startswith("@replaced-") for name in after), 1, output)
+                self.assertIn("Restored: installed.", output)
+                self.assertNotRegex(output, "Not restored|unchanged|Nothing was changed")
+            self.assertNotIn("@restoring", after, output)
+
+        runs = self.each_stop(("--snapshot", "installed", "--restore", "--confirm", "installed"), judge, signals=("TERM", "INT again", "KILL"))
+        self.assertGreater(runs, 100)
+
+    def test_a_deletion_that_is_stopped_says_what_is_gone(self):
+        inner = ["@replaced-1/var/lib/machines/foo/bar", "@replaced-1/var/lib/machines/foo", "@replaced-1/var/lib/machines"]
+
+        def replaced(top):
+            command("btrfs", "subvolume", "snapshot", str(top / "@"), str(top / "@replaced-1"))
+            for path in reversed(inner):
+                command("btrfs", "subvolume", "create", str(top / path))
+        self.edit(replaced)
+
+        def judge(before, after, status, output, killed):
+            gone = before.keys() - after.keys()
+            self.assertLessEqual(gone, {"@replaced-1", *inner}, output)
+            self.assertEqual({name: before[name] for name in after}, after, output)
+            if killed:
+                return
+            if "@replaced-1" in gone:
+                self.assertIn("Deleted: replaced-1.", output)
+            elif gone:
+                self.assertEqual(re.search("Not deleted: replaced-1. But .* are gone for good: (.*)", output)[1].split(),
+                                 [name.removeprefix("@replaced-1") for name in inner if name in gone])
+            else:
+                self.assertRegex(output, "Nothing was (deleted|changed)")
+            self.assertEqual(len(re.findall("(?i)deleted: replaced-1|nothing was", output)), 1, output)
+        runs = self.each_stop(("--delete", "replaced-1", "--confirm", "replaced-1"), judge)
+        self.assertGreater(runs, 20)
+
+    def test_taking_a_snapshot_that_is_stopped_leaves_no_half_of_one(self):
+        # A restore was cut after its exchange. Clearing up after that is part of what can be stopped here.
+        def exchanged(top):
+            command("btrfs", "subvolume", "snapshot", str(top / "@snapshots/installed"), str(top / "@new"))
+            (top / "@").rename(top / "@restoring")
+            (top / "@new").rename(top / "@")
+        self.edit(exchanged)
+
+        def judge(before, after, status, output, killed):
+            self.assertLessEqual(set(before.values()), set(after.values()), output)
+            self.assertEqual(before["@"], after["@"], output)
+            if killed:
+                return
+            self.assertEqual("@restoring" in after, "is now replaced-" not in output, output)
+            if "@snapshots/more" in after:
+                self.assertIn("Taken: more", output)
+                self.edit(lambda top: self.assertEqual((command("btrfs", "property", "get", "-t", "subvol", str(top / "@snapshots/more"), "ro"),
+                                                        (top / "@snapshots/more/var/lib/ferox/snapshot").read_text().count("=")), ("ro=true\n", 2)))
+            else:
+                self.assertRegex(output, "No snapshot was taken|Nothing was changed")
+                self.assertNotIn("Taken: more", output)
+        runs = self.each_stop(("--take", "more"), judge)
+        self.assertGreater(runs, 20)
+
+    def test_a_signal_during_the_exchange_stops_nothing(self):
+        # The program itself gets the signal too, as with a key of the terminal, while it waits before and after its work.
+        program = self.work / "slow"
+        exchange = str(self.bin / "mv")
+        for name in ("INT", "TERM", "HUP", "QUIT", "PIPE"):
+            for moment in ("before", "after"):
+                with self.subTest(signal=name, moment=moment):
+                    self.assertIn("installed", self.run_command()[1])
+                    old = self.edit(snapshots)
+                    hit = f"kill -s {name} $PPID; kill -s {name} $$; sleep 0.2"
+                    first, last = (hit, ":") if moment == "before" else (":", hit)
+                    write(program, "mv", f'#!/bin/sh\ncase "$*" in *--exchange*) ;; *) exec {exchange} "$@" ;; esac\n'
+                                         f'{first}\n{exchange} "$@" || exit\n{last}\n').chmod(0o755)
+                    status, output = self.run_command("--snapshot", "installed", "--restore", "--confirm", "installed", path=program)
+                    self.assertEqual(status, 0, output)
+                    kept = re.search(r"The replaced system is (replaced-\S+)\.", output)[1]
+                    self.assertEqual(self.edit(snapshots)[f"@{kept}"], old["@"])
+
+    def test_only_one_changes_at_a_time(self):
+        # The second one starts while the first one reads the snapshot.
+        second = self.work / "second"
+        write(second, "cat", f"#!/bin/sh\n[ -e /run/tried ] || {{ : >/run/tried; {RESTORE} --take other; }} >&2\nexec /usr/bin/cat \"$@\"\n").chmod(0o755)
+        status, output = self.run_command("--snapshot", "installed", "--restore", "--confirm", "installed", path=second)
+        self.assertEqual(status, 1, output)
+        self.assertIn("another ferox-restore is at work", output)
+        self.assertNotIn("@snapshots/other", self.edit(snapshots))
 
     # --- cancelling -----------------------------------------------------------------------------------
 

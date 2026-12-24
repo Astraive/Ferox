@@ -123,7 +123,7 @@ sudo ferox-restore --snapshot installed --restore
 
 With several Ferox disks attached, it asks you to name one with `--disk /dev/sdX`. The others are not touched.
 
-A power cut during a restore leaves either the old system or the restored one, never half of one. The next restore clears up what was left over.
+A power cut during a restore leaves either the old system or the restored one, never half of one. The next restore clears up what was left over. Ctrl-C or a closed terminal stops a restore only before the two systems change places. The last line says whether it was done, and the replaced system is kept in any case.
 
 ### When the boot code does not fit
 
