@@ -1,12 +1,14 @@
 # Kernel baseline
 
-**Proposed for the first image:** use Arch's `linux` package 7.3.8.arch1-1 from the pinned snapshot, unchanged. Ferox adds no patch and no configuration option. The prototype is built with this kernel, by the route that [OSB-006](base-candidates/choose-how-kernel-inputs-would-enter-a-candidate-build.md) recommended.
+**Accepted on 24 December 2026:** the first image uses Arch's `linux` package 7.3.8.arch1-1 from the pinned snapshot, unchanged. Ferox adds no patch and no configuration option. The prototype is built with this kernel, by the route that [OSB-006](base-candidates/choose-how-kernel-inputs-would-enter-a-candidate-build.md) recommended.
 
-**Basis:** on 23 December 2026 the project owner accepted Arch Linux as the base, with its packages fixed to the snapshot of 15 December 2026; [pull request 296](https://github.com/Astraive/Ferox/pull/296) records that for [FND-001](https://github.com/Astraive/Ferox/issues/5). The kernel source follows from it, because this package is that snapshot's own stock kernel. No decision of the owner about the kernel itself is recorded: which facilities are needed, what is left out and what stays open below is a proposal until the owner accepts it. Then [SYS-001](https://github.com/Astraive/Ferox/issues/59) has its decision.
+**Basis:** the project owner was asked "Should I record that Ferox's first image uses Arch's standard Linux kernel, unchanged?" and answered "Record it", in their chat with Claude, which wrote this page. They had already accepted Arch Linux as the base, with its packages fixed to the snapshot of 15 December 2026; [pull request 296](https://github.com/Astraive/Ferox/pull/296) records that for [FND-001](https://github.com/Astraive/Ferox/issues/5). This is the decision of [SYS-001](https://github.com/Astraive/Ferox/issues/59).
+
+The answer settles the kernel. The lists of facilities, targets and exclusions below follow from this package and from the first virtual machines. They were prepared for review and checked by programs; the owner did not go through them line by line, and correcting one needs no new decision about the kernel.
 
 This is not a hardware support statement, a release or a milestone sign-off.
 
-The proposal is written as records that a program checks:
+The decision is written as records that a program checks:
 
 | File in [image/kernel](../../image/kernel/) | What it holds | Who writes it |
 | --- | --- | --- |
@@ -53,7 +55,7 @@ python3 scripts/kernel-records.py reasons   # every difference with its reason
 
 The exclusions belong to this one configuration. A local change of an option needs its own entry in `overrides`, with either its consumer or the reason to leave something out.
 
-Still open, with the reasons in `review.json`: whether the owner accepts this kernel, which physical computers work, whether the text console on a screen works, whether Ferox will build its own kernel, and which updates an installed system follows. A computer without a row in `targets` is reported as `unverified`, also when a driver for it is in the configuration.
+Still open, with the reasons in `review.json`: which physical computers work, whether the text console on a screen works, whether Ferox will build its own kernel, and which updates an installed system follows. A computer without a row in `targets` is reported as `unverified`, also when a driver for it is in the configuration.
 
 ## When the unchanged kernel may stand in
 

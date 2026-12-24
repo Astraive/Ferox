@@ -538,10 +538,6 @@
   ],
   "open": [
     {
-      "question": "Does the project owner accept this kernel, its facilities and its exclusions?",
-      "rationale": "The owner accepted Arch Linux with the packages of the snapshot of 2026-12-15 as the base. This kernel is that snapshot's own linux package. No decision of the owner about the kernel itself is recorded, so this one is proposed."
-    },
-    {
       "question": "Which physical computers does this kernel run on?",
       "rationale": "No physical computer was started. A driver in the configuration does not show that a device works, so no device is listed as supported."
     },
