@@ -241,10 +241,12 @@ systems_in() {
         release=$(inside "$dir" "$root/etc/os-release")
         [[ -n "$release" ]] || release=$(inside "$dir" "$root/usr/lib/os-release")
         [[ -n "$release" ]] || continue
-        name=$(sed -n 's/^PRETTY_NAME=//p' <<<"$release" | tr -d "\"'" | head -n1)
+        name=$(sed -n '/^PRETTY_NAME=/ { s///p; q }' <<<"$release" | tr -d "\"'")
         name="${name:-a Linux system without a name}"
         if grep -qxE 'ID="?ferox"?' <<<"$release"; then
-            loader=$(inside "$dir" "$root/boot/grub/grub.cfg" | head -n1)
+            # Not through head: it would end the pipe early, which counts as a failure here.
+            loader=$(inside "$dir" "$root/boot/grub/grub.cfg")
+            loader=${loader%%$'\n'*}
             [[ -n "$loader" && "$loader" != "$UNFINISHED" ]] || name="an unfinished installation of Ferox"
         fi
         say "$name"
@@ -264,7 +266,7 @@ systems_in() {
 # Say what a disk or partition holds, and set `used` to the bytes in use where the file system tells. Mounting even
 # read-only can write to a disk, to repair a journal. Behind a read-only loop device it cannot.
 look_at() {
-    local node=$1 type=$2 name=$3 options systems try=1
+    local node=$1 type=$2 name=$3 options systems
     used=""
     case "$type" in
         crypto_LUKS | BitLocker) holds="encrypted ($type): its content cannot be shown"; return ;;
@@ -284,17 +286,10 @@ look_at() {
             return ;;
         *) holds="$type, which is not looked into"; return ;;
     esac
-    # udev looks at a new loop device too, and can hold it for a moment. One failure is no answer, or two looks at the same
-    # disk could differ.
-    until timeout 60 mount -t "$type" -o "loop,ro,nosuid,nodev,noexec,$options" "$node" "$work/look" 2>/dev/null; do
-        if ((try == 3)); then
-            holds="a file system ($type) that cannot be read"
-            return
-        fi
-        try=$((try + 1))
-        udevadm settle --timeout=10 2>/dev/null || true
-        sleep 0.5
-    done
+    if ! timeout 60 mount -t "$type" -o "loop,ro,nosuid,nodev,noexec,$options" "$node" "$work/look" 2>/dev/null; then
+        holds="a file system ($type) that cannot be read"
+        return
+    fi
     systems=$(systems_in "$work/look" | paste -sd , | sed 's/,/, /g')
     [[ -n "$systems" || "$name" != ferox-root ]] || systems="an unfinished installation of Ferox"
     holds="${systems:-files, but no system that is recognised}"
