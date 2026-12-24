@@ -26,6 +26,7 @@ LISTS = ROOT / "image/profile/airootfs/usr/share/ferox"
 # Lines that this installation has no use for, with the reason. Any other line that nothing needs is an error.
 IDLE = {"changed /etc/hostname": "the test keeps the name that the image has",
         "missing /var/lib/ferox/pacman-keyring-ready": "a running live system makes it, and the image does not have it"}
+CONTENT = {"digest", "target"}  # all that a "changed" line allows: no other type, mode, owner, group or attribute
 WORDS = {"removed": "missing"}  # the installer's word for what inventory.py calls it
 
 
@@ -59,7 +60,7 @@ def judge(wanted, seen, allowed):
     for item in inventory.differences(compared(wanted), compared(seen)):
         line = f"{WORDS.get(item['change'], item['change'])} /{item['path']}"
         fitting = [rule for rule in allowed if rule.split(" ", 1)[0] == line.split(" ", 1)[0]
-                   and fnmatchcase(line.split(" ", 1)[1], rule.split(" ", 1)[1])]
+                   and item.get("fields", {}).keys() <= CONTENT and fnmatchcase(line.split(" ", 1)[1], rule.split(" ", 1)[1])]
         unused -= set(fitting)
         number += bool(fitting)
         if not fitting:
