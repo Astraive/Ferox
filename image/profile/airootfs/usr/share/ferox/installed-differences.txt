@@ -35,6 +35,16 @@ changed /etc/hostname
 changed /etc/localtime
 changed /etc/machine-id
 
+# The choices of the person who installs. A language needs a file of its own, made from the data in the image.
+changed /etc/locale.conf
+changed /etc/locale.gen
+changed /etc/vconsole.conf
+added /usr/lib/locale/locale-archive
+
+# Root is locked, so the rescue shell needs the password of a person who may use sudo.
+added /etc/systemd/system/emergency.service.d/ferox-rescue.conf
+added /etc/systemd/system/rescue.service.d/ferox-rescue.conf
+
 # Starting from the disk.
 added /boot/*
 added /etc/mkinitcpio.conf.d/ferox.conf

@@ -34,6 +34,7 @@ sys.path.insert(0, str(BOOT_TESTS))
 
 sys.path.insert(0, str(ROOT / "image"))
 from ferox_image import iso_layout  # noqa: E402
+from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
                        VMUnavailable, sha256)
 
@@ -119,7 +120,7 @@ class InstallTest:
             status, output = vm.run("ferox-install --disk /dev/sr0", timeout=60 * self.slow)
             self.check("the live medium is refused", status == 1 and "not a whole disk" in output, output)
 
-            vm.send("ferox-install --disk /dev/vda --install\r")
+            vm.send("ferox-install --disk /dev/vda --install --keymap us --locale C.UTF-8 --time-zone UTC --no-boot-entry\r")
             for question, answer in (("Name of the first user: ", USER), ("Password for [^\n]*: ", self.password),
                                      ("The same password again: ", self.password),
                                      ("Anything else cancels: ", "/dev/vd")):
@@ -347,7 +348,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
     limitations = [
         "One functional observation of this exact tuple in a virtual machine; not a milestone or release "
         "decision and not evidence about physical hardware.",
-        "The installer ran on a blank target disk; replacing an existing system is not covered here.",
+        "The installer ran on a blank target disk; vm_choices_test.py replaces earlier systems.",
         "The virtual machine configuration is a proposal, not an owner-approved target.",
     ]
     if criterion == "RESTORE-VM":
@@ -368,7 +369,7 @@ def build_receipt(args, test, criterion, phases, iso_sha256, reason):
     observation = {
         "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verdict": verdict,
-        "evidencePointer": f"facts.json sha256 {sha256(facts)}",
+        "evidencePointer": f"{evidence_pointer()}; facts.json sha256 {sha256(facts)}",
         "result": result,
         "limitations": limitations,
     }
@@ -447,6 +448,7 @@ def main(argv=None):
         receipt = build_receipt(args, test, criterion, phases, iso_sha256, reason)
         (args.out / name).write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
         print(f"{criterion}: {receipt['observation']['verdict']}: {receipt['observation']['result']}")
+        print("RECEIPT " + json.dumps(receipt))  # also in the log, where a reviewer can read it without the artifact
     if reason:
         print(f"Stopped at: {reason}")
         return EXIT_STATUS["Fail" if started else "Not run"]

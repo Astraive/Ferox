@@ -225,6 +225,45 @@ def ferox_partitioned(image):
         partitions(disk, "label: gpt\nsize=1MiB, name=ferox-bios\nsize=512MiB, type=uefi, name=ferox-efi\nsize=8GiB, name=ferox-root\n")
 
 
+def linux_lvm(image):
+    """Another Linux on a logical volume, as many installers make it."""
+    blank(image)
+    group = f"made-up-{os.getpid()}"
+    with attached(image) as disk:
+        boot, part = partitions(disk, "label: gpt\nsize=512MiB, type=uefi\nsize=8GiB, type=lvm\n")
+        command("mkfs.fat", "-F", "32", "-n", "OTHER_EFI", boot)
+        command("mmd", "-i", boot, "::/EFI", "::/EFI/other", "::/EFI/Boot")
+        for name in ("EFI/other/grubx64.efi", "EFI/Boot/bootx64.efi"):
+            command("mcopy", "-i", boot, "-", f"::/{name}", input="not a program\n")
+        # Only this disk, whatever else the machine has.
+        lvm = ("--devices", part, "--yes", "--quiet")
+        command("pvcreate", *lvm, part)
+        command("vgcreate", *lvm, group, part)
+        try:
+            command("lvcreate", *lvm, "--extents", "100%FREE", "--name", "root", group)
+            volume = f"/dev/{group}/root"
+            command("mkfs.ext4", "-q", "-L", "other-root", volume)
+            with mounted(volume) as root:
+                write(root, "etc/os-release", 'PRETTY_NAME="Linux on LVM"\nID=lvm-linux\n')
+                write(root, "home/anna/photo", secrets.token_bytes(30 * 1024 ** 2))
+        finally:
+            command("vgchange", *lvm, "--activate", "n", group)
+
+
+def old_mbr(image):
+    """A table of the old kind, with boot code that says its name, two primary partitions and one inside an extended one."""
+    blank(image)
+    command("sfdisk", "--quiet", str(image), input="label: dos\n1: start=1MiB, size=1GiB, type=83, bootable\n2: start=2GiB, size=4GiB, type=5\n"
+                                                   "5: start=3GiB, size=1GiB, type=83\n")
+    # By their places, because not every kernel reads such a table.
+    for start, label in ((1024 ** 2, "old-boot"), (3 * GIB, "old-home")):
+        command("mkfs.ext4", "-q", "-F", "-L", label, "-E", f"offset={start}", str(image), "1G")
+    # Prints a line through the BIOS, and stops.
+    code = bytes.fromhex("31c08ed8be1b7cac84c07407b40ecd10ebf5f4ebfd") + b"\0" * 6 + b"OLD SYSTEM STARTS\r\n\0"
+    with image.open("r+b") as file:
+        file.write(code)
+
+
 def raid_member(image, number, set_id=b"made-up-raid-set"):
     """One of two disks of a mirror, with the superblock that Linux writes (version 1.2, 4 KiB from the start)."""
     blank(image)
@@ -259,6 +298,9 @@ DISKS = {
     "ferox-partitioned": (ferox_partitioned, ["an unfinished installation of Ferox"]),
 }
 
+# What a computer can have had before, for an installation in its place. Named one by one, they are prepared too.
+EARLIER = {"windows": windows, "linux-lvm": linux_lvm, "old-mbr": old_mbr, "stale-raid": lambda image: raid_member(image, 0)}
+
 
 def main():
     folder = Path(sys.argv[1])
@@ -266,7 +308,7 @@ def main():
     for name in sys.argv[2:] or DISKS:
         image = folder / f"{name}.img"
         try:
-            DISKS[name][0](image)
+            (EARLIER[name] if name in EARLIER else DISKS[name][0])(image)
         except Unavailable as error:
             image.unlink(missing_ok=True)
             print(f"{name}: Not run: {error}")

@@ -1,0 +1,1112 @@
+[
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-partitioning",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:29:30Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Partitioning', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 0.3 s after '==> Partitioning /dev/vda', 26.4 s after the launch\", \"disk0 kept 8 writes that were flushed, and lost 0 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"no system\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-making-filesystems",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:30:37Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Making filesystems', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 0.3 s after '==> Making filesystems', 27.5 s after the launch\", \"disk0 kept 67 writes that were flushed, and lost 77 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"no system\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-copying-the-system",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:31:55Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Copying the system', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 6 s after '==> Copying the system (this takes a while)', 34.6 s after the launch\", \"disk0 kept 476 writes that were flushed, and lost 1724 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"no system\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-configuring",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:20Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Configuring', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 0.5 s after '==> Configuring', 44.4 s after the launch\", \"disk0 kept 67 writes that were flushed, and lost 5848 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"no system\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-making-it-bootable",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:34:14Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Making it bootable', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 4 s after '==> Making it bootable', 51.7 s after the launch\", \"disk0 kept 9067 writes that were flushed, and lost 3 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"the note that the installation did not finish\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-comparing-the-copy-with-the-image",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:35:09Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Comparing the copy with the image', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut 2 s after '==> Comparing the copy with the image', 52.2 s after the launch\", \"disk0 kept 11909 writes that were flushed, and lost 0 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"the note that the installation did not finish\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-taking-the-first-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:36:20Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Taking the first snapshot', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut at '==> Taking the first snapshot', 69.2 s after the launch\", \"disk0 kept 11791 writes that were flushed, and lost 0 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"the note that the installation did not finish\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-finishing",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:37:45Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power in the step 'Finishing', and start the disk alone. Expected: Nothing starts that looks like a finished system. Observed: {\"asExpected\": true, \"events\": [\"power cut at '==> Finishing', 81.8 s after the launch\", \"disk0 kept 13279 writes that were flushed, and lost 0 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"the note that the installation did not finish\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/cut-after-the-last-step",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:39:29Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Cut the power after the last step, and start the disk alone. Expected: The system starts. Observed: {\"asExpected\": true, \"events\": [\"power cut at 'Ferox is installed on /dev/vda (root filesystem UUID c3db2906-11e2-4f72-b6c4-c6c4957c4273)', 80.5 s after the launch\", \"disk0 kept 12299 writes that were flushed, and lost 0 that were not\", \"disk1 kept 0 writes that were flushed, and lost 0 that were not\"], \"otherDiskUnchanged\": true, \"screen\": [\"  NULL\", \"Booting from Hard Disk...\", \"Booting from 0000:7c00\"], \"starts\": \"a login\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/finished-is-recognised",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:45:57Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk whose power was cut after the last step. Expected: It is called an installed Ferox, not an unfinished one. Observed: {\"named\": true, \"said\": [\"holds partitions\", \"holds data that is not recognised\", \"holds the boot files of ferox\", \"0.0 GiB in use\", \"holds Ferox Linux (prototype)\", \"1.3 GiB in use\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"unfinished\": false}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-005/same-plan",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:45:57Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Make the plan for that disk twenty times in a row. Expected: Each says the same about the disk. Observed: {\"different\": [], \"lines\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-007/installed-ferox",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:46:01Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compare the disk with the installed Ferox with what it held before that preview. Expected: The digests agree. Observed: {\"unchanged\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-partitioning",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:46:27Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Partitioning', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds nothing that is recognised, and only zeros where it was sampled\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-making-filesystems",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:46:53Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Making filesystems', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-copying-the-system",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:47:18Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Copying the system', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-configuring",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:47:43Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Configuring', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-making-it-bootable",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:08Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Making it bootable', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds data that is not recognised\", \"holds files, but no system that is recognised\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-comparing-the-copy-with-the-image",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:33Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Comparing the copy with the image', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds data that is not recognised\", \"holds the boot files of ferox\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-taking-the-first-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:59Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Taking the first snapshot', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds data that is not recognised\", \"holds the boot files of ferox\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/again-finishing",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:49:24Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview the disk that was cut in the step 'Finishing', install again, and start it. Expected: The preview names an unfinished installation, and the second one gives a system like the first. Observed: {\"finished\": true, \"left\": [], \"preview\": [\"holds partitions\", \"holds data that is not recognised\", \"holds the boot files of ferox\"], \"recognised\": true, \"recognisedOrBlank\": true, \"sameRecord\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-partitioning",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:49:52Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Partitioning' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Partitioning /dev/vda\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-partitioning",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:49:57Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Partitioning' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Partitioning /dev/vda\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-making-filesystems",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:01Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Making filesystems' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Making filesystems\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-making-filesystems",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:09Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Making filesystems' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Making filesystems\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-copying-the-system",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:24Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Copying the system' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Copying the system (this takes a while)\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-copying-the-system",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:42Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Copying the system' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Copying the system (this takes a while)\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-configuring",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:59Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Configuring' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Configuring\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-configuring",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:51:23Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Configuring' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Configuring\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-making-it-bootable",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:51:47Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Making it bootable' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Making it bootable\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-making-it-bootable",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:52:14Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Making it bootable' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Making it bootable\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-comparing-the-copy-with-the-image",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:52:42Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Comparing the copy with the image' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Comparing the copy with the image\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-comparing-the-copy-with-the-image",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:53:32Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Comparing the copy with the image' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Comparing the copy with the image\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-taking-the-first-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:54:12Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Taking the first snapshot' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Taking the first snapshot\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-taking-the-first-snapshot",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:54:58Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Taking the first snapshot' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Taking the first snapshot\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/ctrl-c-finishing",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:55:48Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Finishing' with Ctrl-C. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"130\", \"stoppedAt\": \"Finishing\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/sigterm-finishing",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:56:36Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Stop the installation in the step 'Finishing' with SIGTERM. Expected: It says that the disk is not a usable system and where it stopped, and leaves nothing mounted. Observed: {\"left\": \"0\", \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"status\": \"143\", \"stoppedAt\": \"Finishing\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-013/after-signals",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_interrupted_test.py",
+   "revision": "3a517984d6a9a359369ea72aec6c9a3c7bdd4bf2ed66a1c1a2972fafc36b626b"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:57:36Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "After all these stops, install onto the same disk once more, and start it. Expected: It works without extra steps, and the other disk never changed. Observed: {\"otherDiskUnchanged\": true, \"starts\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ }
+]

@@ -26,6 +26,7 @@ file_permissions=(
   ["/etc/sudoers.d/10-ferox-live"]="0:0:440"
   ["/usr/lib/ferox/compare-copy"]="0:0:755"
   ["/usr/lib/ferox/live-started"]="0:0:755"
+  ["/usr/lib/ferox/rescue-login"]="0:0:755"
   ["/usr/local/bin/ferox-install"]="0:0:755"
   ["/usr/local/bin/ferox-restore"]="0:0:755"
   ["/usr/local/bin/ferox-status"]="0:0:755"

@@ -7,6 +7,7 @@
 
     sys.exit(main(__doc__, __file__, [ordinary_start]))
 
+With --only, only the named scenarios run, in their order. Those of `always` run too: the others start from what they make.
 A case passes when each entry of `require` was observed with exactly that value. --out receives
 receipts.json, one receipt file for each case and a directory of console transcripts for each boot.
 Exit status: 0 Pass, 1 Fail, 2 Not run.
@@ -152,12 +153,18 @@ def parse_arguments(description, argv):
     parser.add_argument("--accel", choices=("tcg", "kvm"), required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--memory", type=int, default=2048, metavar="MiB")
+    parser.add_argument("--only", metavar="NAME[,NAME]", help="run only these scenarios")
     return parser.parse_args(argv)
 
 
-def main(description, procedure, scenarios, argv=None):
+def main(description, procedure, scenarios, argv=None, always=()):
     """Run each scenario. One that ends early is a failed case of its own, and the others still run."""
     args = parse_arguments(description, argv)
+    names = [scenario.__name__.replace("_", "-") for scenario in scenarios]
+    wanted = args.only.split(",") if args.only else names
+    if unknown := set(wanted) - set(names):
+        print(f"There is no {', '.join(sorted(unknown))}. The scenarios are {', '.join(names)}.", file=sys.stderr)
+        return 2
     signal.signal(signal.SIGTERM, stop_on_signal)
     args.out.mkdir(parents=True, exist_ok=True)
     for old in args.out.glob("*receipt*.json"):
@@ -165,6 +172,8 @@ def main(description, procedure, scenarios, argv=None):
     cases = Cases(args, Path(procedure).resolve())
     for scenario in scenarios:
         name = scenario.__name__.replace("_", "-")
+        if name not in wanted and scenario not in always:
+            continue
         try:
             scenario(cases)
         except VMUnavailable as error:
