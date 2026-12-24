@@ -7,6 +7,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[1] / "tests/boot"), str(HERE)]
 
+from disk_contents import copy as copy_image  # noqa: E402
 from serial_vm import ROOT_PROMPT, SerialTimeout, SerialVM  # noqa: E402
 
 USER = "tester"
@@ -99,7 +100,7 @@ def log_in(cases, vm, password):
     vm.login(USER, password, USER_PROMPT, 300 * cases.slow)
     vm.challenge(USER_PROMPT, 60 * cases.slow)
     vm.send("sudo -i\r")
-    vm.expect(r"[Pp]assword[^\n]*: ", 60 * cases.slow)
+    vm.expect(r"[Pp]asswor[dt][^\n]*: ", 60 * cases.slow)  # in English or German
     vm.settle()
     vm.send(password + "\r", secret=True)
     vm.challenge(ROOT_PROMPT, 60 * cases.slow)
@@ -123,3 +124,46 @@ def last_reason(output):
 def stopped_at(output):
     found = re.search(r"^It stopped at: (.*)\.$", output, re.MULTILINE)
     return found and found[1]
+
+
+class Machine:
+    """The installed system of one start, with a root shell."""
+
+    def __init__(self, cases, vm, password):
+        self.cases, self.vm, self.password = cases, vm, password
+        self.health = log_in(cases, vm, password)
+
+    def run(self, command, timeout=120):
+        return self.vm.run(command, ROOT_PROMPT, timeout * self.cases.slow)
+
+    def ask(self, command, timeout=120):
+        return self.run(command, timeout)[1]
+
+    def do(self, command, timeout=120):
+        status, output = self.run(command, timeout)
+        if status:
+            raise SerialTimeout(f"{command!r} ended with status {status}: {output[-1500:]}")
+        return output
+
+    def restore(self, name, more=""):
+        return self.run(f"ferox-restore --snapshot {name} --restore --confirm {name} {more}", 300)
+
+    def power_off(self, command="poweroff"):
+        self.vm.settle()
+        self.vm.send(command + "\r")
+        self.vm.wait_exit(180 * self.cases.slow)
+
+
+def installed(cases, disk, name, **options):
+    return start(cases, disk, name, snapshot=False, **options)
+
+
+def kept_name(output):
+    found = re.search(r"The replaced system is (replaced-[0-9-]+)\.", output)
+    return found[1] if found else "nothing"
+
+
+def copy_of(cases, name):
+    copy = cases.args.out / f"{name}.img"
+    copy_image(cases.base, copy)
+    return copy

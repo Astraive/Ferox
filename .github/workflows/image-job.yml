@@ -46,7 +46,8 @@ jobs:
             image/profile/airootfs/usr/local/bin/ferox-restore image/profile/airootfs/usr/local/bin/ferox-status \
             image/profile/airootfs/etc/grub.d/* image/profile/airootfs/etc/profile.d/*.sh image/profile/airootfs/etc/initcpio/install/ferox-snapshot \
             image/profile/airootfs/etc/initcpio/install/ferox-live image/profile/airootfs/etc/initcpio/hooks/ferox-live \
-            image/profile/airootfs/usr/lib/ferox/live-started image/profile/airootfs/usr/lib/ferox/compare-copy
+            image/profile/airootfs/usr/lib/ferox/live-started image/profile/airootfs/usr/lib/ferox/compare-copy \
+            image/profile/airootfs/usr/lib/ferox/rescue-login
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/image
           "$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/boot
           # Real pacman against the profile's hooks; it can only work as root.
@@ -337,7 +338,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [disks, interrupted, restore]
+        part: [disks, interrupted, restore, choices]
     name: installer, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -353,7 +354,7 @@ jobs:
           sudo apt-get install -y -q --no-install-recommends \
             qemu-system-x86 qemu-utils ovmf seabios \
             btrfs-progs cryptsetup-bin dosfstools e2fsprogs fdisk mtools ntfs-3g \
-            grub-efi-amd64-bin grub-pc-bin zstd
+            grub-efi-amd64-bin grub-pc-bin lvm2 zstd
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
@@ -393,8 +394,13 @@ jobs:
           PART: ${{ matrix.part }}
 
       - name: Prepare disks with something on them
-        if: ${{ matrix.part == 'disks' }}
-        run: sudo python3 -B tests/installer/disk_contents.py "$RUNNER_TEMP/contents"
+        if: ${{ matrix.part == 'disks' || matrix.part == 'choices' }}
+        run: |
+          names=()
+          if [[ "$PART" == choices ]]; then names=(windows linux-lvm old-mbr stale-raid); fi
+          sudo python3 -B tests/installer/disk_contents.py "$RUNNER_TEMP/contents" "${names[@]}"
+        env:
+          PART: ${{ matrix.part }}
 
       - name: Test on BIOS and UEFI
         env:
@@ -404,7 +410,7 @@ jobs:
           options=()
           test="tests/installer/vm_${PART}_test.py"
           case "$PART" in
-            disks) options=(--contents "$RUNNER_TEMP/contents") ;;
+            disks | choices) options=(--contents "$RUNNER_TEMP/contents") ;;
             restore) options=(--packages "$RUNNER_TEMP/packages.img") test=tests/recovery/vm_restore_test.py ;;
           esac
           for firmware in bios uefi; do

@@ -21,55 +21,13 @@ sys.path[:0] = [str(HERE.parents[1] / "tests/boot"), str(HERE.parents[1] / "test
 import disk_contents  # noqa: E402
 from disk_contents import fingerprint  # noqa: E402
 from guest_cases import main  # noqa: E402
-from install_cases import (HEALTHY, USER, USER_PROMPT, Installer, blank, log_in, start, what_starts)  # noqa: E402
+from install_cases import (HEALTHY, USER, USER_PROMPT, Installer, Machine, blank, copy_of, installed, kept_name, start,  # noqa: E402
+                           what_starts)
 from serial_vm import ROOT_PROMPT, SerialTimeout  # noqa: E402
 
 MIB = 1024 ** 2
 LISTS = "btrfs subvolume list -u / | awk '{ print $2, $9, $11 }' | sort"
 DAMAGE = b"ferox-damage-this-block-of-the-snapshot."
-
-
-class Machine:
-    """The installed system of one start, with a root shell."""
-
-    def __init__(self, cases, vm, password):
-        self.cases, self.vm, self.password = cases, vm, password
-        self.health = log_in(cases, vm, password)
-
-    def run(self, command, timeout=120):
-        return self.vm.run(command, ROOT_PROMPT, timeout * self.cases.slow)
-
-    def ask(self, command, timeout=120):
-        return self.run(command, timeout)[1]
-
-    def do(self, command, timeout=120):
-        status, output = self.run(command, timeout)
-        if status:
-            raise SerialTimeout(f"{command!r} ended with status {status}: {output[-1500:]}")
-        return output
-
-    def restore(self, name, more=""):
-        return self.run(f"ferox-restore --snapshot {name} --restore --confirm {name} {more}", 300)
-
-    def power_off(self, command="poweroff"):
-        self.vm.settle()
-        self.vm.send(command + "\r")
-        self.vm.wait_exit(180 * self.cases.slow)
-
-
-def installed(cases, disk, name, **options):
-    return start(cases, disk, name, snapshot=False, **options)
-
-
-def kept_name(output):
-    found = re.search(r"The replaced system is (replaced-[0-9-]+)\.", output)
-    return found[1] if found else "nothing"
-
-
-def copy_of(cases, name):
-    copy = cases.args.out / f"{name}.img"
-    disk_contents.copy(cases.base, copy)
-    return copy
 
 
 # --- The one installation ---------------------------------------------------------------------
@@ -617,4 +575,4 @@ if __name__ == "__main__":
     parser.add_argument("--packages", type=Path, required=True)
     own, rest = parser.parse_known_args()
     PACKAGES = own.packages
-    sys.exit(main(__doc__, __file__, [installation, restore_across_updates, power_cuts, boot_menu, from_the_live_medium, refusals, signals, finish], rest))
+    sys.exit(main(__doc__, __file__, [installation, restore_across_updates, power_cuts, boot_menu, from_the_live_medium, refusals, signals, finish], rest, always=(installation, finish)))
