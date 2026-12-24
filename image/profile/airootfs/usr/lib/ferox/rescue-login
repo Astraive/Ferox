@@ -1,0 +1,73 @@
+#!/usr/bin/bash
+# For an installed system that did not start completely. systemd runs this instead of its own rescue shell, which does not
+# open because root has no password. See rescue.conf.
+#
+#   rescue-login emergency|rescue
+#
+# On the screen and on the serial line it says what can be done, and opens a root shell for a person who may use sudo and
+# gives their own password. That is what an ordinary login needs, too. Nobody gets a shell without a password, also when
+# the settings of sudo ask for none.
+set -uo pipefail
+
+# Is this the password of a person who may use sudo for everything? su asks for it, as that person, since it asks root for none.
+allowed() {
+    local number group
+    [[ "$1" =~ ^[a-z_][a-z0-9_-]*$ ]] && number=$(id -u -- "$1" 2>/dev/null) && group=$(id -g -- "$1" 2>/dev/null) || return
+    ((number >= 1000 && number < 60000)) || return
+    setpriv --reuid="$number" --regid="$group" --init-groups su "$1" -c true || return
+    sudo --non-interactive --list --other-user="$1" /usr/bin/bash >/dev/null 2>&1
+}
+
+if [[ "$1" == --console ]]; then
+    stty sane
+    if [[ "$2" == rescue ]]; then
+        echo "You are in rescue mode: most of this system was stopped."
+    else
+        echo "You are in emergency mode: this system did not start completely."
+    fi
+    cat <<'EOF'
+Nothing was deleted. There are three ways to go on:
+
+  1. Repair it here. Log in below as a person who may use sudo.
+  2. Start an earlier system: press Ctrl-Alt-Delete or switch the computer off
+     and on, press s in the boot menu, and choose a snapshot.
+  3. Start the Ferox live medium, and use ferox-restore there.
+
+All steps are in /usr/share/ferox/recovery.txt, also on the live medium.
+EOF
+    while true; do
+        echo
+        read -rp "User name: " user || exit 1
+        allowed "$user" && break
+        echo "That did not work. It needs the name and the password of a person who may use sudo."
+        sleep 2
+    done
+    cat <<'EOF'
+
+You are root. This shows what went wrong:  journalctl -b -p err
+If a file cannot be changed:               mount -o remount,rw /
+To go back to a snapshot:                  ferox-restore
+"exit" tries to go on with the start, and "reboot" starts again.
+
+EOF
+    cd /root || cd /
+    HOME=/root bash --login
+    exit 0
+fi
+
+# One login on each console that the kernel uses.
+consoles=()
+for name in $(</sys/class/tty/console/active); do
+    [[ "$name" != tty0 ]] || name=tty1 # tty0 is whichever of them is on the screen, and that is the first one now
+    # The serial line of the kernel's options need not exist.
+    stty -F "/dev/$name" >/dev/null 2>&1 || continue
+    setsid --ctty "$0" --console "$1" <>"/dev/$name" >&0 2>&1 &
+    consoles+=("$!")
+done
+((${#consoles[@]})) || exit 1
+until wait -n; do
+    (($? != 127)) || exit 1 # none is left
+done
+kill "${consoles[@]}" 2>/dev/null
+systemctl daemon-reload
+exec systemctl --no-block default
