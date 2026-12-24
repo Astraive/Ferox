@@ -66,11 +66,18 @@ def power_cuts(cases):
             seen[stage] = {"preview": [line.strip() for line in preview.splitlines() if line.startswith("      ")][:3],
                            "recognised": "an unfinished installation of Ferox" in preview, "status": result["status"],
                            "finished": bool(re.search(FINISHED, result["output"])), "left": result["left"]}
-        preview = here.ask(f"ferox-install --disk /dev/vd{chr(ord('a') + len(stages))}", 120)
+        last = f"/dev/vd{chr(ord('a') + len(stages))}"
+        preview = here.ask(f"ferox-install --disk {last}", 120)
+        # The installation makes the plan twice and compares, so on a real machine too the same state has to give the same text.
+        plans = here.ask(f"for n in $(seq 20); do ferox-install --disk {last} --print-plan 2>/dev/null; done | grep '^now' | sort | uniq -c", 600)
         cases.case("INS-013/finished-is-recognised", "Preview the disk whose power was cut after the last step.",
                    expected="It is called an installed Ferox, not an unfinished one.",
                    require={"named": True, "unfinished": False},
-                   observed={"named": "holds Ferox Linux" in preview, "unfinished": "unfinished" in preview})
+                   observed={"named": "holds Ferox Linux" in preview, "unfinished": "unfinished" in preview,
+                             "said": [line.strip() for line in preview.splitlines() if line.startswith("      ")] or preview.splitlines()[-5:]})
+        cases.case("INS-005/same-plan", "Make the plan for that disk twenty times in a row.", expected="Each says the same about the disk.",
+                   require={"different": [], "lines": True},
+                   observed={"different": [line.strip() for line in plans.splitlines() if line.split()[0] != "20"], "lines": len(plans.splitlines()) > 20})
         here.power_off()
     cases.case("INS-007/installed-ferox", "Compare the disk with the installed Ferox with what it held before that preview.",
                expected="The digests agree.", require={"unchanged": True}, observed={"unchanged": fingerprint(finished) == finished_before})
@@ -98,10 +105,11 @@ def signals(cases):
     target = blank(cases.args.out / "target.img")
     with cases.boot("signals", disks=(target, other)) as vm:
         here = Installer(cases, vm)
-        # Three steps take less time than a person needs to press a key. One command of each waits here before it starts.
+        # Four steps take less time than a person needs to press a key. One command of each waits here before it starts.
         here.ask(r"""mkdir -p /run/slow
 printf '%s\n' '#!/bin/sh' 'sleep 3' 'exec /usr/bin/mkfs.fat "$@"' >/run/slow/mkfs.fat
 printf '%s\n' '#!/bin/sh' 'case "$*" in *" snapshot "*) sleep 3;; esac' 'exec /usr/bin/btrfs "$@"' >/run/slow/btrfs
+printf '%s\n' '#!/bin/sh' 'sleep 3' 'exec /usr/bin/systemd-id128 "$@"' >/run/slow/systemd-id128
 printf '%s\n' '#!/bin/sh' 'case "$*" in *.snapshots*) ;; *) sleep 3;; esac' 'exec /usr/bin/mv "$@"' >/run/slow/mv
 chmod +x /run/slow/*""")
         command = f"PATH=/run/slow:$PATH {here.command('/dev/vda')}"
