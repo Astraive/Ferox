@@ -20,7 +20,9 @@ An installation uses one whole disk. These are all the places that it writes, an
 
 Before it writes the new table, an installation removes the signatures of the old file systems and overwrites the first 2 MiB. Other old data stays in the free space until something else is written there: installing is not a way to erase a disk for good.
 
-Not written: any other disk, and the computer's own list of boot entries. If the firmware prefers another system, the person chooses the disk in the firmware's menu.
+Not written: any other disk, and, without `--boot-entry`, the computer's own list of boot entries. If the firmware prefers another system, the person chooses the disk in the firmware's menu. With `--boot-entry`, one entry for `/EFI/ferox/grubx64.efi` is the very last thing that is written, after the disk is finished. The disk therefore starts by the default path whether the firmware takes the entry or not.
+
+An unused part of a storage set (RAID, LVM, ZFS, bcache, or Btrfs on several disks) is refused unless `--erase-set-member` is given. A part that is in use is always refused.
 
 The disk is unfinished until the last write. Until then `/boot/grub/grub.cfg` says so instead of offering a menu, and the preview of a later run recognises it. The last write puts the real menu in its place, after everything else was flushed and [compared with the image](#how-it-is-checked).
 
@@ -42,21 +44,38 @@ Installed systems keep the layout that they have. `/var/lib/ferox/installation` 
 
 ## Encryption, dual boot, language and profiles
 
-None of these is offered in F2 as it stands. The preview and the [guide](../guides/build-and-boot-the-first-image.md#install-it) say so.
+Of these, F2 offers only the language, the keyboard and the time zone. The [guide](../guides/build-and-boot-the-first-image.md#install-it) says so.
 
 | Option | Need | Risk to existing data, and effect on a restore | Proposal |
 | --- | --- | --- | --- |
 | Encrypted disk | A lost or stolen computer gives its files away. | A forgotten passphrase loses everything. The passphrase is asked for before a snapshot can be chosen, and GRUB or the initramfs has to open the disk. | Not in F2. Decide in F5, together with Secure Boot, since both change the start. No ticket yet. |
 | Dual boot on one disk | Trying Ferox beside another system. | The highest of all: existing partitions would have to be shrunk. | Decline for now. Use a disk of its own, which is never touched by the other installation. |
-| Language, keyboard and time zone | A password typed on another keyboard, and local time. | None. These are files in `/etc` and go back with `/`. | In F2, as `INS-017`. Until then UTF-8 English, a US keyboard and UTC. |
+| Language, keyboard and time zone | A password typed on another keyboard, and local time. | None. These are files in `/etc` and go back with `/`. | In F2, as `INS-017`: the installer asks, and Enter takes UTF-8 English, a US keyboard and UTC. |
 | Choosing profiles, which the [vision](../product/vision.md) wants in the installer | A system for a purpose. | None before profiles exist. | [F4](../project/management/planning/milestones.md#f4--profiles--portability). |
 | A portable system with encrypted storage, also in the vision | Working from a USB drive. | An installation onto a USB disk works today, without encryption. | With encryption, in F5. |
+
+## A shell when the system does not start
+
+Root is locked, so the rescue shell of systemd refuses to open: "the root account is locked". These are the ways that were compared (`REC-011`):
+
+| Way | For | Against |
+| --- | --- | --- |
+| A password for root, chosen when installing | It is what systemd expects. | A second password that is used once in years, and forgotten by then. It also opens every ordinary login as root. |
+| An open shell without a password | Nothing to forget. | Whoever can make the start fail, or reaches the serial line, is root. |
+| **The first user's own password** | No new secret, and no more than an ordinary login and `sudo` give. | Does not help when the accounts themselves are damaged. |
+| Only the live medium | Always works, and nothing has to be built. | Needs a second computer or a medium at hand for a wrong line in a file. |
+
+The third is built, as a proposal, and the text beside it names the fourth and the snapshots in the boot menu. [`rescue-login`](../../image/profile/airootfs/usr/lib/ferox/rescue-login) runs in place of systemd's shell, on the screen and on the serial line. It takes ordinary accounts that `sudo` allows everything, and always asks for the password, also when the settings of `sudo` ask for none. A normal start does not run it.
+
+It does not protect against a person who holds the disk or can change the boot options: without encryption, both can read everything anyway. The initramfs, which runs before that, has no such login: when the root file system itself is not found, the live medium is the way.
 
 ## How it is checked
 
 - `ferox-install --print-plan` prints this layout for one disk, with every size. An installation follows that plan or does not start.
 - After the copy, the installer reads the disk again and compares each path with the image: type, content, owner, mode, link and capabilities. Only the two lists above may differ.
 - [`vm_install_test.py`](../../tests/installer/vm_install_test.py) compares the written table, file systems, subvolumes and boot code with the plan, field by field. [`compare_installed.py`](../../tests/installer/compare_installed.py) reads the finished disk from outside and compares it with the image's own list of files, without the installer's code. It also fails when a line of the lists is not needed.
+
+- [`vm_choices_test.py`](../../tests/installer/vm_choices_test.py) installs over Windows-like, LVM, MBR, RAID and Ferox disks and starts each on both firmwares, makes every choice once, and enters a system that does not start.
 
 Only virtual machines were used. No physical disk was written.
 
@@ -65,3 +84,4 @@ Only virtual machines were used. No physical disk was written.
 1. Is this the layout of an installed system, with Btrfs, one whole disk and at least 8 GiB?
 2. May encryption wait until F5, and may dual boot on one disk be declined for now?
 3. Do language, keyboard and time zone belong to F2?
+4. May the first user's password open the rescue shell, instead of a password for root?
