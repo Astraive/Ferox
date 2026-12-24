@@ -371,8 +371,17 @@ def boot_menu(cases):
         vm.expect(r"installed \(linux\)", 60 * cases.slow)
         vm.settle(quiet=1)
         menu = vm.text()
-        vm.send("\x1b")
-        vm.settle(quiet=2)
+        # Over a serial line Escape can be the start of another key, and GRUB does not always take it at once. Enter would start
+        # a snapshot then, so the main menu has to be back first, where a further Escape does nothing.
+        for attempt in range(3):
+            vm.send("\x1b")
+            try:
+                vm.expect(r"Snapshots \(press s\)", 15 * cases.slow)
+                break
+            except SerialTimeout:
+                if attempt == 2:
+                    raise
+        vm.settle(quiet=1)
         vm.send("\r")
         still = Machine(cases, vm, cases.password).health
     cases.case("REC-003/deleted-snapshot", "Delete that snapshot, and look at the menu of the next start.",
