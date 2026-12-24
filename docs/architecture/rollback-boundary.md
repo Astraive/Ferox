@@ -32,7 +32,7 @@ The kernel, its initramfs, its modules and the boot menu all lie in `@` and retu
 
 **A bad package update.** A new version of a program does not start. A restore brings back the old files and pacman's old record of them, and the kernel that belongs to them. pacman agrees with what is on the disk. Files in `/home` that the new version changed stay changed.
 
-**A changed password.** Somebody changes a password after the snapshot. After the restore the old one is valid. Whoever changed it because others knew it has to change it again.
+**A changed password.** Somebody changes a password after the snapshot. The preview of a restore names the account, and after the restore the old password is valid. Whoever changed it because others knew it has to change it again.
 
 **A database in `/var/lib`.** Rows that were added after the snapshot are missing. They are in the replaced system, in the same directory. Copy the directory from there, with the service stopped, or restore only when that loss is acceptable.
 

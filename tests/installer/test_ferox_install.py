@@ -35,7 +35,14 @@ SOURCE_FILES = (
     "usr/share/ferox/live-only.txt", "usr/share/ferox/installed-differences.txt", "usr/lib/ferox/compare-copy",
     "usr/bin/mkinitcpio", "usr/share/mkinitcpio/hook.preset", "usr/bin/sudo",
     "etc/default/grub", "usr/lib/grub/i386-pc/x", "usr/lib/grub/x86_64-efi/x", "usr/lib/modules/6.0.0/pkgbase",
+    "usr/share/ferox/rescue.conf", "usr/share/kbd/keymaps/i386/qwerty/us.map.gz", "usr/share/kbd/keymaps/i386/qwertz/de-latin1.map.gz",
+    "usr/share/kbd/keymaps/i386/include/compose.map",
 )
+# A computer's list of boot entries, and a keyboard, for the installer to look at.
+STAND_INS = {
+    "loadkeys": "#!/bin/sh\nexit 0\n",
+    "efibootmgr": "#!/bin/sh\n[ $# = 0 ] || exit 5\nprintf 'BootCurrent: 0001\\nBootOrder: 0002,0001\\n"
+                  "Boot0001* UEFI Disk\\tPciRoot(0x0)\\nBoot0002* Other \\033[31mSystem\\tHD(1)\\n'\n"}
 SECRET = "hunter2"
 # $1: squashfs stand-in, $2: kernel command line to show, $3: a file for what is left behind, the rest: the command.
 # The traps keep this shell alive when its terminal is closed; the installer gets the ordinary signals.
@@ -43,6 +50,7 @@ IN_NAMESPACE = f"""
 trap : HUP INT TERM
 mount -t tmpfs tmpfs /run && mkdir -p /run/archiso/airootfs
 mount -t squashfs -o ro,loop "$1" /run/archiso/airootfs
+mount -t tmpfs tmpfs /sys/firmware; [ -z "$WITH_UEFI" ] || mkdir /sys/firmware/efi
 if [ -n "$2" ]; then echo "$2" >/run/cmdline; mount --bind /run/cmdline /proc/cmdline; fi
 left=$3; shift 3; "$@"; status=$?
 {{ grep /run/ferox-install /proc/mounts; ls -d /run/ferox-install.*; grep -rl {SECRET} /run; }} >"$left" 2>/dev/null
@@ -59,6 +67,12 @@ class InstallerSafetyTest(unittest.TestCase):
         for name in SOURCE_FILES:
             (tree / name).parent.mkdir(parents=True, exist_ok=True)
             (tree / name).write_text("linux\n")
+        for name, content in (("i18n/SUPPORTED", "de_DE.UTF-8 UTF-8\nde_DE ISO-8859-1\n"), ("zoneinfo/UTC", "TZif2"), ("zoneinfo/Europe/Berlin", "TZif2"),
+                              ("zoneinfo/zone.tab", "a list\n")):
+            disk_contents.write(tree / "usr/share", name, content)
+        cls.bin = cls.shared / "bin"
+        for name, content in STAND_INS.items():
+            disk_contents.write(cls.bin, name, content).chmod(0o755)
         (tree / "etc/passwd").write_text("root:x:0:0::/root:/bin/bash\n")
         (tree / "etc/group").write_text("root:x:0:\nwheel:x:998:\n")
         cls.source = cls.shared / "source.sfs"
@@ -93,11 +107,11 @@ class InstallerSafetyTest(unittest.TestCase):
         return ["unshare", "--mount", "--propagation", "private", "sh", "-c", IN_NAMESPACE, "sh",
                 str(self.source), cmdline, str(self.left), str(INSTALLER), *arguments]
 
-    def environment(self, path=""):
-        return os.environ | {"FEROX_INSTALL_TEST_LOOP": "1", "LC_ALL": "C.UTF-8", "PATH": path + os.environ["PATH"]}
+    def environment(self, path="", **more):
+        return os.environ | {"FEROX_INSTALL_TEST_LOOP": "1", "LC_ALL": "C.UTF-8", "PATH": f"{path}{self.bin}:{os.environ['PATH']}", "WITH_UEFI": ""} | more
 
-    def install(self, *arguments, cmdline="", stdin="", path=""):
-        result = subprocess.run(self.arguments(arguments, cmdline), input=stdin, env=self.environment(path),
+    def install(self, *arguments, cmdline="", stdin="", path="", **more):
+        result = subprocess.run(self.arguments(arguments, cmdline), input=stdin, env=self.environment(path, **more),
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=120)
         self.assert_nothing_left()
         return result.returncode, result.stdout
@@ -265,7 +279,17 @@ class InstallerSafetyTest(unittest.TestCase):
                 ((*user, *secret, "--erase-disk", disk), "\n", "password is empty"),
                 (("--user", "root", *secret, "--erase-disk", disk), "pw\n", "already used"),
                 (("--user", "Bad Name", *secret, "--erase-disk", disk), "pw\n", "cannot be a user name"),
-                ((*user, *secret, "--erase-disk", disk, "--hostname", "-x"), "pw\n", "cannot be a host name")):
+                ((*user, *secret, "--erase-disk", disk, "--hostname", "-x"), "pw\n", "cannot be a host name"),
+                ((*user, *secret, "--erase-disk", disk, "--keymap", "nonsense"), "pw\n", "This lists them: localectl list-keymaps"),
+                ((*user, *secret, "--erase-disk", disk, "--keymap", "compose"), "pw\n", "no keyboard layout"),
+                ((*user, *secret, "--erase-disk", disk, "--keymap", "*"), "pw\n", "no keyboard layout"),
+                ((*user, *secret, "--erase-disk", disk, "--locale", "de_DE"), "pw\n", "This lists them: grep"),
+                ((*user, *secret, "--erase-disk", disk, "--locale", "xx_XX.UTF-8"), "pw\n", "no language"),
+                ((*user, *secret, "--erase-disk", disk, "--locale", "x\nde_DE.UTF-8"), "pw\n", "no language"),
+                ((*user, *secret, "--erase-disk", disk, "--time-zone", "Mars/Base"), "pw\n", "This lists them: timedatectl list-timezones"),
+                ((*user, *secret, "--erase-disk", disk, "--time-zone", "zone.tab"), "pw\n", "no time zone"),
+                ((*user, *secret, "--erase-disk", disk, "--time-zone", "../../../etc/passwd"), "pw\n", "no time zone"),
+                ((*user, *secret, "--erase-disk", disk, "--boot-entry"), "pw\n", "has started with BIOS")):
             with self.subTest(arguments=arguments, stdin=stdin):
                 status, output = self.install("--disk", disk, *arguments, stdin=stdin)
                 self.assertEqual(status, 1, output)
@@ -288,14 +312,16 @@ class InstallerSafetyTest(unittest.TestCase):
                 return int(path.parent.name)
         self.fail("the installer does not run")
 
-    def converse(self, disk, answers, *options):
+    def converse(self, disk, answers, *options, **more):
         """Run the interactive installer on a terminal; answer each question; return status and screen.
 
         An answer is text to type, or a function that gets the terminal and returns the text, or None to type nothing."""
+        # Without a word about the firmware, the questions about the choices are answered already.
+        choices = () if more else ("--keymap", "us", "--locale", "C.UTF-8", "--time-zone", "UTC")
         process, terminal = pty.fork()
         if process == 0:
-            arguments = self.arguments(("--disk", disk, "--install", *options))
-            os.execvpe(arguments[0], arguments, self.environment())
+            arguments = self.arguments(("--disk", disk, "--install", *choices, *options))
+            os.execvpe(arguments[0], arguments, self.environment(**more))
         self.echo = None
         screen, answers = "", list(answers)
         deadline = time.monotonic() + 60
@@ -339,6 +365,10 @@ class InstallerSafetyTest(unittest.TestCase):
         # Each question, a right answer, and wrong ones with their message.
         questions = (
             ("Name of the first user: ", "someone\r", {"Bad Name\r": "cannot be a user name", "root\r": "already used", "\r": "cannot be a user name"}),
+            (r"Keyboard layout.*\(Enter: us\): ", "\r", {"nonsense\r": "no keyboard layout"}),
+            (r"Language.*\(Enter: C.UTF-8\): ", "\r", {"nonsense\r": "no language"}),
+            (r"Time zone.*\(Enter: UTC\): ", "\r", {"nonsense\r": "no time zone"}),
+            (r"boot list\?.*\(Enter: no\): ", "\r", {"nonsense\r": "neither yes nor no"}),
             ("Password for someone: ", f"{SECRET}\r", {"\r": "password is empty"}),
             # A space at the end is part of the password.
             ("The same password again: ", f"{SECRET}\r", {"other\r": "passwords differ", f"{SECRET} \r": "passwords differ"}),
@@ -350,8 +380,12 @@ class InstallerSafetyTest(unittest.TestCase):
                 with self.subTest(question=question, way=name):
                     answers = [(asked, right) for asked, right, _ in questions[:number]]
                     # An empty password is noticed when it was given twice.
-                    repeat = [("again: ", "\r")] if number == 1 and name.startswith("wrong") else []
-                    status, screen = self.converse(disk, [*answers, (question, answer), *repeat])
+                    repeat = [("again: ", "\r")] if question.startswith("Password") and name.startswith("wrong") else []
+                    # A wrong choice is noticed when all of them were made.
+                    more = [(asked, right) for asked, right, _ in questions[number + 1:5]] if 0 < number < 5 and name.startswith("wrong") else []
+                    if number == 0 and name.startswith("wrong"):
+                        more = [(asked, right) for asked, right, _ in questions[1:5]]
+                    status, screen = self.converse(disk, [*answers, (question, answer), *more, *repeat], WITH_UEFI="1")
                     self.assertNotEqual(status, 0, screen)
                     self.assertIn(message, screen)
                     self.assertNotIn("==>", screen)
@@ -361,7 +395,7 @@ class InstallerSafetyTest(unittest.TestCase):
                         self.assertEqual(screen.rstrip("\n").splitlines()[-1], f"Nothing was written to {disk}.")
                         self.assertTrue(self.echo, "the terminal still hides what is typed")
         # The table did not pass because the questions lead nowhere: the right answers start to write.
-        status, screen = self.converse(disk, [(asked, right) for asked, right, _ in questions])
+        status, screen = self.converse(disk, [(asked, right) for asked, right, _ in questions], WITH_UEFI="1")
         self.assertIn(f"==> Partitioning {disk}", screen)
         self.assertNotEqual(fingerprint(self.image), before)
 
@@ -382,6 +416,65 @@ class InstallerSafetyTest(unittest.TestCase):
         for _ in range(10):
             self.converse(disk, [("first user: ", "someone\r"), ("Password for someone: ", hang_up)])  # looks for what is left
         self.assertEqual(fingerprint(self.image), before)
+
+    # --- the choices ------------------------------------------------------------------------
+
+    def test_a_part_of_a_set_is_taken_only_when_that_is_asked_for(self):
+        disk_contents.raid_member(self.image, 0)
+        disk = self.attach()
+        self.assert_refused(disk, "If nothing needs it any more, --erase-set-member accepts it")
+        before = fingerprint(self.image)
+        status, output = self.install("--disk", disk, "--erase-set-member")
+        self.assertEqual(status, 0, output)
+        self.assertIn("a part of a storage set (linux_raid_member). Other disks of the set can become unreadable", output)
+        self.assertEqual(fingerprint(self.image), before)
+        # One that is in use stays refused.
+        try:
+            command("dmsetup", "create", "ferox-set", "--table", f"0 2048 linear {disk} 0")
+        except RuntimeError as error:
+            self.skipTest(f"this kernel has no device mapper: {error}")
+        try:
+            status, output = self.install("--disk", disk, "--erase-set-member")
+        finally:
+            command("dmsetup", "remove", "ferox-set")
+        self.assertEqual(status, 1, output)
+        self.assertIn("is in use by", output)
+
+    def test_the_boot_entries_are_shown_only_when_one_would_be_added(self):
+        disk = self.attach()
+        _, output = self.install("--disk", disk, WITH_UEFI="1")
+        self.assertNotIn("UEFI Disk", output)
+        self.assertIn("Not changed: every other disk, and the computer's own list of boot entries.", output)
+        status, output = self.install("--disk", disk, "--boot-entry", WITH_UEFI="1")
+        self.assertEqual(status, 0, output)
+        self.assertIn("in the order 0002,0001:\n  Boot0001* UEFI Disk\n  Boot0002* Other [31mSystem\n  An entry \"Ferox\" would be added", output)
+        self.assertIn("To take it away later: efibootmgr --delete-bootnum", output)
+
+    def test_it_can_be_read_line_by_line_without_colors(self):
+        """What a screen reader or a narrow terminal gets: only text, and everything that matters before its question."""
+        disk = self.attach()
+        command("mkfs.ext4", "-q", "-L", "holiday-photos", self.partition(disk))
+        status, screen = self.converse(disk, [
+            ("first user: ", "someone\r"), ("Keyboard.*: ", "\r"), ("Language.*: ", "\r"), ("Time zone.*: ", "\r"), ("boot list.*: ", "\r"),
+            ("Password for someone: ", f"{SECRET}\r"), ("again: ", f"{SECRET}\r"), ("Anything else cancels: ", "no\r")], WITH_UEFI="1", TERM="dumb")
+        self.assertEqual(status, 1, screen)
+        self.assertRegex(screen, r"^[\n\x20-\x7e]*$")
+        self.assertLessEqual(max(map(len, screen.splitlines())), 80, max(screen.splitlines(), key=len))
+        question = screen.index("Anything else cancels: ")
+        self.assertLess(screen.index("Ctrl-C cancels at any time"), screen.index("Name of the first user"))
+        self.assertLess(screen.index("What is on it now (all of it would be lost)"), screen.index("Password for someone"))
+        last = screen[screen.index("The same password again"):question].splitlines()
+        self.assertEqual([line.split(",")[0] for line in last if line.startswith("Disk: ")], [f"Disk: {disk}"])
+        self.assertIn(f"Lost: {disk}p1 holds files, but no system that is recognised", last)
+        self.assertEqual(last[-1], f"This ERASES ALL of {disk}. To go ahead, type the full disk path.")
+
+    def test_a_long_step_says_that_it_goes_on(self):
+        disk = self.attach()
+        slow = self.work / "slow"
+        disk_contents.write(slow, "wipefs", '#!/bin/sh\ncase "$*" in *--quiet\\ --all*) sleep 17; exit 1 ;; esac\nexec /usr/sbin/wipefs "$@"\n').chmod(0o755)
+        status, output = self.install("--disk", disk, "--erase-disk", disk, "--user", "someone", "--password-stdin", stdin="pw\n", path=f"{slow}:")
+        self.assertEqual(status, 1, output)
+        self.assertRegex(output, r"==> Partitioning \S+\n    still at work, since 15 seconds\n\nThe installation did NOT finish")
 
     # --- the plan --------------------------------------------------------------------------
 
