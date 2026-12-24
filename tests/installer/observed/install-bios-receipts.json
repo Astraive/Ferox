@@ -1,0 +1,67 @@
+[
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INSTALL-VM",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm (requested kvm), firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, blank 12 GiB raw virtio target, 64 MiB random sentinel disk"
+  },
+  "procedure": {
+   "id": "install-boot-restore-over-serial",
+   "revision": "95be905d90a81871869082d8e5712a24887af3f4ca96ded2d71e360f2cea607e"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T07:14:56Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log; facts.json sha256 867d5dd0ec82b4a052cd94d1a7142aca385dd3a85d1809408619589a65831bdd",
+   "result": "42 of 42 checks passed; installed root filesystem 98246b31-936a-4e68-aed8-2f2ec884e028, target disk after installation sha256 c4931dea11da1283c6994b7500c5e4e0ffc8ab6c190ce363baf08246dca40868, booted without the ISO.",
+   "limitations": [
+    "One functional observation of this exact tuple in a virtual machine; not a milestone or release decision and not evidence about physical hardware.",
+    "The installer ran on a blank target disk; vm_choices_test.py replaces earlier systems.",
+    "The virtual machine configuration is a proposal, not an owner-approved target."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "RESTORE-VM",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm (requested kvm), firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, blank 12 GiB raw virtio target, 64 MiB random sentinel disk"
+  },
+  "procedure": {
+   "id": "install-boot-restore-over-serial",
+   "revision": "95be905d90a81871869082d8e5712a24887af3f4ca96ded2d71e360f2cea607e"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T07:14:56Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log; facts.json sha256 867d5dd0ec82b4a052cd94d1a7142aca385dd3a85d1809408619589a65831bdd",
+   "result": "11 of 11 checks passed; installed root filesystem 98246b31-936a-4e68-aed8-2f2ec884e028, target disk after installation sha256 c4931dea11da1283c6994b7500c5e4e0ffc8ab6c190ce363baf08246dca40868, booted without the ISO.",
+   "limitations": [
+    "One functional observation of this exact tuple in a virtual machine; not a milestone or release decision and not evidence about physical hardware.",
+    "The installer ran on a blank target disk; vm_choices_test.py replaces earlier systems.",
+    "The virtual machine configuration is a proposal, not an owner-approved target.",
+    "A restore of the first snapshot on a disk that still boots. vm_restore_test.py covers packages, boot code, power cuts and systems that do not start."
+   ]
+  }
+ }
+]

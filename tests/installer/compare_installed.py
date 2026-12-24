@@ -24,7 +24,9 @@ from ferox_image import contents, inventory  # noqa: E402
 
 LISTS = ROOT / "image/profile/airootfs/usr/share/ferox"
 # Lines that this installation has no use for, with the reason. Any other line that nothing needs is an error.
-IDLE = {"changed /etc/hostname": "the test keeps the name that the image has",
+IDLE = {**{line: "the test keeps the language and the keyboard that the image has" for line in (
+            "changed /etc/locale.conf", "changed /etc/locale.gen", "changed /etc/vconsole.conf", "added /usr/lib/locale/locale-archive")},
+        "changed /etc/hostname": "the test keeps the name that the image has",
         "missing /var/lib/ferox/pacman-keyring-ready": "a running live system makes it, and the image does not have it"}
 CONTENT = {"digest", "target"}  # all that a "changed" line allows: no other type, mode, owner, group or attribute
 WORDS = {"removed": "missing"}  # the installer's word for what inventory.py calls it

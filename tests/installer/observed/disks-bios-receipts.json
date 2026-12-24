@@ -1,0 +1,670 @@
+[
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-009/unsafe-disks",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-usb",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks active RAID 0, active RAID 1, inactive RAID 0, inactive RAID 1, unlocked, mounted, unreadable, small, vanishing"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:29:59Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Attach RAID members, an unlocked encrypted disk, a mounted one, one that returns errors, one that is a sector too small, and one that is free. List them, preview each, and try to install. Expected: Each unsafe disk is refused with its reason, and only the free one can be used. Observed: {\"freeDiskIsUsable\": true, \"raid\": \"readonly\", \"said\": {\"active RAID 0\": [\"ferox-install: /dev/vda cannot be used:\", \"/dev/vda is in use by md9\", \"/dev/vda belongs to a storage set (linux_raid_member). If nothing needs it any more, --erase-set-member accepts it\", \"it is in use by /dev/md9 (raid1)\"], \"active RAID 1\": [\"ferox-install: /dev/vdb cannot be used:\", \"/dev/vdb is in use by md9\", \"/dev/vdb belongs to a storage set (linux_raid_member). If nothing needs it any more, --erase-set-member accepts it\", \"it is in use by /dev/md9 (raid1)\"], \"inactive RAID 0\": [\"ferox-install: /dev/vdc cannot be used:\", \"/dev/vdc belongs to a storage set (linux_raid_member). If nothing needs it any more, --erase-set-member accepts it\", \"Nothing was written to /dev/vdc.\"], \"inactive RAID 1\": [\"ferox-install: /dev/vdd cannot be used:\", \"/dev/vdd belongs to a storage set (linux_raid_member). If nothing needs it any more, --erase-set-member accepts it\", \"Nothing was written to /dev/vdd.\"], \"mounted\": [\"ferox-install: /dev/vdf cannot be used:\", \"/dev/vdf1 is in use (mounted or swap): /mnt\", \"Nothing was written to /dev/vdf.\"], \"small\": [\"ferox-install: /dev/vdh cannot be used:\", \"it is too small: 8.0 GiB, at least 8.0 GiB is needed\", \"Nothing was written to /dev/vdh.\"], \"the live USB drive\": [\"ferox-install: /dev/sda cannot be used:\", \"it is too small: 0.8 GiB, at least 8.0 GiB is needed\", \"it is the medium this live system was started from\", \"/dev/sda1 is in use (mounted or swap): /run/archiso/bootmnt\"], \"unlocked\": [\"ferox-install: /dev/vde cannot be used:\", \"/dev/vde is in use by dm-0\", \"it is in use by /dev/mapper/secret (crypt)\", \"Nothing was written to /dev/vde.\"], \"unreadable\": [\"ferox-install: /dev/vdg cannot be used:\", \"it cannot be read: the disk reports errors\", \"Nothing was written to /dev/vdg.\"]}, \"seen\": {\"active RAID 0\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"active RAID 1\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"inactive RAID 0\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"inactive RAID 1\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"mounted\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"small\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"the live USB drive\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"unlocked\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}, \"unreadable\": {\"install\": 1, \"left\": [], \"preview\": 1, \"reason\": true, \"saysNothingWasWritten\": true}}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-009/disk-taken-away",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-usb",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks active RAID 0, active RAID 1, inactive RAID 0, inactive RAID 1, unlocked, mounted, unreadable, small, vanishing"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:30:04Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Take the free disk away while its preview is on the screen, and then confirm. Expected: It stops before the first write. Observed: {\"left\": \"0\", \"reason\": true, \"said\": [\"/dev/sdb\", \"ferox-install: /dev/sdb is not the disk that was shown any more; start again\"], \"started\": false}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-009/untouched",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-usb",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks active RAID 0, active RAID 1, inactive RAID 0, inactive RAID 1, unlocked, mounted, unreadable, small, vanishing"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:30:07Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compare all of these disks with what they held before. Expected: None has a written block or a changed digest. Observed: {\"changed\": [], \"disks\": 9}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-010/contents",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks blank, windows, linux-cut-off, btrfs-cut-off, damaged-table, encrypted, unknown, ferox-finished, ferox-unfinished, ferox-copying, ferox-partitioned"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:31:13Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Preview prepared disks with Windows, two Linux systems, Ferox in four states, an encrypted disk, unknown data and nothing. Expected: The text names what was prepared, and calls encrypted and unknown content neither empty nor blank. Observed: {\"said\": {\"blank\": [\"holds nothing that is recognised, and only zeros where it was sampled\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"btrfs-cut-off\": [\"holds partitions\", \"holds Other Linux 41\", \"0.0 GiB in use\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"damaged-table\": [\"holds a partition table that the kernel does not follow. Partitions in the table: 1\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"encrypted\": [\"holds encrypted (crypto_LUKS): its content cannot be shown\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"ferox-copying\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\", \"0.0 GiB in use\"], \"ferox-finished\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\", \"0.0 GiB in use\"], \"ferox-partitioned\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds an unfinished installation of Ferox\"], \"ferox-unfinished\": [\"holds partitions\", \"holds nothing that is recognised, and only zeros where it was sampled\", \"holds files, but no system that is recognised\", \"0.0 GiB in use\"], \"linux-cut-off\": [\"holds partitions\", \"holds Made-up Linux 12 (test)\", \"0.0 GiB in use\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"unknown\": [\"holds data that is not recognised\", \"@ -> / @home -> /home @log -> /var/log @snapshots -> /.snapshots\"], \"windows\": [\"holds partitions\", \"holds the boot files of Windows\", \"0.0 GiB in use\", \"holds nothing that is recognised, and only zeros where it was sampled\"]}, \"seen\": {\"blank\": {\"missing\": [], \"status\": 0}, \"btrfs-cut-off\": {\"missing\": [], \"status\": 0}, \"damaged-table\": {\"missing\": [], \"status\": 0}, \"encrypted\": {\"missing\": [], \"status\": 0}, \"ferox-copying\": {\"missing\": [], \"status\": 0}, \"ferox-finished\": {\"missing\": [], \"status\": 0}, \"ferox-partitioned\": {\"missing\": [], \"status\": 0}, \"ferox-unfinished\": {\"missing\": [], \"status\": 0}, \"linux-cut-off\": {\"missing\": [], \"status\": 0}, \"unknown\": {\"missing\": [], \"status\": 0}, \"windows\": {\"missing\": [], \"status\": 0}}}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-007/contents",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks blank, windows, linux-cut-off, btrfs-cut-off, damaged-table, encrypted, unknown, ferox-finished, ferox-unfinished, ferox-copying, ferox-partitioned"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:31:13Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compare these disks with what they held before, two of them with a journal that waits to be replayed and one with a damaged partition table. Expected: The digests agree. Observed: {\"changed\": [], \"damagedTableSameInside\": true, \"disks\": [\"blank\", \"btrfs-cut-off\", \"damaged-table\", \"encrypted\", \"ferox-copying\", \"ferox-finished\", \"ferox-partitioned\", \"ferox-unfinished\", \"linux-cut-off\", \"unknown\", \"windows\"], \"repairedByTheFirmware\": []}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-008/lost-serial-line",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:33:16Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Hang up the serial line while the installer waits for the disk's path, and log in again. Expected: The installer has ended, nothing is mounted, no block is written, and the password is in no file and not in the log. Observed: {\"blocks\": 0, \"directories\": \"\", \"left\": \"0\", \"passwordInFiles\": [\"0\"], \"running\": \"0\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/nvme",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:39:19Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk of this kind: nvme. Start it alone, and once more behind another connection. Expected: Each start ends at a login of the installed system. Observed: {\"finished\": true, \"left\": [], \"said\": [\"Ferox is installed on /dev/nvme0n1 (root filesystem UUID c32b1f92-7a48-4483-951a-3703c70de5ca).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\"], \"starts\": {\"nvme\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"sata\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/sata",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:40:11Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk of this kind: sata. Start it alone, and once more behind another connection. Expected: Each start ends at a login of the installed system. Observed: {\"finished\": true, \"left\": [], \"said\": [\"Ferox is installed on /dev/sda (root filesystem UUID 062b12f4-296f-4f5c-8b91-16eeb024bd7c).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\"], \"starts\": {\"nvme\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"sata\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/usb",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:41:02Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk of this kind: usb. Start it alone, and once more behind another connection. Expected: Each start ends at a login of the installed system. Observed: {\"finished\": true, \"left\": [], \"said\": [\"Ferox is installed on /dev/sdb (root filesystem UUID 71c6cee0-f5e3-4a30-87d2-4a929f5fed8d).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\"], \"starts\": {\"usb\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"virtio\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/sectors-of-4096",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:41:02Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that is refused on purpose: sectors of 4096. Expected: It is refused, with no write. Observed: {\"blocks\": 0, \"finished\": false, \"left\": [], \"reason\": true, \"said\": [\"ferox-install: /dev/vda has sectors of 4096 bytes. A computer that starts with BIOS, like this one now, cannot start from it\", \"Nothing was written to /dev/vda.\"], \"status\": 1}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/smallest",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:41:52Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk of this kind: smallest. Start it alone, and once more behind another connection. Expected: Each start ends at a login of the installed system. Observed: {\"finished\": true, \"free\": [\"7.5G\", \"1.4G\", \"5.8G\"], \"left\": [], \"said\": [\"Ferox is installed on /dev/vdb (root filesystem UUID f3cd48a4-3e6d-4788-a960-3359b4771561).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\"], \"secondSnapshot\": 0, \"starts\": {\"usb\": {\"root\": \"btrfs /@\", \"state\": \"running\"}, \"virtio\": {\"root\": \"btrfs /@\", \"state\": \"running\"}}, \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-018/too-small",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8, disks nvme: nvme, 12884901888 bytes, sectors of 512, sata: sata, 12884901888 bytes, sectors of 512, usb: usb, 12884901888 bytes, sectors of 512, sectors of 4096: virtio, 12884901888 bytes, sectors of 4096, smallest: virtio, 8589934592 bytes, sectors of 512, too small: virtio, 8589934080 bytes, sectors of 512"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:41:52Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto a disk that is refused on purpose: too small. Expected: It is refused, with no write. Observed: {\"blocks\": 0, \"finished\": false, \"left\": [], \"reason\": true, \"said\": [\"ferox-install: /dev/vdc cannot be used:\", \"it is too small: 8.0 GiB, at least 8.0 GiB is needed\", \"Nothing was written to /dev/vdc.\"], \"status\": 1}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/first-write",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:21Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let the first sector refuse to be written. Expected: It stops at the first step. Observed: {\"events\": [\"device-disk0 fails always to write at sector 0 with error 5, 26.7 s after the launch\", \"device-disk0 works again, 28.1 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> Partitioning /dev/vda\", \"dd: fsync failed for '/dev/vda': Input/output error\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Partitioning /dev/vda\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/writes-in-the-middle",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:35Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let every write fail from the start of the copy on. Expected: It stops, with the reason. Observed: {\"events\": [\"device-disk0 fails always to write with error 5, 31.0 s after the launch\", \"device-disk0 works again, 41.9 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==>  (this takes a while)\", \"ferox-install: the copy failed:\", \"cp: error writing '/run/ferox-install.OxBMmk/target/usr/share/terminfo/d/d410-w': Read-only file system\", \"cp: cannot create regular file '/run/ferox-install.OxBMmk/target/usr/share/terminfo/d/d411-w': Read-only file system\", \"cp: cannot create regular file '/run/ferox-install.OxBMmk/target/usr/share/terminfo/d/d460-w': Read-only file system\", \"cp: cannot create regular file '/run/ferox-install.OxBMmk/target/usr/share/terminfo/d/d461-w': Read-only file system\", \"cp: cannot create regular file '/run/ferox-install.OxBMmk/target/usr/share/terminfo/d/d412+': Read-only file system\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Copying the system (this takes a while)\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/flush",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:42:52Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let the disk take every write, but fail each flush. Expected: It stops, with the reason. Observed: {\"events\": [\"device-disk0 fails always to flush with error 5, 44.7 s after the launch\", \"device-disk0 works again, 59.0 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> Configuring\", \"userdel: /etc/passwd.1 file sync error: Input/output error\", \"userdel: cannot lock /etc/passwd; try again later.\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Configuring\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/one-write-back",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:43:15Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let a single write fail, when the copied data is written back later. Expected: It stops, with the reason. Observed: {\"events\": [\"device-disk0 fails once to write with error 5, 81.7 s after the launch\", \"device-disk0 works again, 82.0 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> \", \"userdel: /etc/passwd.1 file sync error: Input/output error\", \"userdel: cannot lock /etc/passwd; try again later.\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Configuring\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/last-flush",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:43:47Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let each flush fail when everything has been copied and configured. Expected: The installer itself refuses to call that finished. Observed: {\"events\": [\"device-disk0 fails always to flush with error 5, 114.0 s after the launch\", \"device-disk0 works again, 114.3 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==>  with the image\", \"sync: error syncing '/run/ferox-install.2FUzQd/target': Input/output error\", \"ferox-install: /dev/vda did not take all data\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Comparing the copy with the image\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/unreadable-medium",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:44:00Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Let one place in the middle of the live medium's root be unreadable. Expected: The copy stops and says so. Observed: {\"events\": [\"medium fails always to read at sector 944753 with error 5, 115.3 s after the launch\", \"medium works again, 127.4 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> Copying the system (this takes a while)\", \"ferox-install: the copy failed:\", \"cp: error reading '/run/archiso/airootfs/usr/lib/modules/7.3.8-arch1-1/kernel/drivers/gpu/drm/amd/amdgpu/amdgpu.ko.zst': Input/output error\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Copying the system (this takes a while)\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/full-target",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:44:11Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Fill the target while it is written. Expected: It stops and says that there is no space. Observed: {\"events\": [\"medium fails always to read at sector 944753 with error 5, 115.3 s after the launch\", \"medium works again, 127.4 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> Copying the system (this takes a while)\", \"ferox-install: the copy failed:\", \"cp: error writing '/run/ferox-install.zrlJEF/target/usr/bin/grub-bios-setup': No space left on device\", \"cp: error writing '/run/ferox-install.zrlJEF/target/usr/bin/grub-editenv': No space left on device\", \"cp: error writing '/run/ferox-install.zrlJEF/target/usr/bin/grub-file': No space left on device\", \"cp: error writing '/run/ferox-install.zrlJEF/target/usr/bin/grub-fstest': No space left on device\", \"cp: error writing '/run/ferox-install.zrlJEF/target/usr/bin/grub-glue-efi': No space left on device\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Copying the system (this takes a while)\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-015/damaged-copy",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:48:04Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Change one byte, remove one file and give one to another owner between the copy and the comparison. Expected: The installation stops and names the three files. Observed: {\"events\": [\"medium fails always to read at sector 944753 with error 5, 115.3 s after the launch\", \"medium works again, 127.4 s after the launch\"], \"failed\": true, \"left\": [], \"reason\": true, \"said\": [\"==> Comparing the copy with the image\", \"    still at work, since 15 seconds\", \"    still at work, since 30 seconds\", \"    still at work, since 45 seconds\", \"    still at work, since 60 seconds\", \"    still at work, since 75 seconds\", \"    still at work, since 90 seconds\", \"    still at work, since 105 seconds\", \"ferox-install: the copy on /dev/vda differs from the image:\", \"changed /usr/bin/less: 851282e595212933b06a7c2b64ddc8e98f57ceca36d4f9b4a26cb64c014862d8;f 0755 0:0; in the image, 3fc7acaa20febf00725b6190cd8c1e3b613d70ed2db356559d077cee217fb256;f 0755 0:0; on the disk\", \"changed /usr/bin/man: 7e7de9d595c3d25244394e49720627d2b93bb159d13b1b2fd57cc3f2c8dc2df9;f 0755 0:0; in the image, 7e7de9d595c3d25244394e49720627d2b93bb159d13b1b2fd57cc3f2c8dc2df9;f 0755 5:0; on the disk\", \"missing /usr/bin/nano: 6e4c1da52005cc20b4d2514382e7a5d416ec0fe3afc9d8d212de0454b12e6e0c;f 0755 0:0; in the image, nothing on the disk\"], \"saysInstalled\": false, \"saysUnfinished\": true, \"stage\": true, \"stoppedAt\": \"Comparing the copy with the image\"}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+    "Fault made by QEMU between the guest and the image file; not a broken physical disk."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/no-fault",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:07Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Install onto the same disk without a fault. Expected: It succeeds. Observed: {\"finished\": true, \"left\": [], \"said\": [\"\", \"Ferox is installed on /dev/vda (root filesystem UUID f7a7ed71-bf34-420e-ba28-cd1f6b20f84c).\", \"Remove the live medium, restart, and log in as tester. If another system starts,\", \"choose this disk in the computer's own boot menu.\"], \"status\": 0}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ },
+ {
+  "schemaVersion": "1.0",
+  "criterionId": "INS-014/other-disk",
+  "source": {
+   "revision": "a60e01b11a2e0d2bd129382b5ee4f406791342cc"
+  },
+  "subject": {
+   "kind": "image",
+   "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+   "sha256": "13a0e229a555b3f79e9bd2f43ea1098a37bd4e437ec4525f1dd69f43b1fc94d9"
+  },
+  "target": {
+   "id": "x86-64-qemu-bios-kvm-optical",
+   "modality": "vm",
+   "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+  },
+  "procedure": {
+   "id": "vm_disks_test.py",
+   "revision": "ce043aefbab5f7cc800b2ef22977aa615499d8327f7ed499f7fd64653640d1ff"
+  },
+  "observation": {
+   "capturedAt": "2026-12-24T06:50:09Z",
+   "verdict": "Pass",
+   "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/51526495740, attempt 1, job log",
+   "result": "Compare the second disk of this machine with what it held before. Expected: It is the same. Observed: {\"unchanged\": true}",
+   "limitations": [
+    "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+   ]
+  }
+ }
+]

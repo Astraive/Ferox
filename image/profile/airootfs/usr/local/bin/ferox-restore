@@ -30,7 +30,7 @@ With no options it lists the snapshots of this Ferox system, and changes nothing
   --help              show this text
 
 A restore keeps the system that it replaces, under a name that starts with "replaced-". Restore that
-name to go back.
+name to go back. All steps for a system that does not start: less /usr/share/ferox/recovery.txt
 EOT
 }
 

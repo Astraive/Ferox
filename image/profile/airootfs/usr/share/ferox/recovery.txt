@@ -1,0 +1,66 @@
+FEROX: GO BACK TO A STATE THAT WORKED
+
+Read this first
+  * Going back does NOT bring back files in /home and logs in /var/log. They
+    stay as they are now, also when you deleted something there.
+  * It DOES take back everything else in the system: programs, the kernel,
+    settings in /etc, accounts and passwords, and service data in /var/lib.
+    An older password is then valid again.
+  * A snapshot is on the same disk as the system. It is NOT a backup. When the
+    disk breaks, the snapshots are gone too.
+
+Type the lines that begin with "sudo". Words in capital letters stand for
+something of yours: a name from the list, or a disk such as /dev/sda.
+
+
+1. THE SYSTEM STILL STARTS
+
+List the snapshots. "installed" is the state after the installation.
+
+    sudo ferox-restore
+
+See what going back to one of them would change. This writes nothing.
+
+    sudo ferox-restore --snapshot NAME
+
+Go back to it. It asks you to type the name again; anything else cancels.
+
+    sudo ferox-restore --snapshot NAME --restore
+
+Then restart. Until then the computer goes on with the old system.
+
+    sudo reboot
+
+
+2. THE SYSTEM DOES NOT START ANY MORE
+
+First way, without a live medium: switch the computer on, press s in the boot
+menu, choose a snapshot and press Enter. It runs without being changed. When
+it works, make it the current system as in part 1.
+
+Second way, with the live medium: start the Ferox medium. Any version will do.
+Then use the commands of part 1. When several Ferox disks are connected, it
+asks you to choose one:
+
+    sudo ferox-restore --disk DISK --snapshot NAME --restore
+
+Third way: when it says "emergency mode" and asks for a user name, log in
+there with your own name and password. You are root then, and can repair a
+file.
+
+
+3. IT WAS THE WRONG CHOICE
+
+The system that was replaced is kept. Its name begins with "replaced-" and is
+in the list. Restore that name in the same way.
+
+
+4. BEFORE THE NEXT CHANGE
+
+Take a snapshot, with a reason for the list.
+
+    sudo ferox-restore --take NAME --reason "REASON"
+
+Snapshots take space. Delete one that you do not need. This cannot be undone.
+
+    sudo ferox-restore --delete NAME

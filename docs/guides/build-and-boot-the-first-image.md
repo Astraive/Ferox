@@ -53,10 +53,23 @@ Start the live ISO, then:
 ```sh
 sudo ferox-install                             # list the disks
 sudo ferox-install --disk /dev/sdX             # preview; writes nothing
-sudo ferox-install --disk /dev/sdX --install   # asks for a user, then for the disk path again
+sudo ferox-install --disk /dev/sdX --install   # asks for a user and the choices, then for the disk path again
 ```
 
-The installer works offline and writes only to that disk. It refuses a disk that is in use, cannot be read, is too small (under 8 GiB), is part of a storage set, or is the live medium itself. It does not change the computer's boot order: if another system starts, choose the disk in the computer's own boot menu.
+The installer works offline and writes only to that disk. It refuses a disk that is in use, cannot be read, is too small (under 8 GiB), is part of a storage set, or is the live medium itself.
+
+It asks for these, and Enter takes the default. Each can be given as an option too:
+
+| Choice | Default | What to know |
+| --- | --- | --- |
+| `--keymap` | `us` | It holds from the password question on, so that you type the password on the keyboard that you will have. `localectl list-keymaps` lists them. A serial line brings its own keyboard, and the boot menu always has a US one. |
+| `--locale` | `C.UTF-8`, which is English | Ferox itself is not translated. `grep UTF-8 /usr/share/i18n/SUPPORTED` lists them. |
+| `--time-zone` | `UTC` | `timedatectl list-timezones` lists them. |
+| `--boot-entry`, `--no-boot-entry` | no | Only with UEFI. |
+
+Without `--boot-entry` the computer's own list of boot entries stays as it is. If another system starts, choose the disk in the computer's boot menu. With it, the preview shows the list, and Ferox gets an entry that comes first. The others stay, and the last lines say how to take the new one away. If the computer refuses the entry, Ferox is installed all the same and starts by the boot menu.
+
+An unused part of an old RAID, LVM, ZFS or bcache set is refused, because the other disks may still need it. If nothing does, `--erase-set-member` accepts the disk. Installing does not securely erase a disk: parts of the old data stay until something else is written over them.
 
 The preview names the systems on the disk and the space in use, without writing: it says "encrypted" or "not recognised" where it cannot look inside. If the disk changes between the preview and your answer, nothing is written, and you start again with a new preview.
 
@@ -73,9 +86,11 @@ sudo ferox-install --disk /dev/sdX --user anna --install --plan plan
 
 [Where an installation writes](../architecture/installed-system.md) lists every place on the disk.
 
-The disk gets a Btrfs system that starts on both BIOS and UEFI, also after it moved to another connection, such as from USB to SATA. A disk with sectors of 4096 bytes starts only with UEFI, and the installer refuses it on a computer that started with BIOS. Disk encryption, dual boot on one disk, and other languages, keyboards or time zones are not offered yet. The defaults are UTF-8 English, a US keyboard and UTC.
+The disk gets a Btrfs system that starts on both BIOS and UEFI, also after it moved to another connection, such as from USB to SATA. A disk with sectors of 4096 bytes starts only with UEFI, and the installer refuses it on a computer that started with BIOS. Disk encryption and dual boot on one disk are not offered.
 
 ## Restore the system from a snapshot
+
+The text for the bad day is [recovery.txt](../../image/profile/airootfs/usr/share/ferox/recovery.txt). It is on the live medium and on every installed system: `less /usr/share/ferox/recovery.txt`. This part says more about the same commands.
 
 A snapshot keeps the state of the system at one moment. `ferox-install` ends by taking the first one, `installed`. Take another before a change that you may want to undo:
 
@@ -122,6 +137,8 @@ sudo ferox-restore --snapshot installed --restore
 ```
 
 With several Ferox disks attached, it asks you to name one with `--disk /dev/sdX`. The others are not touched.
+
+**From the emergency mode.** When the start stops early, for example because of a mistake in `/etc/fstab`, the screen and the serial line say so and ask for a user name. The name and the password of a person who may use `sudo` open a root shell. [Why it works like this](../architecture/installed-system.md#a-shell-when-the-system-does-not-start).
 
 A power cut during a restore leaves either the old system or the restored one, never half of one. The next restore clears up what was left over. Ctrl-C or a closed terminal stops a restore only before the two systems change places. The last line says whether it was done, and the replaced system is kept in any case.
 

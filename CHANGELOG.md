@@ -14,5 +14,7 @@
 - `ferox-status` says which optional parts of Ferox a system has. Nothing asks for them before.
 - The installer carries out exactly the plan that it showed, stops when the disk has changed since, and compares the copy with the image before it calls the system installed. A disk with an unfinished installation says so when it starts. See [where an installation writes](docs/architecture/installed-system.md).
 - `ferox-restore` takes, lists, restores and deletes snapshots, shows the effect first, and can undo a restore. It works in the installed system and from the live medium, and the boot menu can start a snapshot without changing it. See [what a restore takes back](docs/architecture/rollback-boundary.md).
+- The installer asks for the keyboard, the language and the time zone, can add a boot entry with `--boot-entry`, and takes an old part of a storage set with `--erase-set-member`. Long steps say that they go on.
+- An installed system that does not start asks for the first user's password and opens a root shell. The steps to get a system back are in `/usr/share/ferox/recovery.txt`, on the live medium too.
 
 No software releases have shipped.

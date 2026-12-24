@@ -364,7 +364,7 @@ class SerialChannel:
         self.expect(r"(?<!Last )login: ", timeout)
         self.settle(quiet=1)
         self.send(user + "\r")
-        self.expect(r"Password: ", deadline - time.monotonic())
+        self.expect(r"Passwor[dt]: ", deadline - time.monotonic())
         self.settle()
         self.send(password + "\r", secret=True)
         match = self.expect(rf"(?:{prompt_regex})|(?P<refused>Login incorrect)",
@@ -493,17 +493,21 @@ class SerialVM(SerialChannel):
     a file beside them, and each write and flush is logged. Then the images get what a real disk would have. After an
     ordinary end that is everything. After cut_power() it is only what the guest had flushed: a disk may lose the rest.
     fail() makes a disk or the disc return errors from that moment on.
+
+    UEFI starts with an empty variable store each time. With `variables`, a path, it keeps what is in that file, as a computer
+    does, and the caller removes the file.
     """
 
     def __init__(self, iso=None, disks=(), firmware="bios", accel="tcg", memory=2048, smp=2,
                  out_dir=".", network=False, snapshot=False, credentials=None, serial_port=1,
                  kernel=None, initramfs=None, append="", usb=False,
-                 usb_drive=None, usb_writes=False, later=None, lossy=False):
+                 usb_drive=None, usb_writes=False, later=None, lossy=False, variables=None):
         if firmware not in ("bios", "uefi") or accel not in ("tcg", "kvm"):
             raise ValueError("firmware must be bios or uefi, accel must be tcg or kvm")
         self.iso = iso
         self.disks = tuple(disk if isinstance(disk, Disk) else Disk(Path(disk)) for disk in disks)
         self.lossy = lossy
+        self.variables = variables
         self.firmware = firmware
         self.accel = accel
         self.memory = memory
@@ -540,8 +544,9 @@ class SerialVM(SerialChannel):
         if not pair:
             raise VMUnavailable("OVMF code and variable-store template not found")
         self.identity["firmwareFiles"] = {os.path.realpath(path): sha256(path) for path in pair}
-        self._vars = self.out_dir / "ovmf-vars.fd"
-        shutil.copyfile(pair[1], self._vars)
+        self._vars = Path(self.variables or self.out_dir / "ovmf-vars.fd")
+        if not (self.variables and self._vars.exists()):
+            shutil.copyfile(pair[1], self._vars)
         return ["-drive", f"if=pflash,unit=0,format=raw,readonly=on,file={_option_path(pair[0])}",
                 "-drive", f"if=pflash,unit=1,format=raw,file={_option_path(self._vars)}"]
 
@@ -682,7 +687,7 @@ class SerialVM(SerialChannel):
         self.close(ended)
         if self._qmp:
             self._qmp.close()
-        if self._vars:
+        if self._vars and not self.variables:
             self._vars.unlink(missing_ok=True)
         if self.lossy:
             for number, disk in enumerate(self.disks):
