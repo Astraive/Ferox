@@ -520,8 +520,6 @@ def refusals(cases):
                 after="rm /efi/filler; cp -a /run/efi/. /efi/EFI/; sync")
         attempt(here, "no-efi-partition", "has no EFI partition of Ferox", before="umount /efi; sfdisk --part-label --force /dev/vda 2 other 2>/dev/null; sync; udevadm settle",
                 after="sfdisk --part-label --force /dev/vda 2 ferox-efi 2>/dev/null; sync; udevadm settle; mount /efi")
-        space = here.ask("fallocate -l 600M /efi/filler 2>/dev/null; dd if=/dev/zero of=/efi/filler bs=1M 2>/dev/null; sync; df --output=avail /efi | tail -n1; "
-                         "ferox-restore --snapshot good | tail -n1; rm /efi/filler; sync")
         # The disk stops taking writes. Btrfs then gives up writing for good, and says so.
         vm.fail(0, "write")
         here.ask("echo x >/etc/ferox-write; timeout 60 sync -f /; timeout 60 btrfs filesystem sync /", 300)
@@ -533,6 +531,18 @@ def refusals(cases):
     with installed(cases, disk, "faults-after") as vm:
         here = Machine(cases, vm, cases.password)
         still = here.health
+        # The boot code still fits, but nothing more can be written beside it. It stays full until the disk was started.
+        room = here.ask("fallocate -l 600M /efi/filler 2>/dev/null; dd if=/dev/zero of=/efi/filler bs=1M 2>/dev/null; sync; df --output=avail /efi | tail -n1")
+        full, full_output = here.restore("good")
+        here.power_off()
+    full_starts = {}
+    for firmware in ("bios", "uefi"):
+        with start(cases, disk, f"faults-full-efi-{firmware}", firmware=firmware) as vm:
+            here = Machine(cases, vm, cases.password)
+            full_starts[firmware] = {**here.health, "room": here.ask("df --output=avail /efi | tail -n1").strip()}
+    with installed(cases, disk, "faults-again") as vm:
+        here = Machine(cases, vm, cases.password)
+        here.do("rm /efi/filler && sync -f /efi")
         status, output = here.restore("good")
         here.power_off()
     with start(cases, disk, "faults-restored") as vm:
@@ -543,13 +553,57 @@ def refusals(cases):
                require={"results": {name: {"refused": True, "reason": True, "sameSubvolumes": True} for name in results}, "count": 8, "damagedPlaces": True, "starts": HEALTHY},
                observed={"results": {name: {key: value for key, value in result.items() if key != "said"} for name, result in results.items()}, "count": len(results),
                          "said": {name: result["said"] for name, result in results.items()}, "damagedPlaces": places > 0, "starts": still})
-    cases.case("REC-005/full-efi-partition", "Fill the EFI partition while the boot code on it still fits.",
-               expected="A restore needs no room there, because it never writes to it.", require={"previewWorks": True},
-               observed={"previewWorks": "Preview only" in space, "said": space.splitlines()})
+    cases.case("REC-005/full-efi-partition", "Fill the EFI partition while the boot code on it still fits, restore, and start the disk on both firmwares.",
+               expected="The restore succeeds, because it never writes there, and both starts end at a login with the partition still full.",
+               require={"room": "0", "status": 0, "starts": {firmware: {**HEALTHY, "room": "0"} for firmware in ("bios", "uefi")}},
+               observed={"room": room.strip(), "status": full, "starts": full_starts, "said": full_output.splitlines()[-4:]})
     cases.case("REC-009/without-the-fault", "Take the faults away and try again.", expected="The restore succeeds, and the system starts.",
                require={"status": 0, "starts": HEALTHY}, observed={"status": status, "starts": after, "said": output.splitlines()[-4:]})
     cases.case("REC-008/little-space", "Take a snapshot on a full disk.", expected="It is refused with a reason.",
                require={"refused": True, "reason": True}, observed=results["snapshot-on-a-full-disk"])
+    disk.unlink()
+
+
+# --- Signals ------------------------------------------------------------------------------------------------
+
+# Restore again and again, and send a signal so many milliseconds after the line of the exchange. Prints the end of each run,
+# whether the replaced system is still there by its number, and whether something was left over.
+SIGNALS = r"""cat >/run/signals <<'END'
+top=/run/signals-top; mkdir -p $top; mount -o subvolid=5 /dev/vda3 $top
+number=0
+for delay in 0 0 0 1 2 3 5 8 13 20 30 50; do
+  number=$((number + 1)); [ $((number % 2)) = 0 ] && signal=INT || signal=TERM
+  old=$(btrfs inspect-internal rootid $top/@); : >/run/log
+  (until grep -q '==> Exchanging' /run/log; do :; done; sleep 0.0$(printf %02d $delay); pkill -$signal --oldest --full '^bash [^ ]*/ferox-restore ') &
+  ferox-restore --snapshot good --restore --confirm good >/run/log 2>&1; status=$?; wait
+  new=$(btrfs inspect-internal rootid $top/@); there=no
+  for place in $top/@ $top/@replaced-*; do [ "$(btrfs inspect-internal rootid $place)" = "$old" ] && there=yes; done
+  [ "$new" = "$old" ] && restored=no || restored=yes
+  said=nothing; grep -q '^Restored: good\.' /run/log && said=yes; grep -q '^Not restored\.' /run/log && said=no
+  left=no; [ -e $top/@restoring ] && left=yes
+  echo "run $signal $delay status=$status there=$there restored=$restored said=$said left=$left"
+done
+umount $top
+END
+bash /run/signals"""
+
+
+def signals(cases):
+    disk = copy_of(cases, "signals")
+    with installed(cases, disk, "signals") as vm:
+        here = Machine(cases, vm, cases.password)
+        here.do("ferox-restore --take good && echo newer >/etc/ferox-signal-test")
+        output = here.ask(SIGNALS, 900)
+        here.power_off()
+    with start(cases, disk, "signals-after") as vm:
+        after = Machine(cases, vm, cases.password).health
+    runs = [dict(word.split("=") for word in line.split()[3:]) for line in output.splitlines() if line.startswith("run ")]
+    cases.case("REC-009/signals-at-the-exchange", "Restore twelve times, and send SIGTERM or SIGINT 0 to 50 ms after the line that announces the exchange.",
+               expected="The system that was current before each run is still on the disk, the message says what was done, and the disk starts.",
+               require={"runs": 12, "lost": 0, "wrongMessage": 0, "leftOver": 0, "starts": HEALTHY},
+               observed={"runs": len(runs), "lost": sum(run["there"] != "yes" for run in runs), "wrongMessage": sum(run["restored"] != run["said"] for run in runs),
+                         "leftOver": sum(run["left"] != "no" for run in runs), "restored": sum(run["restored"] == "yes" for run in runs), "starts": after,
+                         "said": output.splitlines()[-12:]})
     disk.unlink()
 
 
@@ -563,4 +617,4 @@ if __name__ == "__main__":
     parser.add_argument("--packages", type=Path, required=True)
     own, rest = parser.parse_known_args()
     PACKAGES = own.packages
-    sys.exit(main(__doc__, __file__, [installation, restore_across_updates, power_cuts, boot_menu, from_the_live_medium, refusals, finish], rest))
+    sys.exit(main(__doc__, __file__, [installation, restore_across_updates, power_cuts, boot_menu, from_the_live_medium, refusals, signals, finish], rest))
