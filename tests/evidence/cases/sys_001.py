@@ -5,8 +5,8 @@ from ferox_image.kernel import (bound_configuration, decode_baseline, decode_rev
 from ferox_image.lock import decode
 
 ticket = evidence.Ticket(
-    "SYS-001", "Proposed kernel source and initial configuration",
-    limits=("The proposed decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no "
+    "SYS-001", "Kernel source and initial configuration of the first image",
+    limits=("The accepted decision is docs/architecture/kernel-baseline.md. This case walks through its records; it starts no "
             "kernel.",
             "The virtual machine results named by each target are in the receipts of that workflow run.",
             "A driver in the configuration is not support for a device. No physical device was tested."))
