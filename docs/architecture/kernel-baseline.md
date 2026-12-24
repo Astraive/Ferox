@@ -2,7 +2,7 @@
 
 **Accepted on 24 December 2026:** the first image uses Arch's `linux` package 7.3.8.arch1-1 from the pinned snapshot, unchanged. Ferox adds no patch and no configuration option. The prototype is built with this kernel, by the route that [OSB-006](base-candidates/choose-how-kernel-inputs-would-enter-a-candidate-build.md) recommended.
 
-**Basis:** the project owner was asked "Should I record that Ferox's first image uses Arch's standard Linux kernel, unchanged?" and answered "Record it". They had already accepted Arch Linux as the base, with its packages fixed to the snapshot of 15 December 2026; [pull request 296](https://github.com/Astraive/Ferox/pull/296) records that for [FND-001](https://github.com/Astraive/Ferox/issues/5). This is the decision of [SYS-001](https://github.com/Astraive/Ferox/issues/59).
+**Basis:** the project owner was asked "Should I record that Ferox's first image uses Arch's standard Linux kernel, unchanged?" and answered "Record it", in their chat with Claude, which wrote this page. They had already accepted Arch Linux as the base, with its packages fixed to the snapshot of 15 December 2026; [pull request 296](https://github.com/Astraive/Ferox/pull/296) records that for [FND-001](https://github.com/Astraive/Ferox/issues/5). This is the decision of [SYS-001](https://github.com/Astraive/Ferox/issues/59).
 
 The answer settles the kernel. The lists of facilities, targets and exclusions below follow from this package and from the first virtual machines. They were prepared for review and checked by programs; the owner did not go through them line by line, and correcting one needs no new decision about the kernel.
 
