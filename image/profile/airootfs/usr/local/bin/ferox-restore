@@ -9,8 +9,10 @@ readonly SPARE=$((512 * MIB)) # what has to stay free, so that the running syste
 readonly UNFINISHED="# ferox: unfinished installation"
 readonly NOTE=var/lib/ferox/snapshot # in a snapshot: when and why it was taken
 readonly PREPARED=@restoring
+# What ends this script early: the keys of the terminal, a request to stop, a closed terminal and a closed pipe.
+readonly SIGNALS=(INT QUIT TERM HUP PIPE)
 
-work="" top="" changing="" done_already="" stage="" leaving="" status=0
+work="" top="" changing="" was="" stage="" leaving="" status=0
 
 usage() {
     cat <<'EOT'
@@ -38,24 +40,31 @@ die() { printf 'ferox-restore: %s\n' "$*" >&2; exit 1; }
 usage_error() { printf 'ferox-restore: %s\n' "$*" >&2; usage >&2; exit 2; }
 cancel() { say "Cancelled."; exit 1; }
 
+signals_stop_it() {
+    trap 'on_signal 130' INT QUIT
+    trap 'on_signal 143' TERM HUP
+    trap 'on_signal 141' PIPE
+}
+# The programs that it starts inherit this.
+nothing_stops_it() { trap '' "${SIGNALS[@]}"; }
+
 # The first signal, or the end, cleans up. What comes later must not stop it.
 on_signal() { [[ -n "$leaving" ]] || on_exit "$1"; }
 
 on_exit() {
     # shellcheck disable=SC2319  # without an argument, this is the status that the script ends with
     status=${1:-$?} leaving=1
-    trap '' INT TERM HUP
+    nothing_stops_it
     trap - EXIT
     set +e  # nobody may be there to read the messages
     [[ -z "${1:-}" ]] || say ""  # the line that asks a question has no end yet
-    if [[ -n "$changing" && -z "$done_already" ]]; then
-        # The copy was never a system that somebody used.
-        [[ ! -d "$top/$PREPARED" ]] || btrfs --quiet subvolume delete "$top/$PREPARED" >/dev/null 2>&1 || true
-        {
-            say ""
-            say "Not restored. It stopped at: $stage. The current system is still in place and unchanged."
-        } >&2
-    elif ((status != 0)) && [[ -n "$top" && -z "$done_already" ]]; then
+    if ((status != 0)) && [[ -n "$changing" ]]; then
+        if [[ -n "$(id_of "$top/@" 2>/dev/null)" ]]; then
+            "stopped_$changing"
+        else
+            say "The file system on $node cannot be read any more, so it is not known what was done. Run ferox-restore again to see it."
+        fi >&2
+    elif ((status != 0)) && [[ -n "$top" ]]; then
         say "Nothing was changed." >&2
     fi
     if [[ -n "$work" ]]; then
@@ -68,6 +77,50 @@ on_exit() {
         rm -rf --one-file-system "$work"
     fi
     exit "$status"
+}
+
+# What a change that did not reach its end has done. The disk is asked, and not a variable of this script: a signal can
+# arrive after a step was done and before the script could write that down.
+
+stopped_restore() {
+    say ""
+    if [[ "$(id_of "$top/@")" == "$was" ]]; then
+        ! copy_is_unused || btrfs --quiet subvolume delete "$top/$PREPARED" >/dev/null 2>&1
+        say "Not restored. It stopped at: $stage. The current system is still in place and unchanged."
+    elif [[ -d "$top/$PREPARED" ]]; then
+        say "Restored: $subject. But it stopped at: $stage."
+        say "The replaced system is complete and has no name yet. The next --take, --restore or --delete gives it one."
+        say "Restart now: what is written to / before that goes to the replaced system."
+    else
+        say "Restored: $subject. The replaced system is $kept. Restart now."
+    fi
+}
+
+stopped_take() {
+    local state target="$top/@snapshots/$subject"
+    state=$(btrfs property get -t subvol "$target" ro 2>/dev/null)
+    if [[ ! -d "$target" ]]; then
+        say "No snapshot was taken."
+    elif [[ "$state" == ro=true ]]; then
+        btrfs filesystem sync "$top" >/dev/null
+        say "Taken: $subject. It stopped after that."
+    elif [[ "$state" == ro=false ]] && btrfs --quiet subvolume delete "$target" >/dev/null 2>&1; then
+        say "No snapshot was taken."
+    else
+        say "The snapshot $subject is not finished and could not be removed. Remove it with --delete $subject."
+    fi
+}
+
+stopped_delete() {
+    local place gone=""
+    for place in "${inner[@]}"; do [[ -d "$top/$place" ]] || gone+=" ${place#"$(place_of "$subject")"}"; done
+    if [[ ! -d "$top/$(place_of "$subject")" ]]; then
+        say "Deleted: $subject. It stopped before all of the space was free. That goes on by itself."
+    elif [[ -n "$gone" ]]; then
+        say "Not deleted: $subject. But these subvolumes inside it are gone for good:$gone"
+    else
+        say "Nothing was deleted."
+    fi
 }
 
 # --- Finding the system ----------------------------------------------------------
@@ -140,6 +193,8 @@ open_to_change() {
     if ! mount -t btrfs -o rw,subvolid=5 "$node" "$top" || ! btrfs filesystem sync "$top" >/dev/null 2>&1 || [[ "$(findmnt -no FS-OPTIONS "$top")" != rw,* ]]; then
         die "the file system on $node is read-only, as after an error of the disk"
     fi
+    was=$(id_of "$top/@")
+    changing=$action
 }
 
 # The path of a name that a person uses, below the top of the file system.
@@ -171,9 +226,16 @@ running_id() {
     fi
 }
 
+# The files that the first entry of a system's boot menu starts, below its root. That is the one that starts by itself.
+started_files() {
+    awk '$1 == "}" && found { exit }
+        $1 == "linux" { found = 1; print $2 }
+        $1 == "initrd" && found { for (number = 2; number <= NF; number++) print $number }' "$1/boot/grub/grub.cfg" | sed 's|^/@/|/|'
+}
+
 # Print one line for each reason why a snapshot cannot be restored. No output means it can be.
 problems_of() {
-    local root=$1 place=$2 kernel release name
+    local root=$1 place=$2 kernel release name file
     is_subvolume "$root" || { say "there is no such snapshot"; return; }
     # A replaced system can be written, because it was in use. A snapshot that can be was not finished, or was changed.
     [[ "$place" != @snapshots/* || "$(btrfs property get -t subvol "$root" ro)" == ro=true ]] ||
@@ -193,6 +255,10 @@ problems_of() {
     (($# > 0)) || say "it has no kernel modules"
     if ! grep -qs "root=UUID=$file_system " "$root/boot/grub/grub.cfg" || [[ "$(head -n1 "$root/boot/grub/grub.cfg")" == "$UNFINISHED" ]]; then
         say "it has no boot menu for this file system"
+    else
+        while read -r file; do
+            [[ -s "$root$file" ]] || say "its boot menu starts $file, which it does not have"
+        done < <(started_files "$root")
     fi
 }
 
@@ -254,7 +320,11 @@ only_in_first() { comm -23 <(sort -u <<<"$1") <(sort -u <<<"$2") | grep . | past
 packages() { (cd "$1/var/lib/pacman/local" 2>/dev/null && printf '%s\n' */ | sed -n 's|/$||p') || true; }
 accounts() { awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }' "$1/etc/passwd" 2>/dev/null || true; }
 
-inner_subvolumes() { btrfs subvolume list -o "$1" | sed 's/^ID .* path //' | sed "s|^${2}/|/|"; }
+# Every subvolume below a place, at any depth, each before the one that it is in.
+inner_subvolumes() {
+    btrfs subvolume list "$top" | sed -nE 's/^ID [0-9]+ gen [0-9]+ top level [0-9]+ path //p' |
+        awk -v place="$1/" 'index($0, place) == 1' | LC_ALL=C sort -r
+}
 
 # The files that an update of the boot loader changes: GRUB's core on the disk, and the modules in /boot that belong to it.
 # args: the root of a system, and where the EFI partition is mounted
@@ -324,7 +394,7 @@ show_effect() {
     [[ "$modules_from" == "$root" ]] || say "  GRUB's modules in /boot stay, because they belong to the newer boot code on the disk"
     say ""
     say "Not touched: /home, /var/log, the other snapshots, the boot code on the disk, and every other disk."
-    found=$(inner_subvolumes "$top/@" @ | paste -sd ' ')
+    found=$(inner_subvolumes @ | sed 's|^@||' | paste -sd ' ')
     [[ -z "$found" ]] || say "Not taken along: $found. These are subvolumes of their own and stay in the replaced system."
     say ""
     say "The current system is kept as replaced-DATE. To undo the restore, restore that name in the same way."
@@ -336,18 +406,33 @@ show_effect() {
 # What the preview was made from. If any of it is another one afterwards, the person has not seen it.
 state() { btrfs subvolume list -u -q "$top" | awk '{ print $2, $9, $11, $13 }'; }
 
+# One change at a time. The kernel opens the lock again when this script ends, whatever ends it.
+only_one() {
+    local lock
+    exec {lock}>/run/ferox-restore-lock
+    flock --nonblock "$lock" || die "another ferox-restore is at work. Wait until it has ended"
+}
+
 # After a cut there can be one subvolume too many. The copy that a restore makes is always the newest one. If it is still
 # under its first name, nobody ever used it. If the current system is newer, the exchange was done, and the other one is
-# the system that was replaced.
+# the system that was replaced. When the numbers cannot be read, the answer is no: only an unused copy may be deleted.
+copy_is_unused() {
+    local copy current
+    copy=$(id_of "$top/$PREPARED" 2>/dev/null) && current=$(id_of "$top/@" 2>/dev/null) || return 1
+    [[ "$copy" =~ ^[0-9]+$ && "$current" =~ ^[0-9]+$ ]] && ((copy > current))
+}
+
 clear_up() {
     [[ -d "$top/$PREPARED" ]] || return 0
-    if (($(id_of "$top/$PREPARED") > $(id_of "$top/@"))); then
+    nothing_stops_it  # so that it always says what it did
+    if copy_is_unused; then
         btrfs --quiet subvolume delete "$top/$PREPARED"
         say "Cleared up after a restore that was cut off before it changed the current system."
     else
         keep_replaced
         say "Cleared up after a restore that was cut off at its end. The replaced system is now $kept."
     fi
+    signals_stop_it
 }
 
 keep_replaced() {
@@ -356,7 +441,7 @@ keep_replaced() {
     kept=$name
     while [[ -e "$top/@$kept" ]]; do number=$((number + 1)) kept=$name-$number; done
     mv --no-target-directory "$top/$PREPARED" "$top/@$kept"
-    btrfs filesystem sync "$top" >/dev/null
+    btrfs filesystem sync "$top" >/dev/null || say "Warning: the disk reported an error." >&2
 }
 
 check_space() {
@@ -386,7 +471,6 @@ restore() {
     check_space
     # Btrfs counts for as long as the file system exists. Only what comes now matters here.
     errors=$(btrfs device stats "$top")
-    changing=1
     step "Reading all of the snapshot"
     # Btrfs checks each block that it reads. A damaged one must not take the place of a system that works.
     found=$(cd "$root" && find . -xdev -type f -print0 | xargs -0 -r cat 2>&1 >/dev/null | head -n 3) || true
@@ -403,11 +487,12 @@ restore() {
     sync --file-system "$top" || die "the disk did not take all data"
     [[ "$(btrfs device stats "$top")" == "$errors" ]] || die "the disk reported errors while the copy was written"
     step "Exchanging the two systems"
+    # Until the replaced system has its name. After that there is nothing left to stop.
+    nothing_stops_it
     # One operation of the file system: after a power cut it either happened or not.
     mv --exchange --no-target-directory "$top/$PREPARED" "$top/@"
-    done_already=1
-    btrfs filesystem sync "$top" >/dev/null || say "Warning: the disk reported an error. Look at the list before you restart." >&2
-    step "Keeping the replaced system"
+    btrfs filesystem sync "$top" >/dev/null || say "Warning: the disk reported an error. Look at the list before you restart." >&2 || true
+    step "Keeping the replaced system" || true  # nobody may be there to read it
     keep_replaced
     say ""
     say "Restored: $name. The replaced system is $kept."
@@ -431,36 +516,42 @@ take() {
     # Until here it can be written, and a snapshot like that is never restored.
     btrfs property set -t subvol "$target" ro true
     btrfs filesystem sync "$top" >/dev/null
+    nothing_stops_it
     say "Taken: $name. /home and /var/log are not part of it, and it is no backup: it is on the same disk."
 }
 
 delete() {
-    local name=$1 root inner before
-    root="$top/$(place_of "$name")"
-    is_subvolume "$root" || die "there is no snapshot $name"
-    [[ "$(id_of "$root")" != "$(running_id)" ]] || die "$name is in use: this computer runs from it now"
+    local name=$1 place before part
+    place=$(place_of "$name")
+    is_subvolume "$top/$place" || die "there is no snapshot $name"
+    [[ "$(id_of "$top/$place")" != "$(running_id)" ]] || die "$name is in use: this computer runs from it now"
     before=$(state)
     describe "$name"
     [[ "$(names | grep -cv '^replaced-')" != 1 || "$name" == replaced-* ]] || say "It is the last snapshot. Without one, there is nothing to go back to."
-    inner=$(inner_subvolumes "$root" "$(place_of "$name")" | sort -r)
-    [[ -z "$inner" ]] || say "With it go the subvolumes inside: $(paste -sd ' ' <<<"$inner")"
+    mapfile -t inner < <(inner_subvolumes "$place")
+    for part in "${inner[@]}"; do
+        # A name can be made so that it leads out of the snapshot, through a link.
+        [[ "$(realpath -e -- "$top/$part" 2>/dev/null)" == "$top/$part" ]] ||
+            die "a subvolume inside $name has a name that this does not work with. Delete that one first"
+    done
+    ((${#inner[@]} == 0)) || say "With it go the subvolumes inside: $(printf '%s\n' "${inner[@]#"$place"}" | paste -sd ' ')"
     ask_name "$name" "Deleting cannot be undone. To delete, type the name."
     open_to_change
     [[ "$(state)" == "$before" ]] || die "the snapshots have changed since this list; start again"
-    while read -r inner; do
-        [[ -z "$inner" ]] || btrfs --quiet subvolume delete "$root$inner"
-    done <<<"$inner"
-    btrfs --quiet subvolume delete --commit-after "$root"
     clear_up
+    for part in "${inner[@]}"; do btrfs --quiet subvolume delete "$top/$part"; done
+    btrfs --quiet subvolume delete --commit-after "$top/$place"
     # The space is free when Btrfs has taken the subvolume apart and written that down.
     btrfs subvolume sync "$top" >/dev/null
     btrfs filesystem sync "$top" >/dev/null
+    nothing_stops_it
     say "Deleted: $name. Free space: $(size_of "$(free_bytes)")"
 }
 
 # --- Main ------------------------------------------------------------------------------
 
 disk="" snapshot="" action="" name="" reason="" confirm="" node="" file_system="" modules_from="" kept=""
+inner=()
 while (($#)); do
     case "$1" in
         --disk | --snapshot | --take | --reason | --delete | --confirm)
@@ -488,13 +579,15 @@ done
 [[ "$reason" != *$'\n'* ]] || usage_error "--reason is one line"
 [[ -z "$confirm" || "$action" == restore || "$action" == delete ]] || usage_error "--confirm goes with --restore or --delete"
 [[ -z "$confirm" || "$confirm" == "$snapshot$name" ]] || die "--confirm $confirm is not the same name"
+# For the messages after a stop. No function can hide it behind a variable of its own.
+readonly subject=$snapshot$name
 ((EUID == 0)) || die "run this as the administrator: sudo ferox-restore"
 
 work=$(mktemp -d /run/ferox-restore.XXXXXX)
 mkdir "$work/top" "$work/efi"
 trap on_exit EXIT
-trap 'on_signal 130' INT
-trap 'on_signal 143' TERM HUP
+signals_stop_it
+[[ -z "$action" ]] || only_one
 find_system "$disk"
 open_to_look
 
