@@ -33,13 +33,17 @@ unchanged=every other disk, and the computer's own list of boot entries
 """
 
 
-def render_preview(hostname, locale, keymap, time_zone, user="tester"):
+def render_preview(hostname, locale, keymap, time_zone, user="tester", *,
+                   model="not known", serial="ferox-disk0", connection="virtio"):
     # Run only the real renderer and its two pure helpers. In particular, never
     # source the installer, whose entry point examines physical devices.
     source = INSTALLER.read_text()
     functions = [re.search(rf"^{name}\(\) \{{[^\n]+$", source, re.M).group() for name in ("say", "gib")]
     functions.append(re.search(r"^preview\(\) \{\n.*?^\}", source, re.M | re.S).group())
     plan = PLAN.replace("settings.user=tester\n", f"settings.user={user}\n")
+    plan = plan.replace("disk.model=not known\n", f"disk.model={model}\n")
+    plan = plan.replace("disk.serial=ferox-disk0\n", f"disk.serial={serial}\n")
+    plan = plan.replace("disk.connection=virtio\n", f"disk.connection={connection}\n")
     plan += (f"settings.hostname={hostname}\nsettings.locale={locale}\n"
              f"settings.keymap={keymap}\nsettings.time-zone={time_zone}\n")
     script = "\n".join(["set -euo pipefail", "readonly MIB=1048576", *functions, "plan=$(cat)", "preview"])
@@ -72,6 +76,26 @@ class PreviewTextTest(unittest.TestCase):
                 self.assertIn("root login locked", shown)
                 self.assertIn("the read-only snapshot", shown)
                 self.assertIn("/.snapshots/installed of the finished system", shown)
+                self.assertLessEqual(max(map(len, shown.splitlines())), 80, shown)
+
+    def test_device_identity_remains_readable_with_80_columns(self):
+        # Linux's ATA identity structure (linux/hdreg.h) has 40 model
+        # bytes and 20 serial bytes. All three fields are read by lsblk.
+        ata_model = "ACME SOLID STATE DRIVE 2TB MODEL XY12345"
+        ata_serial = "ACME2026121500000001"
+        self.assertEqual((len(ata_model), len(ata_serial)), (40, 20))
+        for model, serial, connection in (
+                ("not known", "ferox-disk0", "virtio"),
+                (ata_model, ata_serial, "sata"),
+                ("", "", "")):
+            with self.subTest(model=model, serial=serial, connection=connection):
+                shown = render_preview("ferox", "C.UTF-8", "us", "UTC",
+                                       model=model, serial=serial, connection=connection)
+                self.assertIn(model or "not known", shown)
+                if serial:
+                    self.assertIn(serial, shown)
+                if connection:
+                    self.assertIn(connection, shown)
                 self.assertLessEqual(max(map(len, shown.splitlines())), 80, shown)
 
 
