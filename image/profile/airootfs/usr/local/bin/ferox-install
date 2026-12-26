@@ -455,7 +455,9 @@ preview() {
     local -A now=()
     while IFS= read -r line; do now[${line%%=*}]=${line#*=}; done <<<"$plan"
     say "Disk:    ${now[disk.path]}"
-    say "Model:   ${now[disk.model]:-not known}${now[disk.serial]:+, serial ${now[disk.serial]}}${now[disk.connection]:+, ${now[disk.connection]}}"
+    say "Model:   ${now[disk.model]:-not known}"
+    [[ -z "${now[disk.serial]:-}" ]] || say "Serial:  ${now[disk.serial]}"
+    [[ -z "${now[disk.connection]:-}" ]] || say "Connection: ${now[disk.connection]}"
     say "Size:    $(gib "${now[disk.bytes]}") (${now[disk.bytes]} bytes, sectors of ${now[disk.sector-bytes]})"
     say ""
     say "What is on it now (all of it would be lost):"
