@@ -39,6 +39,31 @@ class RecoveryTextTest(unittest.TestCase):
                 self.assertIn("Recovery with other image versions has not been tested.", text)
                 self.assertNotIn("Any version will do", text)
 
+    def test_restore_boundary_is_not_a_promise_to_restore_every_file(self):
+        for path in (RECOVERY, GUIDE):
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text().split()).replace("`", "")
+                self.assertNotIn("take back everything else", text)
+                self.assertIn("boot code on the disk stays", text)
+                self.assertIn("GRUB's modules may stay", text)
+                self.assertIn("Nested subvolumes are not in the snapshot.", text)
+                self.assertIn("Their data stays in the replaced system.", text)
+
+    def test_starting_a_snapshot_has_shared_writable_data(self):
+        for path in (RECOVERY, GUIDE):
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text().split()).replace("`", "")
+                self.assertNotIn("It runs without being changed.", text)
+                self.assertIn("Changes to /home and /var/log stay after restart.", text)
+
+    def test_multiple_live_recovery_disks_require_an_explicit_retry(self):
+        for path in (RECOVERY, GUIDE):
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text().split()).replace("`", "")
+                self.assertIn("lists them and stops without restoring", text)
+                self.assertIn("Use --disk", text)
+                self.assertIn("also to list and preview the intended disk", text)
+
     def test_it_can_be_read_on_a_plain_console(self):
         text = RECOVERY.read_text()
         self.assertRegex(text, r"^[\n\x20-\x7e]+$")

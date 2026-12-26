@@ -3,11 +3,16 @@ FEROX: GO BACK TO A STATE THAT WORKED
 Read this first
   * Going back does NOT bring back files in /home and logs in /var/log. They
     stay as they are now, also when you deleted something there.
-  * It DOES take back everything else in the system: programs, the kernel,
+  * It takes back what the system snapshot contains: programs, the kernel,
     settings in /etc, accounts and passwords, and service data in /var/lib.
     An older password is then valid again.
   * A snapshot is on the same disk as the system. It is NOT a backup. When the
     disk breaks, the snapshots are gone too.
+  * The boot code on the disk stays. GRUB's modules may stay to match it.
+    Other snapshots and other disks stay too.
+  * Separate Btrfs storage inside the system is not taken along.
+    Nested subvolumes are not in the snapshot.
+    Their data stays in the replaced system.
 
 Type the lines that begin with "sudo". Words in capital letters stand for
 something of yours: a name from the list, or a disk such as /dev/sda.
@@ -35,12 +40,15 @@ Then restart. Until then the computer goes on with the old system.
 2. THE SYSTEM DOES NOT START ANY MORE
 
 First way, without a live medium: switch the computer on, press s in the boot
-menu, choose a snapshot and press Enter. It runs without being changed. When
-it works, make it the current system as in part 1.
+menu, choose a snapshot and press Enter. Changes to its system files are
+temporary and disappear at restart. Changes to /home and /var/log stay after
+restart. When it works, make it the current system as in part 1.
 
 Second way, with the live medium: Use the Ferox ISO from the installation.
 Recovery with other image versions has not been tested. Then use the commands
-of part 1. When several Ferox disks are connected, it asks you to choose one:
+of part 1. If several Ferox systems are found without a disk choice, it
+lists them and stops without restoring. Use --disk DISK also to list and
+preview the intended disk before restoring it:
 
     sudo ferox-restore --disk DISK --snapshot NAME --restore
 

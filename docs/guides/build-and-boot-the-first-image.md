@@ -103,7 +103,7 @@ sudo ferox-restore --snapshot before-update --restore   # asks for the name, the
 
 Restart after a restore. Until then the computer goes on with the old system.
 
-A restore takes back `/`: programs and their package records, the kernel, `/etc`, accounts and passwords, and service data in `/var/lib`. It does **not** touch `/home`, `/var/log`, the other snapshots or another disk. The preview names the packages, accounts and passwords that would change. [What a restore takes back](../architecture/rollback-boundary.md) has every part and some examples.
+A restore takes back what the system snapshot contains: programs and their package records, the kernel, `/etc`, accounts and passwords, and service data in `/var/lib`. It does **not** touch `/home`, `/var/log`, the other snapshots or another disk. The boot code on the disk stays; GRUB's modules may stay to match it. Nested subvolumes are not in the snapshot. Their data stays in the replaced system. The preview names the packages, accounts and passwords that would change. [What a restore takes back](../architecture/rollback-boundary.md) has every part and some examples.
 
 A snapshot is on the same disk as the system. It is not a backup.
 
@@ -127,7 +127,7 @@ With less than 0.5 GiB free, no snapshot is taken and nothing is restored, becau
 
 ### When the system does not start
 
-**From the boot menu.** Press `s` in the menu, on the screen or over the serial line, and choose a snapshot. It starts with its own kernel. The snapshot stays as it is: changes outside `/home` and `/var/log` are gone after the restart. The login says which command makes it the current system. If the menu itself is damaged, use the live medium.
+**From the boot menu.** Press `s` in the menu, on the screen or over the serial line, and choose a snapshot. It starts with its own kernel. Changes to the snapshot's system files go into a temporary layer and disappear at restart. Changes to `/home` and `/var/log` stay after restart. The login says which command makes it the current system. If the menu itself is damaged, use the live medium.
 
 **From the live medium.** Use the Ferox ISO from the installation. Recovery with other image versions has not been tested. The restore uses the installed disk's snapshot, not a copy of the live image:
 
@@ -136,7 +136,7 @@ sudo ferox-restore                                   # finds the installed syste
 sudo ferox-restore --snapshot installed --restore
 ```
 
-With several Ferox disks attached, it asks you to name one with `--disk /dev/sdX`. The others are not touched.
+If several Ferox systems are found without a disk choice, it lists them and stops without restoring. Use `--disk /dev/sdX` also to list and preview the intended disk before restoring it. The others are not touched.
 
 **From the emergency mode.** When the start stops early, for example because of a mistake in `/etc/fstab`, the screen and the serial line say so and ask for a user name. The name and the password of a person who may use `sudo` open a root shell. [Why it works like this](../architecture/installed-system.md#a-shell-when-the-system-does-not-start).
 
