@@ -38,9 +38,9 @@ First way, without a live medium: switch the computer on, press s in the boot
 menu, choose a snapshot and press Enter. It runs without being changed. When
 it works, make it the current system as in part 1.
 
-Second way, with the live medium: start the Ferox medium. Any version will do.
-Then use the commands of part 1. When several Ferox disks are connected, it
-asks you to choose one:
+Second way, with the live medium: Use the Ferox ISO from the installation.
+Recovery with other image versions has not been tested. Then use the commands
+of part 1. When several Ferox disks are connected, it asks you to choose one:
 
     sudo ferox-restore --disk DISK --snapshot NAME --restore
 

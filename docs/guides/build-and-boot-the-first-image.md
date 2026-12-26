@@ -129,7 +129,7 @@ With less than 0.5 GiB free, no snapshot is taken and nothing is restored, becau
 
 **From the boot menu.** Press `s` in the menu, on the screen or over the serial line, and choose a snapshot. It starts with its own kernel. The snapshot stays as it is: changes outside `/home` and `/var/log` are gone after the restart. The login says which command makes it the current system. If the menu itself is damaged, use the live medium.
 
-**From the live medium.** Start the Ferox live ISO. Any version will do, because nothing is copied from it:
+**From the live medium.** Use the Ferox ISO from the installation. Recovery with other image versions has not been tested. The restore uses the installed disk's snapshot, not a copy of the live image:
 
 ```sh
 sudo ferox-restore                                   # finds the installed system and lists its snapshots

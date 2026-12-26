@@ -30,6 +30,15 @@ class RecoveryTextTest(unittest.TestCase):
             general = re.sub(r"--disk \S+", "--disk DISK", re.sub(r'--reason ".*"', '--reason "REASON"', general))
             self.assertIn(general, COMMANDS, line)
 
+    def test_live_medium_recovery_does_not_claim_cross_version_compatibility(self):
+        # The VM cases install and recover with the same image; other versions were not tested.
+        for path in (RECOVERY, GUIDE):
+            with self.subTest(path=path.name):
+                text = " ".join(path.read_text().split())
+                self.assertIn("Use the Ferox ISO from the installation.", text)
+                self.assertIn("Recovery with other image versions has not been tested.", text)
+                self.assertNotIn("Any version will do", text)
+
     def test_it_can_be_read_on_a_plain_console(self):
         text = RECOVERY.read_text()
         self.assertRegex(text, r"^[\n\x20-\x7e]+$")
