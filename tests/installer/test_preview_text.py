@@ -33,13 +33,13 @@ unchanged=every other disk, and the computer's own list of boot entries
 """
 
 
-def render_preview(hostname, locale, keymap, time_zone):
+def render_preview(hostname, locale, keymap, time_zone, user="tester"):
     # Run only the real renderer and its two pure helpers. In particular, never
     # source the installer, whose entry point examines physical devices.
     source = INSTALLER.read_text()
     functions = [re.search(rf"^{name}\(\) \{{[^\n]+$", source, re.M).group() for name in ("say", "gib")]
     functions.append(re.search(r"^preview\(\) \{\n.*?^\}", source, re.M | re.S).group())
-    plan = PLAN
+    plan = PLAN.replace("settings.user=tester\n", f"settings.user={user}\n")
     plan += (f"settings.hostname={hostname}\nsettings.locale={locale}\n"
              f"settings.keymap={keymap}\nsettings.time-zone={time_zone}\n")
     script = "\n".join(["set -euo pipefail", "readonly MIB=1048576", *functions, "plan=$(cat)", "preview"])
@@ -59,6 +59,19 @@ class PreviewTextTest(unittest.TestCase):
                 for label, value in (("host name", hostname), ("language", locale),
                                      ("keyboard", keymap), ("time zone", time_zone)):
                     self.assertIn(f"{label} {value}", shown)
+                self.assertLessEqual(max(map(len, shown.splitlines())), 80, shown)
+
+    def test_account_summary_remains_readable_with_80_columns(self):
+        # check_names accepts up to 31 lower-case letters in a login name.
+        # A preview without a selected user is allowed as well.
+        for user in ("tester", "u" * 31, ""):
+            with self.subTest(user=user):
+                shown = render_preview("ferox", "C.UTF-8", "us", "UTC", user)
+                self.assertIn(f"one user with sudo ({user})" if user else
+                              "one user with sudo,", shown)
+                self.assertIn("root login locked", shown)
+                self.assertIn("the read-only snapshot", shown)
+                self.assertIn("/.snapshots/installed of the finished system", shown)
                 self.assertLessEqual(max(map(len, shown.splitlines())), 80, shown)
 
 
