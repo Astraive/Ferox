@@ -582,7 +582,8 @@ def text(cases):
     with installed(cases, disk, "text-before") as vm:
         here = Machine(cases, vm, cases.password)
         node, uuid = installed_context(here)
-        on_disk = here.ask(f"cat {TEXT}")
+        status, on_disk = here.run(f"cat {TEXT}")
+        need(status == 0, "the installed recovery text could not be read successfully")
         lines = checked_text_commands(on_disk)
         ran += [do(vm, lines[TAKE], NAME="good", REASON="it works")[0]]
         status, said = do(vm, lines[LIST])
@@ -595,7 +596,10 @@ def text(cases):
         here.power_off()
     with cases.boot("text-medium", disks=(disk, other)) as vm:
         here = Installer(cases, vm)
-        on_medium, greeting = here.ask(f"cat {TEXT}"), here.ask("cat /etc/motd.d/*")
+        status, on_medium = here.run(f"cat {TEXT}")
+        need(status == 0, "the live recovery text could not be read successfully")
+        status, greeting = here.run("cat /etc/motd.d/*")
+        need(status == 0, "the live greeting could not be read successfully")
         lines = checked_text_commands(on_medium)
         head = on_medium.partition("\n1. ")[0]
         need(on_disk == on_medium and TEXT in greeting and max(map(len, on_medium.splitlines())) <= 80

@@ -216,14 +216,19 @@ class RecoverySequenceGuardTest(unittest.TestCase):
                 self.health = ({"root": "overlay", "state": "running"}
                                if fault in ("before-health", "after-health") and fault.startswith(vm.phase) else walkthrough.HEALTHY)
 
-            def ask(self, command):
-                if command == f"cat {walkthrough.TEXT}":
-                    return self_outer.guide + ("\nChanged text\n" if fault == "changed-guide" and self.vm.phase == "medium" else "")
-                if command == "cat /etc/motd.d/*":
-                    return walkthrough.TEXT
-                raise AssertionError(f"unexpected fake observation: {command}")
+            # Preserve the actual output-only wrapper in case the walkthrough
+            # mistakenly uses it for a read whose status is required.
+            ask = walkthrough.Machine.ask
 
-            def run(self, command):
+            def run(self, command, timeout=120):
+                if command == f"cat {walkthrough.TEXT}":
+                    name = self.vm.phase + "-guide-read"
+                    events.append("read-" + name)
+                    return (status(name), self_outer.guide +
+                            ("\nChanged text\n" if fault == "changed-guide" and self.vm.phase == "medium" else ""))
+                if command == "cat /etc/motd.d/*":
+                    events.append("read-medium-greeting")
+                    return status("medium-greeting-read"), walkthrough.TEXT
                 if command == "findmnt -nro SOURCE,UUID,FSTYPE,FSROOT /":
                     value = ("ffffffff-ffff-ffff-ffff-ffffffffffff"
                              if fault == "after-root" and self.vm.phase == "after" else target_uuid)
@@ -244,6 +249,9 @@ class RecoverySequenceGuardTest(unittest.TestCase):
             def power_off(self):
                 events.append("off-" + self.vm.phase)
 
+        class FakeInstaller(FakeMachine):
+            ask = walkthrough.Installer.ask
+
         self_outer = self
         disk = SimpleNamespace(unlink=lambda: events.append("cleanup"))
         def record(*args, **kwargs):
@@ -257,13 +265,13 @@ class RecoverySequenceGuardTest(unittest.TestCase):
         fingerprints = iter(("baseline", "changed" if fault == "changed-other" else "baseline", "baseline"))
         with patch.multiple(walkthrough, copy_of=lambda *args: disk, fingerprint=lambda x: next(fingerprints),
                             installed=lambda cases, disk, name: open_phase(name), start=lambda cases, disk, name: open_phase(name),
-                            Machine=FakeMachine, Installer=FakeMachine, log_in=lambda *args: walkthrough.HEALTHY):
+                            Machine=FakeMachine, Installer=FakeInstaller, log_in=lambda *args: walkthrough.HEALTHY):
             error = None
             try:
                 walkthrough.text(cases)
             except SerialTimeout as caught:
                 error = caught
-        return [event for event in events if not event.startswith("answer-")], events, error
+        return [event for event in events if not event.startswith(("answer-", "read-"))], events, error
 
     def test_each_failed_stage_stops_before_later_fixture_mutation(self):
         cases = {
@@ -290,6 +298,21 @@ class RecoverySequenceGuardTest(unittest.TestCase):
                     self.assertNotIn("answer-after", events)
                 if fault == "wrong-restore-prompt":
                     self.assertEqual(events.count("answer-after"), 1)
+
+    def test_valid_output_from_failed_reads_cannot_authorize_later_mutations(self):
+        # Only the exit status differs from the successful fixture. Every
+        # read still supplies the exact expected text (including the MOTD).
+        for fault, stop, reads in (
+                ("before-guide-read", "before", ["read-before-guide-read"]),
+                ("medium-guide-read", "medium", ["read-before-guide-read", "read-medium-guide-read"]),
+                ("medium-greeting-read", "medium",
+                 ["read-before-guide-read", "read-medium-guide-read", "read-medium-greeting"])):
+            with self.subTest(fault=fault):
+                steps, events, error = self.scenario(fault)
+                self.assertEqual(steps, list(self.steps[:self.steps.index(stop) + 1]))
+                self.assertIsInstance(error, SerialTimeout)
+                self.assertEqual([event for event in events if event.startswith("read-")], reads)
+                self.assertNotIn("answer-medium", events)
 
     def test_successful_fixture_sequence_retains_expected_evidence(self):
         steps, events, error = self.scenario()
