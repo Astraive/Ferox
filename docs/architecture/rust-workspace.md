@@ -43,10 +43,10 @@ An edge in the table may be used and need not be. A new edge or crate changes th
 `feroxctl status` says what a system is made of: kernel, image, firmware, storage, and the versions of the optional parts. It needs no privilege and no daemon, writes nothing and uses no network.
 
 ```text
-kernel    6.18.1-arch1-1 on x86_64
-image     Ferox Linux (prototype) 0.1.0-alpha.1, live from build 0ce1ed30…
-firmware  UEFI, Secure Boot off
-storage   overlay on airootfs at /, 255 of 256 MiB available
+kernel    7.3.8-arch1-1 on x86_64
+image     Ferox Linux (prototype) 0.1.0-alpha.1, live from build aae7757293c8fb99…
+firmware  UEFI, Secure Boot unavailable: this firmware does not have it
+storage   overlay on airootfs at /, 252 of 256 MiB available
 scud      unavailable: the command `scud` is not on this system
 glint     unavailable: the command `glint` is not on this system
 ```

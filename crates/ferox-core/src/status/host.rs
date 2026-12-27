@@ -10,9 +10,9 @@ use super::{Fact, Firmware, Image, ImageBuild, ImageOrigin, Kernel, Storage};
 
 /// What `ferox-install` writes on a system that it installed.
 const INSTALLATION: &str = "/var/lib/ferox/installation";
-/// The variable of the UEFI specification, with the ID of its owner.
-const SECURE_BOOT: &str =
-    "/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
+const EFI_VARIABLES: &str = "/sys/firmware/efi/efivars";
+/// The name in the UEFI specification, with the ID of its owner.
+const SECURE_BOOT: &str = "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
 
 pub fn kernel(root: &Path) -> Fact<Kernel> {
     let line = |path| read(root, path).map(|text| text.trim_end().to_owned());
@@ -101,12 +101,17 @@ pub fn firmware(root: &Path) -> Fact<Firmware> {
 }
 
 fn secure_boot(root: &Path) -> Fact<bool> {
+    let variables = below(root, EFI_VARIABLES);
     // Four bytes of attributes, then the value.
-    match fs::read(below(root, SECURE_BOOT)).as_deref() {
+    match fs::read(variables.join(SECURE_BOOT)).as_deref() {
         Ok([_, _, _, _, value @ (0 | 1)]) => Fact::Known { value: *value == 1 },
         Ok(_) => Fact::unknown("the firmware's variable SecureBoot has an unexpected form"),
         Err(error) if error.kind() == ErrorKind::NotFound => {
-            Fact::unknown("the firmware's variables are not there to read")
+            // Some firmware is built without it. An empty directory only says that nothing is mounted.
+            match fs::read_dir(variables).map(|mut others| others.next().is_some()) {
+                Ok(true) => Fact::unavailable("this firmware does not have it"),
+                _ => Fact::unknown("the firmware's variables are not there to read"),
+            }
         }
         Err(error) => Fact::unknown(format!("the firmware's variable SecureBoot: {error}")),
     }

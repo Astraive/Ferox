@@ -186,6 +186,12 @@ fn what_cannot_be_read_is_unknown_and_the_rest_is_still_told() {
         panic!("{:?}", status.firmware);
     };
     assert!(matches!(secure_boot, Fact::Unknown { .. }));
+    system.write("sys/firmware/efi/efivars/BootCurrent-1", "");
+    let status = system.status();
+    let Some(Firmware::Uefi { secure_boot }) = status.firmware.known() else {
+        panic!("{:?}", status.firmware);
+    };
+    assert!(matches!(secure_boot, Fact::Unavailable { .. }));
     assert!(status.image.known().is_some());
 
     fs::remove_dir_all(system.0.path().join("sys/firmware/efi")).unwrap();

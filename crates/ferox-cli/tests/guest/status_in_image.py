@@ -43,15 +43,20 @@ def expected_status(cases, vm) -> dict:
 
     release, architecture = ask("uname -rm").split()
     file_system, source = ask("findmnt --noheadings --output FSTYPE,SOURCE /").split()
+    secure_boot = None
+    if cases.args.firmware == "uefi":
+        # The last byte of the variable. Firmware that was built without Secure Boot has only the others.
+        variables = "/sys/firmware/efi/efivars"
+        secure_boot = {"0": False, "1": True, "": "unavailable"}[ask(f"od -An -tu1 -j4 {variables}/SecureBoot-* 2>/dev/null").strip()]
+        if ask(f"ls {variables} | grep -c ^BootCurrent-") != "1":
+            raise OSError("the firmware's variables are not mounted")
     blocks, block_bytes = map(int, ask("stat --file-system --format '%b %S' /").split())
     return {
         "kernel": {"release": release, "architecture": architecture},
         "version": ask(". /etc/os-release; echo $VERSION_ID"),
         "build": {"origin": "live", "identity": ask("grep -o 'ferox[.]image=[0-9a-f]*' /proc/cmdline | tail -n1 | cut -d= -f2")},
         "firmware": cases.args.firmware,
-        # The last byte of the variable. A BIOS has none.
-        "secureBoot": {"0": False, "1": True, "": None}[
-            ask("od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-* 2>/dev/null").strip()],
+        "secureBoot": secure_boot,
         "storage": {"fileSystem": file_system, "source": source, "readOnly": False,
                     "sizeBytes": blocks * block_bytes},
     }
@@ -59,10 +64,11 @@ def expected_status(cases, vm) -> dict:
 
 def reported_status(status: dict) -> dict:
     image, firmware, storage = (known(status[name]) for name in ("image", "firmware", "storage"))
+    secure_boot = firmware.get("secureBoot")
     return {
         "kernel": known(status["kernel"]), "version": image["version"], "build": known(image["build"]),
         "firmware": firmware["interface"],
-        "secureBoot": known(firmware["secureBoot"]) if "secureBoot" in firmware else None,
+        "secureBoot": secure_boot.get("value", secure_boot["state"]) if secure_boot else None,
         "storage": {name: storage[name] for name in ("fileSystem", "source", "readOnly", "sizeBytes")},
     }
 
