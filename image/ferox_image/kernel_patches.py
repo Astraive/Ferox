@@ -91,7 +91,11 @@ def decode_series(data: bytes | None) -> Series:
                                row.optional_text("upstream"), row.optional_text("review")))
     series = Series(base.text("label"), base.digest("tree", "artifact"), top.optional_text("review"), tuple(patches),
                     tuple(retired))
-    check_unique(found, "patches", [(patch.id, patch.digest) for patch in (*patches, *retired)])
+    check_unique(found, "patches", [(patch.id, patch.digest) for patch in patches])
+    check_unique(found, "retired", [(patch.id, patch.digest) for patch in retired])
+    found += [Diagnostic("duplicate-identity", pointer("retired", number), "the series still has this patch",
+                         subject=one.id, related=(pointer("patches", other),))
+              for number, one in enumerate(retired) for other, patch in enumerate(patches) if one.id == patch.id != ""]
     if not found:
         check_order(found, series)
     if found:
@@ -352,7 +356,12 @@ def apply_patch(series: Series, number: int, content: bytes, work: Path, files: 
 
 
 def partial_tree(work: Path) -> Path:
-    return work.with_name(work.name + ".partial")
+    """The name of a work tree until it is whole. Neither it nor the whole one may be there already."""
+    partial = work.with_name(work.name + ".partial")
+    for path, code in ((work, "existing-work-tree"), (partial, "interrupted-work-tree")):
+        if os.path.lexists(path):
+            raise refuse(code, "/", f"{path} is there; remove it, and start again from the pristine tree")
+    return partial
 
 
 def apply_series(series: Series, patches: Path, pristine: Path, work: Path, options: Mapping[str, str],
@@ -367,9 +376,6 @@ def apply_series(series: Series, patches: Path, pristine: Path, work: Path, opti
     check_chain(series)
     contents = check_files(series, patches)
     partial = partial_tree(work)
-    for path, code in ((work, "existing-work-tree"), (partial, "interrupted-work-tree")):
-        if os.path.lexists(path):
-            raise refuse(code, "/", f"{path} is there; remove it, and start again from the pristine tree")
     check_base(series, pristine)
     shutil.copytree(pristine, partial, symlinks=True)
     try:
