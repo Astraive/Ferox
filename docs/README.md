@@ -15,6 +15,7 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Live state](architecture/live-state.md): where a live session writes, and how long it lasts.
 - [Live terminal](architecture/live-terminal.md): shell, language, clock and the declared consoles.
 - [Image targets](architecture/image-targets.md): what an image may be planned for, and how other requests are refused.
+- [Test targets](architecture/hardware-targets.md): which machines Ferox may be tested on, what each has to show, and what a request has to say. Proposed.
 - [Image toolchain](architecture/image-toolchain.md): the pinned tools of the build root, and how to check them.
 - [Image input admission](architecture/image-input-admission.md): how the locked files are found, verified and handed to a build.
 - [The root of the image](architecture/image-root.md): why every path is there, and how the root is tried, frozen and packed.

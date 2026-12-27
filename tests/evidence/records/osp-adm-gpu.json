@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-GPU",
+  "deliverable": "platform-adm-gpu",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_gpu.py",
+    "revision": "c1da96b3d8bda0479ff9c4bb47c2f6f43a51e28c1eb2aea522f8bf965ec82ee4"
+  },
+  "cases": [
+    {
+      "id": "exact-parts",
+      "role": "reference",
+      "situation": "Ask for a computer with an accelerator, with the three exact parts and both limits.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The request may be put to the owner, and the base still needs no accelerator.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "coolingLimit",
+          "device",
+          "driver",
+          "loadLimit",
+          "runtime"
+        ],
+        "neededInTheBase": [
+          "start-without-driver"
+        ],
+        "verdict": "Not run"
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "coolingLimit",
+          "device",
+          "driver",
+          "loadLimit",
+          "runtime"
+        ],
+        "neededInTheBase": [
+          "start-without-driver"
+        ],
+        "status": "proposed",
+        "target": "gpu-host-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "device-alone",
+      "role": "contrasting",
+      "situation": "Name only the device, and ask for its speed and whether anybody has one.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The missing parts are named. The table answers neither question, and names no product.",
+      "required": {
+        "availability": "not-covered",
+        "machine": [],
+        "refused": {
+          "coolingLimit": "blocked",
+          "driver": "blocked",
+          "loadLimit": "blocked",
+          "runtime": "blocked"
+        },
+        "speed": "not-covered"
+      },
+      "observed": {
+        "availability": "not-covered",
+        "machine": [],
+        "refused": {
+          "coolingLimit": "blocked",
+          "driver": "blocked",
+          "loadLimit": "blocked",
+          "runtime": "blocked"
+        },
+        "speed": "not-covered"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}
