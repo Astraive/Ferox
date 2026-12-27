@@ -336,40 +336,108 @@ property() { sed -n "s/^$1=//p" <<<"$probed"; }
 
 # --- The plan ----------------------------------------------------------------------
 
+# Bind an already validated plan node and device number to the kernel's actual block object.
+# /sys/dev/block maps major:minor to the device tree, not to a guessed path suffix.
+plan_sysfs_binding() {
+    local node=$1 devno=$2 status actual path observed
+    status=$(LC_ALL=C stat -L --format '%F|%t:%T' -- "$node" 2>/dev/null) || return 1
+    [[ "$status" =~ ^block\ special\ file\|([0-9a-f]{1,8}):([0-9a-f]{1,8})$ ]] || return 1
+    printf -v actual '%d:%d' "$((16#${BASH_REMATCH[1]}))" "$((16#${BASH_REMATCH[2]}))"
+    [[ "$actual" == "$devno" ]] || return 1
+    path=$(readlink -e -- "/sys/dev/block/$devno" 2>/dev/null) || return 1
+    [[ "$path" =~ ^/sys/devices/[A-Za-z0-9_./:+!-]+$ && "$path" != *//* &&
+        "$path/" != */../* && "$path/" != */./* ]] || return 1
+    observed=$(cat -- "$path/dev" 2>/dev/null) || return 1
+    [[ "$observed" == "$devno" ]] || return 1
+    say "$path"
+}
+
+# PARTN may be absent from udev/blkid even if lsblk sees the partition. The read-only
+# kernel partition attribute is the actual number; a real partition is an immediate
+# child of its disk in the device tree. Recheck both bindings and the number.
+plan_kernel_partition() {
+    local selected=$1 selected_no=$2 node=$3 devno=$4 root child partn
+    local root_again child_again number_again
+    root=$(plan_sysfs_binding "$selected" "$selected_no") ||
+        die "cannot bind the selected disk to the kernel for the plan ($selected $selected_no)"
+    child=$(plan_sysfs_binding "$node" "$devno") ||
+        die "cannot bind the partition to the kernel for the plan ($node $devno)"
+    [[ "${child%/*}" == "$root" ]] ||
+        die "the kernel's partition is not a direct child of the selected disk ($node $devno)"
+    partn=$(cat -- "$child/partition" 2>/dev/null) ||
+        die "cannot read the kernel's partition number for the plan ($node $devno)"
+    [[ "$partn" =~ ^[1-9][0-9]*$ && ${#partn} -le 10 ]] &&
+        ((partn <= 2147483647)) ||
+        die "the kernel's partition number is not valid for the plan ($node $devno)"
+    root_again=$(plan_sysfs_binding "$selected" "$selected_no") &&
+        child_again=$(plan_sysfs_binding "$node" "$devno") &&
+        number_again=$(cat -- "$child/partition" 2>/dev/null) &&
+        [[ "$root_again" == "$root" && "$child_again" == "$child" && "$number_again" == "$partn" ]] ||
+        die "the kernel's partition identity changed during the plan ($node $devno)"
+    say "$partn"
+}
+
 # A plan uses the selected disk first and its actual numbered partitions in numeric order.
 # lsblk's enumeration order can be different after the kernel discovers a partition. Do not
 # use that order as part of the plan, guess partition numbers from paths, or ignore a failed inquiry.
 # This is only for the plan; the writing steps still use their own disk_and_partitions inquiry.
 plan_disk_and_partitions() {
-    local selected=$1 listed node type devno major minor partn parent extra whole=""
-    local -A paths=() devices=() numbers=()
-    local -a partitions=()
-    listed=$(LC_ALL=C lsblk -nrpo NAME,TYPE,MAJ:MIN,PARTN,PKNAME "$selected") ||
+    local selected=$1 listed line row=0 node type devno major minor partn parent observed whole="" whole_no="" missing
+    local pairs='^NAME="(/dev/[A-Za-z0-9_./+-]+)" TYPE="([a-z0-9_-]+)" MAJ:MIN="([0-9]+:[0-9]+)" PARTN="([0-9]*)" PKNAME="([^"]*)"$'
+    local -A paths=() devices=() numbers=() devnos=() partns=() parents=()
+    local -a partitions=() partition_nodes=()
+    listed=$(LC_ALL=C lsblk --pairs --paths --noheadings --output NAME,TYPE,MAJ:MIN,PARTN,PKNAME "$selected") ||
         die "cannot read the disk's partitions for the plan"
-    while read -r node type devno partn parent extra; do
-        [[ "$node" =~ ^/dev/[[:alnum:]_./+-]+$ && "$devno" =~ ^(0|[1-9][0-9]*):(0|[1-9][0-9]*)$ && -z "$extra" ]] ||
-            die "cannot identify a device in the plan"
+    while IFS= read -r line; do
+        row=$((row + 1))
+        # The quoted fields distinguish a genuinely empty property from malformed output.
+        # Only the expected keys and safe, unescaped identity fields are accepted, never eval.
+        [[ "$line" =~ $pairs ]] || die "cannot parse a device identity in plan row $row"
+        node=${BASH_REMATCH[1]} type=${BASH_REMATCH[2]} devno=${BASH_REMATCH[3]}
+        partn=${BASH_REMATCH[4]} parent=${BASH_REMATCH[5]}
+        [[ "$node" != *//* && "$node/" != */../* && "$node/" != */./* &&
+            "$devno" =~ ^(0|[1-9][0-9]*):(0|[1-9][0-9]*)$ ]] ||
+            die "cannot identify a device in plan row $row"
         # lsblk prints two unsigned ints in parsable mode. On this x86_64
         # system they are 32-bit; bound their length before shell arithmetic.
         major=${devno%:*} minor=${devno#*:}
-        ((${#major} <= 10 && ${#minor} <= 10)) || die "cannot identify a device in the plan"
-        ((major <= 4294967295 && minor <= 4294967295)) || die "cannot identify a device in the plan"
+        ((${#major} <= 10 && ${#minor} <= 10)) || die "cannot identify a device in plan row $row"
+        ((major <= 4294967295 && minor <= 4294967295)) || die "cannot identify a device in plan row $row"
         [[ -z "${paths[$node]:-}" && -z "${devices[$devno]:-}" ]] ||
-            die "a device occurs more than once in the plan"
+            die "a device occurs more than once in the plan ($node $devno)"
         paths[$node]=1 devices[$devno]=1
         if [[ "$node" == "$selected" ]]; then
             [[ ( "$type" == disk || ( "$type" == loop && "${FEROX_INSTALL_TEST_LOOP:-}" == 1 ) ) &&
-                -z "$partn$parent" ]] || die "the plan's selected device is not a whole disk"
-            whole=$node
+                -z "$partn$parent" ]] || die "the plan's selected device is not a whole disk ($node $type $devno)"
+            whole=$node whole_no=$devno
         else
-            [[ "$type" == part && "$parent" == "$selected" && "$partn" =~ ^[1-9][0-9]*$ ]] ||
-                die "cannot identify a partition of the selected disk in the plan"
-            [[ -z "${numbers[$partn]:-}" ]] || die "a partition number occurs more than once in the plan"
-            numbers[$partn]=1
-            partitions+=("$partn $node")
+            [[ "$type" == part && ( -z "$parent" || "$parent" == "$selected" ) &&
+                ( -z "$partn" || "$partn" =~ ^[1-9][0-9]*$ ) ]] ||
+                die "cannot identify a partition of the selected disk in the plan ($node $type $devno)"
+            partition_nodes+=("$node")
+            devnos[$node]=$devno partns[$node]=$partn parents[$node]=$parent
         fi
     done <<<"$listed"
     [[ -n "$whole" ]] || die "the selected disk is missing from the plan"
+    # The whole disk may have been listed last. Bind every incomplete optional
+    # property against the already identified selected disk, never trust an incomplete row.
+    for node in "${partition_nodes[@]}"; do
+        partn=${partns[$node]} parent=${parents[$node]} devno=${devnos[$node]}
+        if [[ -z "$partn" || -z "$parent" ]]; then
+            missing=""
+            [[ -n "$partn" ]] || missing=PARTN
+            [[ -n "$parent" ]] || missing="${missing:+$missing,}PKNAME"
+            observed=$(plan_kernel_partition "$whole" "$whole_no" "$node" "$devno") ||
+                die "cannot complete missing $missing for the plan ($node $devno)"
+            [[ -z "$partn" || "$partn" == "$observed" ]] ||
+                die "lsblk's partition number disagrees with the kernel for the plan ($node $devno)"
+            partn=$observed
+        fi
+        [[ -z "${numbers[$partn]:-}" ]] || die "a partition number occurs more than once in the plan ($node $devno)"
+        numbers[$partn]=1
+        partitions+=("$partn $node")
+    done
+    same_disk || die "the selected disk changed while identifying partitions for the plan"
     say "0 $whole"
     if ((${#partitions[@]})); then
         printf '%s\n' "${partitions[@]}" | LC_ALL=C sort -k1,1n
@@ -454,6 +522,8 @@ make_plan() {
             say "now.signature.$number=$line"
         done <<<"$signatures"
     fi
+
+    same_disk || die "the selected disk changed while surveying the plan"
 
     # The last MiB is left for the table's copy.
     end=$((bytes / MIB - 1))

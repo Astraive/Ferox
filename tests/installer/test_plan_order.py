@@ -25,6 +25,7 @@ lsblk() {
     case "$*" in
         "-nrpo NAME,TYPE $disk") awk '{print $1, $2}' <<<"$rows" ;;
         "-nrpo NAME,TYPE,MAJ:MIN,PARTN,PKNAME $disk") printf '%s\n' "$rows" ;;
+        "--pairs --paths --noheadings --output NAME,TYPE,MAJ:MIN,PARTN,PKNAME $disk") printf '%s\n' "$pairs_rows" ;;
         *) printf 'unexpected lsblk request: %s\n' "$*" >&2; return 125 ;;
     esac
     return "$enumeration_status"
@@ -47,6 +48,47 @@ blkid() {
         *) return 125 ;;
     esac
 }
+# These functions stand in for every kernel-identity read. No actual stat, readlink,
+# cat, udev, loop or sysfs operation can escape the restricted fake PATH.
+stat() {
+    [[ "$1 $2 $3 $4" == "-L --format %F|%t:%T --" && $# == 5 && "$PROOF" == 1 ]] || return 125
+    case "$5" in
+        /dev/fixture) say "$ROOT_STAT"; return "$ROOT_STAT_STATUS" ;;
+        /dev/fixture-system) say "$CHILD_STAT"; return "$CHILD_STAT_STATUS" ;;
+        *) return 125 ;;
+    esac
+}
+readlink() {
+    [[ "$1 $2" == "-e --" && $# == 3 && "$PROOF" == 1 ]] || return 125
+    case "$3" in
+        /sys/dev/block/8:0) say "$ROOT_LINK"; return "$ROOT_LINK_STATUS" ;;
+        /sys/dev/block/8:3)
+            if [[ "$CHANGE_LINK" == 1 && -e "$LINK_TRACE" ]]; then
+                say /sys/devices/virtual/block/other/fixture-system
+            else
+                : > "$LINK_TRACE"; say "$CHILD_LINK"
+            fi
+            return "$CHILD_LINK_STATUS" ;;
+        *) return 125 ;;
+    esac
+}
+cat() {
+    [[ "$1" == -- && $# == 2 && "$PROOF" == 1 ]] || return 125
+    case "$2" in
+        "$ROOT_LINK/dev") say "$ROOT_DEV"; return "$ROOT_DEV_STATUS" ;;
+        "$CHILD_LINK/dev") say "$CHILD_DEV"; return "$CHILD_DEV_STATUS" ;;
+        "$CHILD_LINK/partition") say "$KERNEL_PART"; return "$KERNEL_PART_STATUS" ;;
+        *) return 125 ;;
+    esac
+}
+same_disk() {
+    if [[ "$DISK_SEQUENCE" == changed ]]; then
+        return 1
+    elif [[ "$DISK_SEQUENCE" == after && -e "$DISK_TRACE" ]]; then
+        return 1
+    fi
+    : > "$DISK_TRACE"
+}
 disk_bytes() { case "$1" in "$disk") say 1000 ;; *) say 100 ;; esac; }
 look_at() {
     case "$1:$2:$3" in
@@ -68,10 +110,26 @@ exit "$SIGNATURE_STATUS"
 """
 
 
+def pairs_row(row):
+    """Convert legacy synthetic rows; malformed input stays malformed.
+
+    Real --pairs output keeps each optional empty field as an explicit name="".
+    """
+    parts = row.split()
+    if len(parts) == 3:
+        parts += ["", ""]
+    elif len(parts) == 4:
+        parts = parts[:3] + (["", parts[3]] if parts[3].startswith("/") else [parts[3], ""])
+    if len(parts) != 5:
+        return "malformed fixture row"
+    return " ".join(f'{key}="{value}"' for key, value in zip(("NAME", "TYPE", "MAJ:MIN", "PARTN", "PKNAME"), parts))
+
+
 class PlanOrderTest(unittest.TestCase):
     def survey(self, rows=ROWS, signatures=SIGNATURES, *, enum_status=0, signature_status=0, root_id="root-id",
                root_holds="Ferox Linux (prototype)", allow_loop=False, table=TABLE,
-               root_number="PART_ENTRY_NUMBER=3", whole_number=""):
+               root_number="PART_ENTRY_NUMBER=3", whole_number="", pair_rows=None, proof=None,
+               disk_sequence="same"):
         source = INSTALLER.read_text()
         # The exact survey section makes the numbered current-state rows and
         # signature lines. Exclude the layout renderer, all entry points and
@@ -84,7 +142,7 @@ class PlanOrderTest(unittest.TestCase):
         names = ("say", "die", "disk_and_partitions", "property")
         definitions = [re.search(rf"^{name}\(\) \{{[^\n]+$", source, re.M).group() for name in names]
         script = "\n".join(("set -euo pipefail", "shopt -s inherit_errexit", *definitions, plan_helpers, MOCKS,
-                            'disk=$1; rows=$2; enumeration_status=$3; root_id=$4; root_holds=$5; fixture_table=$6; root_number=$7; whole_number=$8',
+                            'disk=$1; rows=$2; enumeration_status=$3; root_id=$4; root_holds=$5; fixture_table=$6; root_number=$7; whole_number=$8; pairs_rows=$9',
                             "survey() {", "local number=0 node probed table type name holds used line",
                             block, "}", "survey"))
         with tempfile.TemporaryDirectory(prefix="ferox-plan-order-") as temporary:
@@ -98,9 +156,19 @@ class PlanOrderTest(unittest.TestCase):
             wipefs.write_text(WIPEFS)
             wipefs.chmod(0o755)
             args = Path(temporary) / "arguments"
+            expected = {"ROOT_STAT": "block special file|8:0", "CHILD_STAT": "block special file|8:3",
+                        "ROOT_LINK": "/sys/devices/virtual/block/fixture",
+                        "CHILD_LINK": "/sys/devices/virtual/block/fixture/fixture-system",
+                        "ROOT_DEV": "8:0", "CHILD_DEV": "8:3", "KERNEL_PART": "3"}
+            settings = expected | {f"{key}_STATUS": "0" for key in expected} | {"CHANGE_LINK": "0"}
+            if proof is not None:
+                settings.update(proof)
             result = subprocess.run([shutil.which("bash"), "--noprofile", "--norc", "-c", script, "survey",
-                                     DISK, "\n".join(rows), str(enum_status), root_id, root_holds, table, root_number, whole_number],
-                                    env={"PATH": str(bin_path), "LC_ALL": "C", "SIGNATURES": "\n".join(signatures),
+                                     DISK, "\n".join(rows), str(enum_status), root_id, root_holds, table, root_number, whole_number,
+                                     "\n".join(pairs_row(row) for row in rows) if pair_rows is None else "\n".join(pair_rows)],
+                                    env=settings | {"PATH": str(bin_path), "LC_ALL": "C", "SIGNATURES": "\n".join(signatures),
+                                         "PROOF": "1" if proof is not None else "0", "LINK_TRACE": str(Path(temporary) / "link"),
+                                         "DISK_TRACE": str(Path(temporary) / "disk"), "DISK_SEQUENCE": disk_sequence,
                                          "SIGNATURE_STATUS": str(signature_status), "WIPEFS_ARGUMENTS": str(args),
                                          "FEROX_INSTALL_TEST_LOOP": "1" if allow_loop else "0"},
                                     capture_output=True, text=True, timeout=15)
@@ -238,6 +306,58 @@ class PlanOrderTest(unittest.TestCase):
         result, paths = self.survey(loops, allow_loop=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(paths, [row.split()[0] for row in ROWS])
+
+    def test_missing_optional_properties_use_only_the_bound_kernel_partition(self):
+        expected, expected_paths = self.survey()
+        self.assertEqual(expected.returncode, 0, expected.stderr)
+        for suffix in (f" {DISK}", " 3", ""):
+            with self.subTest(suffix=suffix):
+                # The first raw blank PARTN collapsed into the parent on the hosted version.
+                rows = (ROWS[2], ROWS[1], f"/dev/fixture-system part 8:3{suffix}", ROWS[0])
+                actual, paths = self.survey(rows, proof={})
+                self.assertEqual(actual.returncode, 0, actual.stderr)
+                self.assertEqual(actual.stdout, expected.stdout)
+                self.assertEqual(paths, expected_paths)
+
+    def test_missing_properties_do_not_admit_an_unbound_kernel_partition(self):
+        rows = (*ROWS[:3], f"/dev/fixture-system part 8:3 {DISK}")
+        for proof in (None, {"ROOT_STAT_STATUS": "5"}, {"CHILD_STAT_STATUS": "5"},
+                      {"ROOT_STAT": "regular file|8:0"}, {"CHILD_STAT": "block special file|8:4"},
+                      {"ROOT_LINK_STATUS": "5"}, {"CHILD_LINK_STATUS": "5"},
+                      {"ROOT_LINK": "/outside/fixture"}, {"CHILD_LINK": "/sys/devices/virtual/block/other/fixture-system"},
+                      {"ROOT_DEV": "8:9"}, {"CHILD_DEV": "8:4"}, {"ROOT_DEV_STATUS": "5"}, {"CHILD_DEV_STATUS": "5"},
+                      {"KERNEL_PART_STATUS": "5"}, {"KERNEL_PART": ""}, {"KERNEL_PART": "0"}, {"KERNEL_PART": "03"},
+                      {"KERNEL_PART": "3 4"}, {"KERNEL_PART": "3\n4"}, {"KERNEL_PART": "2"}, {"CHANGE_LINK": "1"}):
+            with self.subTest(proof=proof):
+                result, paths = self.survey(rows, proof=proof)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [], "must not probe signatures with an unbound partition")
+
+    def test_reported_optional_properties_must_agree_with_kernel_identity(self):
+        for row in ("/dev/fixture-system part 8:3 4", "/dev/fixture-system part 8:3 03",
+                    "/dev/fixture-system part 8:3 /dev/other"):
+            with self.subTest(row=row):
+                result, paths = self.survey((*ROWS[:3], row), proof={})
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [])
+
+    def test_pairs_shape_must_preserve_all_fields_without_evaluation(self):
+        original = tuple(pairs_row(row) for row in ROWS)
+        for bad in (original[-1].replace(' PARTN="3"', ''), original[-1] + ' PARTN="3"',
+                    original[-1].replace('PARTN=', 'PART_NO='), original[-1].replace('NAME=', 'TYPE=', 1),
+                    original[-1].replace('8:3', '08:03'), original[-1].replace('fixture-system', r'fixture\x20system'),
+                    original[-1].replace('fixture-system', '../system'), original[-1] + ' extra',
+                    original[-1].replace('PKNAME="/dev/fixture"', 'PKNAME="/dev/other"')):
+            with self.subTest(bad=bad):
+                result, paths = self.survey(pair_rows=(*original[:3], bad), proof={})
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [])
+
+    def test_disk_identity_change_refuses_survey_before_and_after_signatures(self):
+        for status in ("changed", "after"):
+            with self.subTest(status=status):
+                result, _ = self.survey(disk_sequence=status)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
 
     def test_failed_signature_probe_refuses(self):
         for signatures in (SIGNATURES, ()):
