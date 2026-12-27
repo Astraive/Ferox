@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 SOURCE = Path(__file__).resolve().parents[1]
+CLAUDE = "Co-authored-by: Claude <noreply@anthropic.com>"
 
 
 class HookTests(unittest.TestCase):
@@ -82,6 +83,29 @@ class HookTests(unittest.TestCase):
                  cwd=self.repo / "scripts")
         self.write("README.md", "# Follow-up\n")
         self.git("commit", "-m", "docs(hooks): allow a plain subject [usage notes]")
+
+    def test_only_claude_may_be_coauthor(self):
+        self.install()
+        subject = "docs(hooks): record a co-author [HOOKS-001]"
+        for message in (f"{subject}\n\n{CLAUDE}\n", f"{subject}\n\nDetails.\n\nRefs #1\n{CLAUDE}\n"):
+            with self.subTest(message=message):
+                self.git("commit", "--allow-empty", "-m", message)
+                self.assertEqual(self.git("log", "-1", "--format=%B").strip(), message.strip())
+        for tail in (f"{CLAUDE}\n{CLAUDE}", f"{CLAUDE}\nRefs #1", CLAUDE.replace("Claude", "Claude Model"),
+                     CLAUDE.replace("anthropic.com", "example.invalid"), CLAUDE.lower(), "  " + CLAUDE,
+                     f"Co-authored-by: Another Author <fixture@example.invalid>\n{CLAUDE}"):
+            with self.subTest(tail=tail):
+                self.assertIn(CLAUDE, self.git(
+                    "commit", "--allow-empty", "-m", f"{subject}\n\n{tail}", ok=False))
+
+    def test_coauthor_above_the_comments_of_an_editor(self):
+        self.install()
+        message = f"docs(hooks): record a co-author\n\n{CLAUDE}"
+        self.git("commit", "--allow-empty", "-m", message)
+        self.env["GIT_EDITOR"] = "true"
+        self.write("README.md", "# Amended\n")
+        self.git("commit", "--amend", "--verbose")
+        self.assertEqual(self.git("log", "-1", "--format=%B").strip(), message)
 
     def test_json_reads_staged_blob_and_whitespace_check_runs(self):
         self.install()
