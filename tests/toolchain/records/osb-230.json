@@ -52,7 +52,7 @@
             }
           ],
           "kernel": {
-            "digest": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+            "digest": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
             "path": "/ferox/boot/x86_64/vmlinuz-linux"
           },
           "label": "ferox",
