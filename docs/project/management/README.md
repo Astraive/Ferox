@@ -13,7 +13,7 @@ Start with the [Ferox roadmap](https://github.com/Astraive/Ferox/issues/3), [fou
 | File or triage a report | [Issue structure](issues/issue-structure.md), [types](issues/issue-types.md), [labels](issues/issue-labels.md) |
 | Start work or record a blocker | [Lifecycle](issues/issue-lifecycle.md), [dependencies](issues/issue-dependencies.md) |
 | Configure the project | [Structure](projects/project-structure.md), [fields](projects/project-fields.md), [views](projects/project-views.md), [automation](projects/project-automation.md) |
-| Plan a phase | [Roadmap and epics](planning/roadmap-and-epics.md), [milestones](planning/milestones.md), [prioritization](planning/prioritization.md) |
+| Plan a phase | [Roadmap and epics](planning/roadmap-and-epics.md), [milestones](planning/milestones.md), [prioritization](planning/prioritization.md), [ticket owners](planning/ticket-owners.md) |
 | Review and close work | [Acceptance gates](delivery/acceptance-gates.md), [pull request workflow](delivery/pull-request-workflow.md), [receipts](delivery/verification-receipts.md), [evidence records](delivery/evidence-records.md), [boot fixtures](delivery/boot-fixtures.md) |
 
 ## Which record answers which question?

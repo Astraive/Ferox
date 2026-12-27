@@ -40,4 +40,4 @@ Scud host and foreign package adapter prototype; Ferox bootable base and recover
 
 ## Open decisions
 
-The base of the first image is decided: Arch Linux, from the package snapshot of 15 December 2026 ([input policy](image-input-policy.md)). Release channels, exact repository naming, licensing details, trademark availability, Scud standalone support, and inter-project APIs remain to be finalized.
+The base of the first image is decided: Arch Linux, from the package snapshot of 15 December 2026 ([input policy](image-input-policy.md)). Release channels, exact repository naming, licensing details, trademark availability, Scud standalone support, and inter-project APIs remain to be finalized. How Ferox itself is divided into crates, and their local protocol, is in [the Rust workspace](rust-workspace.md).
