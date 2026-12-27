@@ -55,14 +55,30 @@ GUEST_FACTS = {
     "systemState": "timeout 150 systemctl is-system-running --wait >/dev/null; systemctl is-system-running",
     "failedUnits": "SYSTEMD_COLORS=0 systemctl list-units --failed --plain --no-legend --no-pager",
     # The text on the first screen console, which a person sees instead of the serial line.
-    "screen": "sudo -n cat /dev/vcs1 | tr -d '\\0' | fold -w 80 | grep -v '^ *$'",
+    "screen": "(set -o pipefail; sudo -n cat /dev/vcs1 | tr -d '\\0' | fold -w 80 | grep -v '^ *$')",
     "links": "ip -br link",
-    # What an optional profile or a desktop would leave: its state, a session to choose, another target.
-    "choices": "systemctl get-default; ls -d /etc/ferox/profile* /etc/ferox/desktop* /var/lib/ferox/profile* "
-               "/usr/share/ferox/profile* /usr/share/xsessions/* /usr/share/wayland-sessions/* 2>/dev/null",
+    # The target and the optional paths are independent observations. A missing optional
+    # directory is normal only when its parent is accessible; a failed scan is not absence.
+    "defaultTarget": "systemctl get-default",
+    "choices": (
+        "(for parent in /etc /var/lib /usr/share; do "
+        '[[ -d "$parent" && -r "$parent" && -x "$parent" ]] && ls -A -- "$parent" >/dev/null || exit 1; done; '
+        'scan() { local dir=$1; shift; '
+        'if [[ ! -e "$dir" && ! -L "$dir" ]]; then return 0; fi; '
+        '[[ -d "$dir" && -r "$dir" && -x "$dir" ]] || return 1; '
+        'find -H "$dir" -mindepth 1 -maxdepth 1 "$@" -print; }; '
+        "scan /etc/ferox \\( -name 'profile*' -o -name 'desktop*' \\) && "
+        "scan /var/lib/ferox -name 'profile*' && scan /usr/share/ferox -name 'profile*' && "
+        "scan /usr/share/xsessions ! -name '.*' && scan /usr/share/wayland-sessions ! -name '.*')"
+    ),
     "cmdline": "cat /proc/cmdline",
     "kernel": "uname -r",
-    "firmware": "if [ -d /sys/firmware/efi ]; then echo uefi; else echo bios; fi",
+    "firmware": (
+        "(for parent in /sys /sys/firmware; do "
+        '[[ -d "$parent" && -r "$parent" && -x "$parent" ]] || exit 1; done; '
+        "if [[ -d /sys/firmware/efi ]]; then echo uefi; "
+        "elif [[ -e /sys/firmware/efi || -L /sys/firmware/efi ]]; then exit 1; else echo bios; fi)"
+    ),
     "secureBootVariable": "od -An -tu1 -j4 /sys/firmware/efi/efivars/SecureBoot-*",
 }
 
@@ -164,9 +180,16 @@ def collect_guest_facts(vm, prompt, total):
     return facts
 
 
+def observed_output(facts, name):
+    """An actual successful command, not a partial answer or an unanswered question."""
+    fact = facts.get(name) or {}
+    output = fact.get("output")
+    return output if fact.get("status") == 0 and isinstance(output, str) else None
+
+
 def os_release_id(facts):
-    output = (facts.get("osRelease") or {}).get("output", "")
-    match = re.search(r"^ID=[\"']?([^\"'\n]*)", output, re.MULTILINE)
+    output = observed_output(facts, "osRelease")
+    match = re.search(r"^ID=[\"']?([^\"'\n]*)", output or "", re.MULTILINE)
     return match[1] if match else None
 
 
@@ -175,21 +198,25 @@ def judge_guest(facts, firmware, subject_kind):
     if subject_kind == "image" and os_release_id(facts) != "ferox":
         return f"/etc/os-release ID is {os_release_id(facts)!r}, not 'ferox'"
     if subject_kind == "image":
-        units = facts.get("failedUnits") or {}
-        if units.get("status") != 0:
+        units = observed_output(facts, "failedUnits")
+        if units is None:
             return "the guest did not say which units failed"
-        if units["output"].strip():
-            return "units failed: " + ", ".join(line.split()[0] for line in units["output"].strip().splitlines())
-        if not re.search(r"live@ferox|login:", (facts.get("screen") or {}).get("output", "")):
+        if units.strip():
+            return "units failed: " + ", ".join(line.split()[0] for line in units.strip().splitlines())
+        if not re.search(r"live@ferox|login:", observed_output(facts, "screen") or ""):
             return "no prompt on the first screen console"
-        links = [line.split()[0] for line in (facts.get("links") or {}).get("output", "").splitlines() if line.strip()]
+        links = [line.split()[0] for line in (observed_output(facts, "links") or "").splitlines() if line.strip()]
         if links != ["lo"]:
             return f"the guest must have no network card, and it shows {links or 'nothing'}"
-        choices = (facts.get("choices") or {}).get("output", "").split()
-        if choices != ["multi-user.target"]:
-            return f"a desktop or a profile is selected: {', '.join(choices) or 'no answer'}"
-    seen = (facts.get("firmware") or {}).get("output")
-    if seen in ("bios", "uefi") and seen != firmware:
+        target = observed_output(facts, "defaultTarget")
+        choices = observed_output(facts, "choices")
+        if target != "multi-user.target" or choices != "":
+            return (f"a desktop or a profile is selected, or their state is unknown: "
+                    f"target={target!r}, choices={choices!r}")
+    seen = observed_output(facts, "firmware")
+    if seen not in ("bios", "uefi"):
+        return "the guest did not report its firmware"
+    if seen != firmware:
         return f"the guest reports a {seen} boot, not {firmware}"
     return None
 
@@ -281,8 +308,11 @@ def summarize(record, reason):
             f"{os_release_id(guest)}. systemd state: {state}. Failed units: {units}.")
     if links := output("links", (0,)):
         text += f" Network links: {', '.join(line.split()[0] for line in links.splitlines())}."
-    if choices := output("choices", (0, 2)):  # 2: ls found none of the places
-        text += f" Default target, desktop sessions and profiles: {', '.join(choices.split())}."
+    if target := observed_output(guest, "defaultTarget"):
+        text += f" Default target: {target}."
+    choices = observed_output(guest, "choices")
+    if choices is not None:
+        text += f" Desktop sessions and profiles: {', '.join(choices.split()) or 'none'}."
     return f"{reason}. {text}" if reason else text
 
 
