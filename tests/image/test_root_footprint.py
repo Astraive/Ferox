@@ -1,6 +1,7 @@
 """Staged footprint observations; all payloads and ownership records are disposable fixtures."""
 import gzip
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -37,8 +38,9 @@ class FootprintTest(unittest.TestCase):
     def records(self):
         rows = inventory.take(self.root)
         contributed = {path: {owner: rows[path]} for path, owner in (
-            ("a", "alpha"), ("copy", "alpha"), ("alias", "beta")) if path in rows}
-        origins, found = root_ledger.account(rows, contributed, ("symbolic", "empty"), {
+            ("a", "alpha"), ("copy", "alpha"), ("alias", "beta"), ("nested", "alpha")) if path in rows}
+        profile = tuple(path for path in ("symbolic", "empty", "nested", "nested/keep", "profile-only") if path in rows)
+        origins, found = root_ledger.account(rows, contributed, profile, {
             "generated": {"sparse": {"by": "fixture", "why": "synthetic payload"}}, "replaced": {}})
         self.assertEqual(found, [])
         self.frozen.write_bytes(gzip.compress(inventory.encode(rows), mtime=0))
@@ -138,6 +140,42 @@ class FootprintTest(unittest.TestCase):
             return value
 
         with mock.patch.object(inventory, "file_digest", side_effect=change):
+            with self.assertRaisesRegex(Refusal, "unstable-root"):
+                footprint.measure(self.root, self.frozen.read_bytes(), self.ledger.read_bytes())
+
+    def test_directory_profile_override_is_not_an_actual_ledger_origin(self):
+        nested = self.root / "nested"
+        nested.mkdir()
+        (nested / "keep").touch()
+        (self.root / "profile-only").mkdir()
+        self.records()
+        ledger = json.loads(self.ledger.read_text())
+        self.assertEqual(ledger["paths"]["nested"], {"by": "packages", "names": ["alpha"]})
+        self.assertEqual(ledger["paths"]["profile-only"], {"by": "profile"})
+        self.report()  # package-owned directory with a profile contribution is valid, and not a replacement
+        ledger["paths"]["nested"] = {"by": "profile", "instead": ["alpha"], "why": "impossible directory override"}
+        self.ledger.write_text(json.dumps(ledger))
+        run = self.call()
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertIn("invalid-ledger", run.stderr)
+        self.assertEqual(run.stdout, "")
+
+    def test_nested_new_path_between_enumeration_and_stat_is_refused(self):
+        from ferox_image import footprint
+        nested = self.root / "nested"
+        nested.mkdir()
+        (nested / "keep").touch()
+        self.records()
+        status = nested.stat()
+        original_row = inventory._row
+
+        def add_after_enumeration(path, name, first, observe=None):
+            if name == "nested":
+                (nested / "extra").write_bytes(b"not in the frozen names")
+                os.utime(nested, ns=(status.st_atime_ns, status.st_mtime_ns))
+            return original_row(path, name, first, observe)
+
+        with mock.patch.object(inventory, "_row", side_effect=add_after_enumeration):
             with self.assertRaisesRegex(Refusal, "unstable-root"):
                 footprint.measure(self.root, self.frozen.read_bytes(), self.ledger.read_bytes())
 

@@ -52,7 +52,8 @@ def origin(path: str, rows: inventory.Inventory, entry) -> tuple[str, ...]:
         if by == "packages" and entry.keys() == {"by", "names"} and packages(entry["names"]):
             return tuple(f"package:{name}" for name in entry["names"])
         if by == "profile" and (entry.keys() == {"by"} or (
-                entry.keys() == {"by", "instead", "why"} and packages(entry["instead"]) and text(entry["why"]))):
+                rows[path]["type"] != "directory" and entry.keys() == {"by", "instead", "why"}
+                and packages(entry["instead"]) and text(entry["why"]))):
             return ("profile",)
         if by == "build" and entry.keys() == {"by", "producer", "why"} and all(
                 text(entry[key]) for key in ("producer", "why")):
@@ -86,6 +87,24 @@ def observed(tree: Path) -> tuple[inventory.Inventory, dict[str, os.stat_result]
             statuses[path] = status
 
         rows = inventory.take(tree, observe=see)
+        # The inventory first lists the names, then reads each row. A nested directory could have gained a name
+        # in between, before we captured its stat. Re-list only the observed directories, without entering any
+        # new ones, to compare their actual immediate children against the inventory.
+        children = {path: set() for path, status in statuses.items() if stat.S_ISDIR(status.st_mode)}
+        for path in statuses:
+            if path == ".":
+                continue
+            parent = posixpath.dirname(path) or "."
+            if parent not in children:
+                raise refuse("unstable-root", f"/{path}", "an observed path no longer has its parent directory")
+            children[parent].add(posixpath.basename(path))
+        for path, wanted in children.items():
+            directory = tree / path
+            if fingerprint(statuses[path]) != fingerprint(directory.lstat()):
+                raise refuse("unstable-root", f"/{path}", "the directory changed during the observation")
+            with os.scandir(directory) as entries:
+                if {entry.name for entry in entries} != wanted:
+                    raise refuse("unstable-root", f"/{path}", "the directory entries changed during the observation")
         for path, status in statuses.items():
             if fingerprint(status) != fingerprint((tree / path).lstat()):
                 raise refuse("unstable-root", f"/{path}", "the path changed during the observation")
