@@ -522,6 +522,20 @@ def text(cases):
         need(status == expected, f"{line!r} ended with status {status}, expected {expected}")
         return status, said
 
+    transitions = []
+
+    def stop_guest(vm, command, reason, timeout):
+        # SerialVM uses -no-reboot and reports the QMP SHUTDOWN reason with
+        # the QEMU process exit status. Neither alone proves a clean transition.
+        vm.settle()
+        vm.send(command + "\r")
+        status = vm.wait_exit(timeout * cases.slow)
+        observed = vm.exit_reason
+        need(type(status) is int and status == 0 and observed == reason,
+             f"{command!r} ended the guest with status {status}, reason {observed!r}; expected 0 and {reason!r}")
+        transitions.append({"command": command, "status": status, "reason": observed})
+        return status
+
     def disk_context(here, *, medium=False):
         # These serial numbers are assigned by SerialVM to the explicitly
         # attached scratch images; do not rely on a device path alone.
@@ -588,12 +602,12 @@ def text(cases):
         ran += [do(vm, lines[TAKE], NAME="good", REASON="it works")[0]]
         status, said = do(vm, lines[LIST])
         taken = listing_context(said)
-        ran += [status, 0]
+        ran += [status]
         status, said = do(vm, lines[SHOW], NAME="good")
         need(checked_preview(said) == taken, "the initial snapshot differs from its listing")
         ran += [status]
         here.do("rm /boot/vmlinuz-linux && sync -f /")
-        here.power_off()
+        stop_guest(vm, "poweroff", "guest-shutdown", 180)
     with cases.boot("text-medium", disks=(disk, other)) as vm:
         here = Installer(cases, vm)
         status, on_medium = here.run(f"cat {TEXT}")
@@ -621,7 +635,7 @@ def text(cases):
         status, output = do(vm, lines[CHOOSE], confirm=True, prompt_context=expected_restore_prompt, DISK="/dev/vda", NAME="good")
         ran += [status]
         replaced_name = completed_restore(output)
-        here.power_off()
+        stop_guest(vm, "poweroff", "guest-shutdown", 120)
     need(fingerprint(other) == other_before, "the unrelated fixture disk changed during the live restore")
     with installed(cases, disk, "text-after") as vm:
         here = Machine(cases, vm, cases.password)
@@ -640,9 +654,7 @@ def text(cases):
         status, restored = do(vm, lines[RESTORE], confirm=True, prompt_context=expected_restore_prompt, NAME="good")
         completed_restore(restored)
         ran += [status]
-        vm.settle()
-        vm.send(lines[REBOOT] + "\r")
-        vm.wait_exit(180 * cases.slow)
+        ran += [stop_guest(vm, lines[REBOOT], "guest-reset", 180)]
     with start(cases, disk, "text-last") as vm:
         last = log_in(cases, vm, cases.password)
     head = on_medium.partition("\n1. ")[0]
@@ -650,12 +662,17 @@ def text(cases):
                "text, as they are on the medium and on the installed system.",
                expected="Each command works as the text has it. The text is the same in both places, and says first what does not come back and that a snapshot is no backup.",
                require={"commands": list(COMMANDS), "sameText": True, "ran": [0] * 9, "several": [1, True], "healthy": HEALTHY, "last": HEALTHY, "otherDiskUnchanged": True,
-                        "first": [True, True], "greeting": True, "columns": True},
+                        "first": [True, True], "greeting": True, "columns": True,
+                        "transitions": [{"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                                        {"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                                        {"command": REBOOT, "status": 0, "reason": "guest-reset"}]},
                observed={"commands": list(commands_in(on_medium)), "sameText": on_disk == on_medium, "ran": ran, "several": [several, "Choose one with --disk" in said],
                          "healthy": healthy, "last": last, "otherDiskUnchanged": fingerprint(other) == other_before,
                          "first": ["does NOT bring back files in /home" in head, "NOT a backup" in head], "greeting": TEXT in greeting,
-                         "columns": max(map(len, on_medium.splitlines())) <= 80, "fixtureRoot": {"partition": node, "uuid": uuid}},
+                         "columns": max(map(len, on_medium.splitlines())) <= 80, "fixtureRoot": {"partition": node, "uuid": uuid},
+                         "transitions": transitions},
                limits=("A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try.",
+                       "The reboot status in ran is the observed QEMU process exit status; transitions also record the QMP reason for each stop.",
                        "This command-sequence case does not independently establish the approved target and recovered generation, "
                        "or compare all the unrelated-data sentinel evidence required by the guide."))
     disk.unlink()

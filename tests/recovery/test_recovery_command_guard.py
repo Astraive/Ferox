@@ -176,12 +176,15 @@ class RecoverySequenceGuardTest(unittest.TestCase):
         class Transport(FixtureConsole):
             def __init__(self, phase, names):
                 self.phase, self.names = phase, iter(names)
+                self.exit_reason = None
                 super().__init__()
 
             def send(self, line):
                 super().send(line)
                 if line == walkthrough.REBOOT + "\r":
                     events.append("reboot")
+                elif line == "poweroff\r":
+                    events.append("off-" + self.phase)
                 elif '; echo "ended with $?.' in line:
                     name = next(self.names)
                     events.append(name)
@@ -200,7 +203,12 @@ class RecoverySequenceGuardTest(unittest.TestCase):
                     events.append("answer-" + self.phase)
 
             def wait_exit(self, timeout):
-                pass
+                transition = {"before": "off-before", "medium": "off-medium", "after": "reboot"}[self.phase]
+                expected = "guest-reset" if transition == "reboot" else "guest-shutdown"
+                opposite = "guest-shutdown" if transition == "reboot" else "guest-reset"
+                self.exit_reason = {transition + "-panic": "guest-panic", transition + "-opposite": opposite,
+                                    transition + "-no-reason": None}.get(fault, expected)
+                return 1 if fault == transition + "-status" else 0
 
         def open_phase(name):
             phase = {"text-before": "before", "text-medium": "medium",
@@ -212,7 +220,7 @@ class RecoverySequenceGuardTest(unittest.TestCase):
 
         class FakeMachine:
             def __init__(self, cases, vm, *args):
-                self.vm = vm
+                self.vm, self.cases, self.slow = vm, cases, cases.slow
                 self.health = ({"root": "overlay", "state": "running"}
                                if fault in ("before-health", "after-health") and fault.startswith(vm.phase) else walkthrough.HEALTHY)
 
@@ -246,17 +254,23 @@ class RecoverySequenceGuardTest(unittest.TestCase):
                     raise AssertionError(f"unexpected fake fixture command: {command}")
                 events.append("break")
 
-            def power_off(self):
-                events.append("off-" + self.vm.phase)
+            # Use the actual legacy wrapper (which discarded process status).
+            power_off = walkthrough.Machine.power_off
 
         class FakeInstaller(FakeMachine):
             ask = walkthrough.Installer.ask
+            power_off = walkthrough.Installer.power_off
 
         self_outer = self
         disk = SimpleNamespace(unlink=lambda: events.append("cleanup"))
         def record(*args, **kwargs):
             events.append("receipt")
             if fault is None:
+                self.assertEqual(kwargs["observed"].get("transitions"), [
+                    {"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                    {"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                    {"command": walkthrough.REBOOT, "status": 0, "reason": "guest-reset"},
+                ])
                 for key, value in kwargs["require"].items():
                     self.assertEqual(kwargs["observed"][key], value, key)
 
@@ -313,6 +327,15 @@ class RecoverySequenceGuardTest(unittest.TestCase):
                 self.assertIsInstance(error, SerialTimeout)
                 self.assertEqual([event for event in events if event.startswith("read-")], reads)
                 self.assertNotIn("answer-medium", events)
+
+    def test_wrong_guest_exit_status_or_reason_stops_before_next_phase(self):
+        for transition in ("off-before", "off-medium", "reboot"):
+            for outcome in ("status", "panic", "opposite", "no-reason"):
+                with self.subTest(transition=transition, outcome=outcome):
+                    steps, events, error = self.scenario(transition + "-" + outcome)
+                    self.assertEqual(steps, list(self.steps[:self.steps.index(transition) + 1]))
+                    self.assertIsInstance(error, SerialTimeout)
+                    self.assertNotIn("receipt", events)
 
     def test_successful_fixture_sequence_retains_expected_evidence(self):
         steps, events, error = self.scenario()
