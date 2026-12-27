@@ -34,6 +34,7 @@ class EditFixtureTest(unittest.TestCase):
             now = [0.0]
             listed = [0]
             identities = [0]
+            held = [2 if fault == "slow-detach" else 1000 if fault == "stuck-detach" else 0]
             expected_root = Path(directory) / "fake-mounted-root"
             expected_major = f"{os.major(image_info.st_dev)}:{os.minor(image_info.st_dev)}"
             rdevs = lambda dev: f"{os.major(dev)}:{os.minor(dev)}"
@@ -123,6 +124,12 @@ class EditFixtureTest(unittest.TestCase):
                 return original_stat(path, *args, **kwargs)
 
             def fake_read(path, *args, **kwargs):
+                if str(path) == f"/sys/class/block/{Path(self.disk).name}/loop/backing_file":
+                    if "detach" in events:
+                        if not held[0]:
+                            raise FileNotFoundError(errno.ENOENT, "No such file or directory", str(path))
+                        held[0] -= 1
+                    return f"{image}\n"
                 self.assertEqual(str(path), f"/sys/class/block/{Path(self.part).name}/partition")
                 events.append("number")
                 if fault == "removed-partition" and listed[0] == 1:
@@ -200,6 +207,15 @@ class EditFixtureTest(unittest.TestCase):
         self.assertIn("partition update failed", error)  # preserve first refusal
         self.assertEqual(events, ["attach", "identity", "update", "identity"])
         self.assertNotIn("detach", events)
+
+    def test_cleanup_waits_until_the_kernel_has_let_go_of_the_loop_device(self):
+        events, error, elapsed = self.scenario("slow-detach")
+        self.assertIsNone(error)
+        self.assertEqual(events[-1], "detach")
+        self.assertAlmostEqual(elapsed, 0.3)  # one wait before the second equal poll, two here
+        events, error, elapsed = self.scenario("stuck-detach")
+        self.assertIn("/dev/loop321 was still in use 10 seconds after it was detached", error)
+        self.assertEqual(events.count("detach"), 1)
 
     def test_absent_or_unsettled_partition_times_out_without_mount_or_retrying_update(self):
         for fault in ("missing-partition", "missing-node", "wrong-device-number", "ever-changing-device"):

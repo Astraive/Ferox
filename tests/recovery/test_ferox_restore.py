@@ -23,7 +23,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests/installer"))
 
-from disk_contents import attached, blank, command, fingerprint, mounted, partitions, write  # noqa: E402
+from disk_contents import attached, blank, command, detach, fingerprint, mounted, partitions, write  # noqa: E402
 
 RESTORE = ROOT / "image/profile/airootfs/usr/local/bin/ferox-restore"
 KERNEL = "vmlinuz-linux"
@@ -140,7 +140,7 @@ class EditAttachment:
             return
         try:
             self.identity()
-            command("losetup", "--detach", self.disk, timeout=5)
+            detach(self.disk)
         except Exception as cleanup:
             if error is None:
                 raise
@@ -274,7 +274,7 @@ class RestoreTest(unittest.TestCase):
             return result.returncode, result.stdout + result.stderr
         finally:
             for disk in disks:
-                command("losetup", "--detach", disk)
+                detach(disk)
 
     def arguments(self, cmdline, options):
         return ["unshare", "--mount", "--propagation", "private", "sh", "-c", IN_NAMESPACE, "sh", cmdline, str(self.left),
@@ -682,7 +682,7 @@ class RestoreTest(unittest.TestCase):
         _, status = os.waitpid(process, 0)
         if answer is not None:
             os.close(terminal)
-        command("losetup", "--detach", disk)
+        detach(disk)
         self.assertTrue(asked, screen)
         self.assertEqual(self.left.read_text(), "")
         return os.waitstatus_to_exitcode(status), screen
