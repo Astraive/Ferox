@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -116,7 +117,8 @@ class JudgementTests(unittest.TestCase):
         return {"osRelease": {"status": 0, "output": release}, "firmware": {"status": 0, "output": firmware},
                 "failedUnits": {"status": 0, "output": ""}, "screen": {"status": 0, "output": "[live@ferox ~]$"},
                 "links": {"status": 0, "output": "lo  UNKNOWN  00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>"},
-                "choices": {"status": 2, "output": "multi-user.target"}}
+                "defaultTarget": {"status": 0, "output": "multi-user.target"},
+                "choices": {"status": 0, "output": ""}}
 
     def test_image_must_call_itself_ferox(self):
         self.assertIsNone(judge_guest(self.facts('NAME="Ferox"\nID=ferox\nID_LIKE=arch'), "bios", "image"))
@@ -145,13 +147,141 @@ class JudgementTests(unittest.TestCase):
             self.assertIn("no network card", judge_guest(self.facts("ID=ferox") | {"links": links}, "bios", "image"))
 
     def test_a_desktop_or_a_profile_is_not_a_pass(self):
-        for output in ("", "graphical.target", "multi-user.target\n/var/lib/ferox/profiles",
-                       "multi-user.target\n/usr/share/xsessions/a.desktop"):
+        for output in ("/var/lib/ferox/profiles", "/usr/share/xsessions/a.desktop"):
             choices = {"status": 0, "output": output}
             self.assertIn("a desktop or a profile", judge_guest(self.facts("ID=ferox") | {"choices": choices}, "bios", "image"))
+        for output in ("", "graphical.target"):
+            target = {"status": 0, "output": output}
+            self.assertIn("a desktop or a profile", judge_guest(self.facts("ID=ferox") | {"defaultTarget": target}, "bios", "image"))
 
     def test_guest_must_agree_about_the_firmware(self):
         self.assertIn("not uefi", judge_guest(self.facts("ID=ferox", "bios"), "uefi", "image"))
+
+
+class FactTransportTests(unittest.TestCase):
+    class VM:
+        """Script the same status/stdout pair the serial marker returns."""
+        def __init__(self, replies):
+            self.replies = {boot_test.GUEST_FACTS[name]: (reply["status"], reply["output"])
+                            for name, reply in replies.items() if name in boot_test.GUEST_FACTS}
+
+        def elapsed(self):
+            return 0
+
+        def send(self, _text):
+            pass
+
+        def run(self, command, _prompt, _timeout):
+            if command in self.replies:
+                return self.replies[command]
+            if command == "sudo -n dmesg -n 1 || dmesg -n 1":
+                return 0, ""
+            raise SerialTimeout("no answer")
+
+    def verdict(self, facts, firmware="bios", kind="image"):
+        observed = boot_test.collect_guest_facts(self.VM(facts), r"\$ ", 600)
+        return judge_guest(observed, firmware, kind)
+
+    def test_valid_looking_output_from_failed_observation_is_not_a_pass(self):
+        facts = JudgementTests.facts("ID=ferox")
+        for name in ("osRelease", "screen", "links", "firmware", "choices"):
+            failed = facts[name] | {"status": 7}
+            with self.subTest(name=name):
+                self.assertIsNotNone(self.verdict(facts | {name: failed}))
+
+    def test_firmware_needs_known_successful_observation_even_for_fixture(self):
+        for kind in ("image", "fixture"):
+            facts = JudgementTests.facts("ID=ferox", "uefi")
+            self.assertIsNone(self.verdict(facts, firmware="uefi", kind=kind))
+            for answer in (None, {"status": 1, "output": "uefi"},
+                           {"status": 0, "output": ""}, {"status": 0, "output": "unknown"},
+                           {"status": 0, "output": "uefi\nbios"}):
+                with self.subTest(kind=kind, answer=answer):
+                    changed = facts.copy()
+                    if answer is None:
+                        del changed["firmware"]
+                    else:
+                        changed["firmware"] = answer
+                    self.assertIsNotNone(self.verdict(changed, firmware="uefi", kind=kind))
+
+    def test_default_target_and_optional_paths_require_separate_observations(self):
+        facts = JudgementTests.facts("ID=ferox")
+        self.assertIsNone(self.verdict(facts))
+        for name, answer in (("defaultTarget", None), ("defaultTarget", {"status": 1, "output": "multi-user.target"}),
+                             ("choices", None), ("choices", {"status": 2, "output": ""})):
+            with self.subTest(name=name, answer=answer):
+                changed = facts.copy()
+                if answer is None:
+                    changed.pop(name, None)
+                else:
+                    changed[name] = answer
+                self.assertIsNotNone(self.verdict(changed))
+
+
+class FactCommandTests(unittest.TestCase):
+    """Execute only the actual fact commands against a private synthetic tree."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for directory in ("etc", "var/lib", "usr/share", "sys/firmware"):
+            (self.root / directory).mkdir(parents=True)
+
+    def run_fact(self, name, prefix=""):
+        command = boot_test.GUEST_FACTS[name]
+        # All absolute filesystem paths in the tested commands point at fixtures.
+        for path in ("/dev/vcs1", "/sys", "/etc", "/var", "/usr"):
+            command = command.replace(path, shlex.quote(str(self.root)) + path)
+        result = subprocess.run(["bash", "--noprofile", "--norc", "-c", prefix + command],
+                                capture_output=True, text=True, check=False)
+        return result.returncode, result.stdout.strip()
+
+    def test_screen_pipeline_cannot_hide_failed_read_with_prompt(self):
+        valid = "sudo() { printf '[live@ferox ~]$'; return 0; }; "
+        failed = "sudo() { printf '[live@ferox ~]$'; return 7; }; "
+        self.assertEqual(self.run_fact("screen", valid), (0, "[live@ferox ~]$"))
+        status, output = self.run_fact("screen", failed)
+        self.assertNotEqual(status, 0)
+        self.assertEqual(output, "[live@ferox ~]$")
+
+    def test_firmware_requires_observable_parent(self):
+        self.assertEqual(self.run_fact("firmware"), (0, "bios"))
+        (self.root / "sys/firmware/efi").mkdir()
+        self.assertEqual(self.run_fact("firmware"), (0, "uefi"))
+        (self.root / "sys/firmware/efi").rmdir()
+        (self.root / "sys/firmware/efi").touch()
+        self.assertNotEqual(self.run_fact("firmware")[0], 0)
+        (self.root / "sys/firmware/efi").unlink()
+        (self.root / "sys/firmware").rmdir()
+        status, _ = self.run_fact("firmware")
+        self.assertNotEqual(status, 0)
+
+    def test_optional_choices_are_observed_without_systemd(self):
+        systemctl = "systemctl() { printf 'multi-user.target\\n'; return 7; }; "
+        self.assertEqual(self.run_fact("choices", systemctl), (0, ""))
+        (self.root / "etc/ferox").mkdir()
+        (self.root / "etc/ferox/profile-local").touch()
+        (self.root / "usr/share/xsessions").mkdir()
+        (self.root / "usr/share/xsessions/session.desktop").touch()
+        status, output = self.run_fact("choices", systemctl)
+        self.assertEqual(status, 0)
+        self.assertEqual(set(output.splitlines()), {
+            str(self.root / "etc/ferox/profile-local"),
+            str(self.root / "usr/share/xsessions/session.desktop"),
+        })
+
+    def test_optional_choices_refuse_unobservable_places(self):
+        (self.root / "usr/share/xsessions").symlink_to("missing")
+        stub = "systemctl() { printf 'multi-user.target\\n'; return 0; }; "
+        self.assertNotEqual(self.run_fact("choices", stub)[0], 0)
+        (self.root / "usr/share/xsessions").unlink()
+        # Even if there are no entries, a failed enumeration is not a successful empty list.
+        self.assertNotEqual(self.run_fact("choices", stub + "ls() { return 1; }; ")[0], 0)
+        (self.root / "etc/ferox").mkdir()
+        self.assertNotEqual(self.run_fact("choices", stub + "find() { return 1; }; ")[0], 0)
+        (self.root / "usr/share").rmdir()
+        self.assertNotEqual(self.run_fact("choices", stub)[0], 0)
 
 
 class ReceiptTests(unittest.TestCase):
