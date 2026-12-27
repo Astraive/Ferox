@@ -27,40 +27,17 @@ pub struct Redacted(String);
 
 impl Redacted {
     pub fn new(text: &str) -> Self {
-        // A private key has lines of its own, so it has to go before the lines are joined.
-        let text = match text.find("-----BEGIN ") {
-            Some(start) => format!("{}{HIDDEN}", &text[..start]),
-            None => text.to_owned(),
-        };
-        let mut words = Vec::new();
-        let mut hide_next = false;
-        for word in text.split(|c: char| c.is_whitespace() || c.is_control()) {
-            if word.is_empty() {
-                continue;
+        let mut text = hide(text);
+        // Until nothing changes, so that a text that was stored reads back as the same: the cut of
+        // a long one can end in the middle of a word that was hidden.
+        for _ in 0..4 {
+            let again = hide(&text);
+            if again == text {
+                return Self(text);
             }
-            // These stand between a name and its secret. The two words are kinds of a secret.
-            let is_between = matches!(
-                word.to_ascii_lowercase().as_str(),
-                "=" | ":" | "bearer" | "basic"
-            );
-            if is_between {
-                let after_name = words.last().is_some_and(|last: &String| is_secret(last));
-                hide_next = hide_next || after_name || word.len() > 1;
-                words.push(word.to_owned());
-            } else if hide_next {
-                hide_next = false;
-                words.push(HIDDEN.to_owned());
-            } else {
-                let (word, names_secret) = hide_in_word(word);
-                hide_next = names_secret;
-                words.push(word);
-            }
+            text = again;
         }
-        let line = words.join(" ");
-        match line.char_indices().nth(MAX_CHARS) {
-            Some((end, _)) => Self(format!("{}…", &line[..end])),
-            None => Self(line),
-        }
+        Self(HIDDEN.to_owned())
     }
 
     pub fn as_str(&self) -> &str {
@@ -68,9 +45,47 @@ impl Redacted {
     }
 }
 
+fn hide(text: &str) -> String {
+    // A private key has lines of its own, so it has to go before the lines are joined.
+    let text = match text.find("-----BEGIN ") {
+        Some(start) => format!("{}{HIDDEN}", &text[..start]),
+        None => text.to_owned(),
+    };
+    let mut words: Vec<String> = Vec::new();
+    let mut hide_next = false;
+    for word in text.split(|c: char| c.is_whitespace() || c.is_control()) {
+        if word.is_empty() {
+            continue;
+        }
+        // These stand between a name and its secret. The two words are kinds of a secret.
+        let is_between = matches!(
+            word.to_ascii_lowercase().as_str(),
+            "=" | ":" | "bearer" | "basic"
+        );
+        if is_between {
+            hide_next =
+                hide_next || word.len() > 1 || words.last().is_some_and(|last| is_secret(last));
+            words.push(word.to_owned());
+        } else if hide_next {
+            hide_next = false;
+            words.push(HIDDEN.to_owned());
+        } else {
+            let (word, names_secret) = hide_in_word(word);
+            hide_next = names_secret;
+            words.push(word);
+        }
+    }
+    let line = words.join(" ");
+    match line.char_indices().nth(MAX_CHARS) {
+        Some((end, _)) => format!("{}…", &line[..end]),
+        None => line,
+    }
+}
+
 /// The word without what is secret in it, and whether the next word is the secret.
 fn hide_in_word(word: &str) -> (String, bool) {
-    if let Some(at) = word.find(['=', ':']).filter(|&at| is_secret(&word[..at])) {
+    let mut ends = word.match_indices(['=', ':']).map(|(at, _)| at);
+    if let Some(at) = ends.find(|&at| is_secret(&word[..at])) {
         let (name, value) = word.split_at(at + 1);
         return match value.is_empty() {
             true => (name.to_owned(), true),
@@ -144,6 +159,10 @@ mod tests {
                 "GET https://[hidden]@example.org/a@b",
             ),
             (
+                "GET https://example.org/?a=1&access_token=abc&b=2",
+                "GET https://example.org/?a=1&access_token=[hidden]",
+            ),
+            (
                 "no /home/ada/.config/scud here",
                 "no /home/[hidden]/.config/scud here",
             ),
@@ -170,5 +189,43 @@ mod tests {
     fn text_that_is_read_again_is_checked_again() {
         let read: Redacted = serde_json::from_str(r#""token=abc""#).unwrap();
         assert_eq!(read.as_str(), "token=[hidden]");
+    }
+
+    /// A stored record holds the digest of its texts, so none may change by being read.
+    #[test]
+    fn every_mix_of_the_difficult_parts_reads_back_as_the_same() {
+        const PARTS: [&str; 16] = [
+            "token",
+            "=",
+            ":",
+            " ",
+            "Bearer",
+            "--password",
+            "/home/",
+            "/",
+            "://",
+            "@",
+            "…",
+            "[hidden]",
+            "-----BEGIN ",
+            "a",
+            "\n",
+            "_key",
+        ];
+        let long = "x".repeat(MAX_CHARS - 12);
+        let mut seed: u32 = 1;
+        for round in 0..20_000 {
+            let mut text = if round % 2 == 0 {
+                long.clone()
+            } else {
+                String::new()
+            };
+            for _ in 0..12 {
+                seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                text.push_str(PARTS[(seed >> 28) as usize]);
+            }
+            let once = Redacted::new(&text);
+            assert_eq!(Redacted::new(once.as_str()), once, "{text:?}");
+        }
     }
 }
