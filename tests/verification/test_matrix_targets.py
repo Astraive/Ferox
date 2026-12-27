@@ -90,5 +90,169 @@ class InstallRowsTest(unittest.TestCase):
             CHECK.install_rows(TEXT.replace("`3072 MiB`", "3 GiB"))
 
 
+class F1CoverageTest(unittest.TestCase):
+    """Use the actual retained BIOS/UEFI receipt shapes as historical fixtures only."""
+
+    def setUp(self):
+        self.targets = CHECK.matrix_targets(TEXT)
+        self.register = CHECK.fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
+        self.receipts = [(name, json.loads((ROOT / f"tests/boot/observed/boot-{name}-receipts.json").read_bytes())[0])
+                         for name in ("bios", "uefi")]
+        sample = self.receipts[0][1]
+        self.identity = sample["subject"]["identity"]
+        self.wanted = CHECK.candidate.Candidate(sample["subject"]["sha256"], sample["source"]["revision"],
+                                               {sample["procedure"]["id"]: sample["procedure"]["revision"]})
+
+    def report(self, receipts=None):
+        return CHECK.f1_coverage(self.wanted, self.identity, self.targets, self.register,
+                                 self.receipts if receipts is None else receipts)
+
+    def replacement(self, field, value):
+        from copy import deepcopy
+        receipts = deepcopy(self.receipts)
+        node = receipts[0][1]
+        *parents, key = field.split(".")
+        for name in parents:
+            node = node[name]
+        node[key] = value
+        return receipts
+
+    def test_exact_pair_observations_only_and_receipts_unchanged(self):
+        before = json.dumps(self.receipts, sort_keys=True)
+        result = self.report()
+        self.assertTrue(result["complete"])
+        self.assertEqual({name: row["status"] for name, row in result["rows"].items()},
+                         {"BOOT-KVM-BIOS": "Pass observed", "BOOT-KVM-UEFI": "Pass observed"})
+        self.assertFalse(result["unassigned"])
+        self.assertIn("not acceptance", result["scope"])
+        self.assertEqual(before, json.dumps(self.receipts, sort_keys=True))
+
+    def test_other_criteria_do_not_supply_missing_rows(self):
+        other = self.replacement("criterionId", "OSB-176/ordinary-start")[0]
+        result = self.report([other, self.receipts[1]])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Absent")
+        self.assertEqual(result["rows"]["BOOT-KVM-UEFI"]["status"], "Pass observed")
+        self.assertEqual([r["status"] for r in self.report([])["rows"].values()], ["Absent", "Absent"])
+
+    def test_negative_verdicts_are_visible_and_do_not_count(self):
+        for verdict in ("Fail", "Not run", "Not applicable"):
+            with self.subTest(verdict=verdict):
+                changed = self.replacement("observation.verdict", verdict)
+                changed[0][1]["observation"]["rationale"] = "fixture-only reason"
+                if verdict == "Not run":
+                    # Native boot producer can state the intended ID but not
+                    # have actually started QEMU or collected an image digest.
+                    del changed[0][1]["subject"]["sha256"]
+                    changed[0][1]["target"]["configuration"] = "x86_64 QEMU not started (), machine not started, accelerator not started (requested kvm)"
+                result = self.report(changed)
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], verdict)
+
+    def test_exact_full_tuple_required_not_substrings(self):
+        config = self.receipts[0][1]["target"]["configuration"]
+        for old, new in (("2048 MiB", "12048 MiB"), ("2 vCPU", "12 vCPU"), ("no network card", "network card connected"),
+                         ("Secure Boot off", "Secure Boot on"), ("ISO as read-only optical media", "ISO as writable optical media"),
+                         ("accelerator kvm", "accelerator tcg"), ("requested kvm", "requested tcg"),
+                         ("serial ttyS0,115200n8", "serial ttyS1,115200n8"), ("machine pc-i440fx-8.2", "machine pc-i440fx-8.20"),
+                         ("QEMU 8.2.2", "QEMU 8.2.20"), (self.targets["bios"][-1], self.targets["bios"][-1][:-1] + "0"),
+                         ("2 vCPU", "2 vCPU, attached disk")):
+            with self.subTest(change=(old, new)):
+                self.assertIn(old, config)
+                result = self.report(self.replacement("target.configuration", config.replace(old, new)))
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Unfit")
+
+    def test_subject_source_procedure_schema_and_dirty_scope_are_bound(self):
+        for field, value in (("subject.kind", "fixture"), ("subject.identity", "wrong.iso"), ("subject.sha256", "0" * 64),
+                             ("source.revision", "0" * 40), ("procedure.id", "another-procedure"), ("procedure.revision", "0" * 64),
+                             ("target.modality", "synthetic"), ("observation.limitations", ["The checkout had local changes on top of the source revision."]),
+                             ("observation.result", "Nothing was booted."), ("observation.evidencePointer", "facts.json"),
+                             ("schemaVersion", 1), ("observation.capturedAt", "2026-02-31T00:00:00Z")):
+            with self.subTest(field=field):
+                result = self.report(self.replacement(field, value))
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Unfit")
+                self.assertTrue(result["rows"]["BOOT-KVM-BIOS"]["receipts"][0]["findings"])
+
+    def test_exact_target_id_and_extra_unassigned_relevant_receipt(self):
+        wrong = self.replacement("target.id", "x86_64-qemu-bios-kvm-disk")[0]
+        result = self.report([*self.receipts, wrong])
+        self.assertFalse(result["complete"])
+        self.assertEqual(len(result["unassigned"]), 1)
+        self.assertTrue(result["unassigned"][0]["findings"])
+
+    def test_duplicates_and_conflicts_are_not_silently_reduced(self):
+        same = self.receipts[0]
+        self.assertEqual(self.report([*self.receipts, same])["rows"]["BOOT-KVM-BIOS"]["status"], "Duplicate")
+        contrary = self.replacement("observation.verdict", "Fail")[0]
+        result = self.report([*self.receipts, contrary])
+        self.assertFalse(result["complete"])
+        self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Conflict")
+        self.assertEqual([r["verdict"] for r in result["rows"]["BOOT-KVM-BIOS"]["receipts"]], ["Pass", "Fail"])
+
+    def test_non_kvm_matrix_does_not_qualify(self):
+        from copy import deepcopy
+        targets = deepcopy(self.targets)
+        targets["bios"][2] = "accelerator tcg"
+        with self.assertRaises(ValueError):
+            CHECK.f1_coverage(self.wanted, self.identity, targets, self.register, self.receipts)
+
+    def test_generic_cli_without_boot_receipts_keeps_existing_eligibility(self):
+        import contextlib
+        import io
+        import tempfile
+        from copy import deepcopy
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            paths = []
+            for name, receipt in deepcopy(self.receipts):
+                receipt["criterionId"] = "OSB-176/ordinary-start"
+                path = Path(directory) / f"{name}.json"
+                path.write_text(json.dumps(receipt))
+                paths.append(str(path))
+            output = io.StringIO()
+            with patch.object(CHECK.candidate, "verify", return_value={"image": {"filename": self.identity}}), \
+                    patch.object(CHECK.candidate, "candidate_of", return_value=self.wanted), \
+                    patch.object(CHECK, "procedures", return_value=self.wanted.procedures), \
+                    patch.object(CHECK, "f1_coverage", side_effect=AssertionError("generic checker must not require F1 coverage")), \
+                    contextlib.redirect_stdout(output):
+                status = CHECK.main(["fixture-only", *paths])
+        self.assertEqual(status, 0)
+        self.assertEqual(output.getvalue(), f"2 of 2 receipts are eligible for a review of image {self.wanted.digest}\n")
+
+    def test_opt_in_cli_refuses_duplicate_json_keys_without_editing_receipt(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "duplicate.json"
+            raw = b'{"criterionId":"BOOT-KVM/serial","criterionId":"other"}'
+            path.write_bytes(raw)
+            output, errors = io.StringIO(), io.StringIO()
+            with patch.object(CHECK.candidate, "verify", return_value={"image": {"filename": self.identity}}), \
+                    patch.object(CHECK.candidate, "candidate_of", return_value=self.wanted), \
+                    patch.object(CHECK, "procedures", return_value=self.wanted.procedures), \
+                    contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                status = CHECK.main(["--f1-coverage", "fixture-only", str(path)])
+            self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(status, 1)
+        self.assertIn("duplicate-key", errors.getvalue())
+        self.assertEqual(output.getvalue(), "")
+
+    def test_opt_in_cli_can_report_both_absent_without_receipts(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        output = io.StringIO()
+        with patch.object(CHECK.candidate, "verify", return_value={"image": {"filename": self.identity}}), \
+                patch.object(CHECK.candidate, "candidate_of", return_value=self.wanted), \
+                patch.object(CHECK, "procedures", return_value=self.wanted.procedures), contextlib.redirect_stdout(output):
+            status = CHECK.main(["--f1-coverage", "fixture-only"])
+        self.assertEqual(status, 1)
+        self.assertEqual([r["status"] for r in json.loads(output.getvalue())["rows"].values()], ["Absent", "Absent"])
+
+
 if __name__ == "__main__":
     unittest.main()
