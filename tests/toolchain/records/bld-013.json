@@ -51,7 +51,7 @@
           "initramfs": [
             "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99"
           ],
-          "kernel": "sha256:b298cb438ced6b33470cc0881f9cde4f25e1032dd833077106af905356b3332c",
+          "kernel": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
           "medium": "2026-12-15-00-00-00-00",
           "root": "/ferox/x86_64/airootfs.sfs",
           "rootDigest": "sha512:d4e55eee52e20d24a9de954ca11c7b7cb660d0eff98765b3b170e8b33933f17f589b318c929e99a65e418d52502bbd2e867e862f50400e460ec99037374292e6"

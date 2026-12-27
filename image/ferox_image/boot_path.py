@@ -29,13 +29,30 @@ UEFI_ARCHITECTURES = {"x86_64": "x64"}  # as systemd-boot's entries spell it
 
 def identify(data: bytes) -> tuple[str, str]:
     """The firmware and the processor that a boot program is for."""
-    if data[:2] == b"MZ" and len(data) >= 64:
+    if data[:2] == b"MZ":
+        # Read only bounded PE/COFF metadata, not a proof that the image can execute.
+        unknown = "unknown", "unknown"
+        if len(data) < 64:
+            return unknown
         header, = struct.unpack_from("<I", data, 60)
-        if data[header:header + 4] == b"PE\0\0" and len(data) >= header + 94:
-            machine, = struct.unpack_from("<H", data, header + 4)
-            subsystem, = struct.unpack_from("<H", data, header + 24 + 68)
-            if subsystem == EFI_APPLICATION:
-                return "uefi", MACHINES.get(machine, f"machine {machine:#06x}")
+        optional = header + 24  # PE signature and 20-byte COFF file header
+        if header < 64 or optional > len(data) or data[header:header + 4] != b"PE\0\0":
+            return unknown
+        machine, = struct.unpack_from("<H", data, header + 4)
+        size, = struct.unpack_from("<H", data, header + 20)
+        if size < 2 or optional + size > len(data):
+            return unknown
+        magic, = struct.unpack_from("<H", data, optional)
+        fixed = {0x10B: 96, 0x20B: 112}.get(magic)  # PE32 and PE32+ before data directories
+        expected = {0x014C: 0x10B, 0x8664: 0x20B, 0xAA64: 0x20B}.get(machine, magic)
+        if fixed is None or size < fixed or magic != expected:
+            return unknown
+        directories, = struct.unpack_from("<I", data, optional + fixed - 4)
+        if directories > (size - fixed) // 8:
+            return unknown
+        subsystem, = struct.unpack_from("<H", data, optional + 68)
+        if subsystem == EFI_APPLICATION:
+            return "uefi", MACHINES.get(machine, f"machine {machine:#06x}")
     elif b"ISOLINUX " in data:
         return "bios", "x86_64"  # 16-bit code, which also starts a 64-bit kernel
     return "unknown", "unknown"
