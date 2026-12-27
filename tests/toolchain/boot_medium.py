@@ -29,9 +29,15 @@ def isolinux() -> bytes:
 
 
 def efi(machine: int, content: bytes = b"") -> bytes:
-    """The smallest header of an EFI program."""
-    header = b"MZ".ljust(60, b"\0") + struct.pack("<I", 64) + b"PE\0\0" + struct.pack("<HHIIIHH", machine, 0, 0, 0, 0, 240, 0)
-    return header + struct.pack("<H", 0x20B).ljust(68, b"\0") + struct.pack("<H", 10) + bytes(26) + content
+    """A complete declared optional header for a metadata-only EFI stand-in."""
+    magic, fixed = (0x10B, 96) if machine == 0x014C else (0x20B, 112)
+    optional = bytearray(fixed + 16 * 8)
+    struct.pack_into("<H", optional, 0, magic)
+    struct.pack_into("<H", optional, 68, 10)
+    struct.pack_into("<I", optional, fixed - 4, 16)
+    header = (b"MZ".ljust(60, b"\0") + struct.pack("<I", 64) + b"PE\0\0"
+              + struct.pack("<HHIIIHH", machine, 0, 0, 0, 0, len(optional), 2))
+    return header + optional + content
 
 
 def rows(work: Path) -> tuple[targets.Row, ...]:
