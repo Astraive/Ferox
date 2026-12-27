@@ -6,7 +6,9 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
+import stat
 import sys
 import tarfile
 
@@ -15,6 +17,7 @@ sys.path.insert(0, str(HERE))
 
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import Lock, decode  # noqa: E402
+from ferox_image.workspace import STAGES  # noqa: E402
 
 INPUTS = HERE / "inputs.json"
 INPUT_LOCK = HERE / "inputs.lock.json"
@@ -217,14 +220,70 @@ def write_licenses(args) -> None:
         print(f"::warning::{problem}")
 
 
+def completed_job(job: dict) -> None:
+    """Require the ordered boundaries recorded by the builder, not merely the presence of its files."""
+    stages = job.get("completed") if isinstance(job, dict) else None
+    if (not isinstance(job, dict) or job.get("kind") != "ferox-build-job"
+            or type(job.get("schemaVersion")) is not int or job["schemaVersion"] != 1
+            or not isinstance(stages, list) or len(stages) != len(STAGES)
+            or any(not isinstance(row, dict) or row.get("stage") != stage
+                   or not isinstance(row.get("made"), str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", row["made"])
+                   for stage, row in zip(STAGES, stages))):
+        raise RecordError("the job does not have the ordered completed stages and their seals")
+
+
+def readback(path: Path) -> dict:
+    """Hash and count one staged file, refusing an observed change during the read.
+
+    The build's stage boundary is responsible for stopping the writer. These checks do not prove that no
+    other process has the file open; the independent finished-medium records must also match these bytes.
+    """
+    def identity(info):
+        return info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise RecordError(f"{path.name} is not a regular file")
+    if before.st_size == 0:
+        raise RecordError(f"{path.name} is empty")
+    fingerprint = identity(before)
+    digest, size = hashlib.sha256(), 0
+    with path.open("rb") as stream:
+        if identity(os.fstat(stream.fileno())) != fingerprint:
+            raise RecordError(f"{path.name} changed during readback")
+        while data := stream.read(1024 * 1024):
+            digest.update(data)
+            size += len(data)
+            if size > before.st_size:
+                raise RecordError(f"{path.name} changed during readback")
+        if (size != before.st_size or identity(os.fstat(stream.fileno())) != fingerprint
+                or identity(path.lstat()) != fingerprint):
+            raise RecordError(f"{path.name} changed during readback")
+    return {"filename": path.name, "sha256": digest.hexdigest(), "sizeBytes": size}
+
+
+def check_readback(image: dict, record: dict, kind: str, field: str, name: str) -> None:
+    witness = record.get(field) if isinstance(record, dict) else None
+    if (not isinstance(record, dict) or record.get("kind") != kind
+            or type(record.get("schemaVersion")) is not int or record["schemaVersion"] != 1
+            or not isinstance(witness, dict) or type(witness.get("bytes")) is not int
+            or witness["bytes"] != image["sizeBytes"] or witness.get("digest") != f"sha256:{image['sha256']}"
+            or (field == "image" and witness.get("filename") != image["filename"])):
+        raise RecordError(f"the {name} record does not describe the staged ISO's bytes")
+
+
 def write_receipt(args, inputs: dict) -> None:
     lock = json.loads(args.lock.read_text())
     versions = {package["name"]: package["version"] for package in lock["packages"]}
     job = json.loads((args.job / "job.json").read_text())
+    completed_job(job)
     admission, plan, tools, acquisition = (json.loads((args.job / name).read_text()) for name in (
         "inputs/admission.json", "plan.json", "tools.json", "acquisition.json"))
     contents = json.loads(gzip.decompress(args.contents.read_bytes()))
     payload, authored = (json.loads((args.job / name).read_text()) for name in ("build/payload.json", "authoring.json"))
+    image = readback(args.iso)
+    check_readback(image, authored, "ferox-medium-authoring", "iso", "authoring")
+    check_readback(image, contents, "ferox-image-contents", "image", "contents")
     # The first attempt at an object is the store. One that it completes was there from an earlier run.
     found = [one["attempts"][0]["source"] == "store" and one["attempts"][0]["outcome"] == "complete"
              for one in acquisition["observations"]]
@@ -234,10 +293,7 @@ def write_receipt(args, inputs: dict) -> None:
             "kind": "ferox-image-build",
             "status": "prototype; not signed, published or supported",
             "finishedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "image": {
-                "filename": args.iso.name, "sha256": sha256(args.iso), "sizeBytes": args.iso.stat().st_size,
-                "volumeLabel": args.label
-            },
+            "image": {**image, "volumeLabel": args.label},
             "source": {"revision": args.revision or None, "modified": args.modified == "yes", "inputsSha256": sha256(INPUTS)},
             "architecture": inputs["architecture"],
             "firmware": [row["row"].removeprefix(f"{inputs['architecture']}-") for row in plan["rows"]],

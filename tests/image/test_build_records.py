@@ -1,12 +1,16 @@
 """Tests of the package lock and the checks of a finished live root."""
 from pathlib import Path
+import gzip
 import hashlib
 import importlib.util
 import io
+import json
 import sys
 import tarfile
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs as root
 SOURCE = Path(__file__).resolve().parents[2] / "image/build_records.py"
@@ -138,6 +142,171 @@ class RootTest(ScratchTest):
         wants = self.scratch / "etc/systemd/system/multi-user.target.wants"
         wants.mkdir(parents=True)
         (wants / "sshd.service").symlink_to("/usr/lib/systemd/system/sshd.service")
+
+
+class ReceiptTest(ScratchTest):
+    """The receipt's byte identity belongs to a completed staged result, not a partial file."""
+
+    def setUp(self):
+        super().setUp()
+        from ferox_image.workspace import Job
+
+        self.iso = self.write("fixture.iso", "closed fixture bytes")
+        self.data = self.iso.read_bytes()
+        self.identity = {"digest": "sha256:" + hashlib.sha256(self.data).hexdigest(), "bytes": len(self.data)}
+        self.contents = {"kind": "ferox-image-contents", "schemaVersion": 1,
+                         "image": {"filename": self.iso.name, **self.identity},
+                         "root": {"identity": "fixture-root", "paths": {}}, "media": {"identity": "fixture-medium"}}
+        self.authoring = {"kind": "ferox-medium-authoring", "schemaVersion": 1, "iso": dict(self.identity),
+                          "identity": {}, "transports": [], "payload": {}, "volume": {}}
+        self.record("job/inputs/admission.json", {"lock": "fixture-lock", "policy": "fixture-policy", "inputs": []})
+        self.record("job/plan.json", {"rows": [{"row": "x86_64-bios"}]})
+        self.record("job/tools.json", {})
+        self.record("job/acquisition.json", {"observations": []})
+        self.record("job/build/payload.json",
+                    {key: {} for key in ("frozen", "paths", "objects", "packed", "readBack", "settings")})
+        (self.scratch / "job/root").mkdir()
+        job = Job(self.scratch / "job", "fixture-job", {}, "fixture-build", {})
+        self.prepared = job.complete("inputs").complete("prepare")
+        self.complete = self.prepared.complete("build")
+        self.args = SimpleNamespace(
+            iso=self.iso, job=self.complete.directory, label="FIXTURE", epoch=1,
+            lock=self.record("packages.lock.json", {"packages": [{"name": "linux", "version": "1"},
+                                                                 {"name": "intel-ucode", "version": "1"}]}),
+            contents=self.scratch / "contents.json.gz", revision="fixture-revision", modified="no",
+            output=self.scratch / "build-receipt.json")
+        self.inputs = json.loads(build_records.INPUTS.read_text())
+
+    def record(self, path, data):
+        return self.write(path, json.dumps(data))
+
+    def witnesses(self):
+        self.record("job/authoring.json", self.authoring)
+        self.args.contents.write_bytes(gzip.compress(json.dumps(self.contents).encode()))
+
+    def receipt(self):
+        self.witnesses()
+        build_records.write_receipt(self.args, self.inputs)
+
+    def refused(self, reason):
+        with self.assertRaisesRegex(build_records.RecordError, reason):
+            self.receipt()
+        self.assertFalse(self.args.output.exists())
+
+    def test_completed_result_matches_an_independent_digest_and_length(self):
+        self.receipt()
+        image = json.loads(self.args.output.read_text())["image"]
+        readback = self.iso.read_bytes()
+        self.assertEqual(image, {"filename": self.iso.name, "sha256": hashlib.sha256(readback).hexdigest(),
+                                 "sizeBytes": len(readback), "volumeLabel": "FIXTURE"})
+
+    def test_prepared_but_not_completed_job_cannot_issue_a_final_receipt(self):
+        self.prepared.save()
+        self.refused("completed stages")
+
+    def test_stage_order_and_seal_records_must_be_complete(self):
+        path = self.complete.directory / "job.json"
+        original = json.loads(path.read_text())
+        rows = original["completed"]
+        for changed in ([rows[1], rows[0], rows[2]], [*rows, rows[2]],
+                        [*rows[:2], {**rows[2], "made": None}], [*rows[:2], {**rows[2], "made": ""}]):
+            with self.subTest(changed=changed):
+                self.record("job/job.json", {**original, "completed": changed})
+                self.refused("completed stages")
+
+    def test_a_shorter_or_same_length_changed_copy_is_not_the_finished_medium(self):
+        for changed in (self.data[:-1], b"x" * len(self.data)):
+            with self.subTest(changed=changed):
+                self.iso.write_bytes(changed)
+                self.refused("authoring")
+
+    def test_both_readbacks_must_name_the_same_bytes(self):
+        for record, key, reason in ((self.authoring, "iso", "authoring"), (self.contents, "image", "contents")):
+            original = record[key]
+            for changed in ({**original, "digest": "sha256:" + "0" * 64},
+                            {**original, "bytes": len(self.data) - 1},
+                            {**original, "bytes": float(len(self.data))},
+                            {**original, "bytes": True},
+                            {**original, "digest": None}, {"bytes": len(self.data)}, None, []):
+                with self.subTest(record=reason, changed=changed):
+                    record[key] = changed
+                    self.refused(reason)
+            record[key] = original
+        self.contents["image"]["filename"] = "other.iso"
+        self.refused("contents")
+
+    def test_empty_result_cannot_issue_a_receipt(self):
+        self.iso.write_bytes(b"")
+        empty = {"digest": "sha256:" + hashlib.sha256(b"").hexdigest(), "bytes": 0}
+        self.authoring["iso"] = empty
+        self.contents["image"] = {"filename": self.iso.name, **empty}
+        self.refused("empty")
+
+    def test_non_regular_result_cannot_issue_a_receipt(self):
+        alternate = self.write("linked.iso", self.data.decode())
+        self.iso.unlink()
+        self.iso.symlink_to(alternate.name)
+        self.refused("regular file")
+
+    def test_wrong_record_kinds_and_versions_are_not_witnesses(self):
+        for record, reason in ((self.authoring, "authoring"), (self.contents, "contents")):
+            for key, wrong in (("kind", "wrong"), ("schemaVersion", True), ("schemaVersion", 2)):
+                with self.subTest(reason=reason, key=key, wrong=wrong):
+                    previous = record[key]
+                    record[key] = wrong
+                    self.refused(reason)
+                    record[key] = previous
+
+    def test_image_that_changes_during_readback_cannot_issue_a_receipt(self):
+        original_open = Path.open
+        for change in ("append", "replace"):
+            with self.subTest(change=change):
+                self.iso.write_bytes(self.data)
+                seen = []
+
+                # Only this ordinary fixture is changed, at the first read rather than by a racing thread.
+                # Replacement preserves all bytes to distinguish pathname identity from digest equality.
+                def mutate():
+                    if seen:
+                        return
+                    seen.append(change)
+                    if change == "append":
+                        with original_open(self.iso, "ab") as stream:
+                            stream.write(b" extra bytes")
+                    else:
+                        alternate = self.write("replacement.iso", self.data.decode())
+                        alternate.replace(self.iso)
+
+                class ChangedRead:
+                    def __init__(self, stream):
+                        self.stream = stream
+
+                    def __enter__(self):
+                        return self
+
+                    def __exit__(self, *exc):
+                        return self.stream.__exit__(*exc)
+
+                    def __getattr__(self, name):
+                        return getattr(self.stream, name)
+
+                    def read(self, *args):
+                        result = self.stream.read(*args)
+                        mutate()
+                        return result
+
+                    def readinto(self, *args):
+                        result = self.stream.readinto(*args)
+                        mutate()
+                        return result
+
+                def open_image(path, mode="r", *args, **kwargs):
+                    stream = original_open(path, mode, *args, **kwargs)
+                    return ChangedRead(stream) if path == self.iso and mode == "rb" else stream
+
+                with patch.object(Path, "open", open_image):
+                    self.refused("changed during readback")
+                self.assertEqual(seen, [change])
 
 
 if __name__ == "__main__":
