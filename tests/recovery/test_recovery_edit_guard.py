@@ -37,15 +37,6 @@ class EditFixtureTest(unittest.TestCase):
             rdevs = lambda dev: f"{os.major(dev)}:{os.minor(dev)}"
 
             @contextmanager
-            def attached(path):
-                self.assertEqual(path, image)
-                events.append("attach")
-                try:
-                    yield self.disk
-                finally:
-                    events.append("detach")
-
-            @contextmanager
             def mounted(path):
                 self.assertEqual(path, self.part)
                 events.append("mount")
@@ -57,37 +48,48 @@ class EditFixtureTest(unittest.TestCase):
             def run(arguments, **kwargs):
                 args = tuple(arguments)
                 stdout, stderr, status = "", "", 0
-                if args[0] == "losetup":
+                if args[:4] == ("losetup", "--find", "--show", "--partscan"):
+                    self.assertEqual(args[-1], str(image))
+                    events.append("attach")
+                    stdout = self.disk + "\n"
+                elif args == ("losetup", "--detach", self.disk):
+                    events.append("detach")
+                elif args[0] == "losetup":
                     self.assertEqual(args[-1], self.disk)
                     events.append("identity")
                     identities[0] += 1
                     record = {"name": self.disk, "back-file": str(image),
                               "back-ino": image_info.st_ino, "back-maj:min": expected_major,
                               "maj:min": rdevs(self.loop_dev)}
-                    if fault == "wrong-image" or (fault == "changed-attachment" and identities[0] == 2):
+                    if (fault == "wrong-image" or (fault == "changed-attachment" and identities[0] == 2)
+                            or (fault == "changed-cleanup-attachment" and identities[0] == 3)):
                         record["back-file"] = str(image.with_name("wrong.img"))
                     if fault == "wrong-inode":
                         record["back-ino"] += 1
                     if fault == "wrong-backing-device":
                         record["back-maj:min"] = "0:0"
-                    if fault == "identity-status":
+                    if (fault == "identity-status" or (fault == "cleanup-identity-status" and identities[0] == 3)
+                            or (fault == "update-and-cleanup-status" and identities[0] == 2)):
                         status, stderr = 1, "attachment query failed"
                     stdout = json.dumps({"loopdevices": [record]})
                 elif args[0] == "partx":
                     self.assertEqual(args, ("partx", "--update", self.disk))
                     events.append("update")
-                    if fault == "update-status":
+                    if fault in ("update-status", "update-and-cleanup-status"):
                         status, stderr = 1, "partition update failed"
                 elif args[0] == "lsblk":
                     self.assertEqual(args[-1], self.disk)
                     events.append("partition-query")
                     listed[0] += 1
-                    rows = [{"name": self.disk, "type": "loop", "pkname": None,
-                             "partn": None, "maj:min": rdevs(self.loop_dev)}]
+                    rows = [] if fault == "missing-parent" else [{"name": self.disk, "type": "loop", "pkname": None,
+                             "partn": None, "maj:min": rdevs(self.part_dev if fault == "wrong-lsblk-loop" else self.loop_dev)}]
                     if fault != "missing-partition" and not (fault == "delayed-partition" and listed[0] == 1):
                         rows.append({"name": self.part, "type": "disk" if fault == "wrong-type" else "part",
-                                     "pkname": "/dev/loop999" if fault == "wrong-parent" else self.disk,
-                                     "partn": 2 if fault == "wrong-number" else 3, "maj:min": rdevs(self.part_dev)})
+                                     "pkname": "/dev/loop999" if fault in ("wrong-parent", "null-wrong-parent") else self.disk,
+                                     "partn": (None if fault in ("null-partition-number", "null-wrong-parent")
+                                               or (fault in ("delayed-number", "changed-pending-device") and listed[0] == 1)
+                                               else 2 if fault == "wrong-number" else 3),
+                                     "maj:min": rdevs(self.loop_dev if fault == "changed-pending-device" and listed[0] > 1 else self.part_dev)})
                     if fault == "partition-status":
                         status, stderr = 1, "partition readback failed"
                     stdout = json.dumps({"blockdevices": rows})
@@ -107,7 +109,7 @@ class EditFixtureTest(unittest.TestCase):
                     if fault == "missing-node" or (fault == "delayed-node" and listed[0] == 1):
                         raise FileNotFoundError(str(path))
                     return SimpleNamespace(st_mode=stat.S_IFREG if fault == "nonblock-partition" else stat.S_IFBLK,
-                                           st_rdev=self.loop_dev if fault == "wrong-device-number" else self.part_dev)
+                                           st_rdev=self.loop_dev if fault == "wrong-device-number" or (fault == "changed-pending-device" and listed[0] > 1) else self.part_dev)
                 return original_stat(path, *args, **kwargs)
 
             def sleep(seconds):
@@ -121,7 +123,7 @@ class EditFixtureTest(unittest.TestCase):
                 return "observed"
 
             fixture = SimpleNamespace(image=image)
-            with patch.object(recovery, "attached", attached), patch.object(recovery, "mounted", mounted), \
+            with patch.object(recovery, "mounted", mounted), \
                     patch.object(recovery.subprocess, "run", run), patch.object(Path, "stat", fake_stat), \
                     patch.object(recovery.time, "monotonic", lambda: now[0]), patch.object(recovery.time, "sleep", sleep):
                 try:
@@ -131,34 +133,50 @@ class EditFixtureTest(unittest.TestCase):
             return events, error, now[0]
 
     def test_ready_and_delayed_partition_is_observed_before_mount(self):
-        for fault, queries in ((None, 1), ("delayed-partition", 2), ("delayed-node", 2)):
+        for fault, queries in ((None, 1), ("delayed-partition", 2), ("delayed-node", 2), ("delayed-number", 2)):
             with self.subTest(fault=fault):
                 events, error, elapsed = self.scenario(fault)
                 self.assertIsNone(error)
                 self.assertEqual(events.count("update"), 1)
                 self.assertEqual(events.count("partition-query"), queries)
-                self.assertEqual(events.count("identity"), 2)
+                self.assertEqual(events.count("identity"), 3)
                 self.assertLess(events.index("partition-query"), events.index("mount"))
-                self.assertEqual(events[-4:], ["mount", "edit", "umount", "detach"])
+                self.assertEqual(events[-5:], ["mount", "edit", "umount", "identity", "detach"])
                 self.assertEqual(elapsed > 0, queries > 1)
 
-    def test_invalid_or_failed_readback_never_mounts_or_edits_and_detaches(self):
-        for fault in ("wrong-image", "wrong-inode", "wrong-backing-device", "changed-attachment",
-                      "nonblock-loop", "wrong-loop-number", "identity-status", "update-status",
-                      "partition-status", "wrong-parent", "wrong-number", "wrong-type", "nonblock-partition",
-                      "wrong-device-number"):
+    def test_invalid_or_failed_readback_never_mounts_or_edits(self):
+        owned = ("update-status", "partition-status", "wrong-parent", "wrong-number", "wrong-type",
+                 "null-wrong-parent", "nonblock-partition", "wrong-device-number", "changed-pending-device")
+        unknown = ("wrong-image", "wrong-inode", "wrong-backing-device", "changed-attachment",
+                   "nonblock-loop", "wrong-loop-number", "identity-status", "wrong-lsblk-loop", "missing-parent")
+        for fault in (*owned, *unknown):
             with self.subTest(fault=fault):
                 events, error, elapsed = self.scenario(fault)
                 self.assertIsNotNone(error)
                 self.assertNotIn("mount", events)
                 self.assertNotIn("edit", events)
                 self.assertEqual(events[0], "attach")
-                self.assertEqual(events[-1], "detach")
-                self.assertEqual(elapsed, 0)
+                if fault in owned:
+                    self.assertEqual(events[-2:], ["identity", "detach"])
+                else:
+                    self.assertNotIn("detach", events)
+                self.assertEqual(elapsed > 0, fault == "changed-pending-device")
                 self.assertLessEqual(events.count("update"), 1)
 
+    def test_cleanup_rechecks_ownership_and_never_detaches_unknown_binding(self):
+        for fault in ("changed-cleanup-attachment", "cleanup-identity-status"):
+            with self.subTest(fault=fault):
+                events, error, elapsed = self.scenario(fault)
+                self.assertIsNotNone(error)
+                self.assertEqual(events[-4:], ["mount", "edit", "umount", "identity"])
+                self.assertNotIn("detach", events)
+        events, error, elapsed = self.scenario("update-and-cleanup-status")
+        self.assertIn("partition update failed", error)  # preserve first refusal
+        self.assertEqual(events, ["attach", "identity", "update", "identity"])
+        self.assertNotIn("detach", events)
+
     def test_absent_partition_or_node_times_out_without_mount_or_retrying_update(self):
-        for fault in ("missing-partition", "missing-node"):
+        for fault in ("missing-partition", "missing-node", "null-partition-number"):
             with self.subTest(fault=fault):
                 events, error, elapsed = self.scenario(fault)
                 self.assertIsNotNone(error)
@@ -169,7 +187,7 @@ class EditFixtureTest(unittest.TestCase):
                 self.assertLess(elapsed, 5.2)
                 self.assertNotIn("mount", events)
                 self.assertNotIn("edit", events)
-                self.assertEqual(events[-1], "detach")
+                self.assertEqual(events[-2:], ["identity", "detach"])
 
 
 if __name__ == "__main__":

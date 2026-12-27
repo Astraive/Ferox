@@ -65,72 +65,132 @@ def snapshots(root):
     return {row[-1]: (row[1], row[8], row[10]) for row in rows}
 
 
-def edit_partition(image, disk):
+def device_number(value):
+    return f"{os.major(value)}:{os.minor(value)}"
+
+
+def edit_rows(output, key):
+    try:
+        result = json.loads(output)[key]
+    except (KeyError, TypeError, ValueError) as error:
+        raise RuntimeError(f"unreadable {key} fixture identity") from error
+    if not isinstance(result, list) or any(not isinstance(row, dict) for row in result):
+        raise RuntimeError(f"unreadable {key} fixture identity")
+    return result
+
+
+class EditAttachment:
+    """A test-owned loop attachment whose observed identity also gates cleanup.
+
+    A loop pathname is reusable. Once its identity is unknown or mismatched,
+    do not detach it by name, even on error. Normal cleanup rechecks ownership
+    before detaching. This is not an atomic protection against concurrent
+    reconfiguration between a successful readback and detach.
+    """
+
+    def __init__(self, image):
+        self.image = Path(image).resolve(strict=True)
+        self.backing = self.image.stat()
+        if not stat.S_ISREG(self.backing.st_mode):
+            raise RuntimeError("the recovery edit fixture is not a regular image")
+        self.loop_number = None
+        self.uncertain = False
+
+    def __enter__(self):
+        self.disk = command("losetup", "--find", "--show", "--partscan", str(self.image)).strip()
+        return self
+
+    def identity(self):
+        if self.uncertain:
+            raise RuntimeError("the recovery edit attachment identity is uncertain")
+        try:
+            if not re.fullmatch(r"/dev/loop[0-9]+", self.disk):
+                raise RuntimeError(f"not a loop fixture attachment: {self.disk}")
+            current = self.image.stat()
+            if (current.st_dev, current.st_ino) != (self.backing.st_dev, self.backing.st_ino):
+                raise RuntimeError("the recovery edit backing image changed")
+            loop = Path(self.disk).stat()
+            if not stat.S_ISBLK(loop.st_mode):
+                raise RuntimeError(f"{self.disk} is not a block device")
+            records = edit_rows(command("losetup", "--list", "--json", "--output", "NAME,BACK-FILE,BACK-INO,BACK-MAJ:MIN,MAJ:MIN",
+                                        self.disk, timeout=5), "loopdevices")
+            number = device_number(loop.st_rdev)
+            # Bind the returned path, loop device number and actual backing
+            # file inode/device, not merely a reused name.
+            if (len(records) != 1 or records[0].get("name") != self.disk or records[0].get("back-file") != str(self.image)
+                    or str(records[0].get("back-ino")) != str(self.backing.st_ino)
+                    or records[0].get("back-maj:min") != device_number(self.backing.st_dev)
+                    or records[0].get("maj:min") != number
+                    or (self.loop_number is not None and number != self.loop_number)):
+                raise RuntimeError(f"{self.disk} does not identify the owned fixture {self.image.name}")
+        except BaseException:
+            self.uncertain = True
+            raise
+        self.loop_number = number
+        return number
+
+    def __exit__(self, kind, error, traceback):
+        if self.uncertain or self.loop_number is None:
+            message = "fixture cleanup refused to detach an unverified or mismatched loop attachment"
+            if error is None:
+                raise RuntimeError(message)
+            error.add_note(message)
+            return
+        try:
+            self.identity()
+            command("losetup", "--detach", self.disk, timeout=5)
+        except Exception as cleanup:
+            if error is None:
+                raise
+            error.add_note(f"fixture cleanup did not complete: {type(cleanup).__name__}")
+
+
+def edit_partition(attachment):
     """Verify a reattached fixture before the judge mounts its third partition.
 
     The initial partitioning helper already waits for device nodes. A later
     attachment can also have an asynchronous partition scan. Never retry a
     write or mount: only observe this exact attachment and its partition.
     """
-    if not re.fullmatch(r"/dev/loop[0-9]+", disk):
-        raise RuntimeError(f"not a loop fixture attachment: {disk}")
-    image = Path(image).resolve(strict=True)
-    backing = image.stat()
+    disk = attachment.disk
+    loop_number = attachment.identity()
     part = f"{disk}p3"
-
-    def number(value):
-        return f"{os.major(value)}:{os.minor(value)}"
-
-    def rows(output, key):
-        try:
-            result = json.loads(output)[key]
-        except (KeyError, TypeError, ValueError) as error:
-            raise RuntimeError(f"unreadable {key} fixture identity") from error
-        if not isinstance(result, list) or any(not isinstance(row, dict) for row in result):
-            raise RuntimeError(f"unreadable {key} fixture identity")
-        return result
-
-    def attachment():
-        loop = Path(disk).stat()
-        if not stat.S_ISBLK(loop.st_mode):
-            raise RuntimeError(f"{disk} is not a block device")
-        records = rows(command("losetup", "--list", "--json", "--output", "NAME,BACK-FILE,BACK-INO,BACK-MAJ:MIN,MAJ:MIN", disk, timeout=5),
-                       "loopdevices")
-        # Bind the returned path, loop device number and actual backing file
-        # inode/device, not merely a reused name that used to be this fixture.
-        if (len(records) != 1 or records[0].get("name") != disk or records[0].get("back-file") != str(image)
-                or str(records[0].get("back-ino")) != str(backing.st_ino)
-                or records[0].get("back-maj:min") != number(backing.st_dev)
-                or records[0].get("maj:min") != number(loop.st_rdev)):
-            raise RuntimeError(f"{disk} does not identify the owned fixture {image.name}")
-        return number(loop.st_rdev)
-
-    loop_number = attachment()
     # A failed update is not evidence of a usable partition. Unlike the old
     # unchecked call, retain its error and refuse before probing or mounting.
     command("partx", "--update", disk, timeout=5)
     deadline = time.monotonic() + 5
+    bound_number = None
     while (remaining := deadline - time.monotonic()) > 0:
-        devices = rows(command("lsblk", "--list", "--json", "--paths", "--output", "NAME,TYPE,PKNAME,PARTN,MAJ:MIN", disk,
-                               timeout=min(remaining, 2)), "blockdevices")
+        devices = edit_rows(command("lsblk", "--list", "--json", "--paths", "--output", "NAME,TYPE,PKNAME,PARTN,MAJ:MIN", disk,
+                                    timeout=min(remaining, 2)), "blockdevices")
         parents = [row for row in devices if row.get("name") == disk]
         if len(parents) != 1 or parents[0].get("type") != "loop" or parents[0].get("maj:min") != loop_number:
+            attachment.uncertain = True
             raise RuntimeError(f"{disk} does not identify the expected loop parent")
         found = [row for row in devices if row.get("name") == part]
         if found:
-            if (len(found) != 1 or found[0].get("type") != "part" or str(found[0].get("partn")) != "3"
-                    or found[0].get("pkname") not in (disk, Path(disk).name)):
+            row = found[0]
+            number = row.get("maj:min")
+            if (len(found) != 1 or row.get("type") != "part" or "partn" not in row
+                    or (row["partn"] is not None and str(row["partn"]) != "3")
+                    or row.get("pkname") not in (disk, Path(disk).name)
+                    or not isinstance(number, str) or not re.fullmatch(r"[0-9]+:[0-9]+", number)
+                    or (bound_number is not None and number != bound_number)):
                 raise RuntimeError(f"{part} is not partition 3 of the owned loop")
+            bound_number = number
             try:
                 node = Path(part).stat()
             except FileNotFoundError:
                 pass  # udev may not have created the node yet
             else:
-                if not stat.S_ISBLK(node.st_mode) or found[0].get("maj:min") != number(node.st_rdev):
+                if not stat.S_ISBLK(node.st_mode) or number != device_number(node.st_rdev):
                     raise RuntimeError(f"{part} is not the observed block partition")
-                if attachment() != loop_number:
-                    raise RuntimeError(f"{disk} changed while waiting for the fixture partition")
-                return part
+                # A recent partition may have an otherwise complete kernel
+                # identity before lsblk's partition-number property is ready.
+                # Only that same bound partition with a number of 3 may mount.
+                if row["partn"] is not None:
+                    attachment.identity()
+                    return part
         if (remaining := deadline - time.monotonic()) > 0:
             time.sleep(min(0.1, remaining))
     raise RuntimeError(f"the owned fixture partition {part} did not become ready within 5 seconds")
@@ -191,9 +251,8 @@ class RestoreTest(unittest.TestCase):
         return uuid
 
     def edit(self, act, image=None):
-        image = image or self.image
-        with attached(image) as disk:
-            part = edit_partition(image, disk)
+        with EditAttachment(image or self.image) as attachment:
+            part = edit_partition(attachment)
             with mounted(part) as top:
                 return act(top)
 
