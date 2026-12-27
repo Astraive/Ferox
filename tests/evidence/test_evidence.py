@@ -45,6 +45,17 @@ class FrameworkTest(unittest.TestCase):
         self.assertEqual((case["verdict"], case["observed"]["files"]), ("Pass", ["LICENSE", "copy.txt"]))
         self.assertEqual((list(case["inputs"]), list(case["outputs"])), (["LICENSE"], ["copy.txt"]))
 
+    def test_a_package_keeps_the_records_of_its_tickets_in_one_file(self):
+        text = CASE.replace("WANTED", "'a'").replace("ticket = ", "tickets = [").replace('("made up",))', '("made up",))]\nticket = tickets[0]')
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "demo_package.py").write_text(text)
+            (path, ticket), = evidence.load(Path(directory))
+            whole = evidence.bundle([evidence.record(path, ticket)], ticket.package)
+        self.assertEqual(evidence.record_path(ticket).name, "demo-package.json")
+        self.assertEqual((whole["package"], [item["criterionId"] for item in whole["records"]]), ("demo-package", ["DEMO-001"]))
+        receipt = evidence.receipts(whole["records"][0], "0" * 40, "now", "demo-package.json#/records/0")[1]
+        self.assertTrue(receipt["observation"]["evidencePointer"].endswith("/demo-package.json#/records/0/cases/1"))
+
     def test_inputs_are_recorded_by_their_place_in_the_repository(self):
         inputs = '("tests/evidence/fixtures/pinned-inputs", "image/inputs.json")'
         case = self.run_case(CASE.replace("WANTED", "'a'").replace('("LICENSE",)', inputs))["cases"][0]

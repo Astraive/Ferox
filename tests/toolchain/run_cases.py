@@ -10,6 +10,7 @@ because the results are only the same where the tools are the pinned ones. See m
 from datetime import datetime, timezone
 from pathlib import Path
 import argparse
+import itertools
 import os
 import sys
 
@@ -32,27 +33,32 @@ def main() -> int:
     args = parser.parse_args()
     if not Path("/var/lib/pacman/local").is_dir() or os.geteuid() != 0:
         parser.error("this is not the pinned build root, or not as root")
-    found = [(path, ticket) for path, ticket in evidence.load(HERE / "cases")
-             if not args.tickets or ticket.id in args.tickets]
+    every = evidence.load(HERE / "cases")
+    chosen = {path for path, ticket in every if not args.tickets or ticket.id in args.tickets}  # a package runs as a whole
+    found = [(path, ticket) for path, ticket in every if path in chosen]
     if not found:
         parser.error("no such ticket")
     if args.receipts:
         args.receipts.mkdir(parents=True)
     failed = False
-    for path, ticket in found:
-        result = evidence.record(path, ticket) | {"target": TARGET}
-        committed = evidence.record_path(ticket)
-        current = committed.is_file() and committed.read_text(encoding="utf-8") == evidence.spell(result)
-        failed |= not current or any(case["verdict"] != "Pass" for case in result["cases"])
-        print(f"{ticket.id}: " + ", ".join(f"{case['id']} {case['verdict']}" for case in result["cases"])
-              + ("" if current else f"; {committed.name} is missing or stale. The record of this run is:"))
+    for _, group in itertools.groupby(found, key=lambda item: item[0]):
+        tickets = list(group)
+        results = [evidence.record(path, ticket) | {"target": TARGET} for path, ticket in tickets]
+        first = tickets[0][1]
+        text, committed = evidence.spell(evidence.bundle(results, first.package)), evidence.record_path(first)
+        current = committed.is_file() and committed.read_text(encoding="utf-8") == text
+        failed |= not current
+        for number, result in enumerate(results):
+            failed |= any(case["verdict"] != "Pass" for case in result["cases"])
+            print(f"{result['criterionId']}: " + ", ".join(f"{case['id']} {case['verdict']}" for case in result["cases"]))
+            if args.receipts:
+                now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                place = f"{committed.name}#/records/{number}" if first.package else None
+                for receipt in evidence.receipts(result, args.revision, now, place):
+                    name = receipt["criterionId"].lower().replace("/", "-")
+                    (args.receipts / f"{name}-receipt.json").write_text(evidence.spell(receipt), encoding="utf-8")
         if not current:
-            print(evidence.spell(result))
-        if args.receipts:
-            now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            for receipt in evidence.receipts(result, args.revision, now):
-                name = receipt["criterionId"].lower().replace("/", "-")
-                (args.receipts / f"{name}-receipt.json").write_text(evidence.spell(receipt), encoding="utf-8")
+            print(f"{committed.name} is missing or stale. The record of this run is:\n{text}")
     return 1 if failed else 0
 
 

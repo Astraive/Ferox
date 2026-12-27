@@ -2,7 +2,7 @@
 
 docs/project/management/delivery/evidence-records.md explains how to add a ticket.
 """
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
@@ -40,6 +40,7 @@ class Ticket:
     limits: tuple[str, ...]
     cases: list[Case] = field(default_factory=list)
     configuration: str = "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+    package: str | None = None  # the name of the one file for several tickets; load() sets it
 
     def reference(self, situation: str, **options):
         return self._case("reference", situation, **options)
@@ -59,17 +60,22 @@ class Ticket:
 
 
 def load(directory: Path = HERE / "cases") -> list[tuple[Path, Ticket]]:
-    """Import every case file. Each defines one ticket, and is named after it."""
+    """Import every case file. Each defines one ticket and is named after it, or it is a package with a list of tickets."""
     found = []
     for path in sorted(directory.glob("*.py")):
         spec = importlib.util.spec_from_file_location(f"evidence_case_{path.stem}", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        if module.ticket.id.lower().replace("-", "_") != path.stem:
+        tickets = getattr(module, "tickets", None) or (module.ticket,)
+        if hasattr(module, "tickets"):
+            for ticket in tickets:
+                ticket.package = path.stem.replace("_", "-")
+        elif module.ticket.id.lower().replace("-", "_") != path.stem:
             raise ValueError(f"{path.name} holds {module.ticket.id}")
-        if {case.role for case in module.ticket.cases} != {"reference", "contrasting"}:
-            raise ValueError(f"{module.ticket.id} needs a reference and a contrasting case")
-        found.append((path, module.ticket))
+        for ticket in tickets:
+            if {case.role for case in ticket.cases} != {"reference", "contrasting"}:
+                raise ValueError(f"{ticket.id} needs a reference and a contrasting case")
+            found.append((path, ticket))
     return found
 
 
@@ -121,16 +127,22 @@ def record(path: Path, ticket: Ticket) -> dict:
 
 
 def record_path(ticket: Ticket) -> Path:
-    return RECORDS / f"{ticket.id.lower()}.json"
+    return RECORDS / f"{ticket.package or ticket.id.lower()}.json"
+
+
+def bundle(records: Sequence[dict], package: str | None) -> dict:
+    """The one file of a package: the records of its tickets, in their order. A ticket of its own is its record."""
+    return {"schemaVersion": 1, "kind": "ferox-evidence-package", "package": package, "records": list(records)} \
+        if package else records[0]
 
 
 def spell(value: dict) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
-def receipts(result: Mapping, revision: str, captured_at: str) -> list[dict]:
+def receipts(result: Mapping, revision: str, captured_at: str, place: str | None = None) -> list[dict]:
     """One verification receipt v1.0 for each case of a fresh record, tied to a commit and a time."""
-    pointer = f"{RECORDS.relative_to(ROOT).as_posix()}/{result['criterionId'].lower()}.json#/cases"
+    pointer = f"{RECORDS.relative_to(ROOT).as_posix()}/{place or result['criterionId'].lower() + '.json#'}/cases"
     return [{
         "schemaVersion": "1.0",
         "criterionId": f"{result['criterionId']}/{case['id']}",

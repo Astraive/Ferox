@@ -106,7 +106,8 @@ def planned_medium(work: Path, look: Callable[[Path, dict, Path, Path], dict], u
     blocks = int(author(work, None, uefi=uefi, identity=IDENTITY, preparer=preparer).split()[-1])
     plan = {
         "names": plans.check_names(sizes, ("iso9660", "joliet", "rockRidge")), "index": plans.index(layout, files, {}, IDENTITY),
-        "regions": plans.plan_extents(sizes, (work / "esp.img").stat().st_size, blocks) if uefi else []
+        "regions": plans.plan_extents(sizes, (work / "esp.img").stat().st_size, blocks) if uefi else [],
+        "partition": {}  # a filler, no file system
     }
     author(work, "small.iso", uefi=uefi, identity=IDENTITY, preparer=preparer, environment=builder)
     try:
