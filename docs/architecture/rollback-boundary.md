@@ -46,6 +46,4 @@ The kernel, its initramfs, its modules and the boot menu all lie in `@` and retu
 
 ## For the owner to decide
 
-1. May service data in `/var/lib` go back with the system, as long as the restore says so first?
-2. May passwords go back, with the same condition?
-3. May the boot code stay as it is, with its modules, instead of going back to the version of the snapshot?
+Whether service data in `/var/lib` and passwords may go back once the restore has said so, and whether the boot code may stay as it is. Both are point 2 of the [text for the owner](installed-system.md#for-the-owner-to-decide).

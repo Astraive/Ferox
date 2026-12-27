@@ -1,6 +1,6 @@
 # Where an installation writes, and what it leaves out
 
-**Status: Proposed.** This describes what [`ferox-install`](../../image/profile/airootfs/usr/local/bin/ferox-install) does today (ticket drafts `INS-001` and `INS-004`). The project owner has not accepted it. What is left to decide is [at the end](#for-the-owner-to-decide).
+**Status: Proposed.** This describes what [`ferox-install`](../../image/profile/airootfs/usr/local/bin/ferox-install) does today (ticket [INS-001](https://github.com/Astraive/Ferox/issues/475); the drafts `INS-001` and `INS-004`). The project owner has not accepted it. What is left to decide is [at the end](#for-the-owner-to-decide).
 
 ## The written places
 
@@ -48,7 +48,7 @@ Of these, F2 offers only the language, the keyboard and the time zone. The [guid
 
 | Option | Need | Risk to existing data, and effect on a restore | Proposal |
 | --- | --- | --- | --- |
-| Encrypted disk | A lost or stolen computer gives its files away. | A forgotten passphrase loses everything. The passphrase is asked for before a snapshot can be chosen, and GRUB or the initramfs has to open the disk. | Not in F2. Decide in F5, together with Secure Boot, since both change the start. No ticket yet. |
+| Encrypted disk | A lost or stolen computer gives its files away. | A forgotten passphrase loses everything. The passphrase is asked for before a snapshot can be chosen, and GRUB or the initramfs has to open the disk. | Not in F2. Decide in F5, together with Secure Boot, since both change the start. |
 | Dual boot on one disk | Trying Ferox beside another system. | The highest of all: existing partitions would have to be shrunk. | Decline for now. Use a disk of its own, which is never touched by the other installation. |
 | Language, keyboard and time zone | A password typed on another keyboard, and local time. | None. These are files in `/etc` and go back with `/`. | In F2, as `INS-017`: the installer asks, and Enter takes UTF-8 English, a US keyboard and UTC. |
 | Choosing profiles, which the [vision](../product/vision.md) wants in the installer | A system for a purpose. | None before profiles exist. | [F4](../project/management/planning/milestones.md#f4--profiles--portability). |
@@ -81,7 +81,12 @@ Only virtual machines were used. No physical disk was written.
 
 ## For the owner to decide
 
-1. Is this the layout of an installed system, with Btrfs, one whole disk and at least 8 GiB?
-2. May encryption wait until F5, and may dual boot on one disk be declined for now?
-3. Do language, keyboard and time zone belong to F2?
-4. May the first user's password open the rescue shell, instead of a password for root?
+This is the text that the owner is asked to accept in [INS-001](https://github.com/Astraive/Ferox/issues/475). It covers this page, [what a restore takes back](rollback-boundary.md) and the [F2 machines](target-contract/boot-and-recovery-evidence-matrix.md#f2-targets):
+
+> 1. **Layout.** An installed Ferox uses one whole disk of at least 8 GiB, with an EFI partition, GRUB for BIOS and UEFI, and Btrfs, as [listed](#the-written-places). An installation writes nothing else. The computer's boot list changes only when the person asks for it.
+> 2. **Going back.** A restore takes back `/`: programs, package records, kernel, settings, accounts, passwords and service data in `/var/lib`. It says so first and keeps the replaced system. `/home`, the logs, other disks and the boot code stay.
+> 3. **Proof.** F2 is proved only in virtual machines with KVM: the two F2 machines, with a target that is made for the run and a second disk that must not change. No disk of a real computer is written.
+> 4. **Later.** Encryption and dual boot on one disk are not in F2; F5 decides about them. Keyboard, language and time zone are in F2.
+> 5. **Rescue.** The password of the first user opens the rescue shell. Root has no password.
+
+It accepts no test result and no release. The follow-ups for encryption are [DEV-008](https://github.com/Astraive/Ferox/issues/425) and, for a disk shared with other systems, [INST-002](https://github.com/Astraive/Ferox/issues/486). The ticket names STO-008 for the larger storage scope of F5; it was never published.
