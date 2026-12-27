@@ -455,7 +455,9 @@ preview() {
     local -A now=()
     while IFS= read -r line; do now[${line%%=*}]=${line#*=}; done <<<"$plan"
     say "Disk:    ${now[disk.path]}"
-    say "Model:   ${now[disk.model]:-not known}${now[disk.serial]:+, serial ${now[disk.serial]}}${now[disk.connection]:+, ${now[disk.connection]}}"
+    say "Model:   ${now[disk.model]:-not known}"
+    [[ -z "${now[disk.serial]:-}" ]] || say "Serial:  ${now[disk.serial]}"
+    [[ -z "${now[disk.connection]:-}" ]] || say "Connection: ${now[disk.connection]}"
     say "Size:    $(gib "${now[disk.bytes]}") (${now[disk.bytes]} bytes, sectors of ${now[disk.sector-bytes]})"
     say ""
     say "What is on it now (all of it would be lost):"
@@ -488,9 +490,14 @@ preview() {
     line=" ${now[layout.3.subvolumes]}"
     say "      ${line//:/ -> }"
     say "  a copy of this live system without its live-only files, the kernel in /boot,"
-    say "  one user with sudo${now[settings.user]:+ (${now[settings.user]})}, root login locked, and the read-only snapshot"
+    say "  one user with sudo${now[settings.user]:+ (${now[settings.user]})}, root login locked,"
+    say "  and the read-only snapshot"
     say "  ${now[layout.3.snapshot]} of the finished system"
-    say "Settings: host name ${now[settings.hostname]}, language ${now[settings.locale]}, keyboard ${now[settings.keymap]}, time zone ${now[settings.time-zone]}"
+    say "Settings:"
+    say "  host name ${now[settings.hostname]}"
+    say "  language ${now[settings.locale]}"
+    say "  keyboard ${now[settings.keymap]}"
+    say "  time zone ${now[settings.time-zone]}"
     if [[ "${now[settings.boot-entry]}" == yes ]]; then
         say "The computer's own list of boot entries, in the order ${now[now.boot-order]:-that it chooses}:"
         number=1
@@ -547,8 +554,10 @@ check_choices() {
     [[ "$keymap" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ &&
         -n "$(find "$data/kbd/keymaps" -path '*/include' -prune -o -name "$keymap.map*" -print -quit)" ]] ||
         die "there is no keyboard layout '$keymap'. This lists them: localectl list-keymaps"
+    # Some names in SUPPORTED omit the encoding or have a modifier without it.
+    # The exact UTF-8 charset column, not the spelling of the name, decides.
     if [[ "$locale" != C.UTF-8 ]] &&
-        { [[ ! "$locale" =~ ^[A-Za-z_]+\.UTF-8(@[a-z]+)?$ ]] || ! grep -qxF "$locale UTF-8" "$data/i18n/SUPPORTED"; }; then
+        { [[ ! "$locale" =~ ^[A-Za-z_]+(\.UTF-8)?(@[a-z]+)?$ ]] || ! grep -qxF "$locale UTF-8" "$data/i18n/SUPPORTED"; }; then
         die "there is no language '$locale'. This lists them: grep UTF-8 /usr/share/i18n/SUPPORTED"
     fi
     [[ "$time_zone" =~ ^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$ && -f "$data/zoneinfo/$time_zone" &&
