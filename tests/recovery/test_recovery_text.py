@@ -64,6 +64,46 @@ class RecoveryTextTest(unittest.TestCase):
                 self.assertIn("Use --disk", text)
                 self.assertIn("also to list and preview the intended disk", text)
 
+    def live_recovery_sections(self):
+        yield RECOVERY, RECOVERY.read_text().partition("Second way, with the live medium:")[2].partition("Third way:")[0]
+        yield GUIDE, GUIDE.read_text().partition("**From the live medium.**")[2].partition("**From the emergency mode.**")[0]
+
+    def test_live_medium_lists_and_previews_the_exact_disk_before_restore(self):
+        expected = [
+            "sudo ferox-restore --disk DISK",
+            "sudo ferox-restore --disk DISK --snapshot NAME",
+            "sudo ferox-restore --disk DISK --snapshot NAME --restore",
+        ]
+        for path, section in self.live_recovery_sections():
+            with self.subTest(path=path.name):
+                commands = [line.strip() for line in section.splitlines()
+                            if line.strip().startswith("sudo ferox-restore")]
+                self.assertEqual(commands, expected)
+                self.assertNotIn("--confirm", section)
+
+    def test_live_medium_has_a_stop_condition_and_a_recorded_target(self):
+        for path, section in self.live_recovery_sections():
+            with self.subTest(path=path.name):
+                text = " ".join(section.split()).replace("`", "")
+                self.assertIn("approved disposable target", text)
+                self.assertIn("file system UUID", text)
+                self.assertIn("ISO digest", text)
+                self.assertIn("known-good snapshot", text)
+                self.assertIn("Stop if the target is ambiguous", text)
+                self.assertIn("Do not guess", text)
+                self.assertIn("installed is only the initial snapshot", text)
+                self.assertIn("type the exact snapshot name", text)
+
+    def test_live_medium_needs_independent_postboot_evidence(self):
+        for path, section in self.live_recovery_sections():
+            with self.subTest(path=path.name):
+                text = " ".join(section.split()).replace("`", "")
+                self.assertIn("remove the ISO before restarting", text)
+                self.assertIn("prior usable console", text)
+                self.assertIn("known-good generation", text)
+                self.assertIn("sentinel digest, metadata and location", text)
+                self.assertIn("not a pass", text)
+
     def test_it_can_be_read_on_a_plain_console(self):
         text = RECOVERY.read_text()
         self.assertRegex(text, r"^[\n\x20-\x7e]+$")

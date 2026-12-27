@@ -14,8 +14,8 @@ Read this first
     Nested subvolumes are not in the snapshot.
     Their data stays in the replaced system.
 
-Type the lines that begin with "sudo". Words in capital letters stand for
-something of yours: a name from the list, or a disk such as /dev/sda.
+Type the lines that begin with "sudo" one at a time. Words in capital letters
+stand for your own values: a snapshot name, or the verified target disk.
 
 
 1. THE SYSTEM STILL STARTS
@@ -45,12 +45,45 @@ temporary and disappear at restart. Changes to /home and /var/log stay after
 restart. When it works, make it the current system as in part 1.
 
 Second way, with the live medium: Use the Ferox ISO from the installation.
-Recovery with other image versions has not been tested. Then use the commands
-of part 1. If several Ferox systems are found without a disk choice, it
-lists them and stops without restoring. Use --disk DISK also to list and
-preview the intended disk before restoring it:
+Recovery with other image versions has not been tested. The snapshot belongs
+to the installed disk, not the live image.
+
+For a recovery review, record the approved disposable target before any
+write: its disk identity (path, size, model and serial where available),
+root partition and file system UUID, ISO digest and revision, and the
+known-good snapshot and its prior boot identity. Separately record the
+unrelated data sentinel digest, metadata and location before changing state.
+If this evidence is missing, the recovery review is not a pass.
+
+If several Ferox systems are found without a disk choice, it lists them and
+stops without restoring. Stop if the target is ambiguous, wrong, duplicated,
+or cannot be matched to the approved record. Do not guess based on the path.
+Use --disk DISK also to list and preview the intended disk before restoring:
+
+    sudo ferox-restore --disk DISK
+
+Match the reported root partition and file system UUID to the approved disk.
+Select the recorded known-good snapshot from the list; installed is only the
+initial snapshot. Stop if the snapshot is missing, incomplete or not the
+intended prior state.
+
+    sudo ferox-restore --disk DISK --snapshot NAME
+
+Read the preview. Stop if the identity changed, the preview fails, or the
+shown changes differ from the approved recovery. Only then, if approved:
 
     sudo ferox-restore --disk DISK --snapshot NAME --restore
+
+When asked, type the exact snapshot name. If anything is wrong, cancel.
+Do not proceed on a failed or incomplete restore.
+
+After a successful restore, shut down and remove the ISO before restarting.
+Start the verified installed disk, not the live medium. For a recovery
+review, record the firmware and boot selection, the prior usable console and
+whether the known-good generation returned, using the recorded system and
+boot identifiers. Independently compare the sentinel digest, metadata and
+location to the earlier record. A boot menu or a successful restore command
+alone is not a pass; unavailable checks remain not run.
 
 Third way: when it says "emergency mode" and asks for a user name, log in
 there with your own name and password. You are root then, and can repair a

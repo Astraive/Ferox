@@ -129,14 +129,35 @@ With less than 0.5 GiB free, no snapshot is taken and nothing is restored, becau
 
 **From the boot menu.** Press `s` in the menu, on the screen or over the serial line, and choose a snapshot. It starts with its own kernel. Changes to the snapshot's system files go into a temporary layer and disappear at restart. Changes to `/home` and `/var/log` stay after restart. The login says which command makes it the current system. If the menu itself is damaged, use the live medium.
 
-**From the live medium.** Use the Ferox ISO from the installation. Recovery with other image versions has not been tested. The restore uses the installed disk's snapshot, not a copy of the live image:
+**From the live medium.** Use the Ferox ISO from the installation. Recovery with other image versions has not been tested. The restore uses the installed disk's snapshot, not a copy of the live image.
+
+Before a recovery review, record the approved disposable target and its identity (disk path, size, model and serial where available, root partition and file system UUID), the ISO digest and revision, and the recorded known-good snapshot and prior boot identity. Capture the unrelated data sentinel digest, metadata and location separately, before changing state. These records are prerequisites for the [approved install](https://github.com/Astraive/Ferox/issues/478), [known-good checkpoint](https://github.com/Astraive/Ferox/issues/480), and [recovery comparison](https://github.com/Astraive/Ferox/issues/482), not evidence that those checks have passed.
+
+If several Ferox systems are found without a disk choice, it lists them and stops without restoring. Stop if the target is ambiguous, wrong, duplicated, or cannot be matched to the approved record. Do not guess from the disk path alone, even when only one installation is found. Use `--disk DISK` also to list and preview the intended disk. Replace the capitalized placeholders with the verified disk and snapshot names, not examples.
+
+First list the snapshots on the explicitly selected disk:
 
 ```sh
-sudo ferox-restore                                   # finds the installed system and lists its snapshots
-sudo ferox-restore --snapshot installed --restore
+sudo ferox-restore --disk DISK
 ```
 
-If several Ferox systems are found without a disk choice, it lists them and stops without restoring. Use `--disk /dev/sdX` also to list and preview the intended disk before restoring it. The others are not touched.
+Match the reported root partition and file system UUID to the approved record. Select the recorded known-good snapshot from the list; `installed` is only the initial snapshot, not necessarily the prior usable state. Stop if the snapshot is missing, incomplete, stale or otherwise not the intended prior state.
+
+Preview that exact choice before any restore:
+
+```sh
+sudo ferox-restore --disk DISK --snapshot NAME
+```
+
+Read the preview and compare the identity and proposed changes to the approved recovery. Stop if the preview fails, the identity has changed, or the changes differ from what was approved. Only then, after explicit approval:
+
+```sh
+sudo ferox-restore --disk DISK --snapshot NAME --restore
+```
+
+When asked, type the exact snapshot name to confirm; if anything is wrong, cancel rather than proceeding. Do not proceed on a failed or incomplete restore.
+
+After a successful restore, shut down and remove the ISO before restarting. Boot the verified installed target, as in [first installed boot without the ISO](https://github.com/Astraive/Ferox/issues/479). For the independent [rescue guide walkthrough](https://github.com/Astraive/Ferox/issues/438), retain the firmware and boot selection, a fresh answer from the prior usable console, and the known-good generation comparison (recorded system and boot identifiers on the same target, not simply a loader entry or usable shell). Independently compare the unrelated-data sentinel digest, metadata and location to the pre-restore record. The restore command alone, a boot menu, or an ordinary boot from the wrong generation is not a pass. Mark unavailable checks Blocked or Not run; these instructions do not demonstrate that the target booted or its unrelated data was preserved.
 
 **From the emergency mode.** When the start stops early, for example because of a mistake in `/etc/fstab`, the screen and the serial line say so and ask for a user name. The name and the password of a person who may use `sudo` open a root shell. [Why it works like this](../architecture/installed-system.md#a-shell-when-the-system-does-not-start).
 

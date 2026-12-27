@@ -26,11 +26,13 @@ from serial_vm import ROOT_PROMPT, SerialTimeout  # noqa: E402
 
 TEXT = "/usr/share/ferox/recovery.txt"
 # The commands of that text, in its order. test_recovery_text.py compares both, and the scenario `text` runs what the text says.
-LIST, SHOW, RESTORE, REBOOT, CHOOSE, TAKE, DELETE = COMMANDS = (
+LIST, SHOW, RESTORE, REBOOT, DISK_LIST, DISK_SHOW, CHOOSE, TAKE, DELETE = COMMANDS = (
     "sudo ferox-restore",
     "sudo ferox-restore --snapshot NAME",
     "sudo ferox-restore --snapshot NAME --restore",
     "sudo reboot",
+    "sudo ferox-restore --disk DISK",
+    "sudo ferox-restore --disk DISK --snapshot NAME",
     "sudo ferox-restore --disk DISK --snapshot NAME --restore",
     'sudo ferox-restore --take NAME --reason "REASON"',
     "sudo ferox-restore --delete NAME")
@@ -504,6 +506,16 @@ def text(cases):
         on_medium, greeting = here.ask(f"cat {TEXT}"), here.ask("cat /etc/motd.d/*")
         lines = dict(zip(COMMANDS, commands_in(on_medium)))
         several, said = do(vm, lines[LIST])
+        # The guide requires explicit listing and preview on the selected
+        # disposable fixture before the confirming restore command.
+        listed, listing = do(vm, lines[DISK_LIST], DISK="/dev/vda")
+        ran += [listed]
+        if listed != 0 or not re.search(r"good .* it works", listing):
+            raise SerialTimeout("the selected recovery snapshot could not be listed")
+        previewed, _ = do(vm, lines[DISK_SHOW], DISK="/dev/vda", NAME="good")
+        ran += [previewed]
+        if previewed != 0:
+            raise SerialTimeout("the selected recovery snapshot could not be previewed")
         status, output = do(vm, lines[CHOOSE], DISK="/dev/vda", NAME="good")
         ran += [status]
         here.power_off()
@@ -521,13 +533,15 @@ def text(cases):
     cases.case("DOCX-002/commands", "Take a snapshot, delete the kernel, and get the system back from the live medium, with nothing but the commands of the recovery "
                "text, as they are on the medium and on the installed system.",
                expected="Each command works as the text has it. The text is the same in both places, and says first what does not come back and that a snapshot is no backup.",
-               require={"commands": list(COMMANDS), "sameText": True, "ran": [0] * 7, "several": [1, True], "healthy": HEALTHY, "last": HEALTHY, "otherDiskUnchanged": True,
+               require={"commands": list(COMMANDS), "sameText": True, "ran": [0] * 9, "several": [1, True], "healthy": HEALTHY, "last": HEALTHY, "otherDiskUnchanged": True,
                         "first": [True, True], "greeting": True, "columns": True},
                observed={"commands": list(commands_in(on_medium)), "sameText": on_disk == on_medium, "ran": ran, "several": [several, "Choose one with --disk" in said],
                          "healthy": healthy, "last": last, "otherDiskUnchanged": fingerprint(other) == other_before,
                          "first": ["does NOT bring back files in /home" in head, "NOT a backup" in head], "greeting": TEXT in greeting,
                          "columns": max(map(len, on_medium.splitlines())) <= 80},
-               limits=("A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try.",))
+               limits=("A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try.",
+                       "This command-sequence case does not independently establish the approved target and recovered generation, "
+                       "or compare all the unrelated-data sentinel evidence required by the guide."))
     disk.unlink()
 
 
