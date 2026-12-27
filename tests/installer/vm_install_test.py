@@ -33,6 +33,7 @@ PROCEDURE = "install-boot-restore-over-serial"
 sys.path.insert(0, str(BOOT_TESTS))
 
 sys.path.insert(0, str(ROOT / "image"))
+from boot_test import GUEST_FACTS  # noqa: E402
 from ferox_image import iso_layout  # noqa: E402
 from guest_cases import evidence_pointer  # noqa: E402
 from serial_vm import (AcceleratorMismatch, LIVE_PROMPT, ROOT_PROMPT, SerialTimeout, SerialVM,  # noqa: E402
@@ -228,6 +229,8 @@ class InstallTest:
         machine_id = self.ask(vm, "cat /etc/machine-id")
         self.check("the machine id is new", re.fullmatch(r"[0-9a-f]{32}", machine_id)
                    and machine_id != self.live_machine_id)
+        chosen = [self.ask(vm, GUEST_FACTS[name]) for name in ("defaultTarget", "choices")]
+        self.check("no desktop and no profile is chosen", chosen == ["multi-user.target", ""], chosen)
         root_account = self.ask(vm, "passwd -S root").split()
         self.check("root is locked", root_account[1] in ("L", "LK"), root_account[1])
         autologin = self.ask(vm, "SYSTEMD_COLORS=0 systemctl cat --no-pager getty@tty1 serial-getty@ttyS0 "
