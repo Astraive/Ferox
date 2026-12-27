@@ -4,7 +4,7 @@ The order is that of the bytes of the names, so it is the same under every local
 composed: two that look alike stay two rows. The one property that is normalized is a time later than that of the build's
 source, which becomes that time. Everything else is reported as it is.
 """
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 import gzip
 import json
@@ -22,17 +22,17 @@ CONTENT = ("type", "digest", "target", "device")  # the rest describes a path: m
 Inventory = dict[str, dict]
 
 
-def take(tree: Path) -> Inventory:
+def take(tree: Path, *, observe: Callable[[str, os.stat_result], None] | None = None) -> Inventory:
     """Every path below a directory, and the directory itself as ".". Names that are no UTF-8 keep their bytes."""
     if not tree.is_dir():
         raise refuse("missing-tree", "/", f"{tree} is not a directory")
     first: dict[tuple[int, int], str] = {}
-    result = {".": _row(tree, ".", first)}
+    result = {".": _row(tree, ".", first, observe)}
     paths = []
     for place, directories, files in os.walk(tree, onerror=_fail):
         paths += [os.path.relpath(os.path.join(place, name), tree) for name in (*directories, *files)]
     for name in sorted(paths, key=os.fsencode):
-        result[name] = _row(tree / name, name, first)
+        result[name] = _row(tree / name, name, first, observe)
     return result
 
 
@@ -40,8 +40,11 @@ def _fail(error: OSError):
     raise error
 
 
-def _row(path: Path, name: str, first: dict[tuple[int, int], str]) -> dict:
+def _row(path: Path, name: str, first: dict[tuple[int, int], str],
+         observe: Callable[[str, os.stat_result], None] | None = None) -> dict:
     status = path.lstat()
+    if observe is not None:
+        observe(name, status)  # optional separate observation; never a property of the frozen inventory
     row = {"type": TYPES[stat.S_IFMT(status.st_mode)], "mode": f"{stat.S_IMODE(status.st_mode):04o}",
            "owner": status.st_uid, "group": status.st_gid, "time": int(status.st_mtime)}
     if row["type"] == "link":
