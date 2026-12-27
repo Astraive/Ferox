@@ -341,14 +341,19 @@ property() { sed -n "s/^$1=//p" <<<"$probed"; }
 # use that order as part of the plan, guess partition numbers from paths, or ignore a failed inquiry.
 # This is only for the plan; the writing steps still use their own disk_and_partitions inquiry.
 plan_disk_and_partitions() {
-    local selected=$1 listed node type devno partn parent extra whole=""
+    local selected=$1 listed node type devno major minor partn parent extra whole=""
     local -A paths=() devices=() numbers=()
     local -a partitions=()
     listed=$(LC_ALL=C lsblk -nrpo NAME,TYPE,MAJ:MIN,PARTN,PKNAME "$selected") ||
         die "cannot read the disk's partitions for the plan"
     while read -r node type devno partn parent extra; do
-        [[ "$node" =~ ^/dev/[[:alnum:]_./+-]+$ && "$devno" =~ ^[0-9]+:[0-9]+$ && -z "$extra" ]] ||
+        [[ "$node" =~ ^/dev/[[:alnum:]_./+-]+$ && "$devno" =~ ^(0|[1-9][0-9]*):(0|[1-9][0-9]*)$ && -z "$extra" ]] ||
             die "cannot identify a device in the plan"
+        # lsblk prints two unsigned ints in parsable mode. On this x86_64
+        # system they are 32-bit; bound their length before shell arithmetic.
+        major=${devno%:*} minor=${devno#*:}
+        ((${#major} <= 10 && ${#minor} <= 10)) || die "cannot identify a device in the plan"
+        ((major <= 4294967295 && minor <= 4294967295)) || die "cannot identify a device in the plan"
         [[ -z "${paths[$node]:-}" && -z "${devices[$devno]:-}" ]] ||
             die "a device occurs more than once in the plan"
         paths[$node]=1 devices[$devno]=1
@@ -365,9 +370,9 @@ plan_disk_and_partitions() {
         fi
     done <<<"$listed"
     [[ -n "$whole" ]] || die "the selected disk is missing from the plan"
-    say "$whole"
+    say "0 $whole"
     if ((${#partitions[@]})); then
-        printf '%s\n' "${partitions[@]}" | LC_ALL=C sort -k1,1n | cut -d ' ' -f2-
+        printf '%s\n' "${partitions[@]}" | LC_ALL=C sort -k1,1n
     fi
 }
 
@@ -394,10 +399,14 @@ make_plan() {
     say "disk.sector-bytes=$sector"
 
     # The table as it is on the disk, also when the kernel has not read it again.
-    local listed signatures
-    local -a nodes
+    local listed signatures partition_number reported
+    local -a nodes=()
+    local -A partition_numbers=()
     listed=$(plan_disk_and_partitions "$disk") || die "cannot make a plan without the selected disk and its partitions"
-    mapfile -t nodes <<<"$listed"
+    while read -r partition_number node; do
+        nodes+=("$node")
+        partition_numbers[$node]=$partition_number
+    done <<<"$listed"
     table=$(sfdisk --dump "$disk" 2>/dev/null) || table=""
     say "now.table=$(blkid -p -s PTTYPE -o value "$disk" 2>/dev/null || true)"
     say "now.table-sha256=$(sha256sum <<<"$table" | cut -d ' ' -f 1)"
@@ -405,6 +414,17 @@ make_plan() {
         number=$((number + 1))
         # Several signatures at once make blkid give no answer, which is one too.
         probed=$(blkid -p -o export "$node" 2>/dev/null) || probed=""
+        # The direct probe may not know the partition number, for example
+        # when signatures conflict. If it does, it must agree with lsblk's
+        # reported identity; an empty, repeated or contradictory value is
+        # no proof of a numbered partition. The existing table digest binds
+        # the on-disk numbers without adding another field to the plan.
+        if [[ "$probed" == PART_ENTRY_NUMBER=* || "$probed" == *$'\n'PART_ENTRY_NUMBER=* ]]; then
+            reported=$(property PART_ENTRY_NUMBER)
+            [[ "$reported" != 0 && "$reported" == "${partition_numbers[$node]}" &&
+                "$(grep -c '^PART_ENTRY_NUMBER=' <<<"$probed")" == 1 ]] ||
+                die "the disk's partition number changed or cannot be identified: $node"
+        fi
         type=$(property TYPE) name=$(property PART_ENTRY_NAME) holds="" used=""
         if [[ "$node" == "$disk" && -z "$type" && -n "$(property PTTYPE)" ]]; then
             holds="partitions"

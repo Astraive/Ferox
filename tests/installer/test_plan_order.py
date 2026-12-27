@@ -16,6 +16,7 @@ ROWS = (
     f"/dev/fixture-esp part 8:2 2 {DISK}",
     f"/dev/fixture-system part 8:3 3 {DISK}",
 )
+TABLE = "/dev/fixture1: start=1\n/dev/fixture2: start=2\n/dev/fixture3: start=3"
 SIGNATURES = ("fixture 0x200 gpt", "fixture 0x1fe PMBR", "fixture-esp 0x52 vfat FEROX_EFI abcd",
               "fixture-system 0x10040 btrfs ferox root-id")
 
@@ -30,7 +31,7 @@ lsblk() {
 }
 sfdisk() {
     [[ "$*" == "--dump $disk" ]] || return 125
-    printf '%s\n' 'boot: start=1' 'esp: start=2' 'system: start=3'
+    printf '%s\n' "$fixture_table"
 }
 blkid() {
     if [[ "$*" == "-p -s PTTYPE -o value $disk" ]]; then
@@ -38,10 +39,11 @@ blkid() {
     fi
     [[ $# == 4 && "$1 $2 $3" == "-p -o export" ]] || return 125
     case "$4" in
-        "$disk") say PTTYPE=gpt ;;
+        "$disk") say PTTYPE=gpt; [[ -z "$whole_number" ]] || say "$whole_number" ;;
         /dev/fixture-boot) say PART_ENTRY_NAME=ferox-bios ;;
         /dev/fixture-esp) printf '%s\n' PART_ENTRY_NAME=ferox-efi TYPE=vfat LABEL=FEROX_EFI UUID=abcd ;;
-        /dev/fixture-system) printf '%s\n' PART_ENTRY_NAME=ferox-root TYPE=btrfs LABEL=ferox "UUID=$root_id" ;;
+        /dev/fixture-system) printf '%s\n' PART_ENTRY_NAME=ferox-root TYPE=btrfs LABEL=ferox "UUID=$root_id"
+            [[ -z "$root_number" ]] || say "$root_number" ;;
         *) return 125 ;;
     esac
 }
@@ -68,7 +70,8 @@ exit "$SIGNATURE_STATUS"
 
 class PlanOrderTest(unittest.TestCase):
     def survey(self, rows=ROWS, signatures=SIGNATURES, *, enum_status=0, signature_status=0, root_id="root-id",
-               root_holds="Ferox Linux (prototype)", allow_loop=False):
+               root_holds="Ferox Linux (prototype)", allow_loop=False, table=TABLE,
+               root_number="PART_ENTRY_NUMBER=3", whole_number=""):
         source = INSTALLER.read_text()
         # The exact survey section makes the numbered current-state rows and
         # signature lines. Exclude the layout renderer, all entry points and
@@ -81,7 +84,7 @@ class PlanOrderTest(unittest.TestCase):
         names = ("say", "die", "disk_and_partitions", "property")
         definitions = [re.search(rf"^{name}\(\) \{{[^\n]+$", source, re.M).group() for name in names]
         script = "\n".join(("set -euo pipefail", "shopt -s inherit_errexit", *definitions, plan_helpers, MOCKS,
-                            'disk=$1; rows=$2; enumeration_status=$3; root_id=$4; root_holds=$5',
+                            'disk=$1; rows=$2; enumeration_status=$3; root_id=$4; root_holds=$5; fixture_table=$6; root_number=$7; whole_number=$8',
                             "survey() {", "local number=0 node probed table type name holds used line",
                             block, "}", "survey"))
         with tempfile.TemporaryDirectory(prefix="ferox-plan-order-") as temporary:
@@ -96,7 +99,7 @@ class PlanOrderTest(unittest.TestCase):
             wipefs.chmod(0o755)
             args = Path(temporary) / "arguments"
             result = subprocess.run([shutil.which("bash"), "--noprofile", "--norc", "-c", script, "survey",
-                                     DISK, "\n".join(rows), str(enum_status), root_id, root_holds],
+                                     DISK, "\n".join(rows), str(enum_status), root_id, root_holds, table, root_number, whole_number],
                                     env={"PATH": str(bin_path), "LC_ALL": "C", "SIGNATURES": "\n".join(signatures),
                                          "SIGNATURE_STATUS": str(signature_status), "WIPEFS_ARGUMENTS": str(args),
                                          "FEROX_INSTALL_TEST_LOOP": "1" if allow_loop else "0"},
@@ -153,6 +156,12 @@ class PlanOrderTest(unittest.TestCase):
         cases = (
             (ROWS[1:], 0), (ROWS + (ROWS[3],), 0),
             (ROWS[:3] + (f"/dev/fixture-system part 8:2 3 {DISK}",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 08:02 3 {DISK}",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:03 3 {DISK}",), 0),
+            ((f"{DISK} disk 08:0",) + ROWS[1:], 0),
+            ((f"{DISK} disk 8:00",) + ROWS[1:], 0),
+            ((f"{DISK} disk 8:0:2",) + ROWS[1:], 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:-3 3 {DISK}",), 0),
             (ROWS[:3] + (f"/dev/fixture-system part 8:3 2 {DISK}",), 0),
             (ROWS[:3] + ("/dev/fixture-system part 8:3 3 /dev/other",), 0),
             (ROWS[:3] + (f"/dev/fixture-system part 8:3 {DISK}",), 0),
@@ -170,6 +179,52 @@ class PlanOrderTest(unittest.TestCase):
                 result, paths = self.survey(rows, enum_status=status)
                 self.assertNotEqual(result.returncode, 0, result.stdout)
                 self.assertEqual(paths, [], "must not ask wipefs about unknown topology")
+
+    def test_direct_partition_number_agrees_when_reported(self):
+        exact, _ = self.survey()
+        absent, _ = self.survey(root_number="")
+        self.assertEqual((exact.returncode, absent.returncode), (0, 0), exact.stderr + absent.stderr)
+        self.assertEqual(absent.stdout, exact.stdout)  # existing unknown/damaged probe may have no number
+        for value in ("PART_ENTRY_NUMBER=4", "PART_ENTRY_NUMBER=", "PART_ENTRY_NUMBER=03",
+                      "PART_ENTRY_NUMBER=3\nPART_ENTRY_NUMBER=3", "PART_ENTRY_NUMBER=3\nPART_ENTRY_NUMBER="):
+            with self.subTest(value=value):
+                result, paths = self.survey(root_number=value)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [])
+        result, paths = self.survey(whole_number="PART_ENTRY_NUMBER=1")
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(paths, [])
+        moved = ROWS[:3] + (f"/dev/fixture-system part 8:3 4 {DISK}",)
+        result, paths = self.survey(moved)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(paths, [])
+
+    def test_numbered_table_change_changes_existing_digest(self):
+        original, _ = self.survey()
+        moved = ROWS[:3] + (f"/dev/fixture-system part 8:3 4 {DISK}",)
+        result, _ = self.survey(moved, root_number="PART_ENTRY_NUMBER=4",
+                                table=TABLE.replace("/dev/fixture3:", "/dev/fixture4:"))
+        self.assertEqual((original.returncode, result.returncode), (0, 0), original.stderr + result.stderr)
+        self.assertNotEqual(result.stdout, original.stdout)
+        def digest(text):
+            return next(line for line in text.splitlines() if line.startswith("now.table-sha256="))
+        self.assertNotEqual(digest(result.stdout), digest(original.stdout))
+
+    def test_device_numbers_fit_native_unsigned_format(self):
+        for rows in (
+                (f"{DISK} disk 4294967296:0",) + ROWS[1:],
+                ROWS[:3] + (f"/dev/fixture-system part 8:4294967296 3 {DISK}",),
+                ROWS[:3] + (f"/dev/fixture-system part 8:999999999999999999999999 3 {DISK}",)):
+            with self.subTest(rows=rows):
+                result, paths = self.survey(rows)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [])
+        # These are synthetic format boundaries, not assertions that any real
+        # kernel has a block device with the maximum printed unsigned integer.
+        rows = (f"{DISK} disk 4294967295:0",) + ROWS[1:]
+        result, paths = self.survey(rows)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(paths, [row.split()[0] for row in ROWS])
 
     def test_whole_disk_only_and_explicit_test_loop(self):
         result, paths = self.survey(ROWS[:1], ())
