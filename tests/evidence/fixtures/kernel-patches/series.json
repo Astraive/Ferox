@@ -12,6 +12,11 @@
       "path": "example-timeout.patch",
       "digest": "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
       "requires": [],
+      "paths": [
+        "drivers/example/example.c"
+      ],
+      "before": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+      "after": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
       "configuration": {},
       "admission": {
         "requirement": "The example boot disk needs 20 seconds to answer.",
@@ -34,6 +39,12 @@
       "requires": [
         "example-timeout"
       ],
+      "paths": [
+        "drivers/example/Kconfig",
+        "drivers/example/example.c"
+      ],
+      "before": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
+      "after": "sha256:f79209b507e37f11b0cad57652e584a7a68afd55b17515f3d75839ef41138b02",
       "configuration": {
         "CONFIG_EXAMPLE_EARLY": "y"
       },
@@ -56,6 +67,11 @@
       "path": "greeting-text.patch",
       "digest": "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
       "requires": [],
+      "paths": [
+        "init/greeting.c"
+      ],
+      "before": "sha256:f79209b507e37f11b0cad57652e584a7a68afd55b17515f3d75839ef41138b02",
+      "after": "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e",
       "configuration": {},
       "admission": {
         "requirement": "The example boot test looks for this text.",
