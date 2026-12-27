@@ -4,6 +4,7 @@ Every attachment, device observation, and mount is a fake. No loop, mount or
 partition command can reach the host.
 """
 from contextlib import contextmanager
+import errno
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,7 @@ class EditFixtureTest(unittest.TestCase):
     part = "/dev/loop321p3"
     loop_dev = os.makedev(7, 321)
     part_dev = os.makedev(259, 124)
+    new_part_dev = os.makedev(259, 125)
 
     def scenario(self, fault=None):
         with tempfile.TemporaryDirectory() as directory:
@@ -35,6 +37,11 @@ class EditFixtureTest(unittest.TestCase):
             expected_root = Path(directory) / "fake-mounted-root"
             expected_major = f"{os.major(image_info.st_dev)}:{os.minor(image_info.st_dev)}"
             rdevs = lambda dev: f"{os.major(dev)}:{os.minor(dev)}"
+
+            def present():
+                """The partition's device: it is added again with another number when the kernel reads the table again."""
+                again = listed[0] % 2 == 0 if fault == "ever-changing-device" else fault == "changed-pending-device" and listed[0] > 1
+                return self.new_part_dev if again else self.part_dev
 
             @contextmanager
             def mounted(path):
@@ -77,6 +84,11 @@ class EditFixtureTest(unittest.TestCase):
                     events.append("update")
                     if fault in ("update-status", "update-and-cleanup-status"):
                         status, stderr = 1, "partition update failed"
+                elif args[0] == "udevadm":
+                    self.assertEqual(args, ("udevadm", "settle", "--timeout=5"))
+                    self.assertNotIn("check", kwargs)
+                    events.append("settle")
+                    status = 1 if fault == "settle-status" else 0
                 elif args[0] == "lsblk":
                     self.assertEqual(args[-1], self.disk)
                     events.append("partition-query")
@@ -86,10 +98,8 @@ class EditFixtureTest(unittest.TestCase):
                     if fault != "missing-partition" and not (fault == "delayed-partition" and listed[0] == 1):
                         rows.append({"name": self.part, "type": "disk" if fault == "wrong-type" else "part",
                                      "pkname": "/dev/loop999" if fault in ("wrong-parent", "null-wrong-parent") else self.disk,
-                                     "partn": (None if fault in ("null-partition-number", "null-wrong-parent")
-                                               or (fault in ("delayed-number", "changed-pending-device") and listed[0] == 1)
-                                               else 2 if fault == "wrong-number" else 3),
-                                     "maj:min": rdevs(self.loop_dev if fault == "changed-pending-device" and listed[0] > 1 else self.part_dev)})
+                                     "partn": None if fault in ("null-partition-number", "null-wrong-parent") else 3,
+                                     "maj:min": rdevs(present())})
                     if fault == "partition-status":
                         status, stderr = 1, "partition readback failed"
                     stdout = json.dumps({"blockdevices": rows})
@@ -107,10 +117,19 @@ class EditFixtureTest(unittest.TestCase):
                 if str(path) == self.part:
                     events.append("node")
                     if fault == "missing-node" or (fault == "delayed-node" and listed[0] == 1):
-                        raise FileNotFoundError(str(path))
+                        raise FileNotFoundError(errno.ENOENT, "No such file or directory", str(path))
                     return SimpleNamespace(st_mode=stat.S_IFREG if fault == "nonblock-partition" else stat.S_IFBLK,
-                                           st_rdev=self.loop_dev if fault == "wrong-device-number" or (fault == "changed-pending-device" and listed[0] > 1) else self.part_dev)
+                                           st_rdev=self.loop_dev if fault == "wrong-device-number" else present())
                 return original_stat(path, *args, **kwargs)
+
+            def fake_read(path, *args, **kwargs):
+                self.assertEqual(str(path), f"/sys/class/block/{Path(self.part).name}/partition")
+                events.append("number")
+                if fault == "removed-partition" and listed[0] == 1:
+                    raise OSError(errno.ENODEV, "No such device", str(path))
+                if fault == "unreadable-number":
+                    raise PermissionError(errno.EACCES, "Permission denied", str(path))
+                return "2\n" if fault == "wrong-number" else "3\n"
 
             def sleep(seconds):
                 self.assertGreater(seconds, 0)
@@ -125,28 +144,34 @@ class EditFixtureTest(unittest.TestCase):
             fixture = SimpleNamespace(image=image)
             with patch.object(recovery, "mounted", mounted), \
                     patch.object(recovery.subprocess, "run", run), patch.object(Path, "stat", fake_stat), \
+                    patch.object(Path, "read_text", fake_read), \
                     patch.object(recovery.time, "monotonic", lambda: now[0]), patch.object(recovery.time, "sleep", sleep):
                 try:
                     self.assertEqual(recovery.RestoreTest.edit(fixture, act), "observed")
-                except RuntimeError as caught:
+                except (RuntimeError, PermissionError) as caught:
                     error = str(caught)
             return events, error, now[0]
 
     def test_ready_and_delayed_partition_is_observed_before_mount(self):
-        for fault, queries in ((None, 1), ("delayed-partition", 2), ("delayed-node", 2), ("delayed-number", 2)):
+        # Two equal polls in a row are needed. Without udev lsblk has no partition number, and the kernel's own is enough.
+        for fault, queries in ((None, 2), ("settle-status", 2), ("null-partition-number", 2), ("delayed-partition", 3),
+                               ("delayed-node", 2), ("removed-partition", 2), ("changed-pending-device", 3)):
             with self.subTest(fault=fault):
                 events, error, elapsed = self.scenario(fault)
                 self.assertIsNone(error)
                 self.assertEqual(events.count("update"), 1)
                 self.assertEqual(events.count("partition-query"), queries)
                 self.assertEqual(events.count("identity"), 3)
+                self.assertEqual(events.count("settle"), 1)
+                self.assertLess(events.index("update"), events.index("settle"))
+                self.assertLess(events.index("settle"), events.index("partition-query"))
                 self.assertLess(events.index("partition-query"), events.index("mount"))
                 self.assertEqual(events[-5:], ["mount", "edit", "umount", "identity", "detach"])
-                self.assertEqual(elapsed > 0, queries > 1)
+                self.assertAlmostEqual(elapsed, 0.1 * (queries - 1))
 
     def test_invalid_or_failed_readback_never_mounts_or_edits(self):
         owned = ("update-status", "partition-status", "wrong-parent", "wrong-number", "wrong-type",
-                 "null-wrong-parent", "nonblock-partition", "wrong-device-number", "changed-pending-device")
+                 "null-wrong-parent", "nonblock-partition", "unreadable-number")
         unknown = ("wrong-image", "wrong-inode", "wrong-backing-device", "changed-attachment",
                    "nonblock-loop", "wrong-loop-number", "identity-status", "wrong-lsblk-loop", "missing-parent")
         for fault in (*owned, *unknown):
@@ -160,7 +185,8 @@ class EditFixtureTest(unittest.TestCase):
                     self.assertEqual(events[-2:], ["identity", "detach"])
                 else:
                     self.assertNotIn("detach", events)
-                self.assertEqual(elapsed > 0, fault == "changed-pending-device")
+                # The attachment is checked again only after the second equal poll.
+                self.assertAlmostEqual(elapsed, 0.1 if fault == "changed-attachment" else 0)
                 self.assertLessEqual(events.count("update"), 1)
 
     def test_cleanup_rechecks_ownership_and_never_detaches_unknown_binding(self):
@@ -175,8 +201,8 @@ class EditFixtureTest(unittest.TestCase):
         self.assertEqual(events, ["attach", "identity", "update", "identity"])
         self.assertNotIn("detach", events)
 
-    def test_absent_partition_or_node_times_out_without_mount_or_retrying_update(self):
-        for fault in ("missing-partition", "missing-node", "null-partition-number"):
+    def test_absent_or_unsettled_partition_times_out_without_mount_or_retrying_update(self):
+        for fault in ("missing-partition", "missing-node", "wrong-device-number", "ever-changing-device"):
             with self.subTest(fault=fault):
                 events, error, elapsed = self.scenario(fault)
                 self.assertIsNotNone(error)

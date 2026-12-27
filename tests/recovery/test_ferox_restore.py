@@ -5,6 +5,7 @@
 Needs root, loop devices, sfdisk, partx, mkfs.btrfs and mkfs.fat. The real restore, with restarts and power cuts, is tested
 by vm_restore_test.py. mv of Ubuntu 24.04 cannot exchange two names yet, so a stand-in asks the kernel for it.
 """
+import errno
 import json
 import os
 from pathlib import Path
@@ -131,7 +132,8 @@ class EditAttachment:
 
     def __exit__(self, kind, error, traceback):
         if self.uncertain or self.loop_number is None:
-            message = "fixture cleanup refused to detach an unverified or mismatched loop attachment"
+            message = (f"fixture cleanup refused to detach an unverified or mismatched loop attachment: {self.disk} stays attached, "
+                       "and later tests of this run can find it as another Ferox disk")
             if error is None:
                 raise RuntimeError(message)
             error.add_note(message)
@@ -158,6 +160,8 @@ def edit_partition(attachment):
     # A failed update is not evidence of a usable partition. Unlike the old
     # unchecked call, retain its error and refuse before probing or mounting.
     command("partx", "--update", disk, timeout=5)
+    # udev can make the kernel read the table again, which removes the partitions and adds them with new numbers.
+    subprocess.run(["udevadm", "settle", "--timeout=5"], capture_output=True)
     deadline = time.monotonic() + 5
     bound_number = None
     while (remaining := deadline - time.monotonic()) > 0:
@@ -171,24 +175,22 @@ def edit_partition(attachment):
         if found:
             row = found[0]
             number = row.get("maj:min")
-            if (len(found) != 1 or row.get("type") != "part" or "partn" not in row
-                    or (row["partn"] is not None and str(row["partn"]) != "3")
-                    or row.get("pkname") not in (disk, Path(disk).name)
-                    or not isinstance(number, str) or not re.fullmatch(r"[0-9]+:[0-9]+", number)
-                    or (bound_number is not None and number != bound_number)):
-                raise RuntimeError(f"{part} is not partition 3 of the owned loop")
-            bound_number = number
+            if (len(found) != 1 or row.get("type") != "part" or row.get("pkname") not in (disk, Path(disk).name)
+                    or not isinstance(number, str) or not re.fullmatch(r"[0-9]+:[0-9]+", number)):
+                raise RuntimeError(f"{part} is not partition 3 of the owned loop: {found}")
+            same, bound_number = number == bound_number, number
             try:
                 node = Path(part).stat()
-            except FileNotFoundError:
-                pass  # udev may not have created the node yet
+                partition = Path(f"/sys/class/block/{Path(part).name}/partition").read_text().strip()
+            except OSError as error:
+                if error.errno not in (errno.ENOENT, errno.ENODEV):
+                    raise
+                # Not there yet, or the kernel is reading the table again.
             else:
-                if not stat.S_ISBLK(node.st_mode) or number != device_number(node.st_rdev):
-                    raise RuntimeError(f"{part} is not the observed block partition")
-                # A recent partition may have an otherwise complete kernel
-                # identity before lsblk's partition-number property is ready.
-                # Only that same bound partition with a number of 3 may mount.
-                if row["partn"] is not None:
+                if not stat.S_ISBLK(node.st_mode) or partition != "3":
+                    raise RuntimeError(f"{part} is not the observed block partition: {partition}")
+                # Twice the same number, which is also the node's: the partition is settled.
+                if same and number == device_number(node.st_rdev):
                     attachment.identity()
                     return part
         if (remaining := deadline - time.monotonic()) > 0:
