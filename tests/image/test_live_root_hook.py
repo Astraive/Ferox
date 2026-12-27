@@ -1,6 +1,7 @@
 """Parts of the initramfs hook that finds the live medium, with recorded inventories. The starts are in tests/boot/live_root_test.py."""
 import hashlib
 from pathlib import Path
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ class HookTest(unittest.TestCase):
             setup = f"""
                 . {HOOK}
                 record={work}/record devices={work}/devices settings={work}/settings identity={IDENTITY}
+                topology_ready() {{ :; }}  # the recorded inventories presuppose a mounted topology
                 udevadm() {{ :; }}
                 getarg() {{ value="$(grep -s "^$1=" "$settings" | tail -1)"; value="${{value#*=}}"; echo "${{value:-$2}}"; }}
                 sleep() {{ :; }}
@@ -114,6 +116,166 @@ class HookTest(unittest.TestCase):
 
     def test_init_waits_for_no_device_of_the_command_line(self):
         self.assertEqual(self.hook([], 'root=/dev/sda1; run_hook; echo "<$root> $mount_handler"'), "<> mount_live_root\n")
+
+
+class TopologyTest(unittest.TestCase):
+    """Exercise the real discovery functions against disposable virtual-mount records, not the host's devices."""
+
+    PROC = "proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0\n"
+    SYS = "sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0\n"
+
+    def observe(self, mounts: str | None, *, bus=True, block_class=True, devices_tree=True, dangling=False,
+                limit=0, script="find_medium"):
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            if mounts is not None:
+                (work / "mounts").write_text(mounts)
+            (work / "boot_id").write_text("12345678-1234-1234-1234-123456789abc\n")
+            (work / "uptime").write_text("0.0 0.0\n")
+            (work / "calls").touch()
+            block = work / "sys/class/block"
+            if block_class:
+                block.mkdir(parents=True)
+            if devices_tree:
+                (work / "sys/devices").mkdir(parents=True)
+            if dangling:
+                (block / "sr0").symlink_to(work / "sys/devices/removed/block/sr0")
+            (work / "udev").mkdir()
+            (work / "dev").mkdir()
+            if bus:
+                entry = work / "sys/devices/pci0000:00/0000:00:01.1/block/sr0"
+                entry.mkdir(parents=True)
+                for name, value in (("dev", "11:0"), ("diskseq", "7"), ("size", "2000000")):
+                    (entry / name).write_text(value + "\n")
+                (block / "sr0").symlink_to(entry)
+                (work / "udev/b11:0").touch()
+                (work / "dev/sr0").write_bytes(b"synthetic optical data")
+
+            # Only the paths read by discovery are redirected. No actual mount, udev or block probe is performed.
+            # Mount-table fields keep their guest names; only shell filesystem accesses are remapped.
+            source = HOOK.read_text()
+            source = source.replace("/sys/class/block/", str(work / "sys/class/block") + "/")
+            for path in ("sys/class/block", "sys/devices"):
+                source = source.replace(f"/{path} ]", f"{work / path} ]")
+            for original, fixture in (("/run/udev/data", "udev"),
+                                      ("/proc/mounts", "mounts"), ("/proc/sys/kernel/random/boot_id", "boot_id"),
+                                      ("/proc/uptime", "uptime"), ('/dev/$name', 'dev/$name')):
+                source = source.replace(original, str(work / fixture))
+            (work / "hook").write_text(source)
+            setup = f"""
+                work={shlex.quote(str(work))}
+                . "$work/hook"
+                record="$work/record" devices="$work/devices" identity={IDENTITY} attempt=1
+                getarg() {{ if [ "$1" = rootdelay ]; then echo {limit}; else echo "${{2-}}"; fi; }}
+                udevadm() {{ echo settle >>"$work/calls"; }}
+                dd() {{
+                    [ "$1" = "if=$work/dev/sr0" ] && [ "$2" = of=/dev/null ] || return 91
+                    echo probe >>"$work/calls"
+                    [ -f "$work/dev/sr0" ]
+                }}
+                blkid() {{
+                    [ "$*" = "--probe --output export $work/dev/sr0" ] || return 92
+                    printf '%s\\n' TYPE=iso9660 UUID={IDENTITY} LABEL=FEROX
+                }}
+                sleep() {{
+                    echo sleep >>"$work/calls"
+                    printf '1.0 1.0\\n' >"$work/uptime"
+                    printf '%s' {shlex.quote(self.PROC)} >"$work/mounts"
+                }}
+                mount() {{ echo unexpected-mount >>"$work/calls"; return 93; }}
+                umount() {{ echo unexpected-umount >>"$work/calls"; return 93; }}
+                losetup() {{ echo unexpected-loop >>"$work/calls"; return 93; }}
+            """
+            run = subprocess.run(["sh", "-c", setup + script], capture_output=True, text=True, timeout=5, check=False)
+            calls = (work / "calls").read_text().splitlines()
+            self.assertFalse(any(call.startswith("unexpected-") for call in calls), calls)
+            return run, calls
+
+    def test_mounted_topology_resolves_the_fixture_bus(self):
+        for mounts in (self.PROC + self.SYS,
+                       self.PROC + self.SYS.replace("sysfs /", "sys /") +
+                       "efivarfs /sys/firmware/efi/efivars efivarfs rw 0 0\n"):
+            with self.subTest(mounts=mounts):
+                run, calls = self.observe(mounts)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn("device sr0 of sr0: 2000000 sectors, iso9660", run.stdout)
+                self.assertIn("Using /dev/sr0", run.stdout)
+                self.assertEqual(calls, ["settle", "probe"])
+
+    def test_mounted_empty_topology_is_no_medium(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: no-medium:", run.stdout)
+        self.assertNotIn("missing-topology", run.stdout)
+        self.assertEqual(calls, ["settle"])
+
+    def test_missing_topology_is_not_absent_media(self):
+        cases = (None, self.PROC, self.PROC + "none /sys tmpfs rw 0 0\n",
+                 self.PROC + "sysfs /sys sysfs\n",
+                 self.PROC + "sysfs /sys sysfs rw bad 0\n",
+                 self.PROC + self.SYS + "none /sys tmpfs rw 0 0\n",
+                 self.PROC + "sysfs /sys-other sysfs rw 0 0\n")
+        for mounts in cases:
+            with self.subTest(mounts=mounts):
+                run, calls = self.observe(mounts)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertIn("STOP at medium: missing-topology:", run.stdout)
+                self.assertNotIn("no-medium", run.stdout)
+                self.assertNotIn("Using /dev/", run.stdout)
+                self.assertEqual(calls, [])
+
+    def test_mounted_sysfs_without_block_class_is_missing_topology(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, block_class=False)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("no-medium", run.stdout)
+        self.assertEqual(calls, [])
+
+    def test_non_sysfs_mount_shadows_required_topology(self):
+        for path in ("/sys/class", "/sys/class/block", "/sys/devices"):
+            with self.subTest(path=path):
+                run, calls = self.observe(self.PROC + self.SYS + f"none {path} tmpfs rw 0 0\n", bus=False)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertIn("STOP at medium: missing-topology:", run.stdout)
+                self.assertNotIn("no-medium", run.stdout)
+                self.assertEqual(calls, [])
+
+    def test_mounted_sysfs_without_devices_tree_is_missing_topology(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, devices_tree=False)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("no-medium", run.stdout)
+        self.assertEqual(calls, [])
+
+    def test_dangling_device_link_with_intact_topology_is_no_medium(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, dangling=True)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: no-medium:", run.stdout)
+        self.assertNotIn("missing-topology", run.stdout)
+        self.assertEqual(calls, ["settle"])
+
+    def test_topology_disappears_while_waiting(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, limit=1)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("no-medium", run.stdout)
+        self.assertEqual(calls, ["settle", "sleep"])
+
+    def test_selected_medium_recheck_refuses_missing_topology(self):
+        script = "find_medium && { printf '%s' " + shlex.quote(self.PROC) + ' >"$work/mounts"; still_there; }'
+        run, calls = self.observe(self.PROC + self.SYS, script=script)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("medium-lost", run.stdout)
+        self.assertEqual(calls, ["settle", "probe"])
+
+    def test_topology_disappears_during_selected_medium_retry(self):
+        # A selected drive becomes unreadable, so still_there retries, and then the topology goes away.
+        run, calls = self.observe(self.PROC + self.SYS, script='find_medium && { rm "$work/dev/sr0"; still_there; }')
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("medium-lost", run.stdout)
+        self.assertEqual(calls, ["settle", "probe", "settle", "probe", "sleep"])
 
 
 if __name__ == "__main__":
