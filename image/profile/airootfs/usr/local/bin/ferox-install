@@ -336,6 +336,41 @@ property() { sed -n "s/^$1=//p" <<<"$probed"; }
 
 # --- The plan ----------------------------------------------------------------------
 
+# A plan uses the selected disk first and its actual numbered partitions in numeric order.
+# lsblk's enumeration order can be different after the kernel discovers a partition. Do not
+# use that order as part of the plan, guess partition numbers from paths, or ignore a failed inquiry.
+# This is only for the plan; the writing steps still use their own disk_and_partitions inquiry.
+plan_disk_and_partitions() {
+    local selected=$1 listed node type devno partn parent extra whole=""
+    local -A paths=() devices=() numbers=()
+    local -a partitions=()
+    listed=$(LC_ALL=C lsblk -nrpo NAME,TYPE,MAJ:MIN,PARTN,PKNAME "$selected") ||
+        die "cannot read the disk's partitions for the plan"
+    while read -r node type devno partn parent extra; do
+        [[ "$node" =~ ^/dev/[[:alnum:]_./+-]+$ && "$devno" =~ ^[0-9]+:[0-9]+$ && -z "$extra" ]] ||
+            die "cannot identify a device in the plan"
+        [[ -z "${paths[$node]:-}" && -z "${devices[$devno]:-}" ]] ||
+            die "a device occurs more than once in the plan"
+        paths[$node]=1 devices[$devno]=1
+        if [[ "$node" == "$selected" ]]; then
+            [[ ( "$type" == disk || ( "$type" == loop && "${FEROX_INSTALL_TEST_LOOP:-}" == 1 ) ) &&
+                -z "$partn$parent" ]] || die "the plan's selected device is not a whole disk"
+            whole=$node
+        else
+            [[ "$type" == part && "$parent" == "$selected" && "$partn" =~ ^[1-9][0-9]*$ ]] ||
+                die "cannot identify a partition of the selected disk in the plan"
+            [[ -z "${numbers[$partn]:-}" ]] || die "a partition number occurs more than once in the plan"
+            numbers[$partn]=1
+            partitions+=("$partn $node")
+        fi
+    done <<<"$listed"
+    [[ -n "$whole" ]] || die "the selected disk is missing from the plan"
+    say "$whole"
+    if ((${#partitions[@]})); then
+        printf '%s\n' "${partitions[@]}" | LC_ALL=C sort -k1,1n | cut -d ' ' -f2-
+    fi
+}
+
 # The plan is a text of `name=value` lines in a fixed order. It says what is on the disk, what an installation would write
 # and with which settings. The preview is made from it, and the installation reads its layout from it. The same computer
 # state gives the same text, but `disk.sequence` is new whenever the disk is connected or the computer is started.
@@ -359,10 +394,14 @@ make_plan() {
     say "disk.sector-bytes=$sector"
 
     # The table as it is on the disk, also when the kernel has not read it again.
+    local listed signatures
+    local -a nodes
+    listed=$(plan_disk_and_partitions "$disk") || die "cannot make a plan without the selected disk and its partitions"
+    mapfile -t nodes <<<"$listed"
     table=$(sfdisk --dump "$disk" 2>/dev/null) || table=""
     say "now.table=$(blkid -p -s PTTYPE -o value "$disk" 2>/dev/null || true)"
     say "now.table-sha256=$(sha256sum <<<"$table" | cut -d ' ' -f 1)"
-    while read -r node; do
+    for node in "${nodes[@]}"; do
         number=$((number + 1))
         # Several signatures at once make blkid give no answer, which is one too.
         probed=$(blkid -p -o export "$node" 2>/dev/null) || probed=""
@@ -370,7 +409,7 @@ make_plan() {
         if [[ "$node" == "$disk" && -z "$type" && -n "$(property PTTYPE)" ]]; then
             holds="partitions"
             line=$(grep -c ': start=' <<<"$table") || true
-            ((line + 1 == $(disk_and_partitions "$disk" | wc -l))) ||
+            ((line + 1 == ${#nodes[@]})) ||
                 holds="a partition table that the kernel does not follow. Partitions in the table: $line"
         else
             look_at "$node" "$type" "$name"
@@ -383,13 +422,18 @@ make_plan() {
         say "now.$number.uuid=$(property UUID)"
         say "now.$number.holds=$holds"
         say "now.$number.used-bytes=$used"
-    done < <(disk_and_partitions "$disk")
-    # Without --all or --offset, wipefs only lists.
+    done
+    # Without --all or --offset, wipefs only lists. Use exactly the same observed
+    # devices and keep every complete line (including duplicates), in byte order.
+    signatures=$(LC_ALL=C wipefs --noheadings --output DEVICE,OFFSET,TYPE,LABEL,UUID "${nodes[@]}" | LC_ALL=C sort) ||
+        die "cannot read the disk's signatures for the plan"
     number=0
-    while read -r line; do
-        number=$((number + 1))
-        say "now.signature.$number=$line"
-    done < <(disk_and_partitions "$disk" | xargs wipefs --noheadings --output DEVICE,OFFSET,TYPE,LABEL,UUID | tr -s ' ')
+    if [[ -n "$signatures" ]]; then
+        while IFS= read -r line; do
+            number=$((number + 1))
+            say "now.signature.$number=$line"
+        done <<<"$signatures"
+    fi
 
     # The last MiB is left for the table's copy.
     end=$((bytes / MIB - 1))

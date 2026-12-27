@@ -1,0 +1,195 @@
+"""Exercise only the actual plan survey, with synthetic device facts and no device access."""
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+INSTALLER = Path(__file__).resolve().parents[2] / "image/profile/airootfs/usr/local/bin/ferox-install"
+DISK = "/dev/fixture"
+# Deliberately not a naming convention for the partitions. PARTN and the parent
+# are reported by the stand-in, not guessed from a device path suffix.
+ROWS = (
+    f"{DISK} disk 8:0",
+    f"/dev/fixture-boot part 8:1 1 {DISK}",
+    f"/dev/fixture-esp part 8:2 2 {DISK}",
+    f"/dev/fixture-system part 8:3 3 {DISK}",
+)
+SIGNATURES = ("fixture 0x200 gpt", "fixture 0x1fe PMBR", "fixture-esp 0x52 vfat FEROX_EFI abcd",
+              "fixture-system 0x10040 btrfs ferox root-id")
+
+MOCKS = r"""
+lsblk() {
+    case "$*" in
+        "-nrpo NAME,TYPE $disk") awk '{print $1, $2}' <<<"$rows" ;;
+        "-nrpo NAME,TYPE,MAJ:MIN,PARTN,PKNAME $disk") printf '%s\n' "$rows" ;;
+        *) printf 'unexpected lsblk request: %s\n' "$*" >&2; return 125 ;;
+    esac
+    return "$enumeration_status"
+}
+sfdisk() {
+    [[ "$*" == "--dump $disk" ]] || return 125
+    printf '%s\n' 'boot: start=1' 'esp: start=2' 'system: start=3'
+}
+blkid() {
+    if [[ "$*" == "-p -s PTTYPE -o value $disk" ]]; then
+        say gpt; return
+    fi
+    [[ $# == 4 && "$1 $2 $3" == "-p -o export" ]] || return 125
+    case "$4" in
+        "$disk") say PTTYPE=gpt ;;
+        /dev/fixture-boot) say PART_ENTRY_NAME=ferox-bios ;;
+        /dev/fixture-esp) printf '%s\n' PART_ENTRY_NAME=ferox-efi TYPE=vfat LABEL=FEROX_EFI UUID=abcd ;;
+        /dev/fixture-system) printf '%s\n' PART_ENTRY_NAME=ferox-root TYPE=btrfs LABEL=ferox "UUID=$root_id" ;;
+        *) return 125 ;;
+    esac
+}
+disk_bytes() { case "$1" in "$disk") say 1000 ;; *) say 100 ;; esac; }
+look_at() {
+    case "$1:$2:$3" in
+        /dev/fixture-boot::ferox-bios) holds=empty ;;
+        /dev/fixture-esp:vfat:ferox-efi) holds=EFI ;;
+        /dev/fixture-system:btrfs:ferox-root) holds=$root_holds ;;
+        *) return 125 ;;
+    esac
+    used=0
+}
+"""
+
+WIPEFS = """#!/bin/bash
+[[ "$1 $2 $3" == "--noheadings --output DEVICE,OFFSET,TYPE,LABEL,UUID" ]] || exit 125
+shift 3
+printf '%s\n' "$@" >"$WIPEFS_ARGUMENTS"
+[[ -z "$SIGNATURES" ]] || printf '%s\n' "$SIGNATURES"
+exit "$SIGNATURE_STATUS"
+"""
+
+
+class PlanOrderTest(unittest.TestCase):
+    def survey(self, rows=ROWS, signatures=SIGNATURES, *, enum_status=0, signature_status=0, root_id="root-id",
+               root_holds="Ferox Linux (prototype)", allow_loop=False):
+        source = INSTALLER.read_text()
+        # The exact survey section makes the numbered current-state rows and
+        # signature lines. Exclude the layout renderer, all entry points and
+        # all real probe functions. The new plan-only enumerator, if present,
+        # is defined between the plan heading and make_plan.
+        block = source.split("# The table as it is on the disk, also when the kernel has not read it again.\n", 1)[1]
+        block = block.split("    # The last MiB is left for the table's copy.", 1)[0]
+        heading = source.split("# --- The plan ", 1)[1].partition("\n")[2]
+        plan_helpers = heading.split("make_plan() {", 1)[0]
+        names = ("say", "die", "disk_and_partitions", "property")
+        definitions = [re.search(rf"^{name}\(\) \{{[^\n]+$", source, re.M).group() for name in names]
+        script = "\n".join(("set -euo pipefail", "shopt -s inherit_errexit", *definitions, plan_helpers, MOCKS,
+                            'disk=$1; rows=$2; enumeration_status=$3; root_id=$4; root_holds=$5',
+                            "survey() {", "local number=0 node probed table type name holds used line",
+                            block, "}", "survey"))
+        with tempfile.TemporaryDirectory(prefix="ferox-plan-order-") as temporary:
+            bin_path = Path(temporary) / "bin"
+            bin_path.mkdir()
+            for name in ("awk", "grep", "wc", "sort", "cut", "sed", "sha256sum", "tr", "xargs"):
+                program = shutil.which(name)
+                self.assertIsNotNone(program)
+                (bin_path / name).symlink_to(program)
+            wipefs = bin_path / "wipefs"
+            wipefs.write_text(WIPEFS)
+            wipefs.chmod(0o755)
+            args = Path(temporary) / "arguments"
+            result = subprocess.run([shutil.which("bash"), "--noprofile", "--norc", "-c", script, "survey",
+                                     DISK, "\n".join(rows), str(enum_status), root_id, root_holds],
+                                    env={"PATH": str(bin_path), "LC_ALL": "C", "SIGNATURES": "\n".join(signatures),
+                                         "SIGNATURE_STATUS": str(signature_status), "WIPEFS_ARGUMENTS": str(args),
+                                         "FEROX_INSTALL_TEST_LOOP": "1" if allow_loop else "0"},
+                                    capture_output=True, text=True, timeout=15)
+            return result, args.read_text().splitlines() if args.exists() else []
+
+    def test_permuted_enumeration_and_signatures_give_same_survey(self):
+        original, paths = self.survey()
+        contrast, contrast_paths = self.survey((ROWS[0], ROWS[3], ROWS[1], ROWS[2]), tuple(reversed(SIGNATURES)))
+        self.assertEqual((original.returncode, contrast.returncode), (0, 0), original.stderr + contrast.stderr)
+        self.assertEqual(contrast.stdout, original.stdout)
+        self.assertEqual(paths, [row.split()[0] for row in ROWS])
+        self.assertEqual(contrast_paths, paths)
+        self.assertIn("now.4.name=ferox-root\n", contrast.stdout)
+        self.assertIn("now.4.holds=Ferox Linux (prototype)\n", contrast.stdout)
+        signatures = [line.split("=", 1)[1] for line in contrast.stdout.splitlines()
+                      if line.startswith("now.signature.")]
+        self.assertEqual(signatures, sorted(SIGNATURES))
+
+    def test_changed_probe_facts_are_not_equal(self):
+        original, _ = self.survey()
+        for signatures, root_id in ((SIGNATURES[:-1] + ("fixture-system 0x10040 btrfs ferox other-id",), "root-id"),
+                                     (SIGNATURES + (SIGNATURES[-1],), "root-id"),
+                                     (SIGNATURES[:2] + ("fixture-esp 0x52 vfat FEROX  EFI abcd",) + SIGNATURES[3:], "root-id"),
+                                     (SIGNATURES, "other-id")):
+            with self.subTest(signatures=signatures, root_id=root_id):
+                other, _ = self.survey(signatures=signatures, root_id=root_id)
+                self.assertEqual(other.returncode, 0, other.stderr)
+                self.assertNotEqual(other.stdout, original.stdout)
+        wrong, _ = self.survey(root_holds="files, but no system that is recognised")
+        self.assertEqual(wrong.returncode, 0, wrong.stderr)
+        self.assertNotEqual(wrong.stdout, original.stdout)
+        duplicate, _ = self.survey(signatures=SIGNATURES + (SIGNATURES[-1],))
+        self.assertEqual([line.split("=", 1)[1] for line in duplicate.stdout.splitlines()
+                          if line.startswith("now.signature.")], sorted(SIGNATURES + (SIGNATURES[-1],)))
+
+    def test_numeric_order_without_path_suffix_assumption(self):
+        rows = (ROWS[0], ROWS[1].replace(" 1 /dev/", " 10 /dev/"), ROWS[2], ROWS[3])
+        result, paths = self.survey((rows[2], rows[0], rows[1], rows[3]))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(paths, [DISK, "/dev/fixture-esp", "/dev/fixture-system", "/dev/fixture-boot"])
+        self.assertIn("now.4.name=ferox-bios\n", result.stdout)
+
+    def test_missing_partition_and_no_signatures_are_not_fabricated(self):
+        original, _ = self.survey()
+        result, paths = self.survey(ROWS[:-1], ())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(result.stdout, original.stdout)
+        self.assertEqual(paths, [row.split()[0] for row in ROWS[:-1]])
+        self.assertIn("now.1.holds=a partition table that the kernel does not follow. Partitions in the table: 3", result.stdout)
+        self.assertNotIn("now.signature.", result.stdout)
+
+    def test_incomplete_invalid_or_ambiguous_enumeration_refuses(self):
+        cases = (
+            (ROWS[1:], 0), (ROWS + (ROWS[3],), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:2 3 {DISK}",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:3 2 {DISK}",), 0),
+            (ROWS[:3] + ("/dev/fixture-system part 8:3 3 /dev/other",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:3 {DISK}",), 0),
+            (ROWS[:3] + ("/dev/fixture-system part 8:3 3",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part 8:3 3 {DISK} extra",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system part  3 {DISK}",), 0),
+            ((f"{DISK} disk 8:0 1 /dev/other",) + ROWS[1:], 0),
+            ((f"{DISK} part 8:0",) + ROWS[1:], 0),
+            (ROWS[:3] + (f"/dev/fixture-system part broken 3 {DISK}",), 0),
+            (ROWS[:3] + (f"/dev/fixture-system crypt 8:3 3 {DISK}",), 0),
+            (ROWS, 5),
+        )
+        for rows, status in cases:
+            with self.subTest(rows=rows, status=status):
+                result, paths = self.survey(rows, enum_status=status)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+                self.assertEqual(paths, [], "must not ask wipefs about unknown topology")
+
+    def test_whole_disk_only_and_explicit_test_loop(self):
+        result, paths = self.survey(ROWS[:1], ())
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(paths, [DISK])
+        self.assertNotIn("now.signature.", result.stdout)
+        loops = (ROWS[0].replace(" disk ", " loop "), *ROWS[1:])
+        result, paths = self.survey(loops)
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(paths, [])
+        result, paths = self.survey(loops, allow_loop=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(paths, [row.split()[0] for row in ROWS])
+
+    def test_failed_signature_probe_refuses(self):
+        for signatures in (SIGNATURES, ()):
+            with self.subTest(signatures=signatures):
+                result, _ = self.survey(signatures=signatures, signature_status=7)
+                self.assertNotEqual(result.returncode, 0, result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
