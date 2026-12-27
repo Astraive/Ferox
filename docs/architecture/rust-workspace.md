@@ -27,7 +27,7 @@ New management code of Ferox is written in Rust, in one Cargo workspace of at mo
 
 Each is at `crates/` and its name. The names in the last column are without `ferox-`. The first phase is the earliest [milestone](../project/management/planning/milestones.md) of the tickets that name the crate. `ferox-services` has F3 because the gate of F3 asks for its service lifecycle, and `ferox-portability` has F4 because that gate asks for its archives. [Every ticket has one accountable crate or component](../project/management/planning/ticket-owners.md).
 
-`ferox-core` and `ferox-cli` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
+`ferox-core`, `ferox-api` and `ferox-cli` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
 
 An edge in the table may be used and need not be. A new edge or crate changes the inventory and this page in a pull request of its own, with the reason.
 
@@ -63,34 +63,75 @@ Text that another program wrote, such as an error message, goes through `Redacte
 
 ## The local protocol
 
-For [CORE-012](https://github.com/Astraive/Ferox/issues/388) and [CORE-014](https://github.com/Astraive/Ferox/issues/390).
+`ferox-api` has the messages, the typed `Client`, and the `Service` that whoever answers implements. It opens no socket and decides nothing about who may ask: that is for the daemon ([CORE-014](https://github.com/Astraive/Ferox/issues/390)) and `ferox-security`.
 
 - **Local only.** One connection is a Unix socket below `/run/ferox/`. There is no network listener, and no part of Ferox needs one.
 - **Typed.** A request names one operation of a closed list, with parameters of its own type. There is no operation that runs a command line, and none that takes a path to act on. Who the caller is comes from the socket, never from the message.
-- **Framed and limited.** A message is its length in four bytes, most significant first, and then that much JSON. More than 1 MiB is refused before it is read.
+- **Framed and limited.** A message is its length in four bytes, most significant first, and then that much JSON. More than 1 MiB is refused before it is read, and ends the connection.
 - **Versioned.** Each message has the protocol's `major` and `minor`. A different major version is refused with an error that names the supported one. Within a major version a server may add operations and fields of answers. A client ignores an unknown field of an answer, but a server refuses one of a request, because it could be a limit that it does not know.
-- **Without the daemon.** Whatever only reads, `feroxctl` can also answer in its own process, through the same types.
+- **Without the daemon.** Whatever only reads, `feroxctl` answers in its own process, through the same client and the same messages.
+
+Version 1.0 has three operations, and all of them only read: `hello` names the version and the operations of the server, `status` is the status, and `operationRecord` is the record of one operation by its ID.
+
+```json
+{"protocol": {"major": 1, "minor": 0}, "id": 7, "operation": "status", "parameters": {}}
+{"protocol": {"major": 1, "minor": 0}, "id": 7, "answer": {"kernel": {}}}
+{"protocol": {"major": 1, "minor": 0}, "id": 7, "error": {"code": "unknownOperation", "message": "there is no operation `run`"}}
+```
 
 | The client speaks | The server speaks | Result |
 | --- | --- | --- |
 | 1.0 | 1.0 | Works. |
 | 1.0 | 1.3 | Works. The client ignores fields that came later. |
-| 1.3 | 1.0 | Works for what 1.0 has. A later operation gets `unknownOperation`. |
-| 2.0 | 1.0 | Refused with `unsupportedProtocol` and `1.0`. Nothing else of the message is looked at. |
+| 1.3 | 1.0 | Works for what 1.0 has. The client knows from `hello` what that is, and a later operation gets `unknownOperation`. |
+| 2.0 | 1.0 | Refused with `unsupportedProtocol`, and the reply says `1.0`. Nothing else of the message is looked at. |
 
-## Operations and their records
+`protocol` and `id` are in every message of every major version, and `error` in every refusal. [The tests](../../crates/ferox-api/tests/protocol.rs) send each row over a socket or through the same function.
 
-For [CORE-003](https://github.com/Astraive/Ferox/issues/379), [CORE-004](https://github.com/Astraive/Ferox/issues/380), [CORE-005](https://github.com/Astraive/Ferox/issues/381) and [CORE-011](https://github.com/Astraive/Ferox/issues/387).
+## Changing a system
 
-- An operation gets its ID when it is approved. The ID is never used again, whatever happens to the operation.
-- Before the approval, a plan is only in memory. A preview, or a plan that is dropped, writes nothing.
-- The records are at `/var/lib/ferox/operations/`, one file for each operation. A file is written beside its place, flushed and renamed, so that a reader finds the old or the new one.
-- A record that is damaged, or has a schema version that the program does not know, stops new changes and is left as it is. Reading everything else goes on.
-- A later version may bring a migration. It keeps the original file, the IDs and the fingerprints. An older program refuses a newer record, and never writes it back.
+Every crate that changes something does it through these types of `ferox-core`, whether it installs packages, writes configuration or restores a checkpoint.
+
+| Step | Type | What holds |
+| --- | --- | --- |
+| Propose | `Proposal` | One root in one state (`Target`), who asked, the provider with the version of its contract, the policy revision, the exact source, every effect, and what is unknown or not covered. A request for two roots is two proposals. |
+| Freeze | `Plan` | Nothing in it can change any more. Its fingerprint is the SHA-256 of all of it. It is only in memory. |
+| Approve | `Approval` | One actor's yes to one fingerprint, for at most 24 hours and one use. It names the kinds of effects, so that a yes to a package is no yes to a restart. A plan with an unknown effect cannot be approved. The operation gets its ID here. |
+| Begin | `Operations::begin` | See below. The answer is an `Operation`, which holds the root. |
+| Work | `Operation::start` | Records the checkpoint, or that there is none. Only then does the provider begin. |
+| Finish | `Applying::finish` | Takes the effects that a fresh look found. All of them and no other: committed. None: unchanged. Anything else: partial. A provider that says "done" counts for nothing. |
+
+An `Effect` is one change of one thing: its kind, its name, and its state before and after. So the same form holds a package version, the digest of a file, a boot entry and a running service, and what was planned can be compared with what was seen.
+
+A preview reads what is on the system already. When it needs newer package lists or a download, that is a proposal of its own, with its own approval.
+
+`begin` does this, and nothing is written before the second step:
+
+1. Check the approval by itself: the plan, the time, the scope.
+2. Take the lock of the root at `/run/ferox/locks/`. Another operation of Ferox on this root ends here with "busy" when the caller's patience is over.
+3. Wait until the locks of others are free, such as pacman's `db.lck` or a lock file of Scud. Ferox never takes, breaks or removes one. The provider takes its own when it begins, and fails by itself if someone was faster.
+4. Read all records. One that was used for this approval, one that left this root uncertain, or one that cannot be read ends it.
+5. Look at the system again and compare root, inventory, policy, source and provider with the approval.
+6. Write the record.
+
+An operation that is lost, with its process or by a forgotten end, leaves its lock free and its record open. **Its root is then frozen:** the next operation is refused and names the lost one. A partial result freezes it too. Nothing is continued or repeated by itself. Other roots and everything that only reads go on. How a person looks at a frozen root and releases it comes with [CORE-007](https://github.com/Astraive/Ferox/issues/383).
+
+## Records
+
+Each approved operation has one file at `/var/lib/ferox/operations/`, which only root can read. It has the plan, the approval, and each state with its time. The history only grows.
+
+- A file is written beside its place, flushed, renamed, and its directory flushed. A process that is killed at any of these moments leaves the old record or the new one. A left `.tmp` file is ignored.
+- The file holds a digest of its record. Damage is found also where the text still reads well.
+- A record that is damaged, or has a schema version that the program does not know, stops new changes on every root, because nobody knows which one it was about. It is left as it is.
+- A migration to a later version ([CORE-011](https://github.com/Astraive/Ferox/issues/387)) keeps the original file, the IDs and the fingerprints. An older program refuses a newer record and never writes it back.
+
+The digest finds accidents, not an attacker: whoever can write as root can also make a new one. Without its directory of records, a system looks like one that never had an operation.
 
 ## How it is checked
 
 [scripts/check-workspace.py](../../scripts/check-workspace.py) asks `cargo metadata --no-deps` for the members and compares them with the inventory: name, path, build targets and use of each other, also for tests and build scripts. It refuses a member without code or without a test, a directory without a member, a circle, a crate that is neither from this workspace nor from the registry, a toolchain without an exact version, and a missing `Cargo.lock`. [Its tests](../../scripts/test-check-workspace.py) change copies of the real workspace in each of these ways.
+
+The tests of operations use a made-up root and a made-up provider, in directories that they delete. They kill a real process at each step of a write, and race three processes for one root and kill the one that holds it. A killed process is not a power cut: that the disk keeps what was flushed is not tested. No package manager was run.
 
 [The workflow](../../.github/workflows/check-workspace.yml) runs that, formatting, Clippy and the tests. It also builds the image, starts it on BIOS and UEFI, and compares `feroxctl status` with what `uname`, `findmnt`, `stat` and the firmware's variables say there. The program is on a second disk in that test, because the image does not have it yet ([CORE-008](https://github.com/Astraive/Ferox/issues/384)). No physical computer was used.
 
