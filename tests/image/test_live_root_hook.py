@@ -124,7 +124,8 @@ class TopologyTest(unittest.TestCase):
     PROC = "proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0\n"
     SYS = "sysfs /sys sysfs rw,nosuid,nodev,noexec,relatime 0 0\n"
 
-    def observe(self, mounts: str | None, *, bus=True, block_class=True, limit=0, script="find_medium"):
+    def observe(self, mounts: str | None, *, bus=True, block_class=True, devices_tree=True, dangling=False,
+                limit=0, script="find_medium"):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
             if mounts is not None:
@@ -135,6 +136,10 @@ class TopologyTest(unittest.TestCase):
             block = work / "sys/class/block"
             if block_class:
                 block.mkdir(parents=True)
+            if devices_tree:
+                (work / "sys/devices").mkdir(parents=True)
+            if dangling:
+                (block / "sr0").symlink_to(work / "sys/devices/removed/block/sr0")
             (work / "udev").mkdir()
             (work / "dev").mkdir()
             if bus:
@@ -147,8 +152,12 @@ class TopologyTest(unittest.TestCase):
                 (work / "dev/sr0").write_bytes(b"synthetic optical data")
 
             # Only the paths read by discovery are redirected. No actual mount, udev or block probe is performed.
+            # Mount-table fields keep their guest names; only shell filesystem accesses are remapped.
             source = HOOK.read_text()
-            for original, fixture in (("/sys/class/block", "sys/class/block"), ("/run/udev/data", "udev"),
+            source = source.replace("/sys/class/block/", str(work / "sys/class/block") + "/")
+            for path in ("sys/class/block", "sys/devices"):
+                source = source.replace(f"/{path} ]", f"{work / path} ]")
+            for original, fixture in (("/run/udev/data", "udev"),
                                       ("/proc/mounts", "mounts"), ("/proc/sys/kernel/random/boot_id", "boot_id"),
                                       ("/proc/uptime", "uptime"), ('/dev/$name', 'dev/$name')):
                 source = source.replace(original, str(work / fixture))
@@ -221,6 +230,29 @@ class TopologyTest(unittest.TestCase):
         self.assertIn("STOP at medium: missing-topology:", run.stdout)
         self.assertNotIn("no-medium", run.stdout)
         self.assertEqual(calls, [])
+
+    def test_non_sysfs_mount_shadows_required_topology(self):
+        for path in ("/sys/class", "/sys/class/block", "/sys/devices"):
+            with self.subTest(path=path):
+                run, calls = self.observe(self.PROC + self.SYS + f"none {path} tmpfs rw 0 0\n", bus=False)
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+                self.assertIn("STOP at medium: missing-topology:", run.stdout)
+                self.assertNotIn("no-medium", run.stdout)
+                self.assertEqual(calls, [])
+
+    def test_mounted_sysfs_without_devices_tree_is_missing_topology(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, devices_tree=False)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: missing-topology:", run.stdout)
+        self.assertNotIn("no-medium", run.stdout)
+        self.assertEqual(calls, [])
+
+    def test_dangling_device_link_with_intact_topology_is_no_medium(self):
+        run, calls = self.observe(self.PROC + self.SYS, bus=False, dangling=True)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("STOP at medium: no-medium:", run.stdout)
+        self.assertNotIn("missing-topology", run.stdout)
+        self.assertEqual(calls, ["settle"])
 
     def test_topology_disappears_while_waiting(self):
         run, calls = self.observe(self.PROC + self.SYS, bus=False, limit=1)
