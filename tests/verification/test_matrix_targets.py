@@ -175,6 +175,90 @@ class F1CoverageTest(unittest.TestCase):
                 self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Unfit")
                 self.assertTrue(result["rows"]["BOOT-KVM-BIOS"]["receipts"][0]["findings"])
 
+    def test_declared_pass_needs_the_complete_producer_checkpoint(self):
+        summary = self.receipts[0][1]["observation"]["result"]
+        statements = (
+            "Interactive shell proven:",
+            summary.replace("os-release ID: ferox", "os-release ID: arch"),
+            summary.replace("Failed units: none.", "Failed units: example.service."),
+            summary.replace("Failed units: none.", "Failed units: unknown."),
+            summary.replace(" Network links: lo.", ""),
+            summary.replace("Network links: lo.", "Network links: lo, eth0."),
+            summary.replace("Network links: lo.", "Network links: lo. Network links: lo."),
+            summary.replace(" Default target, desktop sessions and profiles: multi-user.target.", ""),
+            summary.replace("multi-user.target.", "graphical.target."),
+            summary.replace("multi-user.target.", "multi-user.target, extra.profile."),
+            summary.replace("systemd state: running.", "systemd state: surprise."),
+            summary.replace("prompt at 23.8 s", "prompt at -23.8 s"),
+            summary.replace("exact answer at 24.1 s", "exact answer at 23.0 s"),
+            summary.replace("exact answer at 24.1 s", "exact answer at NaN s"),
+            summary.replace("on attempt 1.", "on attempt 0."),
+            summary.replace("on attempt 1.", "on attempt 4."),
+            summary.replace("on attempt 1.", "on attempt 1.0."),
+            summary + " Another os-release ID: arch.",
+            summary.replace(self.wanted.revision, "0" * 40),
+            summary.replace("0ce1ed301654ccde6bb0eb6b2ebb03dc", "not-a-build-id"),
+        )
+        for statement in statements:
+            with self.subTest(statement=statement):
+                self.assertNotEqual(statement, summary)
+                result = self.report(self.replacement("observation.result", statement))
+                self.assertFalse(result["complete"])
+                self.assertEqual(result["rows"]["BOOT-KVM-BIOS"]["status"], "Unfit")
+
+    def test_declared_checkpoint_types_and_optional_build_description(self):
+        summary = self.receipts[0][1]["observation"]["result"]
+        entry = self.report()["rows"]["BOOT-KVM-BIOS"]["receipts"][0]
+        self.assertEqual(entry["checkpoint"], {"promptSeconds": 23.8, "answeredSeconds": 24.1, "attempts": 1,
+                         "osReleaseId": "ferox", "systemdState": "running", "failedUnits": [], "networkLinks": ["lo"],
+                         "defaultTarget": "multi-user.target", "build": {"id": "0ce1ed301654ccde6bb0eb6b2ebb03dc", "revision": self.wanted.revision}})
+        # The producer records but does not judge degraded state, and the
+        # build-description suffix appears only with --build-receipt.
+        changed = summary.partition(" The ISO is the image of build")[0].replace("systemd state: running.", "systemd state: degraded.")
+        result = self.report(self.replacement("observation.result", changed))
+        self.assertTrue(result["complete"])
+        checkpoint = result["rows"]["BOOT-KVM-BIOS"]["receipts"][0]["checkpoint"]
+        self.assertEqual(checkpoint["systemdState"], "degraded")
+        self.assertNotIn("build", checkpoint)
+
+    def test_actual_current_producer_grammar_and_unemitted_facts(self):
+        from copy import deepcopy
+        facts = {name: {"status": status, "output": output} for name, status, output in (
+            ("osRelease", 0, "ID=ferox"), ("systemState", 1, "degraded"), ("failedUnits", 0, ""),
+            ("screen", 0, "live@ferox"), ("links", 0, "lo UNKNOWN"), ("choices", 2, "multi-user.target"), ("firmware", 0, "bios"))}
+        record = {"challenge": {"promptSeconds": 12.35, "answeredSeconds": 12.36, "attempts": 3}, "guest": facts}
+        self.assertIsNone(CHECK.boot_test.judge_guest(facts, "bios", "image"))
+        declaration = CHECK.boot_test.summarize(record, None)
+        result = self.report(self.replacement("observation.result", declaration))
+        self.assertTrue(result["complete"])
+        checkpoint = result["rows"]["BOOT-KVM-BIOS"]["receipts"][0]["checkpoint"]
+        self.assertEqual(checkpoint["attempts"], 3)
+        self.assertEqual(checkpoint["systemdState"], "degraded")
+        # The producer omits links/choices with unavailable status even if
+        # their output is plausible. Coverage refuses the incomplete summary.
+        for name in ("links", "choices"):
+            changed = deepcopy(record)
+            changed["guest"][name]["status"] = 1
+            summary = CHECK.boot_test.summarize(changed, None)
+            self.assertFalse(self.report(self.replacement("observation.result", summary))["complete"])
+        # Actual retained historical receipts are fixtures for the grammar,
+        # never a passing pair for a changed current procedure digest.
+        current = CHECK.candidate.Candidate(self.wanted.digest, self.wanted.revision,
+                                            {CHECK.boot_test.PROCEDURE: CHECK.boot_test.procedure_revision()})
+        self.assertNotEqual(current.procedures, self.wanted.procedures)
+        stale = CHECK.f1_coverage(current, self.identity, self.targets, self.register, self.receipts)
+        self.assertFalse(stale["complete"])
+        self.assertEqual([r["status"] for r in stale["rows"].values()], ["Unfit", "Unfit"])
+
+    def test_blank_criterion_is_unassigned_even_with_a_qualifying_pair(self):
+        for value in ("", " ", "\t\n", " BOOT-KVM/serial "):
+            with self.subTest(value=value):
+                other = self.replacement("criterionId", value)[0]
+                result = self.report([*self.receipts, other])
+                self.assertFalse(result["complete"])
+                self.assertEqual(len(result["unassigned"]), 1)
+                self.assertTrue(result["unassigned"][0]["findings"])
+
     def test_exact_target_id_and_extra_unassigned_relevant_receipt(self):
         wrong = self.replacement("target.id", "x86_64-qemu-bios-kvm-disk")[0]
         result = self.report([*self.receipts, wrong])

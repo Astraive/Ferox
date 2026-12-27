@@ -15,6 +15,7 @@ from importlib import util
 from pathlib import Path
 import argparse
 import json
+import math
 import re
 import sys
 
@@ -101,6 +102,36 @@ def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict
         f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if firmware not in compared]
 
 
+def declared_shell_checkpoint(result, revision):
+    """Read only the current serial producer's complete declared Pass summary.
+
+    The producer records (but does not judge) the systemd state. Its image
+    judge requires Ferox, no failed units, only lo and multi-user.target.
+    Exact times and attempt are declared rounded values, not raw timing
+    or authentication of the fresh challenge. No screen fact or CLI
+    total-timeout override is emitted in this summary.
+    """
+    seconds = r"(?:0|[1-9][0-9]*)\.[0-9]"
+    grammar = (rf"Interactive shell proven: prompt at (?P<prompt>{seconds}) s, exact answer at (?P<answer>{seconds}) s on attempt (?P<attempt>[123])\. "
+               r"os-release ID: ferox\. systemd state: (?P<state>initializing|starting|running|degraded|maintenance|stopping|offline|unknown)\. "
+               r"Failed units: none\. Network links: lo\. Default target, desktop sessions and profiles: multi-user\.target\."
+               r"(?: The ISO is the image of build (?P<build>[0-9a-f]{32}), from commit (?P<source>[0-9a-f]{40}|[0-9a-f]{64})\.)?")
+    declared = re.fullmatch(grammar, result)
+    if not declared:
+        raise ValueError("does not describe the complete qualifying serial shell checkpoint")
+    prompt, answer = float(declared["prompt"]), float(declared["answer"])
+    if not (math.isfinite(prompt) and math.isfinite(answer) and 0 <= prompt <= answer):
+        raise ValueError("declares inconsistent serial checkpoint times")
+    checkpoint = {"promptSeconds": prompt, "answeredSeconds": answer, "attempts": int(declared["attempt"]),
+                  "osReleaseId": "ferox", "systemdState": declared["state"], "failedUnits": [],
+                  "networkLinks": ["lo"], "defaultTarget": "multi-user.target"}
+    if declared["build"] is not None:
+        if declared["source"] != revision:
+            raise ValueError("declared build description names another source revision")
+        checkpoint["build"] = {"id": declared["build"], "revision": declared["source"]}
+    return checkpoint
+
+
 def f1_coverage(wanted, image_identity, targets, register, receipts):
     """Coverage of the declared F1 boot tuple, not acceptance or transcript authentication.
 
@@ -125,10 +156,11 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
             for firmware in ("bios", "uefi")}
     unassigned = []
     for name, receipt in receipts:
-        if not isinstance(receipt, dict) or not isinstance(receipt.get("criterionId"), str):
+        criterion = receipt.get("criterionId") if isinstance(receipt, dict) else None
+        if not isinstance(criterion, str) or not criterion.strip() or (criterion.strip() == "BOOT-KVM/serial" and criterion != criterion.strip()):
             unassigned.append({"name": name, "verdict": "Invalid", "findings": ["missing or malformed receipt criterion"]})
             continue
-        if receipt["criterionId"] != "BOOT-KVM/serial":
+        if criterion != "BOOT-KVM/serial":
             continue
         target = receipt.get("target")
         target_id = target.get("id") if isinstance(target, dict) else None
@@ -163,8 +195,10 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
             # The serial producer's successful receipt describes the fresh
             # shell challenge and names its transcript digest. Check the
             # declared witness shape, not the truth of a free-text assertion.
-            if not observation["result"].startswith("Interactive shell proven:"):
-                findings.append("does not describe the serial shell checkpoint")
+            try:
+                entry["checkpoint"] = declared_shell_checkpoint(observation["result"], wanted.revision)
+            except ValueError as error:
+                findings.append(str(error))
             if not re.search(r"(?:^|, )transcript\.jsonl sha256 [0-9a-f]{64}$", observation["evidencePointer"]):
                 findings.append("does not name a serial transcript digest")
         emulator, machine, accelerator, *files = targets[firmware]
@@ -188,7 +222,8 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
             row["status"] = "Pass observed" if entries[0]["verdict"] == "Pass" and not entries[0]["findings"] else "Unfit"
     return {"kind": "ferox-f1-boot-coverage", "image": {"identity": image_identity, "sha256": wanted.digest, "revision": wanted.revision},
             "scope": "Declared receipt coverage only, not acceptance, owner Go, host attestation, or authentication of the referenced transcript. "
-                     "No-disk, host-CPU and fresh UEFI variable-store defaults are those of the bound boot procedure, not independently measured here.",
+                     "No-disk, host-CPU and fresh UEFI variable-store defaults are those of the bound boot procedure, not independently measured here. "
+                     "The screen checkpoint and any CLI total-timeout override are not independently recorded in the summary.",
             "rows": rows, "unassigned": unassigned,
             "complete": not unassigned and all(row["status"] == "Pass observed" for row in rows.values())}
 
