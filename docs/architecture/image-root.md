@@ -74,14 +74,18 @@ The report sums each regular path's `st_size` as logical path bytes. Each distin
 
 The build receipt has the fingerprint of the settings and the digests before and after.
 
+`compare-packing.py` packs a root with each eligible SquashFS format and with one and four processors. The number of processors does not change a byte, so the build does not fix it. Runs with another root, computer or setting are refused as a comparison.
+
 ## Evidence
 
 On small roots, with the same code: [OSB-190](../../tests/evidence/records/osb-190.json), [OSB-192](../../tests/evidence/records/osb-192.json), [OSB-193](../../tests/evidence/records/osb-193.json), [OSB-194](../../tests/evidence/records/osb-194.json), [OSB-195](../../tests/evidence/records/osb-195.json), [OSB-196](../../tests/evidence/records/osb-196.json), [OSB-197](../../tests/evidence/records/osb-197.json), [OSB-198](../../tests/evidence/records/osb-198.json), [OSB-199](../../tests/evidence/records/osb-199.json), [OSB-202](../../tests/evidence/records/osb-202.json), [OSB-204](../../tests/evidence/records/osb-204.json), [OSB-210](../../tests/evidence/records/osb-210.json), [OSB-169](../../tests/evidence/records/osb-169.json), [SYS-012](../../tests/evidence/records/sys-012.json), [OSB-211](../../tests/evidence/records/osb-211.json), [OSB-218](../../tests/evidence/records/osb-218.json).
 
 With the pinned build tools: [OSB-191](../../tests/toolchain/records/osb-191.json), [OSB-208](../../tests/toolchain/records/osb-208.json), [OSB-209](../../tests/toolchain/records/osb-209.json), [OSB-212](../../tests/toolchain/records/osb-212.json), [OSB-213](../../tests/toolchain/records/osb-213.json), [OSB-214](../../tests/toolchain/records/osb-214.json).
 
+With the same tools, OSB-200, OSB-216 and OSB-217: [media-boot-paths.json](../../tests/toolchain/records/media-boot-paths.json).
+
 Of a real image: the [reviewed root and its first start](../../tests/boot/observed/live-root-receipts.json), and the packed root read in a virtual machine, with [BIOS](../../tests/boot/observed/payload-bios-receipts.json) and [UEFI](../../tests/boot/observed/payload-uefi-receipts.json).
 
 ## Limits
 
-Libraries that a program opens by itself while it runs are not seen. A review says why something is there; it does not say that it is safe. The sizes of the other formats were not measured.
+Libraries that a program opens by itself while it runs are not seen. A review says why something is there; it does not say that it is safe.
