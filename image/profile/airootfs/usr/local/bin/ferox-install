@@ -366,14 +366,15 @@ plan_kernel_partition() {
         die "the kernel's partition is not a direct child of the selected disk ($node $devno)"
     partn=$(cat -- "$child/partition" 2>/dev/null) ||
         die "cannot read the kernel's partition number for the plan ($node $devno)"
-    [[ "$partn" =~ ^[1-9][0-9]*$ && ${#partn} -le 10 ]] &&
-        ((partn <= 2147483647)) ||
+    if ! [[ "$partn" =~ ^[1-9][0-9]{0,9}$ ]] || ((partn > 2147483647)); then
         die "the kernel's partition number is not valid for the plan ($node $devno)"
-    root_again=$(plan_sysfs_binding "$selected" "$selected_no") &&
-        child_again=$(plan_sysfs_binding "$node" "$devno") &&
-        number_again=$(cat -- "$child/partition" 2>/dev/null) &&
-        [[ "$root_again" == "$root" && "$child_again" == "$child" && "$number_again" == "$partn" ]] ||
+    fi
+    if ! root_again=$(plan_sysfs_binding "$selected" "$selected_no") ||
+        ! child_again=$(plan_sysfs_binding "$node" "$devno") ||
+        ! number_again=$(cat -- "$child/partition" 2>/dev/null) ||
+        [[ "$root_again" != "$root" || "$child_again" != "$child" || "$number_again" != "$partn" ]]; then
         die "the kernel's partition identity changed during the plan ($node $devno)"
+    fi
     say "$partn"
 }
 
