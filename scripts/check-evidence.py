@@ -102,19 +102,27 @@ def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict
         f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if firmware not in compared]
 
 
+# This summary grammar was reviewed against the successful-observation
+# producer. A change to any of its three procedure files requires a fresh
+# F1 coverage review, not guessing that the old declaration still means Pass.
+F1_SERIAL_PROCEDURE_REVISION = "e9260862ef6290aca3372edc4e5e8493ed05e6544d4db044e6dd37986f0cbbf7"
+
+
 def declared_shell_checkpoint(result, revision):
-    """Read only the current serial producer's complete declared Pass summary.
+    """Read only the reviewed serial producer's complete declared Pass summary.
 
     The producer records (but does not judge) the systemd state. Its image
-    judge requires Ferox, no failed units, only lo and multi-user.target.
+    judge requires Ferox, no failed units, only lo, multi-user.target and
+    separately observed absence of desktop sessions and profiles.
     Exact times and attempt are declared rounded values, not raw timing
-    or authentication of the fresh challenge. No screen fact or CLI
-    total-timeout override is emitted in this summary.
+    or authentication of the fresh challenge. Neither the screen nor guest
+    firmware fact or CLI total-timeout override is emitted in this summary.
     """
     seconds = r"(?:0|[1-9][0-9]*)\.[0-9]"
     grammar = (rf"Interactive shell proven: prompt at (?P<prompt>{seconds}) s, exact answer at (?P<answer>{seconds}) s on attempt (?P<attempt>[123])\. "
                r"os-release ID: ferox\. systemd state: (?P<state>initializing|starting|running|degraded|maintenance|stopping|offline|unknown)\. "
-               r"Failed units: none\. Network links: lo\. Default target, desktop sessions and profiles: multi-user\.target\."
+               r"Failed units: none\. Network links: lo\. Default target: multi-user\.target\. "
+               r"Desktop sessions and profiles: none\."
                r"(?: The ISO is the image of build (?P<build>[0-9a-f]{32}), from commit (?P<source>[0-9a-f]{40}|[0-9a-f]{64})\.)?")
     declared = re.fullmatch(grammar, result)
     if not declared:
@@ -124,7 +132,7 @@ def declared_shell_checkpoint(result, revision):
         raise ValueError("declares inconsistent serial checkpoint times")
     checkpoint = {"promptSeconds": prompt, "answeredSeconds": answer, "attempts": int(declared["attempt"]),
                   "osReleaseId": "ferox", "systemdState": declared["state"], "failedUnits": [],
-                  "networkLinks": ["lo"], "defaultTarget": "multi-user.target"}
+                  "networkLinks": ["lo"], "defaultTarget": "multi-user.target", "desktopSessionsAndProfiles": []}
     if declared["build"] is not None:
         if declared["source"] != revision:
             raise ValueError("declared build description names another source revision")
@@ -143,6 +151,9 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
     """
     if set(targets) != {"bios", "uefi"} or any(values[2:3] != ["accelerator kvm"] for values in targets.values()):
         raise ValueError("F1 coverage requires the two KVM matrix rows")
+    if (boot_test.procedure_revision() != F1_SERIAL_PROCEDURE_REVISION or
+            wanted.procedures.get(boot_test.PROCEDURE) != F1_SERIAL_PROCEDURE_REVISION):
+        raise ValueError("F1 coverage requires the reviewed serial boot procedure revision")
     # The generic checker has no schema-validator dependency. Load the
     # existing strict validator only for explicit F1 review coverage.
     spec = util.spec_from_file_location("validate_receipt", ROOT / "scripts/validate-verification-receipt.py")
@@ -223,7 +234,7 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
     return {"kind": "ferox-f1-boot-coverage", "image": {"identity": image_identity, "sha256": wanted.digest, "revision": wanted.revision},
             "scope": "Declared receipt coverage only, not acceptance, owner Go, host attestation, or authentication of the referenced transcript. "
                      "No-disk, host-CPU and fresh UEFI variable-store defaults are those of the bound boot procedure, not independently measured here. "
-                     "The screen checkpoint and any CLI total-timeout override are not independently recorded in the summary.",
+                     "The screen checkpoint, guest firmware observation and any CLI total-timeout override are not independently recorded in the summary.",
             "rows": rows, "unassigned": unassigned,
             "complete": not unassigned and all(row["status"] == "Pass observed" for row in rows.values())}
 

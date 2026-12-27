@@ -91,17 +91,40 @@ class InstallRowsTest(unittest.TestCase):
 
 
 class F1CoverageTest(unittest.TestCase):
-    """Use the actual retained BIOS/UEFI receipt shapes as historical fixtures only."""
+    """Synthetic receipts from the current producer; retained historical receipts stay unmodified."""
 
     def setUp(self):
+        from argparse import Namespace
         self.targets = CHECK.matrix_targets(TEXT)
         self.register = CHECK.fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
-        self.receipts = [(name, json.loads((ROOT / f"tests/boot/observed/boot-{name}-receipts.json").read_bytes())[0])
-                         for name in ("bios", "uefi")]
-        sample = self.receipts[0][1]
-        self.identity = sample["subject"]["identity"]
-        self.wanted = CHECK.candidate.Candidate(sample["subject"]["sha256"], sample["source"]["revision"],
-                                               {sample["procedure"]["id"]: sample["procedure"]["revision"]})
+        self.historical = [(name, json.loads((ROOT / f"tests/boot/observed/boot-{name}-receipts.json").read_bytes())[0])
+                           for name in ("bios", "uefi")]
+        self.identity = "synthetic-boot-receipt.iso"
+        self.build_id = "d" * 32
+        self.wanted = CHECK.candidate.Candidate("a" * 64, "c" * 40,
+                                               {CHECK.boot_test.PROCEDURE: CHECK.boot_test.procedure_revision()})
+        self.receipts = []
+        for firmware, values in self.targets.items():
+            emulator, machine, accelerator, *files = values
+            identity = {"qemu": emulator.removeprefix("QEMU "), "qemuPackage": "synthetic fixture",
+                        "machine": machine.removeprefix("machine "), "accelerator": accelerator.removeprefix("accelerator "),
+                        "firmwareFiles": dict(item.split(" sha256 ") for item in files)}
+            facts = self.facts(firmware)
+            self.assertIsNone(CHECK.boot_test.judge_guest(facts, firmware, "image"))
+            record = {"subjectSha256": self.wanted.digest, "transcriptSha256": "b" * 64,
+                      "challenge": {"promptSeconds": 23.8, "answeredSeconds": 24.1, "attempts": 1}, "guest": facts,
+                      "build": f" The ISO is the image of build {self.build_id}, from commit {self.wanted.revision}."}
+            args = Namespace(iso=Path(self.identity), subject=Path(self.identity), subject_kind="image",
+                             accel="kvm", firmware=firmware, memory=2048)
+            self.receipts.append((firmware, CHECK.boot_test.build_receipt(
+                args, record, identity, "Pass", None, self.wanted.revision, False)))
+
+    @staticmethod
+    def facts(firmware="bios"):
+        return {name: {"status": status, "output": output} for name, status, output in (
+            ("osRelease", 0, "ID=ferox"), ("systemState", 0, "running"), ("failedUnits", 0, ""),
+            ("screen", 0, "live@ferox"), ("links", 0, "lo UNKNOWN"), ("defaultTarget", 0, "multi-user.target"),
+            ("choices", 0, ""), ("firmware", 0, firmware))}
 
     def report(self, receipts=None):
         return CHECK.f1_coverage(self.wanted, self.identity, self.targets, self.register,
@@ -185,7 +208,13 @@ class F1CoverageTest(unittest.TestCase):
             summary.replace(" Network links: lo.", ""),
             summary.replace("Network links: lo.", "Network links: lo, eth0."),
             summary.replace("Network links: lo.", "Network links: lo. Network links: lo."),
-            summary.replace(" Default target, desktop sessions and profiles: multi-user.target.", ""),
+            summary.replace(" Default target: multi-user.target.", ""),
+            summary.replace(" Desktop sessions and profiles: none.", ""),
+            summary.replace("Desktop sessions and profiles: none.", "Desktop sessions and profiles: /etc/ferox/profile-local."),
+            summary.replace("Desktop sessions and profiles: none.", "Desktop sessions and profiles: none. Desktop sessions and profiles: none."),
+            summary.replace("Default target: multi-user.target.", "Default target: multi-user.target. Default target: multi-user.target."),
+            summary.replace("Default target: multi-user.target. Desktop sessions and profiles: none.",
+                            "Default target, desktop sessions and profiles: multi-user.target."),
             summary.replace("multi-user.target.", "graphical.target."),
             summary.replace("multi-user.target.", "multi-user.target, extra.profile."),
             summary.replace("systemd state: running.", "systemd state: surprise."),
@@ -197,7 +226,7 @@ class F1CoverageTest(unittest.TestCase):
             summary.replace("on attempt 1.", "on attempt 1.0."),
             summary + " Another os-release ID: arch.",
             summary.replace(self.wanted.revision, "0" * 40),
-            summary.replace("0ce1ed301654ccde6bb0eb6b2ebb03dc", "not-a-build-id"),
+            summary.replace(self.build_id, "not-a-build-id"),
         )
         for statement in statements:
             with self.subTest(statement=statement):
@@ -209,9 +238,11 @@ class F1CoverageTest(unittest.TestCase):
     def test_declared_checkpoint_types_and_optional_build_description(self):
         summary = self.receipts[0][1]["observation"]["result"]
         entry = self.report()["rows"]["BOOT-KVM-BIOS"]["receipts"][0]
+        self.assertIn("checkpoint", entry)
         self.assertEqual(entry["checkpoint"], {"promptSeconds": 23.8, "answeredSeconds": 24.1, "attempts": 1,
                          "osReleaseId": "ferox", "systemdState": "running", "failedUnits": [], "networkLinks": ["lo"],
-                         "defaultTarget": "multi-user.target", "build": {"id": "0ce1ed301654ccde6bb0eb6b2ebb03dc", "revision": self.wanted.revision}})
+                         "defaultTarget": "multi-user.target", "desktopSessionsAndProfiles": [],
+                         "build": {"id": self.build_id, "revision": self.wanted.revision}})
         # The producer records but does not judge degraded state, and the
         # build-description suffix appears only with --build-receipt.
         changed = summary.partition(" The ISO is the image of build")[0].replace("systemd state: running.", "systemd state: degraded.")
@@ -223,32 +254,58 @@ class F1CoverageTest(unittest.TestCase):
 
     def test_actual_current_producer_grammar_and_unemitted_facts(self):
         from copy import deepcopy
-        facts = {name: {"status": status, "output": output} for name, status, output in (
-            ("osRelease", 0, "ID=ferox"), ("systemState", 1, "degraded"), ("failedUnits", 0, ""),
-            ("screen", 0, "live@ferox"), ("links", 0, "lo UNKNOWN"), ("choices", 2, "multi-user.target"), ("firmware", 0, "bios"))}
+        facts = self.facts()
+        facts["systemState"] = {"status": 1, "output": "degraded"}
         record = {"challenge": {"promptSeconds": 12.35, "answeredSeconds": 12.36, "attempts": 3}, "guest": facts}
         self.assertIsNone(CHECK.boot_test.judge_guest(facts, "bios", "image"))
         declaration = CHECK.boot_test.summarize(record, None)
+        self.assertIn("Default target: multi-user.target. Desktop sessions and profiles: none.", declaration)
         result = self.report(self.replacement("observation.result", declaration))
         self.assertTrue(result["complete"])
         checkpoint = result["rows"]["BOOT-KVM-BIOS"]["receipts"][0]["checkpoint"]
         self.assertEqual(checkpoint["attempts"], 3)
         self.assertEqual(checkpoint["systemdState"], "degraded")
-        # The producer omits links/choices with unavailable status even if
-        # their output is plausible. Coverage refuses the incomplete summary.
-        for name in ("links", "choices"):
+        # These facts are part of the declared checkpoint, so valid-looking
+        # output with failed observation must never fill it.
+        for name in ("osRelease", "failedUnits", "links", "defaultTarget", "choices"):
+            for forget in (False, True):
+                with self.subTest(name=name, missing=forget):
+                    changed = deepcopy(record)
+                    if forget:
+                        del changed["guest"][name]
+                    else:
+                        changed["guest"][name]["status"] = 7
+                    self.assertIsNotNone(CHECK.boot_test.judge_guest(changed["guest"], "bios", "image"))
+                    summary = CHECK.boot_test.summarize(changed, None)
+                    self.assertFalse(self.report(self.replacement("observation.result", summary))["complete"])
+        # Successful screen and firmware observations are judged by the
+        # producer, but neither is independently emitted by summarize.
+        for name in ("screen", "firmware"):
             changed = deepcopy(record)
-            changed["guest"][name]["status"] = 1
-            summary = CHECK.boot_test.summarize(changed, None)
-            self.assertFalse(self.report(self.replacement("observation.result", summary))["complete"])
-        # Actual retained historical receipts are fixtures for the grammar,
-        # never a passing pair for a changed current procedure digest.
-        current = CHECK.candidate.Candidate(self.wanted.digest, self.wanted.revision,
-                                            {CHECK.boot_test.PROCEDURE: CHECK.boot_test.procedure_revision()})
-        self.assertNotEqual(current.procedures, self.wanted.procedures)
-        stale = CHECK.f1_coverage(current, self.identity, self.targets, self.register, self.receipts)
+            changed["guest"][name]["status"] = 7
+            self.assertIsNotNone(CHECK.boot_test.judge_guest(changed["guest"], "bios", "image"))
+            self.assertEqual(CHECK.boot_test.summarize(changed, None), declaration)
+            self.assertFalse(self.report(self.replacement("observation.verdict", "Fail"))["complete"])
+
+    def test_historical_receipts_stay_stale_even_on_their_exact_candidate(self):
+        before = json.dumps(self.historical, sort_keys=True)
+        historical = self.historical[0][1]
+        current = CHECK.candidate.Candidate(historical["subject"]["sha256"], historical["source"]["revision"],
+                                            self.wanted.procedures)
+        stale = CHECK.f1_coverage(current, historical["subject"]["identity"], self.targets, self.register, self.historical)
         self.assertFalse(stale["complete"])
         self.assertEqual([r["status"] for r in stale["rows"].values()], ["Unfit", "Unfit"])
+        self.assertEqual(before, json.dumps(self.historical, sort_keys=True))
+        old = CHECK.candidate.Candidate(current.digest, current.revision,
+                                       {CHECK.boot_test.PROCEDURE: historical["procedure"]["revision"]})
+        with self.assertRaisesRegex(ValueError, "reviewed serial boot procedure"):
+            CHECK.f1_coverage(old, historical["subject"]["identity"], self.targets, self.register, self.historical)
+        # A matching historical digest in a caller-provided candidate is
+        # not license to use a different checkout or producer.
+        from unittest.mock import patch
+        with patch.object(CHECK.boot_test, "procedure_revision", return_value="0" * 64):
+            with self.assertRaisesRegex(ValueError, "reviewed serial boot procedure"):
+                self.report()
 
     def test_blank_criterion_is_unassigned_even_with_a_qualifying_pair(self):
         for value in ("", " ", "\t\n", " BOOT-KVM/serial "):
