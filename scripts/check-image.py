@@ -139,6 +139,10 @@ def run(args) -> object:
     entries = iso_layout.representation(iso_layout.inspect(args.file), tuple(row.firmware for row in rows))
     report = boot_path.review(boot_path.Medium.open(args.file), rows, boot_path.read_policy(ROUTES.read_bytes()))
     boot_path.check_transports(report)
+    # The whole report goes to a file; these are the lines for the log of a build.
+    print(f"one root, {json.dumps(report['payload']['roots'])}", file=sys.stderr)
+    for name, ways in report["transports"].items():
+        print(f"{name}: {report['routes'][name]['loader']['digest']}; {json.dumps(ways)}", file=sys.stderr)
     return {"entries": entries, "paths": report}
 
 
