@@ -9,7 +9,7 @@ from pathlib import Path
 import posixpath
 import re
 
-from . import contents, iso_layout
+from . import boot_path, contents, iso_layout
 from .acquire import file_digest
 from .documents import Diagnostic, Refusal, canonical_bytes, refuse, sha256
 from .iso_layout import SECTOR
@@ -235,6 +235,33 @@ def compare_extents(planned: Iterable[Mapping], actual: Iterable[Mapping]) -> di
     return {"regions": len(real), "bytes": plan["second partition table"]["end"]}
 
 
+# --- The EFI system partition --------------------------------------------------------------
+
+
+def partition_inventory(image: Path, staged: Mapping[str, Path]) -> dict:
+    """Before the partition is attached: it holds exactly the staged files, each whole and in a place of its own.
+
+    Ferox's own reader opens it. mcopy wrote it, so that a fault of mtools would not hide itself.
+    """
+    fat, found, rows, regions = boot_path.fat_of(image), [], {}, []
+    names = {name.lower(): name for name in staged}
+    for name in sorted(set(names) - set(fat.files)):
+        found.append(Diagnostic("unsatisfied-input", f"{ESP}{names[name]}", "is not in the EFI system partition", subject=names[name]))
+    for name in sorted(fat.files):
+        data, places = fat.content(name), fat.extents(fat.files[name][0])
+        rows[names.get(name, name)] = {"bytes": len(data), "digest": sha256(data),
+                                       "extents": [{"start": start, "bytes": size} for start, size in places]}
+        regions += [{"owner": name, "start": start, "end": start + size} for start, size in places]
+        if name not in names:
+            found.append(Diagnostic("unplanned-file", f"{ESP}{name}", "is in the partition, and was not staged", subject=name))
+        elif sha256(data) != file_digest(staged[names[name]]):
+            found.append(Diagnostic("other-payload", f"{ESP}{names[name]}", "is not the staged file", subject=names[name]))
+    if found:
+        raise Refusal(found)
+    check_extents(regions, image.stat().st_size)
+    return {"files": rows, "clusterBytes": fat.per_cluster * fat.sector, "fat": fat.bits, "generated": fat.generated()}
+
+
 # --- The index of the payload ------------------------------------------------------------
 
 
@@ -285,6 +312,15 @@ def compare_index(made: Mapping, iso: Path, staged: Mapping[str, Path], image: P
     result[ESP] = contents.digest_of(iso, part) if part else "absent"
     if result[ESP] != digest:
         found.append(Diagnostic("other-payload", f"/{ESP}", f"is {result[ESP]}, not {digest}", subject=ESP))
+    inside = [name for name in made["files"] if name.startswith(f"{ESP}/")]
+    if inside and part and part["start"] + part["bytes"] <= iso.stat().st_size:
+        fat = boot_path.fat_of(iso, part["start"])  # so that a difference has the name of a file
+        for name in inside:
+            data = fat.content(name.removeprefix(ESP))
+            result[name] = "absent" if data is None else sha256(data)
+            if result[name] != made["files"][name]:
+                found.append(Diagnostic("other-payload", name, f"is {result[name]}, and the index has {made['files'][name]}",
+                                        subject=name))
     if found:
         raise Refusal(found)
     return result
