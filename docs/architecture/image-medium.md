@@ -18,7 +18,7 @@ There are 8,640,000 identities for one snapshot. Two different builds can have t
 Before the medium is written, `image-medium.py plan` stops the build when
 
 - a file of [media-layout.json](../../image/media-layout.json) is absent, on the medium or in its EFI partition, or another file is there. Each has an owner, who makes it, and a consumer, who reads it;
-- the EFI partition, opened with a reader of its own, does not hold exactly the staged files, each whole and in a place of its own;
+- the EFI partition, opened with a reader of its own, does not hold exactly the staged files, each whole and in a place of its own, or its serial number or one of its times is not the fixed time of the build;
 - a boot entry names a kernel or an initramfs that its loader would not find;
 - two names are one for a reader of plain ISO 9660, Joliet, Rock Ridge or FAT, or a name is too long for one of them; or
 - the files would reach into the EFI partition. The places are planned from the sizes of the files and from the size that xorriso announces.

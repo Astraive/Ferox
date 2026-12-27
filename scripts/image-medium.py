@@ -42,7 +42,7 @@ def read(job: Path, name: str) -> dict:
 
 
 def identify(args) -> None:
-    made = medium.derive(workspace.load(args.job).components, args.epoch)
+    made = medium.derive(workspace.load(args.job).components, args.epoch) | {"epoch": args.epoch}
     places = [path for pattern in ENTRIES for path in sorted(args.profile.glob(pattern))]
     for path in places:
         text = path.read_text(encoding="utf-8")
@@ -58,7 +58,7 @@ def identify(args) -> None:
 
 def plan(args) -> None:
     layout = contents.read_layout((IMAGE / "media-layout.json").read_bytes())
-    identity = read(args.job, "identity.json")["identity"]
+    made = read(args.job, "identity.json")
     files, partition = medium.tree(args.tree), medium.tree(args.partition)
     assets = medium.asset_map(layout, files, partition)
     # xorriso adds the boot catalog, one sector long.
@@ -66,10 +66,10 @@ def plan(args) -> None:
         name: iso_layout.SECTOR for name, row in layout["boot"].items() if row["owner"] == "xorriso"}
     names = medium.check_names(written, ("iso9660", "joliet", "rockRidge"))
     names |= medium.check_names(partition, ("fat",))
-    held = medium.partition_inventory(args.image, partition)
+    held = medium.partition_inventory(args.image, partition, made["epoch"])
     regions = medium.plan_extents(written, args.image.stat().st_size, args.blocks)
     write(args.job / "medium.json", {"assets": assets, "names": names, "regions": regions, "partition": held,
-                                     "index": medium.index(layout, files, partition, identity)})
+                                     "index": medium.index(layout, files, partition, made["identity"])})
     print(f"{len(assets)} files with an owner and a consumer, each with one name for every reader; "
           f"{regions[-1]['end']} bytes, the EFI partition at {regions[-2]['start']}")
     print(f"the EFI partition holds {len(held['files'])} files, and was made with {json.dumps(held['generated'])}")

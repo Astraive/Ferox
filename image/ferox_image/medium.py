@@ -238,10 +238,11 @@ def compare_extents(planned: Iterable[Mapping], actual: Iterable[Mapping]) -> di
 # --- The EFI system partition --------------------------------------------------------------
 
 
-def partition_inventory(image: Path, staged: Mapping[str, Path]) -> dict:
+def partition_inventory(image: Path, staged: Mapping[str, Path], epoch: int) -> dict:
     """Before the partition is attached: it holds exactly the staged files, each whole and in a place of its own.
 
     Ferox's own reader opens it. mcopy wrote it, so that a fault of mtools would not hide itself.
+    What no file decides, the number of the volume and the times, has to be the fixed time, or the next build differs.
     """
     fat, found, rows, regions = boot_path.fat_of(image), [], {}, []
     names = {name.lower(): name for name in staged}
@@ -256,10 +257,13 @@ def partition_inventory(image: Path, staged: Mapping[str, Path]) -> dict:
             found.append(Diagnostic("unplanned-file", f"{ESP}{name}", "is in the partition, and was not staged", subject=name))
         elif sha256(data) != file_digest(staged[names[name]]):
             found.append(Diagnostic("other-payload", f"{ESP}{names[name]}", "is not the staged file", subject=names[name]))
+    made, moment = fat.generated(), f"{datetime.fromtimestamp(epoch, timezone.utc):%Y-%m-%d %H:%M:%S}"
+    found += [Diagnostic("unfixed-metadata", f"/{ESP}/{name}", f"is {made[name]}, and the time of the build gives {wanted}", subject=name)
+              for name, wanted in (("serial", f"{epoch:08x}"), ("times", [moment])) if made[name] != wanted]
     if found:
         raise Refusal(found)
     check_extents(regions, image.stat().st_size)
-    return {"files": rows, "clusterBytes": fat.per_cluster * fat.sector, "fat": fat.bits, "generated": fat.generated()}
+    return {"files": rows, "clusterBytes": fat.per_cluster * fat.sector, "fat": fat.bits, "generated": made}
 
 
 # --- The index of the payload ------------------------------------------------------------

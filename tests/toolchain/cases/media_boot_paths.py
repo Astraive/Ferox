@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 import evidence
-from boot_medium import (BOOT, IDENTITY, IMAGE, INPUTS as ENTRY_INPUTS, ROOT, efi_partition, filled, one,
+from boot_medium import (BOOT, IDENTITY, EPOCH, IMAGE, INPUTS as ENTRY_INPUTS, ROOT, efi_partition, filled, one,
                          packaged_loaders, real_medium, rows, write)
 from ferox_image import boot_path, contents, footprint, inventory, iso_layout, medium as plans, packing, root_ledger, targets
 from ferox_image.documents import sha256
@@ -397,7 +397,7 @@ def planned_partition(work):
     esp, image = staged(work, for_32_bit)
     files = plans.tree(esp)
     planned_files(work, files)
-    held = plans.partition_inventory(image, files)
+    held = plans.partition_inventory(image, files, EPOCH)
     fat, size = boot_path.fat_of(image), held["clusterBytes"]
     data = fat.start * fat.sector
     clusters = {name: [[(item["start"] - data) // size + 2, (item["start"] - data + item["bytes"]) // size + 1]
@@ -419,7 +419,7 @@ def absent_dependency(work):
     esp, image = staged(work, for_32_bit)
     files = plans.tree(esp)
     subprocess.run(["mdel", "-i", image, f"::/{BOOT}/vmlinuz-linux"], check=True)
-    late = evidence.refusals(lambda: plans.partition_inventory(image, files))
+    late = evidence.refusals(lambda: plans.partition_inventory(image, files, EPOCH))
     del files[f"/{BOOT}/vmlinuz-linux"]
     early = evidence.refusals(lambda: planned_files(work, files))
     shutil.rmtree(esp)
@@ -574,6 +574,7 @@ def two_partitions(work: Path, serials=(None, None)) -> dict:
         images.append(place / "esp.img")
         efi_partition(place / "files", images[-1], serial)
     report = boot_path.compare_partitions(*images)
+    report["build"] = evidence.refusals(lambda: plans.partition_inventory(images[0], plans.tree(work / "root-0/files"), EPOCH))
     for number in range(len(serials)):
         shutil.rmtree(work / f"root-{number}")
     return report
@@ -581,7 +582,7 @@ def two_partitions(work: Path, serials=(None, None)) -> dict:
 
 @stable.reference("Make the partition twice, in two directories whose files have other times and came in another order.",
                   expected="Compare generated identifiers, timestamps and complete image bytes.",
-                  require={"sameBytes": True, "first": None, "sameGenerated": True, "times": ["2026-12-15 00:00:00"],
+                  require={"sameBytes": True, "first": None, "sameGenerated": True, "times": ["2026-12-15 00:00:00"], "build": [],
                            "label": "ARCHISO_EFI"}, inputs=(BUILD,))
 def two_disposable_roots(work):
     report = two_partitions(work)
@@ -591,12 +592,13 @@ def two_disposable_roots(work):
 
 @stable.contrasting("Give each partition a number of its own, as mkfs.fat does without a fixed time.",
                     expected="Locate the first differing field and retain both byte digests.",
-                    require={"sameBytes": False, "field": "volume serial number", "values": ["01ef00aa", "02ef00aa"], "digests": 2},
+                    require={"sameBytes": False, "field": "volume serial number", "values": ["01ef00aa", "02ef00aa"], "digests": 2,
+                             "build": one("unfixed-metadata", "/partition/serial", "serial")},
                     inputs=(BUILD,))
 def random_serial_number(work):
     report = two_partitions(work, ("aa00ef01", "aa00ef02"))
     return {"sameBytes": report["sameBytes"], "field": report["first"]["field"], "values": report["first"]["values"],
-            "digests": len(set(report["digests"])), "report": report}
+            "digests": len(set(report["digests"])), "build": report["build"], "report": report}
 
 
 # --- OSB-240 to OSB-242: both ways lead to one payload ------------------------------------------------------------------------
