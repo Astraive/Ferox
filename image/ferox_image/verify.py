@@ -72,25 +72,50 @@ class Keyring:
     def __enter__(self):
         self.home = tempfile.mkdtemp(prefix="ferox-gpg-")
         # A key of this home vouches for the keyring's main keys. Three of those have to vouch for a packager.
-        self.gpg("--import", data=self.keys)
-        self.gpg("--passphrase", "", "--quick-gen-key", "ferox-local", "ed25519", "cert", "never")
-        for key in self.trusted:
-            self.gpg("--yes", "--local-user", "ferox-local", "--quick-lsign-key", key)
-        self.gpg("--import-ownertrust", data="".join(f"{key}:4:\n" for key in self.trusted).encode())
-        self.gpg("--check-trustdb")
+        try:
+            self.gpg("--import", data=self.keys, setup="import keys")
+            self.gpg("--passphrase", "", "--quick-gen-key", "ferox-local", "ed25519", "cert", "never",
+                     setup="create local certification key")
+            for key in self.trusted:
+                self.gpg("--yes", "--local-user", "ferox-local", "--quick-lsign-key", key, setup="certify main key")
+            self.gpg("--import-ownertrust", data="".join(f"{key}:4:\n" for key in self.trusted).encode(),
+                     setup="import ownertrust")
+            self.gpg("--check-trustdb", setup="check trust database")
+        except BaseException:
+            # A failed __enter__ does not get an automatic __exit__ from Python.
+            self.__exit__(None, None, None)
+            raise
         return self
 
     def __exit__(self, *arguments):
-        subprocess.run(["gpgconf", "--homedir", self.home, "--kill", "all"], check=False)
-        shutil.rmtree(self.home, ignore_errors=True)
+        try:
+            subprocess.run(["gpgconf", "--homedir", self.home, "--kill", "all"], check=False,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            pass  # best effort to stop the agent; do not lose the original refusal
+        finally:
+            shutil.rmtree(self.home, ignore_errors=True)
 
-    def gpg(self, *arguments: str | Path, data: bytes = b"") -> list[list[str]]:
-        """Run gpg and return its status lines. Those decide; the exit status also fails for harmless notes."""
-        run = subprocess.run(["gpg", "--homedir", self.home, "--batch", "--no-auto-key-retrieve", "--status-fd", "1",
-                              "--pinentry-mode", "loopback", *arguments], input=data, stdout=subprocess.PIPE,
-                             stderr=subprocess.DEVNULL, check=False)
-        return [line.split()[1:] for line in run.stdout.decode("utf-8", "replace").splitlines()
-                if line.startswith("[GNUPG:] ")]
+    def gpg(self, *arguments: str | Path, data: bytes = b"", setup: str | None = None) -> list[list[str]]:
+        """Verify by status lines as before, but require successful keyring preparation before checking signatures."""
+        try:
+            run = subprocess.run(["gpg", "--homedir", self.home, "--batch", "--no-auto-key-retrieve", "--status-fd", "1",
+                                  "--pinentry-mode", "loopback", *arguments], input=data, stdout=subprocess.PIPE,
+                                 stderr=subprocess.DEVNULL, check=False)
+        except OSError:
+            if setup is None:
+                raise
+            raise refuse("keyring-setup-failed", "/verification/keyring", f"{setup}: cannot start GnuPG") from None
+        statuses = [line.split()[1:] for line in run.stdout.decode("utf-8", "replace").splitlines()
+                    if line.startswith("[GNUPG:] ")]
+        if setup is not None:
+            errors = sorted({entry[0] for entry in statuses if entry}
+                            & {"ERROR", "FAILURE", "IMPORT_PROBLEM", "KEY_NOT_CREATED", "NODATA"})
+            if run.returncode or errors:
+                # Do not persist raw tool output, key material, or private home paths in an admission diagnostic.
+                detail = f"exit {run.returncode}" + (f"; status {', '.join(errors)}" if errors else "")
+                raise refuse("keyring-setup-failed", "/verification/keyring", f"{setup}: GnuPG {detail}")
+        return statuses
 
     def check(self, file: Path, signature: bytes,
               required_key: str | None = None) -> tuple[str | None, str, str | None]:
