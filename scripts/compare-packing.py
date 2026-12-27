@@ -54,13 +54,13 @@ def run(tree: Path, scratch: Path, name: str, settings: dict[str, str], processo
     subprocess.run(["unsquashfs", "-quiet", "-no-progress", "-processors", "1", "-dest", unpacked, packed], check=True,
                    env=environment, stdout=subprocess.DEVNULL)
     seconds, after = time.monotonic() - begin, resource.getrusage(resource.RUSAGE_CHILDREN)
-    same = not inventory.differences(rows, inventory.take(unpacked))
+    other = inventory.differences(rows, inventory.take(unpacked))
     header = contents.packed_root(packed, {"start": 0, "bytes": packed.stat().st_size})
     shutil.rmtree(unpacked)
     packed.unlink()
     return {"id": f"{name}, {processors} processors", "format": name, "input": inventory.identity(rows), "class": kind, "settings": settings,
             "payload": {"bytes": header["bytes"], "digest": header["digest"]}, "readBack": {
-                "sameRoot": same, "seconds": round(seconds, 3),
+                "sameRoot": not other, **({"differences": other[:5]} if other else {}), "seconds": round(seconds, 3),
                 "processorSeconds": round(after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime, 3)}}
 
 

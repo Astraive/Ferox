@@ -1,0 +1,2206 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-package",
+  "package": "media-boot-paths",
+  "records": [
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-200",
+      "deliverable": "Root size attribution",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "logical-and-stored-size",
+          "role": "reference",
+          "situation": "Measure the files of a small staged root. Two packages bring the same content, each in a file of its own.",
+          "inputs": {},
+          "outputs": {},
+          "expected": "Explain logical size and actual stored bytes separately.",
+          "required": {
+            "du": true,
+            "logical": 82026,
+            "owners": [
+              [
+                "package:alpha"
+              ],
+              [
+                "package:beta"
+              ],
+              [
+                "profile"
+              ]
+            ],
+            "stored": true
+          },
+          "observed": {
+            "du": true,
+            "logical": 82026,
+            "owners": [
+              [
+                "package:alpha"
+              ],
+              [
+                "package:beta"
+              ],
+              [
+                "profile"
+              ]
+            ],
+            "report": {
+              "byContent": [
+                {
+                  "allocatedEstimateBytes": 4096,
+                  "digest": "sha256:4f4315674f2f1f05af46fe488463c3b8da0bdb0b58c11bccc6d08f1c252fb677",
+                  "distinctInodes": 1,
+                  "logicalPathBytes": 100,
+                  "regularPaths": 1,
+                  "uniqueInodeLogicalBytes": 100
+                },
+                {
+                  "allocatedEstimateBytes": 4096,
+                  "digest": "sha256:50653a22f0cb6e962e4fd94ae65fa176a486c54b14452b33aa92d2ce8bfb4e02",
+                  "distinctInodes": 1,
+                  "logicalPathBytes": 6,
+                  "regularPaths": 1,
+                  "uniqueInodeLogicalBytes": 6
+                },
+                {
+                  "allocatedEstimateBytes": 81920,
+                  "digest": "sha256:ffb11aba0e11d02d6fbab08fc86a21be92a76934301772353d0aae18ef050290",
+                  "distinctInodes": 2,
+                  "logicalPathBytes": 81920,
+                  "regularPaths": 2,
+                  "uniqueInodeLogicalBytes": 81920
+                }
+              ],
+              "byOwner": [
+                {
+                  "allocatedEstimateBytes": 45056,
+                  "distinctInodes": 2,
+                  "gid": 0,
+                  "origins": [
+                    "package:alpha"
+                  ],
+                  "uid": 0,
+                  "uniqueInodeLogicalBytes": 41060
+                },
+                {
+                  "allocatedEstimateBytes": 40960,
+                  "distinctInodes": 1,
+                  "gid": 0,
+                  "origins": [
+                    "package:beta"
+                  ],
+                  "uid": 0,
+                  "uniqueInodeLogicalBytes": 40960
+                },
+                {
+                  "allocatedEstimateBytes": 4096,
+                  "distinctInodes": 1,
+                  "gid": 0,
+                  "origins": [
+                    "profile"
+                  ],
+                  "uid": 0,
+                  "uniqueInodeLogicalBytes": 6
+                }
+              ],
+              "du": {
+                "logicalOnce": 82026,
+                "stored": 90112
+              },
+              "totals": {
+                "allocatedEstimateBytes": 90112,
+                "distinctInodes": 4,
+                "logicalPathBytes": 82026,
+                "regularPaths": 4,
+                "uniqueInodeLogicalBytes": 82026
+              }
+            },
+            "stored": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "second-link",
+          "role": "contrasting",
+          "situation": "Give one of these files a second name.",
+          "inputs": {},
+          "outputs": {},
+          "expected": "Do not inflate the physical payload estimate for shared data.",
+          "required": {
+            "files": 4,
+            "logicalGrowth": 40960,
+            "paths": 5,
+            "storedGrowth": 0
+          },
+          "observed": {
+            "files": 4,
+            "logicalGrowth": 40960,
+            "paths": 5,
+            "storedGrowth": 0,
+            "totals": {
+              "allocatedEstimateBytes": 90112,
+              "distinctInodes": 4,
+              "logicalPathBytes": 122986,
+              "regularPaths": 5,
+              "uniqueInodeLogicalBytes": 82026
+            }
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A root of four files on the file system of the test. A real root has 50,000 paths; scripts/check-root-footprint.py makes the same report about it.",
+        "Stored bytes are the blocks that this file system gave to each file. Compression in the image is another question."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-216",
+      "deliverable": "Packer concurrency study",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "two-numbers-of-processors",
+          "role": "reference",
+          "situation": "Pack one root with one processor and with four, in each format that a start could read.",
+          "inputs": {
+            "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30"
+          },
+          "outputs": {},
+          "expected": "Compare the exact bytes and document any required pinning.",
+          "required": {
+            "pinning": "none",
+            "sameBytes": {
+              "squashfs-xz": true,
+              "squashfs-zstd": true
+            },
+            "sameRootBack": true,
+            "tried": [
+              "1",
+              "4"
+            ]
+          },
+          "observed": {
+            "payloads": [
+              [
+                "squashfs-zstd, 1 processors",
+                {
+                  "bytes": 5062656,
+                  "digest": "sha256:13d4ab1606016e604315a68be73399a357e475e3aa25ce4ff1b8568f2ccd2a29"
+                }
+              ],
+              [
+                "squashfs-zstd, 4 processors",
+                {
+                  "bytes": 5062656,
+                  "digest": "sha256:13d4ab1606016e604315a68be73399a357e475e3aa25ce4ff1b8568f2ccd2a29"
+                }
+              ],
+              [
+                "squashfs-xz, 1 processors",
+                {
+                  "bytes": 4751360,
+                  "digest": "sha256:f8db719ef74ae37a1b93604b8b4b8942d896645fa6ffe9c0e68ee2f5ccdcdbd8"
+                }
+              ],
+              [
+                "squashfs-xz, 4 processors",
+                {
+                  "bytes": 4751360,
+                  "digest": "sha256:f8db719ef74ae37a1b93604b8b4b8942d896645fa6ffe9c0e68ee2f5ccdcdbd8"
+                }
+              ]
+            ],
+            "pinning": "none",
+            "root": {
+              "bytes": 21677205,
+              "files": 241,
+              "identity": "sha256:2e34fc81fd73003a57252d022c5215d79c5e26cb46c2ef093e81cbf5870a6f4c",
+              "paths": 254
+            },
+            "sameBytes": {
+              "squashfs-xz": true,
+              "squashfs-zstd": true
+            },
+            "sameRootBack": true,
+            "tried": [
+              "1",
+              "4"
+            ],
+            "writer": {
+              "package": "squashfs-tools",
+              "version": "mksquashfs version 4.7.5 (2026/03/01)"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "other-compression",
+          "role": "contrasting",
+          "situation": "Change the level of the compression between the two runs, too.",
+          "inputs": {},
+          "outputs": {},
+          "expected": "Reject the runs as controls for a parallelism comparison.",
+          "required": {
+            "control": [],
+            "refused": [
+              {
+                "code": "other-setting",
+                "path": "/runs/1/settings/-Xcompression-level",
+                "related": [
+                  "15",
+                  "19"
+                ],
+                "subject": "four"
+              }
+            ]
+          },
+          "observed": {
+            "control": [],
+            "refused": [
+              {
+                "code": "other-setting",
+                "path": "/runs/1/settings/-Xcompression-level",
+                "related": [
+                  "15",
+                  "19"
+                ],
+                "subject": "four"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "24 MB of made-up files. scripts/compare-packing.py packs the programs of the pinned build root in the same way in the workflow of these cases; tests/toolchain/observed/packing-comparison.json has what it measured, with times.",
+        "One version of mksquashfs, on one kind of computer. An update of it is a new review of image/packed-root.json."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-217",
+      "deliverable": "Payload trade-off report",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "eligible-formats",
+          "role": "reference",
+          "situation": "Pack one root in each eligible format, and read it back.",
+          "inputs": {
+            "image/packed-root.json": "f5d2da1fd23f059723351cb76f7b4e18b409150d0ade2fe705a727e03cd02e30"
+          },
+          "outputs": {},
+          "expected": "Report observed values with the execution class and input digest.",
+          "required": {
+            "class": "the pinned build root",
+            "formats": [
+              "squashfs-zstd",
+              "squashfs-xz"
+            ],
+            "oneInput": true,
+            "timed": true
+          },
+          "observed": {
+            "class": "the pinned build root",
+            "formats": [
+              "squashfs-zstd",
+              "squashfs-xz"
+            ],
+            "oneInput": true,
+            "payloads": [
+              {
+                "bytes": 5062656,
+                "format": "squashfs-zstd",
+                "settings": {
+                  "-Xcompression-level": "15",
+                  "-b": "1M",
+                  "-comp": "zstd",
+                  "-noappend": "set",
+                  "-processors": "4"
+                }
+              },
+              {
+                "bytes": 4751360,
+                "format": "squashfs-xz",
+                "settings": {
+                  "-b": "1M",
+                  "-comp": "xz",
+                  "-noappend": "set",
+                  "-processors": "4"
+                }
+              }
+            ],
+            "root": {
+              "bytes": 21677205,
+              "files": 241,
+              "identity": "sha256:2e34fc81fd73003a57252d022c5215d79c5e26cb46c2ef093e81cbf5870a6f4c",
+              "paths": 254
+            },
+            "selected": "squashfs-zstd",
+            "timed": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "other-root",
+          "role": "contrasting",
+          "situation": "Compare a run of this root with one of another root.",
+          "inputs": {},
+          "outputs": {},
+          "expected": "Mark the measurements incomparable for compression selection.",
+          "required": {
+            "refused": [
+              "other-input"
+            ]
+          },
+          "observed": {
+            "diagnostics": [
+              {
+                "code": "other-input",
+                "path": "/runs/1/input",
+                "related": [
+                  "sha256:2e34fc81fd73003a57252d022c5215d79c5e26cb46c2ef093e81cbf5870a6f4c",
+                  "sha256:0939a42ae37b02547a8be97c08ed4f2f10ddb6488730fdfdc28320781e8a2824"
+                ],
+                "subject": "second"
+              }
+            ],
+            "refused": [
+              "other-input"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "24 MB of made-up files. scripts/compare-packing.py packs the programs of the pinned build root in the same way in the workflow of these cases; tests/toolchain/observed/packing-comparison.json has what it measured, with times.",
+        "Times are not in a record that has to be the same on every computer. No number here is a promise about another one."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-226",
+      "deliverable": "Transport representation table",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "one-file-two-transports",
+          "role": "reference",
+          "situation": "Resolve both firmware entries of one file as an optical disc and as a USB drive. sfdisk reads the table, too.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The expected layout resolves from the same bytes.",
+          "required": {
+            "sameFile": true,
+            "sameLoaders": true,
+            "sfdisk": true,
+            "table": {
+              "x86_64-bios": [
+                "optical",
+                "removable"
+              ],
+              "x86_64-uefi": [
+                "optical",
+                "removable"
+              ]
+            }
+          },
+          "observed": {
+            "places": {
+              "x86_64-bios": {
+                "optical": {
+                  "digest": "sha256:8b35e4c95ccd1c6255d2853ad74aa7b9649ed5c258de09091aaba7904b095d09",
+                  "loader": "/boot/syslinux/isolinux.bin",
+                  "start": 153600,
+                  "status": "resolved"
+                },
+                "removable": {
+                  "bootCode": {
+                    "digest": "sha256:7b43a4dd2061e95da55af51d57a2385c257d64444ee2a62264bcf634a1d0945b",
+                    "path": "/boot/syslinux/isohdpfx.bin"
+                  },
+                  "loader": "/boot/syslinux/isolinux.bin",
+                  "start": 153600,
+                  "status": "resolved"
+                }
+              },
+              "x86_64-uefi": {
+                "optical": {
+                  "digest": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+                  "loader": "/efi/boot/bootx64.efi",
+                  "start": 1048576,
+                  "status": "resolved"
+                },
+                "removable": {
+                  "digest": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+                  "loader": "/efi/boot/bootx64.efi",
+                  "partition": {
+                    "bytes": 37748736,
+                    "number": 2,
+                    "start": 1048576,
+                    "table": "mbr"
+                  },
+                  "status": "resolved"
+                }
+              }
+            },
+            "sameFile": true,
+            "sameLoaders": true,
+            "sfdisk": true,
+            "table": {
+              "x86_64-bios": [
+                "optical",
+                "removable"
+              ],
+              "x86_64-uefi": [
+                "optical",
+                "removable"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "excluded-transports",
+          "role": "contrasting",
+          "situation": "Ask for a start over the network, and for one that nobody declared.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Record an explicit exclusion rather than claiming universal hybrid support.",
+          "required": {
+            "floppy": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/floppy-emulation",
+                "related": [
+                  "floppy-emulation"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ],
+            "network": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/network",
+                "related": [
+                  "network"
+                ],
+                "subject": "x86_64-bios"
+              }
+            ],
+            "undeclared": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/thunderbolt",
+                "related": [
+                  "thunderbolt"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "observed": {
+            "floppy": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/floppy-emulation",
+                "related": [
+                  "floppy-emulation"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ],
+            "network": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/network",
+                "related": [
+                  "network"
+                ],
+                "subject": "x86_64-bios"
+              }
+            ],
+            "reasons": {
+              "floppy-emulation": "The kernel and the initramfs are larger than any floppy disk, and both loaders are started without emulation.",
+              "network": "Nothing on the medium serves a start over the network. mkarchiso adds lpxelinux.0, and no entry uses it."
+            },
+            "undeclared": [
+              {
+                "code": "excluded-transport",
+                "path": "/transports/thunderbolt",
+                "related": [
+                  "thunderbolt"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them.",
+        "The USB drive is the file itself, read through its partition table. tests/boot/early_boot_test.py starts the real ISO as a USB drive in a virtual machine."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-232",
+      "deliverable": "BIOS transport comparison",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "boot-code-to-loader",
+          "role": "reference",
+          "situation": "Read the first sector, which a BIOS runs from a USB drive, and follow the place in it.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Record the loader location for that representation.",
+          "required": {
+            "loader": "/boot/syslinux/isolinux.bin",
+            "packagedCode": true,
+            "samePlaceAsDisc": true,
+            "status": "resolved"
+          },
+          "observed": {
+            "loader": "/boot/syslinux/isolinux.bin",
+            "packagedCode": true,
+            "samePlaceAsDisc": true,
+            "status": "resolved",
+            "ways": {
+              "optical": {
+                "digest": "sha256:8b35e4c95ccd1c6255d2853ad74aa7b9649ed5c258de09091aaba7904b095d09",
+                "loader": "/boot/syslinux/isolinux.bin",
+                "start": 153600,
+                "status": "resolved"
+              },
+              "removable": {
+                "bootCode": {
+                  "digest": "sha256:7b43a4dd2061e95da55af51d57a2385c257d64444ee2a62264bcf634a1d0945b",
+                  "path": "/boot/syslinux/isohdpfx.bin"
+                },
+                "loader": "/boot/syslinux/isolinux.bin",
+                "start": 153600,
+                "status": "resolved"
+              }
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "optical-only",
+          "role": "contrasting",
+          "situation": "Write the same medium for optical discs only, without code in the first sector.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Leave removable BIOS readiness unverified.",
+          "required": {
+            "build": [
+              {
+                "code": "unverified-transport",
+                "path": "/transports/removable",
+                "related": [],
+                "subject": "x86_64-bios"
+              }
+            ],
+            "optical": "resolved",
+            "removable": "unverified"
+          },
+          "observed": {
+            "build": [
+              {
+                "code": "unverified-transport",
+                "path": "/transports/removable",
+                "related": [],
+                "subject": "x86_64-bios"
+              }
+            ],
+            "optical": "resolved",
+            "reason": "the first sector has no boot code, so only an optical disc starts",
+            "removable": "unverified"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "other-place",
+          "role": "contrasting",
+          "situation": "Let the first sector name another place than that of the loader.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The code would load something else, so the medium is refused.",
+          "required": {
+            "refused": [
+              {
+                "code": "stale-boot-code",
+                "path": "/first-sector",
+                "related": [],
+                "subject": "x86_64-bios"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "stale-boot-code",
+                "path": "/first-sector",
+                "related": [],
+                "subject": "x86_64-bios"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them.",
+        "No physical computer was used."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-233",
+      "deliverable": "EFI binary target report",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "packaged-loader",
+          "role": "reference",
+          "situation": "Compare the header of the packaged loader with the row of the target policy.",
+          "inputs": {
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The actual executable matches the firmware tuple.",
+          "required": {
+            "firmware": "uefi",
+            "machine": "x86_64",
+            "objdump": "pei-x86-64",
+            "row": "x86_64-uefi"
+          },
+          "observed": {
+            "asset": "/efi/boot/bootx64.efi",
+            "digest": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+            "firmware": "uefi",
+            "loader": "systemd-boot",
+            "machine": "x86_64",
+            "objdump": "pei-x86-64",
+            "row": "x86_64-uefi"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "loader-of-other-processor",
+          "role": "contrasting",
+          "situation": "Put the package's loader for 32-bit UEFI there, under the name of the 64-bit one.",
+          "inputs": {
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Report the mismatch even if the filename looks correct.",
+          "required": {
+            "objdump": "pei-i386",
+            "refused": [
+              {
+                "code": "mismatched-loader",
+                "path": "/efi/boot/bootx64.efi",
+                "related": [
+                  "uefi",
+                  "i386"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "observed": {
+            "digest": "sha256:518713ef9592a07907c5e138f1bb7e1f0cb87dee714d5d5b81d0a83fe96e7cba",
+            "objdump": "pei-i386",
+            "refused": [
+              {
+                "code": "mismatched-loader",
+                "path": "/efi/boot/bootx64.efi",
+                "related": [
+                  "uefi",
+                  "i386"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The headers of the packaged programs are read, and nothing is started. objdump of binutils is the second reader.",
+        "Secure Boot is excluded: the program has no signature."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-234",
+      "deliverable": "EFI discovery path table",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "default-entry",
+          "role": "reference",
+          "situation": "Open the EFI partition of the medium as a firmware does, and look for the loader without any saved variable.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Resolve the approved default entry without saved boot variables.",
+          "required": {
+            "architecture": "x86_64",
+            "mtype": true,
+            "path": "/efi/boot/bootx64.efi",
+            "saved": []
+          },
+          "observed": {
+            "architecture": "x86_64",
+            "digest": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+            "mtype": true,
+            "path": "/efi/boot/bootx64.efi",
+            "saved": []
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "saved-variable-only",
+          "role": "contrasting",
+          "situation": "Move the loader to another directory. Keep a boot variable of one computer that names the new place.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Reject reliance on machine-specific saved state.",
+          "required": {
+            "refused": [
+              {
+                "code": "no-fallback-loader",
+                "path": "/efi/boot/bootx64.efi",
+                "related": [
+                  "/efi/ferox/systemd-bootx64.efi"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ],
+            "savedPathExists": true
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "no-fallback-loader",
+                "path": "/efi/boot/bootx64.efi",
+                "related": [
+                  "/efi/ferox/systemd-bootx64.efi"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ],
+            "saved": {
+              "Boot0001": "/efi/ferox/systemd-bootx64.efi",
+              "BootOrder": [
+                "0001"
+              ]
+            },
+            "savedPathExists": true
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them.",
+        "The saved variables are a made-up list. No firmware state is read or written."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-235",
+      "deliverable": "EFI filesystem inventory",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "planned-partition",
+          "role": "reference",
+          "situation": "Make the partition with the packaged loader, its settings, the kernel and the initramfs, and list it.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Its file list and extents match the plan.",
+          "required": {
+            "clusters": true,
+            "fat": 32,
+            "files": [
+              "/EFI/BOOT/BOOTIA32.EFI",
+              "/EFI/BOOT/BOOTx64.EFI",
+              "/ferox/boot/x86_64/initramfs-linux.img",
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/loader/entries/01-ferox.conf",
+              "/loader/loader.conf"
+            ],
+            "mshowfat": true
+          },
+          "observed": {
+            "clusters": true,
+            "fat": 32,
+            "files": [
+              "/EFI/BOOT/BOOTIA32.EFI",
+              "/EFI/BOOT/BOOTx64.EFI",
+              "/ferox/boot/x86_64/initramfs-linux.img",
+              "/ferox/boot/x86_64/vmlinuz-linux",
+              "/loader/entries/01-ferox.conf",
+              "/loader/loader.conf"
+            ],
+            "inventory": {
+              "clusterBytes": 512,
+              "fat": 32,
+              "files": {
+                "/EFI/BOOT/BOOTIA32.EFI": {
+                  "bytes": 171520,
+                  "digest": "sha256:518713ef9592a07907c5e138f1bb7e1f0cb87dee714d5d5b81d0a83fe96e7cba",
+                  "extents": [
+                    {
+                      "bytes": 171520,
+                      "start": 598528
+                    }
+                  ]
+                },
+                "/EFI/BOOT/BOOTx64.EFI": {
+                  "bytes": 160256,
+                  "digest": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+                  "extents": [
+                    {
+                      "bytes": 160256,
+                      "start": 770048
+                    }
+                  ]
+                },
+                "/ferox/boot/x86_64/initramfs-linux.img": {
+                  "bytes": 9500,
+                  "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                  "extents": [
+                    {
+                      "bytes": 9728,
+                      "start": 931840
+                    }
+                  ]
+                },
+                "/ferox/boot/x86_64/vmlinuz-linux": {
+                  "bytes": 343,
+                  "digest": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+                  "extents": [
+                    {
+                      "bytes": 512,
+                      "start": 941568
+                    }
+                  ]
+                },
+                "/loader/entries/01-ferox.conf": {
+                  "bytes": 433,
+                  "digest": "sha256:ab1d447fd98ba659be9b2e6c517bbe7a5e32b857f39a80eeb22331defa744d15",
+                  "extents": [
+                    {
+                      "bytes": 512,
+                      "start": 943104
+                    }
+                  ]
+                },
+                "/loader/loader.conf": {
+                  "bytes": 140,
+                  "digest": "sha256:1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+                  "extents": [
+                    {
+                      "bytes": 512,
+                      "start": 943616
+                    }
+                  ]
+                }
+              },
+              "generated": {
+                "label": "ARCHISO_EFI",
+                "serial": "6b208300",
+                "times": [
+                  "2026-12-15 00:00:00"
+                ]
+              }
+            },
+            "mshowfat": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "absent-dependency",
+          "role": "contrasting",
+          "situation": "Leave out the kernel that the loader's entry names. Then leave it out only in the finished partition.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Report the incomplete EFI image before integrating it.",
+          "required": {
+            "image": [
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ]
+            ],
+            "plan": [
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ],
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ]
+            ]
+          },
+          "observed": {
+            "image": [
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ]
+            ],
+            "plan": [
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ],
+              [
+                "unsatisfied-input",
+                "partition/ferox/boot/x86_64/vmlinuz-linux"
+              ]
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "mshowfat of mtools is the second reader of the places."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-236",
+      "deliverable": "UEFI catalog inspection",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "entry-for-each-firmware",
+          "role": "reference",
+          "situation": "Resolve the catalog's entry for UEFI, and the one for BIOS beside it.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The correct EFI image is selected independently of the BIOS entry.",
+          "required": {
+            "biosIsLoader": true,
+            "platforms": [
+              "bios",
+              "uefi"
+            ],
+            "uefiIsPartition": true,
+            "xorriso": true
+          },
+          "observed": {
+            "biosIsLoader": true,
+            "entries": {
+              "bios": {
+                "bootable": true,
+                "emulation": false,
+                "loadSectors": 4,
+                "platform": "bios",
+                "sector": 75
+              },
+              "uefi": {
+                "bootable": true,
+                "emulation": false,
+                "loadSectors": 0,
+                "platform": "uefi",
+                "sector": 512
+              }
+            },
+            "loaders": {
+              "x86_64-bios": "/boot/syslinux/isolinux.bin",
+              "x86_64-uefi": "/efi/boot/bootx64.efi"
+            },
+            "platforms": [
+              "bios",
+              "uefi"
+            ],
+            "uefiIsPartition": true,
+            "xorriso": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "entry-to-bios-loader",
+          "role": "contrasting",
+          "situation": "Let the entry for UEFI name the place of the BIOS loader.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Flag the firmware-entry mismatch.",
+          "required": {
+            "bios": "resolved",
+            "refused": [
+              {
+                "code": "unknown-loader",
+                "path": "/catalog",
+                "related": [
+                  "/boot/syslinux/isolinux.bin"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "observed": {
+            "bios": "resolved",
+            "entry": {
+              "bootable": true,
+              "emulation": false,
+              "loadSectors": 0,
+              "platform": "uefi",
+              "sector": 75
+            },
+            "refused": [
+              {
+                "code": "unknown-loader",
+                "path": "/catalog",
+                "related": [
+                  "/boot/syslinux/isolinux.bin"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them.",
+        "xorriso, which wrote the catalog, is also the second reader."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-237",
+      "deliverable": "UEFI configuration comparison",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "values-of-the-entry",
+          "role": "reference",
+          "situation": "Resolve the values of the profile's UEFI entry on a medium of one candidate.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "All values match the selected tuple and shared media.",
+          "required": {
+            "consoles": [
+              "tty0",
+              "ttyS0,115200"
+            ],
+            "identity": true,
+            "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "initramfs": [
+              "/ferox/boot/x86_64/initramfs-linux.img"
+            ],
+            "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+            "root": "/ferox/x86_64/airootfs.sfs",
+            "shared": true
+          },
+          "observed": {
+            "consoles": [
+              "tty0",
+              "ttyS0,115200"
+            ],
+            "entry": {
+              "consoles": [
+                "tty0",
+                "ttyS0,115200"
+              ],
+              "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "initramfs": [
+                {
+                  "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                  "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                }
+              ],
+              "kernel": {
+                "digest": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+                "path": "/ferox/boot/x86_64/vmlinuz-linux"
+              },
+              "label": "01-ferox.conf",
+              "medium": "2026-12-15-19-46-18-14",
+              "modules": {},
+              "root": "/ferox/x86_64/airootfs.sfs"
+            },
+            "identity": true,
+            "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "initramfs": [
+              "/ferox/boot/x86_64/initramfs-linux.img"
+            ],
+            "kernel": "/ferox/boot/x86_64/vmlinuz-linux",
+            "root": "/ferox/x86_64/airootfs.sfs",
+            "shared": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "entry-of-earlier-candidate",
+          "role": "contrasting",
+          "situation": "Change the lock of the candidate, and keep the UEFI entry of the candidate before.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Reject the stale UEFI configuration.",
+          "required": {
+            "alone": [
+              [
+                "stale-identity",
+                "/entries/01-ferox.conf",
+                "x86_64-uefi"
+              ]
+            ],
+            "changed": true,
+            "refused": [
+              [
+                "unapproved-option",
+                "/entries/01-ferox.conf",
+                "x86_64-uefi"
+              ]
+            ]
+          },
+          "observed": {
+            "alone": [
+              [
+                "stale-identity",
+                "/entries/01-ferox.conf",
+                "x86_64-uefi"
+              ]
+            ],
+            "changed": true,
+            "identities": [
+              "2026-12-15-19-46-18-14",
+              "2026-12-15-15-48-58-14"
+            ],
+            "refused": [
+              [
+                "unapproved-option",
+                "/entries/01-ferox.conf",
+                "x86_64-uefi"
+              ]
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-238",
+      "deliverable": "UEFI image read-back",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "partition-of-finished-iso",
+          "role": "reference",
+          "situation": "Extract the EFI partition from the finished ISO, and compare each file with the plan.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Read back the correct binary and referenced common payload.",
+          "required": {
+            "loader": true,
+            "mcopy": true,
+            "refused": [],
+            "sharedInitramfs": true,
+            "sharedKernel": true
+          },
+          "observed": {
+            "files": {
+              "partition/EFI/BOOT/BOOTx64.EFI": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+              "partition/ferox/boot/x86_64/initramfs-linux.img": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+              "partition/ferox/boot/x86_64/vmlinuz-linux": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+              "partition/loader/entries/01-ferox.conf": "sha256:ab1d447fd98ba659be9b2e6c517bbe7a5e32b857f39a80eeb22331defa744d15",
+              "partition/loader/loader.conf": "sha256:1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb"
+            },
+            "loader": true,
+            "mcopy": true,
+            "refused": [],
+            "sharedInitramfs": true,
+            "sharedKernel": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "replaced-loader",
+          "role": "contrasting",
+          "situation": "Change only the loader inside the partition of the finished ISO.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/media-layout.json": "cc4bd7d148a32620e1a0f4d37927cef3550179f45ce05d68358718e565ad90e7",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Detect divergence from the planned loader digest.",
+          "required": {
+            "mcopy": [
+              "/EFI/BOOT/BOOTx64.EFI"
+            ],
+            "refused": [
+              [
+                "other-payload",
+                "/partition"
+              ],
+              [
+                "other-payload",
+                "partition/EFI/BOOT/BOOTx64.EFI"
+              ]
+            ]
+          },
+          "observed": {
+            "found": "sha256:04de6e8279079a027fdee2cbcdc6aaaeeff1df54482c31aefa21fe3236ddc152",
+            "mcopy": [
+              "/EFI/BOOT/BOOTx64.EFI"
+            ],
+            "planned": "sha256:08a90dd9953adf1e8da62c8c71505e35bba1e1f107bf5c3fd0fef115055d0035",
+            "refused": [
+              [
+                "other-payload",
+                "/partition"
+              ],
+              [
+                "other-payload",
+                "partition/EFI/BOOT/BOOTx64.EFI"
+              ]
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "mcopy of mtools extracts the partition's files as the second reader."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-239",
+      "deliverable": "EFI metadata reproducibility report",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "two-disposable-roots",
+          "role": "reference",
+          "situation": "Make the partition twice, in two directories whose files have other times and came in another order.",
+          "inputs": {
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a"
+          },
+          "outputs": {},
+          "expected": "Compare generated identifiers, timestamps and complete image bytes.",
+          "required": {
+            "first": null,
+            "label": "ARCHISO_EFI",
+            "sameBytes": true,
+            "sameGenerated": true,
+            "times": [
+              "2026-12-15 00:00:00"
+            ]
+          },
+          "observed": {
+            "bytes": [
+              37748736,
+              37748736
+            ],
+            "digests": [
+              "sha256:e0885c17fc9fda3971e7279d796a9c3b059d27d008c314fd22dd9d54917ec044",
+              "sha256:e0885c17fc9fda3971e7279d796a9c3b059d27d008c314fd22dd9d54917ec044"
+            ],
+            "first": null,
+            "generated": [
+              {
+                "label": "ARCHISO_EFI",
+                "serial": "6b208300",
+                "times": [
+                  "2026-12-15 00:00:00"
+                ]
+              },
+              {
+                "label": "ARCHISO_EFI",
+                "serial": "6b208300",
+                "times": [
+                  "2026-12-15 00:00:00"
+                ]
+              }
+            ],
+            "label": "ARCHISO_EFI",
+            "sameBytes": true,
+            "sameGenerated": true,
+            "times": [
+              "2026-12-15 00:00:00"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "random-serial-number",
+          "role": "contrasting",
+          "situation": "Give each partition a number of its own, as mkfs.fat does without a fixed time.",
+          "inputs": {
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a"
+          },
+          "outputs": {},
+          "expected": "Locate the first differing field and retain both byte digests.",
+          "required": {
+            "digests": 2,
+            "field": "volume serial number",
+            "sameBytes": false,
+            "values": [
+              "01ef00aa",
+              "02ef00aa"
+            ]
+          },
+          "observed": {
+            "digests": 2,
+            "field": "volume serial number",
+            "report": {
+              "bytes": [
+                37748736,
+                37748736
+              ],
+              "digests": [
+                "sha256:c60947712cb82a1e193a0832c3fe6b0716534cfab6e45a2a730619cda6674810",
+                "sha256:7918782851e83a48b7925fa28e77bb737464e91e0ac5b987399065e39598f735"
+              ],
+              "first": {
+                "field": "volume serial number",
+                "offset": 67,
+                "start": 67,
+                "values": [
+                  "01ef00aa",
+                  "02ef00aa"
+                ]
+              },
+              "generated": [
+                {
+                  "label": "ARCHISO_EFI",
+                  "serial": "aa00ef01",
+                  "times": [
+                    "2026-12-15 00:00:00"
+                  ]
+                },
+                {
+                  "label": "ARCHISO_EFI",
+                  "serial": "aa00ef02",
+                  "times": [
+                    "2026-12-15 00:00:00"
+                  ]
+                }
+              ],
+              "sameBytes": false
+            },
+            "sameBytes": false,
+            "values": [
+              "01ef00aa",
+              "02ef00aa"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Two directories on one computer. The image workflow compares the partitions of two whole builds on two computers."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-240",
+      "deliverable": "Cross-loader payload comparison",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "same-content",
+          "role": "reference",
+          "situation": "Resolve both ways to the bytes of the kernel, the initramfs and the root.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The paths agree on the kernel, initial archive and base identities.",
+          "required": {
+            "initramfs": 1,
+            "kernels": 1,
+            "roots": [
+              [
+                "/ferox/x86_64/airootfs.sfs",
+                "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+              ]
+            ],
+            "sameRoot": true
+          },
+          "observed": {
+            "entries": {
+              "x86_64-bios": {
+                "consoles": [
+                  "tty0",
+                  "ttyS0,115200"
+                ],
+                "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "initramfs": [
+                  {
+                    "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                    "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                  }
+                ],
+                "kernel": {
+                  "digest": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+                  "path": "/ferox/boot/x86_64/vmlinuz-linux"
+                },
+                "label": "ferox",
+                "medium": "2026-12-15-00-00-00-00",
+                "modules": {
+                  "/boot/syslinux/ldlinux.c32": "sha256:9d197a5207020d8c161e483802705a9f8422e877c4fa1597fe050ea255fc7804",
+                  "/boot/syslinux/libutil.c32": "sha256:02a703ceaf09eb872238960202cfb77cdadb4f6dede12e6213aa207b17ab5ecd",
+                  "/boot/syslinux/menu.c32": "sha256:d237bfa628dc3c20f6e40a86e930a0b5652e9494e27533235a3584a4e04ebc20"
+                },
+                "root": "/ferox/x86_64/airootfs.sfs"
+              },
+              "x86_64-uefi": {
+                "consoles": [
+                  "tty0",
+                  "ttyS0,115200"
+                ],
+                "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "initramfs": [
+                  {
+                    "digest": "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99",
+                    "path": "/ferox/boot/x86_64/initramfs-linux.img"
+                  }
+                ],
+                "kernel": {
+                  "digest": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+                  "path": "/ferox/boot/x86_64/vmlinuz-linux"
+                },
+                "label": "01-ferox.conf",
+                "medium": "2026-12-15-00-00-00-00",
+                "modules": {},
+                "root": "/ferox/x86_64/airootfs.sfs"
+              }
+            },
+            "initramfs": 1,
+            "kernels": 1,
+            "roots": [
+              [
+                "/ferox/x86_64/airootfs.sfs",
+                "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+              ]
+            ],
+            "sameRoot": true,
+            "shared": {
+              "image": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "initramfs": [
+                "sha256:97c9fcfad5d8545216ffd45f2e6bef57e179ff8885e0b9735b4c7cf8168c6d99"
+              ],
+              "kernel": "sha256:75ff9b2a8c043fe376375aae9dbb9d8a583eabf5e174fbeb7244bdf2907f4faf",
+              "medium": "2026-12-15-00-00-00-00",
+              "root": "/ferox/x86_64/airootfs.sfs",
+              "rootDigest": "sha512:d4e55eee52e20d24a9de954ca11c7b7cb660d0eff98765b3b170e8b33933f17f589b318c929e99a65e418d52502bbd2e867e862f50400e460ec99037374292e6"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "same-name-other-content",
+          "role": "contrasting",
+          "situation": "Put a root of the same name, with other content, beside the kernel of the UEFI loader.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Report the mismatched digest and reject parity.",
+          "required": {
+            "refused": [
+              {
+                "code": "alternate-root",
+                "path": "partition/ferox/x86_64/airootfs.sfs",
+                "related": [
+                  "sha256:40f50f66bb7f34d4d596587dae82303ca6eecd03c53c4bb80f9946790f8b3a99",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": "x86_64-uefi (01-ferox.conf)"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "alternate-root",
+                "path": "partition/ferox/x86_64/airootfs.sfs",
+                "related": [
+                  "sha256:40f50f66bb7f34d4d596587dae82303ca6eecd03c53c4bb80f9946790f8b3a99",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": "x86_64-uefi (01-ferox.conf)"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-241",
+      "deliverable": "Boot option delta",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "reviewed-differences",
+          "role": "reference",
+          "situation": "Compare what each loader and each kernel is told with the approved map.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Only reviewed differences remain.",
+          "required": {
+            "only": {
+              "x86_64-bios": [
+                "DEFAULT",
+                "MENU CLEAR",
+                "MENU TITLE",
+                "SERIAL",
+                "TIMEOUT",
+                "UI"
+              ],
+              "x86_64-uefi": [
+                "default",
+                "timeout"
+              ]
+            },
+            "shared": [
+              "archisobasedir",
+              "archisosearchuuid",
+              "console",
+              "ferox.image"
+            ]
+          },
+          "observed": {
+            "delta": {
+              "only": {
+                "x86_64-bios": {
+                  "DEFAULT": {
+                    "reason": "The label of the one entry.",
+                    "values": [
+                      "ferox"
+                    ]
+                  },
+                  "MENU CLEAR": {
+                    "reason": "The menu clears the screen before the kernel writes to it.",
+                    "values": [
+                      ""
+                    ]
+                  },
+                  "MENU TITLE": {
+                    "reason": "The heading of that menu.",
+                    "values": [
+                      "Ferox Linux (prototype)"
+                    ]
+                  },
+                  "SERIAL": {
+                    "reason": "ISOLINUX has to be told about the serial port. UEFI firmware brings its own console.",
+                    "values": [
+                      "0 115200"
+                    ]
+                  },
+                  "TIMEOUT": {
+                    "reason": "Three seconds, in tenths of a second.",
+                    "values": [
+                      "30"
+                    ]
+                  },
+                  "UI": {
+                    "reason": "ISOLINUX has no menu of its own. systemd-boot has one.",
+                    "values": [
+                      "menu.c32"
+                    ]
+                  }
+                },
+                "x86_64-uefi": {
+                  "default": {
+                    "reason": "The file of the one entry.",
+                    "values": [
+                      "01-ferox.conf"
+                    ]
+                  },
+                  "timeout": {
+                    "reason": "The same three seconds.",
+                    "values": [
+                      "3"
+                    ]
+                  }
+                }
+              },
+              "shared": {
+                "archisobasedir": [
+                  "ferox"
+                ],
+                "archisosearchuuid": [
+                  "2026-12-15-00-00-00-00"
+                ],
+                "console": [
+                  "tty0",
+                  "ttyS0,115200"
+                ],
+                "ferox.image": [
+                  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                ]
+              }
+            },
+            "only": {
+              "x86_64-bios": [
+                "DEFAULT",
+                "MENU CLEAR",
+                "MENU TITLE",
+                "SERIAL",
+                "TIMEOUT",
+                "UI"
+              ],
+              "x86_64-uefi": [
+                "default",
+                "timeout"
+              ]
+            },
+            "shared": [
+              "archisobasedir",
+              "archisosearchuuid",
+              "console",
+              "ferox.image"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "other-root-selector",
+          "role": "contrasting",
+          "situation": "Let the UEFI entry look for its root in another directory.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Flag the unapproved divergence and affected path.",
+          "required": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "archisobasedir=other"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "archisobasedir=other"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "stale-parameters",
+          "role": "contrasting",
+          "situation": "Add a parameter to the BIOS entry alone, and a longer wait to the UEFI loader.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Flag each of them, with the firmware that has it.",
+          "required": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "timeout 9"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/entries/ferox",
+                "related": [
+                  "nomodeset="
+                ],
+                "subject": "x86_64-bios"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "timeout 9"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/entries/ferox",
+                "related": [
+                  "nomodeset="
+                ],
+                "subject": "x86_64-bios"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "The approved map is image/boot-routes.json; why a setting is there, it says itself."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-242",
+      "deliverable": "Common payload cardinality report",
+      "target": {
+        "id": "pinned-build-root",
+        "modality": "synthetic",
+        "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/toolchain/cases/media_boot_paths.py",
+        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+      },
+      "cases": [
+        {
+          "id": "one-base",
+          "role": "reference",
+          "situation": "List every packed root on the medium and in its partition by content, with the entries that lead to it.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "One common base is used by all eligible entries.",
+          "required": {
+            "base": "/ferox/x86_64/airootfs.sfs",
+            "count": 1,
+            "entries": [
+              "x86_64-bios (ferox)",
+              "x86_64-uefi (01-ferox.conf)"
+            ]
+          },
+          "observed": {
+            "base": "/ferox/x86_64/airootfs.sfs",
+            "count": 1,
+            "entries": [
+              "x86_64-bios (ferox)",
+              "x86_64-uefi (01-ferox.conf)"
+            ],
+            "payload": {
+              "base": "/ferox/x86_64/airootfs.sfs",
+              "roots": [
+                {
+                  "digest": "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4",
+                  "entries": [
+                    "x86_64-bios (ferox)",
+                    "x86_64-uefi (01-ferox.conf)"
+                  ],
+                  "path": "/ferox/x86_64/airootfs.sfs"
+                }
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "root-for-one-entry",
+          "role": "contrasting",
+          "situation": "Give the UEFI entry a root of its own, for a desktop.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Block the unexpected alternate edition and identify the entry.",
+          "required": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "archisobasedir=desktop"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "alternate-root",
+                "path": "/desktop/x86_64/airootfs.sfs",
+                "related": [
+                  "sha256:3900495bc957e28222a5801c89ca88df854e71a43b5acf2b45d5c3583655106e",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": "x86_64-uefi (01-ferox.conf)"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "archisobasedir=desktop"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "alternate-root",
+                "path": "/desktop/x86_64/airootfs.sfs",
+                "related": [
+                  "sha256:3900495bc957e28222a5801c89ca88df854e71a43b5acf2b45d5c3583655106e",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": "x86_64-uefi (01-ferox.conf)"
+              }
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "unused-copy",
+          "role": "contrasting",
+          "situation": "Leave a second copy of the same root on the medium, which no entry uses.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "An accidental copy is refused, too, although its content is right.",
+          "required": {
+            "refused": [
+              {
+                "code": "duplicate-root",
+                "path": "/old/airootfs.sfs",
+                "related": [
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": null
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "duplicate-root",
+                "path": "/old/airootfs.sfs",
+                "related": [
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4",
+                  "sha256:4e0536d552b6241685865f2067ef16ee150ddd0ab8d43ebe0a88ee6f752904e4"
+                ],
+                "subject": null
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "A small medium with the loaders of the locked packages, made with the tools and arguments of the image build. The kernel, the initramfs and the root are stand-ins. scripts/build-iso.sh asks the same questions about each real ISO, and stops.",
+        "Files are read, and nothing is started. Only a boot test shows that a computer starts them."
+      ]
+    }
+  ]
+}
