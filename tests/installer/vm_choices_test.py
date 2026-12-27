@@ -470,32 +470,55 @@ def plain_terminal(cases):
 # --- The text for the bad day -------------------------------------------------------------------------------------
 
 
+def checked_text_commands(text):
+    commands = commands_in(text)
+    if commands != COMMANDS:
+        raise SerialTimeout("the recovery guide's command sequence differs from the reviewed commands")
+    return dict(zip(COMMANDS, commands))
+
+
+def run_text_command(vm, line, slow, *, confirm=False, **words):
+    """Type a reviewed command; answer only an explicitly expected mutation prompt."""
+    confirmations = {
+        RESTORE: "To restore, type the name of the snapshot.",
+        CHOOSE: "To restore, type the name of the snapshot.",
+        DELETE: "Deleting cannot be undone. To delete, type the name.",
+    }
+    question = confirmations.get(line)
+    if line not in COMMANDS or confirm != (question is not None) or (confirm and not words.get("NAME")):
+        raise SerialTimeout("the recovery command and its confirmation mode do not match")
+    for word, value in words.items():
+        line = line.replace(word, value)
+    vm.settle()
+    vm.send(f"{line}; echo \"ended with $?.\"\r")
+    end = vm.expect(r"([\s\S]*?)(?:(Anything else cancels: )|^ended with (\d+)\.\n)", 300 * slow)
+    said = end[1]
+    if end[2]:
+        if not confirm or question not in (row.strip() for row in said.splitlines()):
+            raise SerialTimeout("unexpected recovery confirmation prompt; no answer sent")
+        vm.settle()
+        vm.send(words["NAME"] + "\r")
+        end = vm.expect(r"([\s\S]*?)()^ended with (\d+)\.\n", 300 * slow)
+        said += end[1]
+    elif confirm and end[3] == "0":
+        raise SerialTimeout("recovery mutation reported success without a confirmation prompt")
+    vm.expect(ROOT_PROMPT, 60 * slow)
+    return int(end[3]), said
+
+
 def text(cases):
     """Work through the recovery text as it is on the medium and on the installed system. Only the words in capitals are filled in."""
     disk, other = copy_of(cases, "text"), cases.other
     other_before = fingerprint(other)
 
     def do(vm, line, **words):
-        """Type a line of the text. When it asks for the name again, give it."""
-        for word, value in words.items():
-            line = line.replace(word, value)
-        vm.settle()
-        vm.send(f"{line}; echo \"ended with $?.\"\r")
-        end = vm.expect(r"([\s\S]*?)(?:(Anything else cancels: )|^ended with (\d+)\.\n)", 300 * cases.slow)
-        said = end[1]
-        if end[2]:
-            vm.settle()
-            vm.send(words["NAME"] + "\r")
-            end = vm.expect(r"([\s\S]*?)()^ended with (\d+)\.\n", 300 * cases.slow)
-            said += end[1]
-        vm.expect(ROOT_PROMPT, 60 * cases.slow)
-        return int(end[3]), said
+        return run_text_command(vm, line, cases.slow, **words)
 
     ran = []
     with installed(cases, disk, "text-before") as vm:
         here = Machine(cases, vm, cases.password)
         on_disk = here.ask(f"cat {TEXT}")
-        lines = dict(zip(COMMANDS, commands_in(on_disk)))
+        lines = checked_text_commands(on_disk)
         ran += [do(vm, lines[TAKE], NAME="good", REASON="it works")[0]]
         status, said = do(vm, lines[LIST])
         ran += [status, 0 if re.search(r"good .* it works", said) else 1, do(vm, lines[SHOW], NAME="good")[0]]
@@ -504,7 +527,7 @@ def text(cases):
     with cases.boot("text-medium", disks=(disk, other)) as vm:
         here = Installer(cases, vm)
         on_medium, greeting = here.ask(f"cat {TEXT}"), here.ask("cat /etc/motd.d/*")
-        lines = dict(zip(COMMANDS, commands_in(on_medium)))
+        lines = checked_text_commands(on_medium)
         several, said = do(vm, lines[LIST])
         # The guide requires explicit listing and preview on the selected
         # disposable fixture before the confirming restore command.
@@ -516,14 +539,15 @@ def text(cases):
         ran += [previewed]
         if previewed != 0:
             raise SerialTimeout("the selected recovery snapshot could not be previewed")
-        status, output = do(vm, lines[CHOOSE], DISK="/dev/vda", NAME="good")
+        status, output = do(vm, lines[CHOOSE], confirm=True, DISK="/dev/vda", NAME="good")
         ran += [status]
         here.power_off()
     replaced_name = kept_name(output)
     with installed(cases, disk, "text-after") as vm:
         here = Machine(cases, vm, cases.password)
         healthy = here.health
-        ran += [do(vm, lines[DELETE], NAME=replaced_name)[0], do(vm, lines[RESTORE], NAME="good")[0]]
+        ran += [do(vm, lines[DELETE], confirm=True, NAME=replaced_name)[0],
+                do(vm, lines[RESTORE], confirm=True, NAME="good")[0]]
         vm.settle()
         vm.send(lines[REBOOT] + "\r")
         vm.wait_exit(180 * cases.slow)
