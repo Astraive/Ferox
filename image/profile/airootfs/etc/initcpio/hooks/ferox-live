@@ -124,12 +124,13 @@ property() {
 
 # /init mounts sysfs before the hook runs. An unavailable topology is not an empty list of media.
 topology_ready() {
-    awk '$2 == "/sys" {
-        if (NF == 6 && $3 == "sysfs" && $5 ~ /^[0-9]+$/ && $6 ~ /^[0-9]+$/) present=1
-        else invalid=1
+    awk '$2 == "/sys" || $2 == "/sys/class" || $2 == "/sys/class/block" || $2 == "/sys/devices" {
+        if (NF != 6 || $3 != "sysfs" || $5 !~ /^[0-9]+$/ || $6 !~ /^[0-9]+$/) invalid=1
+        else if ($2 == "/sys") present=1
     } END { exit !present || invalid }' /proc/mounts 2>/dev/null \
         && [ -d /sys/class/block ] && [ -r /sys/class/block ] && [ -x /sys/class/block ] \
-        || refuse medium missing-topology "sysfs at /sys and its readable block class are required for device discovery"
+        && [ -d /sys/devices ] && [ -r /sys/devices ] && [ -x /sys/devices ] \
+        || refuse medium missing-topology "device discovery needs sysfs at /sys and its readable, unshadowed block class and device tree"
 }
 
 # Look at every device, and set `found`: a line for each medium with the identity from the boot entry, with all its
