@@ -15,7 +15,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -176,7 +176,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -309,7 +309,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -419,7 +419,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -609,7 +609,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -753,7 +753,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -840,7 +840,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -939,7 +939,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1129,7 +1129,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1254,7 +1254,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1394,7 +1394,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1502,7 +1502,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1515,6 +1515,7 @@
           "outputs": {},
           "expected": "Compare generated identifiers, timestamps and complete image bytes.",
           "required": {
+            "build": [],
             "first": null,
             "label": "ARCHISO_EFI",
             "sameBytes": true,
@@ -1524,6 +1525,7 @@
             ]
           },
           "observed": {
+            "build": [],
             "bytes": [
               37748736,
               37748736
@@ -1568,6 +1570,14 @@
           "outputs": {},
           "expected": "Locate the first differing field and retain both byte digests.",
           "required": {
+            "build": [
+              {
+                "code": "unfixed-metadata",
+                "path": "/partition/serial",
+                "related": [],
+                "subject": "serial"
+              }
+            ],
             "digests": 2,
             "field": "volume serial number",
             "sameBytes": false,
@@ -1577,9 +1587,25 @@
             ]
           },
           "observed": {
+            "build": [
+              {
+                "code": "unfixed-metadata",
+                "path": "/partition/serial",
+                "related": [],
+                "subject": "serial"
+              }
+            ],
             "digests": 2,
             "field": "volume serial number",
             "report": {
+              "build": [
+                {
+                  "code": "unfixed-metadata",
+                  "path": "/partition/serial",
+                  "related": [],
+                  "subject": "serial"
+                }
+              ],
               "bytes": [
                 37748736,
                 37748736
@@ -1641,7 +1667,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -1800,7 +1826,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {
@@ -2048,7 +2074,7 @@
       },
       "procedure": {
         "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "18e422889eae25e035fae8e20ed0677eaf46e71735dbc62698bf47d4ffac26cc"
+        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
       },
       "cases": [
         {

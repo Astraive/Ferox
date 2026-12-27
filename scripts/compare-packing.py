@@ -26,7 +26,6 @@ from ferox_image.documents import Refusal  # noqa: E402
 
 COMPRESSION = {"-comp", "-Xcompression-level"}  # what a format decides; everything else is the review's
 PARALLEL = {"-processors"}
-EPOCH = "1797292800"
 
 
 def eligible(policy: dict) -> dict[str, dict[str, str]]:
@@ -47,7 +46,8 @@ def run(tree: Path, scratch: Path, name: str, settings: dict[str, str], processo
     settings = settings | {"-processors": str(processors)}
     packed, unpacked = scratch / "packed", scratch / "unpacked"
     words = [word for option, value in settings.items() for word in ([option] if value == "set" else [option, value])]
-    environment = {"PATH": "/usr/bin:/bin:/usr/sbin", "SOURCE_DATE_EPOCH": EPOCH}
+    newest = max(row["time"] for row in rows.values())  # with an earlier one, mksquashfs would cut the later times
+    environment = {"PATH": "/usr/bin:/bin:/usr/sbin", "SOURCE_DATE_EPOCH": str(newest)}
     subprocess.run(["mksquashfs", tree, packed, "-quiet", "-no-progress", *words], check=True, env=environment,
                    stdout=subprocess.DEVNULL)
     before, begin = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
