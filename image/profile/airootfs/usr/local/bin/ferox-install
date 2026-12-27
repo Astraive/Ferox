@@ -554,8 +554,10 @@ check_choices() {
     [[ "$keymap" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ &&
         -n "$(find "$data/kbd/keymaps" -path '*/include' -prune -o -name "$keymap.map*" -print -quit)" ]] ||
         die "there is no keyboard layout '$keymap'. This lists them: localectl list-keymaps"
+    # Some names in SUPPORTED omit the encoding or have a modifier without it.
+    # The exact UTF-8 charset column, not the spelling of the name, decides.
     if [[ "$locale" != C.UTF-8 ]] &&
-        { [[ ! "$locale" =~ ^[A-Za-z_]+\.UTF-8(@[a-z]+)?$ ]] || ! grep -qxF "$locale UTF-8" "$data/i18n/SUPPORTED"; }; then
+        { [[ ! "$locale" =~ ^[A-Za-z_]+(\.UTF-8)?(@[a-z]+)?$ ]] || ! grep -qxF "$locale UTF-8" "$data/i18n/SUPPORTED"; }; then
         die "there is no language '$locale'. This lists them: grep UTF-8 /usr/share/i18n/SUPPORTED"
     fi
     [[ "$time_zone" =~ ^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$ && -f "$data/zoneinfo/$time_zone" &&
