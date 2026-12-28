@@ -5,8 +5,8 @@ use std::{
     collections::BTreeMap,
     ffi::OsString,
     fs,
-    os::unix::fs::PermissionsExt,
     path::Path,
+    process::Command,
     time::{Duration, Instant},
 };
 
@@ -57,9 +57,15 @@ impl System {
     }
 
     fn program(&self, name: &str, script: &str) {
-        let path = format!("bin/{name}");
-        self.write(&path, &format!("#!/bin/sh\n{script}\n"));
-        fs::set_permissions(self.0.path().join(path), fs::Permissions::from_mode(0o755)).unwrap();
+        // Another program writes the file: while this process has it open to write, a child of
+        // another test can have it too, and then the kernel does not start it ("text file busy").
+        self.write("script", &format!("#!/bin/sh\n{script}\n"));
+        fs::create_dir_all(self.0.path().join("bin")).unwrap();
+        let installed = Command::new("install")
+            .arg(self.0.path().join("script"))
+            .arg(self.0.path().join("bin").join(name))
+            .status();
+        assert!(installed.unwrap().success());
     }
 
     fn status(&self) -> Status {
@@ -266,9 +272,10 @@ fn what_an_optional_part_leaves_behind_is_stopped() {
     let child = system.0.path().join("child");
     let is_running = || {
         let id = fs::read_to_string(&child).unwrap();
-        // The third field after the name is the state. A zombie waits only for its new parent.
+        // The field after the name is the state. A zombie waits only for its new parent, and is
+        // seen as dead (X) for a moment when that one takes it.
         fs::read_to_string(format!("/proc/{}/stat", id.trim()))
-            .is_ok_and(|stat| !stat.contains(") Z "))
+            .is_ok_and(|stat| ![") Z ", ") X "].iter().any(|state| stat.contains(state)))
     };
     let behind = format!("sleep 30 & echo $! > {}", child.display());
 
@@ -292,7 +299,11 @@ fn what_an_optional_part_leaves_behind_is_stopped() {
     }
 
     // One that left the group cannot be stopped with it. The answer does not wait for it.
-    system.program("scud", "printf 0.3; setsid sleep 2 & exit 0");
+    // The program ends only when the other one has left, or both would be stopped.
+    let left = system.0.path().join("left").display().to_string();
+    let leave = format!("setsid sh -c 'echo >{left}; exec sleep 2' &");
+    let wait = format!("until [ -e {left} ]; do sleep 0.01; done");
+    system.program("scud", &format!("printf 0.3\n{leave}\n{wait}\nexit 0"));
     let version = &system.status().components[0].version;
     assert!(
         reason(version).ends_with("scud ended, and its output did not"),

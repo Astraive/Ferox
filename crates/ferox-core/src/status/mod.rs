@@ -45,13 +45,13 @@ impl<T> Fact<T> {
         }
     }
 
-    fn unavailable(reason: impl Into<Redacted>) -> Self {
+    pub fn unavailable(reason: impl Into<Redacted>) -> Self {
         Self::Unavailable {
             reason: reason.into(),
         }
     }
 
-    fn unknown(reason: impl Into<Redacted>) -> Self {
+    pub fn unknown(reason: impl Into<Redacted>) -> Self {
         Self::Unknown {
             reason: reason.into(),
         }

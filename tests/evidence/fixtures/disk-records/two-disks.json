@@ -1,0 +1,656 @@
+{
+  "kind": "ferox-disk-records",
+  "schemaVersion": 1,
+  "boot": {
+    "state": "known",
+    "value": "00000000-0000-4000-8000-00000000b001"
+  },
+  "before": [
+    {
+      "number": "8:0",
+      "name": "sda",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda",
+      "class": "disk",
+      "partition": null,
+      "sectors": {
+        "state": "known",
+        "value": 134217728
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "known",
+        "value": false
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 1
+      },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000001": "8:0",
+        "/dev/disk/by-id/wwn-0x5000000000000001": "8:0"
+      },
+      "model": "Example Disk",
+      "serial": null,
+      "wwid": "naa.5000000000000001",
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_MODEL": "Example_Disk",
+          "ID_PART_TABLE_TYPE": "gpt",
+          "ID_PART_TABLE_UUID": "00000000-0000-4000-8000-000000000010",
+          "ID_SERIAL": "Example_Disk_EXAMPLE-000001"
+        }
+      },
+      "table": {
+        "state": "known",
+        "value": {
+          "primary": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000010",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          },
+          "backup": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000010",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:1",
+      "name": "sda1",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1",
+      "class": "partition",
+      "partition": {
+        "disk": "8:0",
+        "number": 1,
+        "firstSector": 2048
+      },
+      "sectors": {
+        "state": "known",
+        "value": 134213632
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "unknown",
+        "reason": "removable: No such file or directory (os error 2)"
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 1
+      },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-partuuid/00000000-0000-4000-8000-000000000011": "8:1"
+      },
+      "model": null,
+      "serial": null,
+      "wwid": null,
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_FS_TYPE": "ext4",
+          "ID_FS_UUID": "00000000-0000-4000-8000-000000000012",
+          "ID_PART_ENTRY_UUID": "00000000-0000-4000-8000-000000000011"
+        }
+      },
+      "table": null,
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:16",
+      "name": "sdb",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata2/host2/target2:0:0/2:0:0:0/block/sdb",
+      "class": "disk",
+      "partition": null,
+      "sectors": {
+        "state": "known",
+        "value": 134217728
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "known",
+        "value": false
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 2
+      },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16",
+        "/dev/disk/by-id/wwn-0x5000000000000002": "8:16"
+      },
+      "model": "Example Disk",
+      "serial": null,
+      "wwid": "naa.5000000000000002",
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_MODEL": "Example_Disk",
+          "ID_PART_TABLE_TYPE": "gpt",
+          "ID_PART_TABLE_UUID": "00000000-0000-4000-8000-000000000020",
+          "ID_SERIAL": "Example_Disk_EXAMPLE-000002"
+        }
+      },
+      "table": {
+        "state": "known",
+        "value": {
+          "primary": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000020",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          },
+          "backup": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000020",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:17",
+      "name": "sdb1",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata2/host2/target2:0:0/2:0:0:0/block/sdb/sdb1",
+      "class": "partition",
+      "partition": {
+        "disk": "8:16",
+        "number": 1,
+        "firstSector": 2048
+      },
+      "sectors": {
+        "state": "known",
+        "value": 134213632
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "unknown",
+        "reason": "removable: No such file or directory (os error 2)"
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 2
+      },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-partuuid/00000000-0000-4000-8000-000000000021": "8:17"
+      },
+      "model": null,
+      "serial": null,
+      "wwid": null,
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_FS_TYPE": "ext4",
+          "ID_FS_UUID": "00000000-0000-4000-8000-000000000022",
+          "ID_PART_ENTRY_UUID": "00000000-0000-4000-8000-000000000021"
+        }
+      },
+      "table": null,
+      "btrfsDevices": null
+    }
+  ],
+  "mounts": {
+    "state": "known",
+    "value": "20 1 8:1 / / rw,relatime shared:1 - ext4 /dev/sda1 rw\n21 20 0:20 / /proc rw,nosuid shared:2 - proc proc rw\n"
+  },
+  "swaps": {
+    "state": "known",
+    "value": "Filename\t\t\t\tType\t\tSize\t\tUsed\t\tPriority\n"
+  },
+  "fileSystems": {
+    "state": "known",
+    "value": "nodev\tproc\nnodev\ttmpfs\nnodev\toverlay\n\text4\n\tbtrfs\n"
+  },
+  "after": [
+    {
+      "number": "8:0",
+      "name": "sda",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda",
+      "class": "disk",
+      "partition": null,
+      "sectors": {
+        "state": "known",
+        "value": 134217728
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "known",
+        "value": false
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 1
+      },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000001": "8:0",
+        "/dev/disk/by-id/wwn-0x5000000000000001": "8:0"
+      },
+      "model": "Example Disk",
+      "serial": null,
+      "wwid": "naa.5000000000000001",
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_MODEL": "Example_Disk",
+          "ID_PART_TABLE_TYPE": "gpt",
+          "ID_PART_TABLE_UUID": "00000000-0000-4000-8000-000000000010",
+          "ID_SERIAL": "Example_Disk_EXAMPLE-000001"
+        }
+      },
+      "table": {
+        "state": "known",
+        "value": {
+          "primary": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000010",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          },
+          "backup": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000010",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000011",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:1",
+      "name": "sda1",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1",
+      "class": "partition",
+      "partition": {
+        "disk": "8:0",
+        "number": 1,
+        "firstSector": 2048
+      },
+      "sectors": {
+        "state": "known",
+        "value": 134213632
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "unknown",
+        "reason": "removable: No such file or directory (os error 2)"
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 1
+      },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-partuuid/00000000-0000-4000-8000-000000000011": "8:1"
+      },
+      "model": null,
+      "serial": null,
+      "wwid": null,
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_FS_TYPE": "ext4",
+          "ID_FS_UUID": "00000000-0000-4000-8000-000000000012",
+          "ID_PART_ENTRY_UUID": "00000000-0000-4000-8000-000000000011"
+        }
+      },
+      "table": null,
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:16",
+      "name": "sdb",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata2/host2/target2:0:0/2:0:0:0/block/sdb",
+      "class": "disk",
+      "partition": null,
+      "sectors": {
+        "state": "known",
+        "value": 134217728
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "known",
+        "value": false
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 2
+      },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16",
+        "/dev/disk/by-id/wwn-0x5000000000000002": "8:16"
+      },
+      "model": "Example Disk",
+      "serial": null,
+      "wwid": "naa.5000000000000002",
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_MODEL": "Example_Disk",
+          "ID_PART_TABLE_TYPE": "gpt",
+          "ID_PART_TABLE_UUID": "00000000-0000-4000-8000-000000000020",
+          "ID_SERIAL": "Example_Disk_EXAMPLE-000002"
+        }
+      },
+      "table": {
+        "state": "known",
+        "value": {
+          "primary": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000020",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          },
+          "backup": {
+            "state": "valid",
+            "scheme": {
+              "id": "00000000-0000-4000-8000-000000000020",
+              "firstUsableBlock": 2048,
+              "lastUsableBlock": 134217694,
+              "partitions": [
+                {
+                  "number": 1,
+                  "kind": "0fc63daf-8483-4772-8e79-3d69d8477de4",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "firstBlock": 2048,
+                  "lastBlock": 134215679,
+                  "name": "data"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "btrfsDevices": null
+    },
+    {
+      "number": "8:17",
+      "name": "sdb1",
+      "place": "/devices/pci0000:00/0000:00:1f.2/ata2/host2/target2:0:0/2:0:0:0/block/sdb/sdb1",
+      "class": "partition",
+      "partition": {
+        "disk": "8:16",
+        "number": 1,
+        "firstSector": 2048
+      },
+      "sectors": {
+        "state": "known",
+        "value": 134213632
+      },
+      "logicalBlockBytes": {
+        "state": "known",
+        "value": 512
+      },
+      "readOnly": {
+        "state": "known",
+        "value": false
+      },
+      "removable": {
+        "state": "unknown",
+        "reason": "removable: No such file or directory (os error 2)"
+      },
+      "diskSequence": {
+        "state": "known",
+        "value": 2
+      },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
+      "holders": {
+        "state": "known",
+        "value": []
+      },
+      "slaves": {
+        "state": "known",
+        "value": []
+      },
+      "aliases": {
+        "/dev/disk/by-partuuid/00000000-0000-4000-8000-000000000021": "8:17"
+      },
+      "model": null,
+      "serial": null,
+      "wwid": null,
+      "content": {
+        "state": "known",
+        "value": {
+          "ID_FS_TYPE": "ext4",
+          "ID_FS_UUID": "00000000-0000-4000-8000-000000000022",
+          "ID_PART_ENTRY_UUID": "00000000-0000-4000-8000-000000000021"
+        }
+      },
+      "table": null,
+      "btrfsDevices": null
+    }
+  ]
+}

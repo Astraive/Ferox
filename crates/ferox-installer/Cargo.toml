@@ -1,0 +1,27 @@
+[package]
+name = "ferox-installer"
+description = "What the installer of Ferox knows about the disks of a computer. It only reads."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ferox-plan"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+ferox-core.workspace = true
+rustix = { workspace = true, features = ["fs", "rand"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
