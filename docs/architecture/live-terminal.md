@@ -62,7 +62,7 @@ python3 -B scripts/record-evidence.py --check OSB-178 OSB-179 OSB-180 OSB-182 OS
 python3 -B tests/boot/live_terminal_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel kvm --out results/terminal-uefi
 ```
 
-[live_use_test.py](../../tests/boot/live_use_test.py) does the tasks above in a running system. The other virtual machine test puts a fresh question to each terminal. It types on the machine's keyboard for `tty1` and reads the answer from the memory of the screen. It also starts a machine without a serial port, and one with the capture on the wrong port, which must not count as a usable console.
+[live_use_test.py](../../tests/boot/live_use_test.py) does the tasks above in a running system. Its observed receipts are for [BIOS](../../tests/boot/observed/use-bios-receipts.json) and [UEFI](../../tests/boot/observed/use-uefi-receipts.json). The other virtual machine test puts a fresh question to each terminal. It types on the machine's keyboard for `tty1` and reads the answer from the memory of the screen. It also starts a machine without a serial port, and one with the capture on the wrong port, which must not count as a usable console.
 
 ## Limits
 
