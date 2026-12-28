@@ -17,6 +17,7 @@ import tomllib
 
 FIELDS = {"name", "path", "library", "programs", "firstPhase", "owns", "mayUse"}
 COUNT = 16
+REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.DOTALL)
 UNWRITTEN = re.compile(r"\b(?:todo|unimplemented)!")
 
@@ -76,13 +77,14 @@ def member_problems(package: dict, planned: dict, root: Path, names: set[str]) -
     if any(kind & {"lib", "rlib", "dylib", "proc-macro"} for _, kind in kinds) != planned["library"]:
         problems.append(f"{name}: it should {'' if planned['library'] else 'not '}be a library")
     programs = sorted(target for target, kind in kinds if "bin" in kind)
-    if programs != sorted(planned["programs"]):
+    # A library may come before its program. Without a library the program is the crate.
+    if set(programs) - set(planned["programs"]) or not (planned["library"] or programs == sorted(planned["programs"])):
         problems.append(f"{name}: it has the programs {programs}, not {sorted(planned['programs'])}")
     for dependency in package["dependencies"]:
         used = dependency["name"]
         if used in names and used not in planned["mayUse"]:
             problems.append(f"{name}: it may not use {used}")
-        elif used not in names and (dependency["source"] is None or used.startswith("ferox-")):
+        elif used not in names and (dependency["source"] != REGISTRY or used.startswith("ferox-")):
             problems.append(f"{name}: {used} is neither a crate of Ferox nor from the registry")
         elif used in names and dependency["source"] is not None:
             problems.append(f"{name}: {used} has to come from this workspace")
@@ -91,6 +93,17 @@ def member_problems(package: dict, planned: dict, root: Path, names: set[str]) -
     if tomllib.loads(Path(package["manifest_path"]).read_text(encoding="utf-8")).get("lints") != {"workspace": True}:
         problems.append(f"{name}: it does not take the lints of the workspace")
     return problems + code_problems(name, directory)
+
+
+def replacement_problems(root: Path, members: set[str]) -> list[str]:
+    """Whether something takes the place of a crate from the registry, also one that only another crate uses."""
+    manifest = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
+    problems = [f"Cargo.toml: [{table}] would replace crates of the registry" for table in ("patch", "replace") if table in manifest]
+    if not (root / "Cargo.lock").is_file():
+        return problems + ["Cargo.lock is missing"]
+    lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
+    return problems + [f"Cargo.lock: {package['name']} {package['version']} is not from the registry" for package in lock.get("package", [])
+                       if package.get("source") != REGISTRY and ("source" in package or package["name"] not in members)]
 
 
 def workspace_problems(root: Path, inventory: dict, metadata: dict) -> list[str]:
@@ -108,8 +121,7 @@ def workspace_problems(root: Path, inventory: dict, metadata: dict) -> list[str]
     # Cargo itself allows a circle that has a development dependency in it.
     problems += cycle({name: {used["name"] for used in package["dependencies"]} & set(packages)
                        for name, package in packages.items()})
-    if not (root / "Cargo.lock").is_file():
-        problems.append("Cargo.lock is missing")
+    problems += replacement_problems(root, set(packages))
     toolchain = tomllib.loads((root / "rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]
     if not re.fullmatch(r"\d+\.\d+\.\d+", toolchain.get("channel", "")):
         problems.append("rust-toolchain.toml does not name one exact version")

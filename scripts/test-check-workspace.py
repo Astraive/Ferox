@@ -110,6 +110,32 @@ class WorkspaceTests(unittest.TestCase):
         self.refused("ferox-config: helper is neither a crate of Ferox nor from the registry",
                      "ferox-config: ferox-core has to come from this workspace")
 
+    def test_a_crate_from_git_or_another_registry(self):
+        for source in ('git = "https://example.org/evil.git"', 'version = "1", registry-index = "sparse+https://example.org/index/"'):
+            with self.subTest(source=source):
+                self.setUp()
+                self.append("crates/ferox-core/Cargo.toml", f'\n[target."cfg(unix)".dependencies]\nevil = {{ {source} }}\n')
+                self.refused("ferox-core: evil is neither a crate of Ferox nor from the registry")
+
+    def test_a_replaced_crate(self):
+        self.append("Cargo.toml", '\n[patch.crates-io]\nserde = { git = "https://example.org/serde.git" }\n')
+        self.refused("Cargo.toml: [patch] would replace crates of the registry")
+        self.setUp()
+        self.append("Cargo.toml", '\n[replace]\n"serde:1.0.0" = { path = "../serde" }\n')
+        self.refused("Cargo.toml: [replace] would replace crates of the registry")
+
+    def test_a_lock_with_a_crate_from_somewhere_else(self):
+        for source in ("", 'source = "git+https://example.org/serde.git#0123456789abcdef0123456789abcdef01234567"\n'):
+            with self.subTest(source=source):
+                self.setUp()
+                self.append("Cargo.lock", f'\n[[package]]\nname = "deep"\nversion = "1.0.0"\n{source}')
+                self.refused("Cargo.lock: deep 1.0.0 is not from the registry")
+
+    def test_a_library_before_its_program(self):
+        source = "pub fn one() -> u8 { 1 }\n#[cfg(test)]\nmod tests { #[test]\nfn t() {} }\n"
+        self.member("ferox-installer", source)
+        self.assertEqual(self.check()[0], 0)
+
     def test_another_kind_of_build_target(self):
         self.append("crates/ferox-core/Cargo.toml", '\n[[bin]]\nname = "ferox"\npath = "src/lib.rs"\n')
         self.refused("ferox-core: it has the programs ['ferox'], not []")
