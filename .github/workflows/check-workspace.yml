@@ -74,8 +74,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
-      - name: Build feroxctl
-        run: rustup toolchain install && cargo build --release --locked --package ferox-cli
+      - name: Build feroxctl and ferox-plan
+        run: rustup toolchain install && cargo build --release --locked --package ferox-cli --package ferox-installer
 
       # The image workflow saves this cache. The build verifies every file in it again.
       - name: Restore downloaded inputs
@@ -97,8 +97,23 @@ jobs:
           if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; accel=kvm; fi
           for firmware in bios uefi; do
             python3 -B crates/ferox-cli/tests/guest/status_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
-              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$firmware"
+              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/status-$firmware"
           done
+
+      - name: Compare the inventory of disks with the live system on BIOS and UEFI
+        if: ${{ !cancelled() }}
+        env:
+          FEROX_PLAN: target/release/ferox-plan
+        run: |
+          accel=tcg
+          if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; accel=kvm; fi
+          for firmware in bios uefi; do
+            python3 -B crates/ferox-installer/tests/guest/disks_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
+              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/disks-$firmware"
+          done
+
+      - name: Validate the receipts
+        run: |
           for receipt in "$RUNNER_TEMP"/results/*/*-receipt.json; do
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
           done
