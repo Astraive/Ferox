@@ -107,7 +107,7 @@ def sessions(cases):
     try:
         with cases.boot("first", disks=(disks["first"],)) as first, cases.boot("second", disks=(disks["second"],)) as second:
             original = enter("first", first)
-            untouched = enter("second", second)
+            enter("second", second)
             layers(cases, first)
             edited, removed = changes(cases, first, original)
             room, full = capacity(cases, first)

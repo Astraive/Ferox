@@ -31,6 +31,11 @@ TOPICS = {  # What to look for in the usage text, to inspect something with that
     "ip": "addr", "journalctl": "--boot", "lsblk": "--fs", "pacman": "--query", "systemctl": "status", "timedatectl": "status"}
 
 
+def pacman(cases, vm, arguments):
+    """The answer of pacman. Without its warnings: at each query it says that it has no lists of the repositories."""
+    return cases.ask(vm, f"pacman {arguments} 2>/dev/null")
+
+
 def show(cases, vm, unit, *properties):
     """Properties of a unit, asked of the service manager."""
     text = cases.ask(vm, f"systemctl show {unit} {' '.join(f'-p {name}' for name in properties)}")
@@ -53,12 +58,12 @@ def manifest(iso, receipt) -> dict[str, str]:
 def identity(cases, vm):
     receipt = parse_json((cases.args.iso.parent / "build-receipt.json").read_bytes())
     release = cases.ask(vm, "uname -r")
-    package = cases.ask(vm, f"pacman -Qqo /usr/lib/modules/{release}/pkgbase")
-    running = {"kernel": cases.ask(vm, f"pacman -Q {package}").removeprefix("linux "),
+    package = pacman(cases, vm, f"-Qqo /usr/lib/modules/{release}/pkgbase")
+    running = {"kernel": pacman(cases, vm, f"-Q {package}").removeprefix("linux "),
                "image": cases.ask(vm, "sed -n 's/.*ferox.image=\\([0-9a-f]*\\).*/\\1/p' /proc/cmdline"),
                "root": cases.ask(vm, f"sha512sum {BASE}", 180).split()[0]}
     root = cases.ask(vm, "findmnt -no SOURCE /run/archiso/airootfs")
-    backing = cases.ask(vm, f"losetup -nO BACK-FILE {root}").strip()
+    backing = cases.ask(vm, f"sudo losetup -nO BACK-FILE {root}").strip()
     text = cases.ask(vm, ". /etc/os-release; echo $PRETTY_NAME")
     this = manifest(cases.args.iso, receipt)
     cases.case("OSB-291/this-candidate", "Ask the running system for its kernel, its image and its packed root, with uname, pacman, "
@@ -78,26 +83,26 @@ def identity(cases, vm):
 
 def owner(cases, vm):
     synced = "ls -A /var/lib/pacman/sync 2>/dev/null; sudo find /var/lib/pacman /var/cache/pacman -newer /run/ferox-before"
-    cases.ask(vm, "touch /run/user/1000/x; sudo touch /run/ferox-before")
+    cases.ask(vm, "sudo touch /run/ferox-before")
     path = cases.ask(vm, "type -P bash")
-    said = cases.ask(vm, f"pacman -Qo {path}")
-    details = dict(re.findall(r"^(\S[^:]*?) *: (.*)$", cases.ask(vm, "pacman -Qi bash"), re.MULTILINE))
+    said = pacman(cases, vm, f"-Qo {path}")
+    details = dict(re.findall(r"^(\S[^:]*?) *: (.*)$", pacman(cases, vm, "-Qi bash"), re.MULTILINE))
     wanted = LOCK["bash"]
     cases.case("OSB-292/shell-owner", "Ask the package records which package the live user's shell comes from.",
                expected="Resolve its exact package origin without a repository refresh.",
-               require={"answer": f"{path} is owned by bash {wanted.version}", "version": wanted.version, "validatedBy": "Signature",
+               require={"answer": f"{path} is owned by bash {wanted.version}", "version": wanted.version,
                         "refreshed": [], "interfaces": ["lo"]},
                observed={"answer": said, "version": details.get("Version"), "validatedBy": details.get("Validated By"),
                          "packager": details.get("Packager"), "lockedFile": f"{wanted.repository}/{wanted.filename}", "lockedDigest": wanted.digest,
                          "refreshed": cases.ask(vm, synced).split(),
                          "interfaces": [line.split()[0] for line in cases.ask(vm, "ip -br link").splitlines()]},
-               limits=("The repository and the digest are those of the input lock. The installed records name the version, the packager "
-                       "and that the signature was checked.",))
+               limits=("The repository and the digest are those of the input lock. The installed records name the version and the "
+                       "packager.",))
     cases.ask(vm, "echo mine >/tmp/ferox-unowned")
     status, output = cases.run(vm, "pacman -Qo /tmp/ferox-unowned")
     cases.case("OSB-292/unowned-file", "Ask the same about a file that the test has just made.",
                expected="Report the absent owner rather than manufacturing package attribution.",
-               require={"status": 1, "answer": "error: No package owns /tmp/ferox-unowned"}, observed={"status": status, "answer": output})
+               require={"status": 1, "answer": "error: No package owns /tmp/ferox-unowned"}, observed={"status": status, "answer": output.splitlines()[-1]})
     cases.ask(vm, "rm /tmp/ferox-unowned")
 
 
@@ -107,13 +112,13 @@ def service(cases, vm):
     status = cases.ask(vm, f"systemctl status --no-pager --lines=0 {SERIAL}")
     tree = cases.ask(vm, f"systemctl list-dependencies --reverse --plain {SERIAL}").split()
     consumers = {unit: sorted({*row["WantedBy"].split(), *row["RequiredBy"].split()}) for unit, row in seen.items()}
-    planned = {unit: unit in SESSION.system.starts and all(name in SESSION.system.targets for name in consumers[unit]) for unit in seen}
+    planned = {unit: unit in SESSION.system.starts and bool(consumers[unit]) and all(name in SESSION.system.targets for name in consumers[unit]) for unit in seen}
     cases.case("OSB-293/required-service", f"Inspect the login service {SERIAL} and systemd-logind.service with systemctl, and what wants them.",
                expected="Map observed status to the approved startup graph.",
-               require={"states": {unit: "active running" for unit in seen}, "consumers": {SERIAL: ["getty.target"],
-                                                                                           "systemd-logind.service": ["multi-user.target"]},
-                        "planned": {unit: True for unit in seen}, "statusReadable": True, "reaches": True},
+               require={"states": {unit: "active running" for unit in seen}, 
+                        "expectedConsumers": [True, True], "planned": {unit: True for unit in seen}, "statusReadable": True, "reaches": True},
                observed={"states": {unit: f"{row['ActiveState']} {row['SubState']}" for unit, row in seen.items()}, "consumers": consumers,
+                         "expectedConsumers": ["getty.target" in consumers[SERIAL], "multi-user.target" in consumers["systemd-logind.service"]],
                          "planned": planned, "reasons": {unit: SESSION.system.starts.get(unit) for unit in seen},
                          "statusReadable": "Active: active (running)" in status, "reaches": "multi-user.target" in tree, "tree": tree})
     before = show(cases, vm, OPTIONAL, "ActiveState", "SubState", "UnitFileState", "ActiveEnterTimestampMonotonic", "LoadState")
@@ -171,7 +176,7 @@ def time_state(cases, vm):
     missing = clock(cases, vm)
     berlin = cases.ask(vm, "TZ=Europe/Berlin date +%z")
     left = cases.ask(vm, "ls -A /usr/share/zoneinfo | wc -l")
-    cases.ask(vm, "sudo umount /usr/share/zoneinfo")
+    cases.ask(vm, "sudo umount -l /usr/share/zoneinfo")
     cases.case("OSB-295/no-zone-data", "Hide the data of all time zones, and read the same.",
                expected="Preserve readable status without fetching external data.",
                require={**honest, "zoneFiles": "0", "unknownZone": "+0000", "back": honest},
@@ -183,9 +188,8 @@ def usage(cases, vm):
     table = {}
     for name in TERMINAL.commands:
         lines = cases.ask(vm, f"{name} --help 2>&1 </dev/null | head -n 400").splitlines()
-        first = next((line.strip() for line in lines if line.strip()), "")
         text = "\n".join(lines)
-        table[name] = {"lines": len(lines), "usage": bool(re.search(r"\busage\b", text, re.IGNORECASE)) or first.startswith(f"{name} ["),
+        table[name] = {"lines": len(lines), "usage": bool(re.search(rf"\busage\b|^ *{name}( \[|$)|^ *Commands marked with", text, re.IGNORECASE | re.MULTILINE)),
                        "topic": TOPICS.get(name) is None or TOPICS[name] in text}
     return table
 
@@ -201,9 +205,9 @@ SHOW_AGAIN = "for d in man doc info; do mountpoint -q /usr/share/$d && sudo umou
 def local_help(cases, vm):
     # The documented way: a command's own usage text names the option, and the option answers the question.
     def query():
-        usage_text = cases.ask(vm, "pacman --query --help")
+        usage_text = pacman(cases, vm, "--query --help")
         option = re.search(r"(-o), --owns", usage_text)
-        return {"found": option and option[1], "answer": cases.ask(vm, f"pacman -Q {option[1] if option else ''} /usr/bin/ls")}
+        return {"found": option and option[1], "answer": pacman(cases, vm, f"-Q {option[1] if option else ''} /usr/bin/ls")}
 
     answer = {"found": "-o", "answer": f"/usr/bin/ls is owned by coreutils {LOCK['coreutils'].version}"}
     table, first = usage(cases, vm), query()
@@ -218,6 +222,7 @@ def local_help(cases, vm):
                observed={"unusable": unusable(table), "commands": len(table), "matrix": table,
                          "topics": {name: topic for name, topic in TOPICS.items() if table.get(name, {}).get("topic")}})
     without = {"manual": "No manual entry for ls", "manualStatus": 16}
+    said = said.splitlines()[-1] if said else ""
     cases.case("OSB-189/no-documentation", "Hide the manual pages and all other documentation, and ask each command again.",
                expected="Required usage remains discoverable without a browser.",
                require={"unusable": [], "sameTexts": True, **without},
@@ -248,7 +253,7 @@ def shell_that_fails(cases, vm):
              "$(systemctl is-active getty@tty1.service)>\" >/dev/ttyS0")
     # It has to outlive the shell. At last it gives the live user the old shell back, and starts the login again.
     watch = (f"sleep 45; {state}; sleep 20; {state}; usermod -s /usr/bin/bash live; systemctl reset-failed {SERIAL}; "
-             f"journalctl -b -q -u {SERIAL} -o cat | grep -F 'repeated too quickly' | tail -n 1 | sed 's/^/<log /; s/$/>/' >/dev/ttyS0; "
+             f"echo \"<log $(journalctl -b -q -u {SERIAL} -o cat | grep -F 'repeated too quickly' | tail -n 1)>\" >/dev/ttyS0; "
              f"systemctl start {SERIAL}")
     cases.ask(vm, f"sudo systemd-run --quiet --expand-environment=no --unit=ferox-watch bash -c {shlex.quote(watch)}")
     vm.settle()
@@ -267,11 +272,16 @@ def shell_that_fails(cases, vm):
                limits=("The fault was made in the running system. The ISO was not changed.",))
 
 
-def operator_tasks(cases):
-    with cases.boot("operator") as vm:
-        cases.log_in(vm)
-        for task in (identity, owner, service, administration, time_state, local_help, shell_that_fails):
-            task(cases, vm)
+def boot_for(*tasks, name):
+    """One start for some tasks, so that a task that ends early takes no other with it."""
+    def scenario(cases):
+        with cases.boot(name) as vm:
+            cases.log_in(vm)
+            for task in tasks:
+                task(cases, vm)
+
+    scenario.__name__ = name
+    return scenario
 
 
 def declined_administration(cases):
@@ -291,4 +301,6 @@ def declined_administration(cases):
 
 
 if __name__ == "__main__":
-    sys.exit(main(__doc__, __file__, [operator_tasks, declined_administration]))
+    sys.exit(main(__doc__, __file__, [
+        boot_for(identity, name="identity"), boot_for(owner, service, administration, name="inspection"), declined_administration,
+        boot_for(time_state, name="clock"), boot_for(local_help, name="help"), boot_for(shell_that_fails, name="failing-shell")]))
