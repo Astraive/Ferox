@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Follow the start of the small root twice: with packages of Scud and Glint beside the native ones, and without them.",
       "inputs": {
-        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
+        "image/early-boot.json": "95d1ac234887a3fe2e3300b25a79e78b221ef3df5909c8eab687bc508d73fb14",
         "image/input-roles.json": "a23cf1545e0bb9eaa92eb86b4f649f876e0370a4614b4ac8313843598c68a790",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },
@@ -103,7 +103,7 @@
       "role": "contrasting",
       "situation": "Put a hook whose interpreter is only in Scud's package into the root and into mkinitcpio's HOOKS. image/early-boot.json does not declare it. Then let the shell's package need Scud. Then leave the hook out of HOOKS, and then HOOKS out of the configuration.",
       "inputs": {
-        "image/early-boot.json": "c7fbd146334908f70e4243d18a1608a3e8ed2bc020af92e4a3ee3587f514d09f",
+        "image/early-boot.json": "95d1ac234887a3fe2e3300b25a79e78b221ef3df5909c8eab687bc508d73fb14",
         "image/input-roles.json": "a23cf1545e0bb9eaa92eb86b4f649f876e0370a4614b4ac8313843598c68a790",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"
       },

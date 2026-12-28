@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-HEAD",
+  "deliverable": "platform-adm-head",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_head.py",
+    "revision": "5e27694c709dfbdd9161da7e528a47398f186446bfda4501c99449afe34185c0"
+  },
+  "cases": [
+    {
+      "id": "own-row",
+      "role": "reference",
+      "situation": "Ask for a computer without a display, with its console, network, volumes and operator.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The request may be put to the owner, and it asks other things than a workstation or a portable drive.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "console",
+          "networkObservation",
+          "operator",
+          "volumes"
+        ],
+        "sharedWithPortable": [],
+        "sharedWithWorkstation": []
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "console",
+          "networkObservation",
+          "operator",
+          "volumes"
+        ],
+        "sharedWithPortable": [],
+        "sharedWithWorkstation": [],
+        "status": "proposed",
+        "target": "headless-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-desktop-from-a-console",
+      "role": "contrasting",
+      "situation": "In a copy, admit a made-up computer and let its console start pass. Then ask about its desktop.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "e17d7a103a6a7a7731e257504b4e30d4840774d1b87d0702b376863eaf27c656"
+      },
+      "expected": "The console start passes, and the desktop is not covered by it.",
+      "required": {
+        "console": "Pass",
+        "desktop": "not-covered",
+        "needed": [
+          "console-start",
+          "network-return",
+          "volume-return"
+        ]
+      },
+      "observed": {
+        "console": "Pass",
+        "desktop": "not-covered",
+        "needed": [
+          "console-start",
+          "network-return",
+          "volume-return"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

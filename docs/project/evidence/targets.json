@@ -1,0 +1,659 @@
+{
+  "kind": "ferox-hardware-targets",
+  "schemaVersion": 1,
+  "consent": {
+    "always": {
+      "approval": "The owner's recorded decision for this exact resource and these actions.",
+      "resourceOwner": "Who owns the computer or the account, by role, and that they agreed.",
+      "disposable": "Why nothing on the disks that a test can reach is needed any more.",
+      "candidate": "The SHA-256 of the image and the commit it was built from.",
+      "configuration": "The exact model and board revision, processor architecture, firmware version, Secure Boot state, disk and boot transport, and the parts for graphics, network, audio, input and power.",
+      "drivers": "The versions of the kernel and of the drivers and firmware files that the functions need.",
+      "actions": "Every test action, in order, and the functions it is about.",
+      "writes": "The disks, partitions and firmware variables that may be written. Everything else may not.",
+      "checkpoints": "What has to be seen after each action, and when to stop.",
+      "restoration": "How the resource gets back to its state from before, and who checks that.",
+      "evidenceOwner": "Who keeps the receipts, by role."
+    },
+    "never": {
+      "personalDevice": "A computer that somebody uses for anything else is never a target.",
+      "everydayDisk": "A disk in normal use is never attached, not even read-only.",
+      "unlicensedSystem": "Another system on a test disk needs a licence or a permission for that test.",
+      "assumedCosts": "Nobody's money, account or credit is taken for granted."
+    }
+  },
+  "sharing": {
+    "allowed": {
+      "targetClass": "A class of this table.",
+      "criterion": "The name of the criterion.",
+      "verdict": "Pass, Fail, Not run or Not applicable.",
+      "publicModel": "The name under which the part is sold.",
+      "publicRevision": "A revision that the maker publishes.",
+      "architecture": "Such as x86_64.",
+      "firmwareVersion": "The maker's version, no serial number.",
+      "kernelVersion": "The package version.",
+      "driverVersion": "The package version.",
+      "candidateDigest": "The SHA-256 of the image.",
+      "layout": "A drawing with made-up names, in words."
+    },
+    "never": {
+      "serialNumber": "It names one device.",
+      "networkAddress": "It names one device or place.",
+      "hostName": "It names one installation.",
+      "location": "It says where the lab is.",
+      "userInventory": "What somebody installed or owns is theirs.",
+      "rawLog": "A log nobody read line by line can hold anything. Quote the lines that count.",
+      "screenshot": "A picture of a real session can show anything."
+    }
+  },
+  "operatingModel": {
+    "undecided": {
+      "supportOwner": "Who answers when a system in use fails. Today one maintainer is named, for the project and not for anyone's systems.",
+      "lifecycle": "How long a release gets fixes, and who reviews that as its packages age. No release has shipped.",
+      "recovery": "Who may restore a system, how fast it has to be back, and who tests that. Only the restore in virtual machines was tried.",
+      "privacy": "What a report from a system in use may hold, who reads it and how long it is kept. Nothing is collected now."
+    },
+    "notAuthorized": {
+      "staffing": "No gate so far hires or promises anybody.",
+      "availability-promise": "No gate so far promises an uptime or an answer time.",
+      "certification": "No gate so far certifies Ferox for a vendor, a standard or a law."
+    }
+  },
+  "classes": [
+    {
+      "id": "virtual-machine",
+      "scope": "first-candidate",
+      "purpose": "A guest on a Linux host with KVM, with disks that are files of the run.",
+      "intake": {},
+      "functions": [
+        {
+          "id": "live-console",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm"],
+          "criteria": ["BOOT-KVM/serial"],
+          "success": "The medium starts through its firmware, and a fresh command is answered on the serial console.",
+          "failure": "No login, no answer, or another accelerator than KVM."
+        },
+        {
+          "id": "install",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm"],
+          "criteria": ["INSTALL-VM"],
+          "success": "The installed disk starts without the medium, and only the target was written.",
+          "failure": "A write elsewhere, or a disk that doesn't start."
+        },
+        {
+          "id": "restore",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm"],
+          "criteria": ["RESTORE-VM", "PRESERVE-USER-DATA"],
+          "success": "The earlier system starts again, and the files outside it are as before.",
+          "failure": "The earlier system doesn't start, or one of those files changed."
+        }
+      ],
+      "notCovered": {
+        "suspend": "A guest's power states aren't those of a computer.",
+        "internal-display": "A guest has no panel.",
+        "physical-drivers": "A guest shows the drivers of made-up devices only."
+      }
+    },
+    {
+      "id": "workstation",
+      "scope": "long-term",
+      "purpose": "An engineering computer at a desk. The base gives a shell; each tool set is a choice.",
+      "intake": {"workload": "Which work is tried, and which optional profile it needs, or none."},
+      "functions": [
+        {
+          "id": "developer-shell",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["WORKSTATION/developer-shell"],
+          "success": "On a fresh system with no profile, a user logs in, edits a file and runs a script.",
+          "failure": "The step needs a package that the base lacks."
+        },
+        {
+          "id": "device-start",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["PHYSICAL-BOOT/device-console"],
+          "success": "The device starts the medium through its own firmware.",
+          "failure": "It stops earlier, or needs a changed medium."
+        },
+        {
+          "id": "accessible-console",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["WORKSTATION/accessible-console"],
+          "success": "A person who uses speech or braille output every day logs in and finishes a task with it.",
+          "failure": "A label, a state or a result isn't said. No guest and no program can give this verdict."
+        },
+        {
+          "id": "desktop-session",
+          "layer": "optional-profile",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["WORKSTATION/desktop-session"],
+          "success": "With a desktop chosen, the session starts on this graphics device and ends at a login.",
+          "failure": "The base needs the desktop, or its console is lost."
+        },
+        {
+          "id": "compilers",
+          "layer": "optional-profile",
+          "needed": false,
+          "evidence": ["vm", "physical"],
+          "criteria": ["WORKSTATION/compilers"],
+          "success": "With the profile chosen, a small program is built and runs.",
+          "failure": "The profile changes the base, or the base needs it."
+        },
+        {
+          "id": "virtual-machines",
+          "layer": "optional-profile",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["WORKSTATION/virtual-machines"],
+          "success": "With the profile chosen, a small guest starts with KVM.",
+          "failure": "The profile changes the base, or the base needs it."
+        }
+      ],
+      "notCovered": {"accelerators": "See the class gpu-research.", "suspend": "See the class laptop."}
+    },
+    {
+      "id": "laptop",
+      "scope": "long-term",
+      "purpose": "A portable computer for every day. Each function needs its own observation on that model.",
+      "intake": {"battery": "The state of the battery, and that the device may run warm and switch off."},
+      "functions": [
+        {
+          "id": "internal-display",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["LAPTOP/internal-display"],
+          "success": "The panel shows the console, and its brightness changes and returns.",
+          "failure": "It stays dark, or only an outside display works."
+        },
+        {
+          "id": "internal-input",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["LAPTOP/internal-input"],
+          "success": "The built-in keyboard answers at the disk password, the login and the shell, and the pointer moves.",
+          "failure": "One of these places needs an outside keyboard."
+        },
+        {
+          "id": "wireless-network",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["LAPTOP/wireless-network"],
+          "success": "The device joins a test network and comes back to it after suspend.",
+          "failure": "It needs a cable or a driver from elsewhere."
+        },
+        {
+          "id": "audio",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["LAPTOP/audio"],
+          "success": "A tone is heard, a recording holds sound, and mute works.",
+          "failure": "One of the three is silent without a message."
+        },
+        {
+          "id": "suspend-and-battery",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["LAPTOP/suspend-and-battery"],
+          "success": "It sleeps, wakes with the session as before, and shows the battery's charge.",
+          "failure": "It doesn't wake, or work is lost."
+        }
+      ],
+      "notCovered": {"docking": "See the class dock."}
+    },
+    {
+      "id": "headless",
+      "scope": "long-term",
+      "purpose": "A computer that its owner runs without a display. It shares the base with the others and needs no desktop.",
+      "intake": {
+        "console": "The serial or remote console, and who else can reach it.",
+        "networkObservation": "The network that may be used and watched, and who approved it.",
+        "volumes": "The data volumes that are attached, and that they are made for the test.",
+        "operator": "Who is there when it doesn't come back."
+      },
+      "functions": [
+        {
+          "id": "console-start",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["HEADLESS/console-start"],
+          "success": "It starts to a login on the named console with no display attached.",
+          "failure": "It waits for a display or a key."
+        },
+        {
+          "id": "network-return",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["HEADLESS/network-return"],
+          "success": "After a restart it has the same address and answers on the approved network only.",
+          "failure": "It needs a visit, or answers elsewhere."
+        },
+        {
+          "id": "volume-return",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["HEADLESS/volume-return"],
+          "success": "After a restart the data volume is mounted with its files. A missing one is named, and the login still works.",
+          "failure": "It stops at the start, or writes below the mount point."
+        }
+      ],
+      "notCovered": {"desktop-display": "A console login says nothing about a desktop, and a desktop isn't needed here."}
+    },
+    {
+      "id": "portable",
+      "scope": "long-term",
+      "purpose": "Ferox on a removable drive that goes from one test computer to the next.",
+      "intake": {
+        "transport": "The port, the bridge and the drive, such as USB 3 with a named bridge chip.",
+        "capacity": "The real size of the drive, checked and not read from its label.",
+        "persistence": "Whether the drive keeps data, and if so whether it is encrypted. This is open; the request has to say it.",
+        "access": "Which computers it may be put in, and that their own disks stay untouched."
+      },
+      "functions": [
+        {
+          "id": "removable-start",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["PORTABLE/removable-start"],
+          "success": "It starts from the drive on two different machines.",
+          "failure": "It starts only where it was made."
+        },
+        {
+          "id": "host-untouched",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["PORTABLE/host-untouched"],
+          "success": "The disks and the firmware entries of the host are as before.",
+          "failure": "Any write to the host."
+        },
+        {
+          "id": "removal",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["vm", "physical"],
+          "criteria": ["PORTABLE/removal"],
+          "success": "Pulling the drive stops the session and is reported at the next start.",
+          "failure": "Data that was called saved is gone."
+        }
+      ],
+      "notCovered": {
+        "any-computer": "A drive that starts on two machines says nothing about a third.",
+        "endurance": "No test here wears a drive out."
+      }
+    },
+    {
+      "id": "gpu-research",
+      "scope": "long-term",
+      "purpose": "A workstation or server with an accelerator, for people who choose that profile. No product is named here.",
+      "intake": {
+        "runtime": "The exact compute runtime and its version.",
+        "driver": "The exact kernel driver and firmware versions.",
+        "device": "The exact device and board revision.",
+        "coolingLimit": "The temperature at which the test stops, and how it is read.",
+        "loadLimit": "The power and time that a test may use."
+      },
+      "functions": [
+        {
+          "id": "device-seen",
+          "layer": "optional-profile",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["GPU/device-seen"],
+          "success": "The named driver takes the named device, and the runtime lists it.",
+          "failure": "Another driver takes it, or the console is lost."
+        },
+        {
+          "id": "small-computation",
+          "layer": "optional-profile",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["GPU/small-computation"],
+          "success": "One small computation gives the known answer below both limits.",
+          "failure": "A wrong answer, or a limit is reached."
+        },
+        {
+          "id": "start-without-driver",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["physical"],
+          "criteria": ["GPU/start-without-driver"],
+          "success": "Without the driver the system still starts to a console.",
+          "failure": "The base needs the driver."
+        }
+      ],
+      "notCovered": {
+        "speed": "Nothing here measures speed, and no result may be quoted as a benchmark.",
+        "availability": "Listing the class doesn't say that anybody has such a device."
+      }
+    },
+    {
+      "id": "cloud",
+      "scope": "long-term",
+      "purpose": "A rented machine that starts a Ferox image. The local start with a metadata disk is a prototype and not a cloud.",
+      "intake": {
+        "provider": "The provider, the region and the machine type. None is chosen.",
+        "account": "Whose account it is, and who pays up to which amount.",
+        "isolation": "What keeps the test away from other machines and from the internet.",
+        "resources": "Every machine, disk, address and image that is made, with a limit for each.",
+        "accessWindow": "From when until when access is allowed, as the owner states it. An open date stays open.",
+        "removal": "How everything is deleted, and how that is checked."
+      },
+      "functions": [
+        {
+          "id": "first-start",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["cloud"],
+          "criteria": ["CLOUD/first-start"],
+          "success": "The provider's machine starts the image, and its console shows a login.",
+          "failure": "It starts only with the provider's own kernel."
+        },
+        {
+          "id": "metadata",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["cloud"],
+          "criteria": ["CLOUD/metadata"],
+          "success": "The host name and one key come from the provider's data, once.",
+          "failure": "A second start applies them again, or a secret is in the log."
+        },
+        {
+          "id": "clean-removal",
+          "layer": "base",
+          "needed": true,
+          "evidence": ["cloud"],
+          "criteria": ["CLOUD/clean-removal"],
+          "success": "Nothing that was made is left, and the bill has stopped.",
+          "failure": "One disk, address or image is left."
+        }
+      ],
+      "notCovered": {
+        "local-metadata-disk": "That is a guest on our own host. It belongs to the class virtual-machine.",
+        "availability": "One start says nothing about a service."
+      }
+    },
+    {
+      "id": "dock",
+      "scope": "long-term",
+      "purpose": "A dock with several functions behind one plug. The plug says nothing about them; each is seen on its own.",
+      "intake": {
+        "dock": "The dock's exact model and firmware.",
+        "hostPort": "The port of the host, and what its maker says that it carries.",
+        "cable": "The cable, and what it is rated for."
+      },
+      "functions": [
+        {
+          "id": "usb-data",
+          "layer": "base",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["DOCK/usb-data"],
+          "success": "A test drive behind the dock is read and compared.",
+          "failure": "It is absent, or only slower than its rating without a message."
+        },
+        {
+          "id": "display-output",
+          "layer": "base",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["DOCK/display-output"],
+          "success": "A display behind the dock shows the console, also after plugging in again.",
+          "failure": "It stays dark while data works. That is this function's failure alone."
+        },
+        {
+          "id": "charging",
+          "layer": "base",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["DOCK/charging"],
+          "success": "The host reports the power it takes, and its charge rises.",
+          "failure": "It discharges while data and display work."
+        },
+        {
+          "id": "wired-network",
+          "layer": "base",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["DOCK/wired-network"],
+          "success": "The dock's network port gets an address on the test network.",
+          "failure": "It has no driver, or no link."
+        },
+        {
+          "id": "unplugging",
+          "layer": "base",
+          "needed": false,
+          "evidence": ["physical"],
+          "criteria": ["DOCK/unplugging"],
+          "success": "After unplugging, the session goes on with the device's own display and input.",
+          "failure": "The session is lost."
+        }
+      ],
+      "notCovered": {"every-usb-c-port": "The same plug may carry data only, or charge only."}
+    }
+  ],
+  "targets": [
+    {
+      "id": "x86_64-qemu-bios-kvm-optical",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "admitted",
+      "decision": "https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285",
+      "evidenceOwner": "VM verifier",
+      "machine": [
+        "QEMU 8.2.2",
+        "machine pc-i440fx-8.2",
+        "accelerator kvm",
+        "firmware bios",
+        "bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735"
+      ],
+      "note": "The F1 machine with BIOS, as the evidence matrix has it. The owner accepted virtual machines with BIOS; the exact versions are a project choice."
+    },
+    {
+      "id": "x86_64-qemu-uefi-kvm-optical",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "admitted",
+      "decision": "https://github.com/Astraive/Ferox/issues/8#issuecomment-8002379285",
+      "evidenceOwner": "VM verifier",
+      "machine": [
+        "QEMU 8.2.2",
+        "machine pc-q35-8.2",
+        "accelerator kvm",
+        "firmware uefi",
+        "OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083",
+        "OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e"
+      ],
+      "note": "The F1 machine with UEFI, Secure Boot off. The owner accepted virtual machines with UEFI; the exact versions are a project choice."
+    },
+    {
+      "id": "x86-64-qemu-bios-kvm",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Installer verifier",
+      "machine": [
+        "QEMU 8.2.2",
+        "machine pc-i440fx-8.2",
+        "accelerator kvm",
+        "firmware bios",
+        "bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735",
+        "3072 MiB",
+        "blank 12 GiB raw virtio target",
+        "64 MiB random sentinel disk"
+      ],
+      "note": "The proposed F2 machine with BIOS and disks that are files."
+    },
+    {
+      "id": "x86-64-qemu-uefi-kvm",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Installer verifier",
+      "machine": [
+        "QEMU 8.2.2",
+        "machine pc-q35-8.2",
+        "accelerator kvm",
+        "firmware uefi",
+        "OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083",
+        "OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e",
+        "3072 MiB",
+        "blank 12 GiB raw virtio target",
+        "64 MiB random sentinel disk"
+      ],
+      "note": "The proposed F2 machine with UEFI and disks that are files."
+    },
+    {
+      "id": "guest-uefi-secure-boot",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "VM verifier",
+      "machine": [],
+      "note": "Secure Boot on, with keys made for the test. Nothing in the image is signed yet."
+    },
+    {
+      "id": "guest-luks2-root",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Installer verifier",
+      "machine": [],
+      "note": "An encrypted root (LUKS2). The installer can't make one yet."
+    },
+    {
+      "id": "guest-second-system",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Installer verifier",
+      "machine": [],
+      "note": "Ferox beside another Linux, or beside Windows, on one disk. Windows needs a licensed medium. The installer takes whole disks only."
+    },
+    {
+      "id": "guest-portable-drive",
+      "class": "portable",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "VM verifier",
+      "machine": [],
+      "note": "Ferox on a USB drive of the emulator, moved between two machines."
+    },
+    {
+      "id": "guest-combined",
+      "class": "virtual-machine",
+      "modality": "vm",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Installer verifier",
+      "machine": [],
+      "note": "Secure Boot, encrypted root and a second system together, after each passed alone."
+    },
+    {
+      "id": "workstation-1",
+      "class": "workstation",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. Its rows for Secure Boot, encryption and a second system are seen apart from those of the guests."
+    },
+    {
+      "id": "laptop-1",
+      "class": "laptop",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. The row shows the gap."
+    },
+    {
+      "id": "headless-1",
+      "class": "headless",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. The row shows the gap."
+    },
+    {
+      "id": "portable-drive-1",
+      "class": "portable",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. The row shows the gap."
+    },
+    {
+      "id": "gpu-host-1",
+      "class": "gpu-research",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. The row shows the gap."
+    },
+    {
+      "id": "dock-1",
+      "class": "dock",
+      "modality": "physical",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Nobody has chosen a device. The row shows the gap."
+    },
+    {
+      "id": "cloud-machine-1",
+      "class": "cloud",
+      "modality": "cloud",
+      "status": "proposed",
+      "decision": null,
+      "evidenceOwner": "Cloud verifier",
+      "machine": [],
+      "note": "No provider, account or budget is chosen."
+    },
+    {
+      "id": "computer-in-use",
+      "class": "workstation",
+      "modality": "physical",
+      "status": "excluded",
+      "decision": "docs/architecture/target-contract/boot-and-recovery-evidence-matrix.md",
+      "evidenceOwner": "Hardware verifier",
+      "machine": [],
+      "note": "Any computer or disk that somebody uses. It is never tested, and no consent changes that here."
+    }
+  ]
+}

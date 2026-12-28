@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-249",
+  "deliverable": "Artifact replacement check",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_249.py",
+    "revision": "048852c9dfaea98969f4237cc2835376e0fc2298c760a04ab671c05e8d3f638b"
+  },
+  "cases": [
+    {
+      "id": "matching-receipt",
+      "role": "reference",
+      "situation": "Promote a checked image together with its receipt, and look its digest up in the receipt, in SHA256SUMS and with sha256sum.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {},
+      "expected": "Independent lookup resolves the same digest.",
+      "required": {
+        "digests": 1,
+        "problems": []
+      },
+      "observed": {
+        "digest": [
+          "874a9e25acea415e2a71acb868a305d25768f21d1501ed92e315d1b06622610a"
+        ],
+        "digests": 1,
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "second-candidate",
+      "role": "contrasting",
+      "situation": "Put a second whole image of the same size under the old file name. Then replace its contents and its checksums, too, and keep only the old receipt.",
+      "inputs": {
+        "tests/evidence/fixtures/input-lock.json": "c88d2a914d4e7eed5c46c6881600082be4fa8d9c351d7519fb568f481472b372"
+      },
+      "outputs": {},
+      "expected": "Detect the stale pairing before using the result.",
+      "required": {
+        "allButTheReceipt": [
+          [
+            "changed-file",
+            "contents.json.gz"
+          ]
+        ],
+        "checksums": [
+          [
+            "changed-result",
+            "ferox-small.iso"
+          ]
+        ],
+        "earlierEvidence": [
+          "other-image"
+        ],
+        "image": [
+          [
+            "changed-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "secondIsWhole": []
+      },
+      "observed": {
+        "allButTheReceipt": [
+          [
+            "changed-file",
+            "contents.json.gz"
+          ]
+        ],
+        "checksums": [
+          [
+            "changed-result",
+            "ferox-small.iso"
+          ]
+        ],
+        "earlierEvidence": [
+          "other-image"
+        ],
+        "image": [
+          [
+            "changed-file",
+            "ferox-small.iso"
+          ]
+        ],
+        "secondIsWhole": []
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up results of a few bytes, promoted with the code of scripts/build-iso.sh. The boot and installation tests of the image workflow refuse an ISO that is not the one of the build receipt they get."
+  ]
+}

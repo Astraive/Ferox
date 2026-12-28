@@ -1,6 +1,6 @@
 # What a system restore takes back
 
-**Status: Proposed.** This is what the layout and [`ferox-restore`](../guides/build-and-boot-the-first-image.md#restore-the-system-from-a-snapshot) do today (ticket draft `INS-002`). The project owner has not accepted it. What is left to decide is [at the end](#for-the-owner-to-decide).
+**Status: passwords, service data and `/home` are the owner's decision, the rest are technical choices made by Claude.** [The end](#who-decided-what) keeps the two apart. This is what the layout and [`ferox-restore`](../guides/build-and-boot-the-first-image.md#restore-the-system-from-a-snapshot) do today (ticket draft `INS-002`).
 
 A restore puts a writable copy of a snapshot in the place of `@`. So the answer for each part follows from where it lies:
 
@@ -44,8 +44,6 @@ The kernel, its initramfs, its modules and the boot menu all lie in `@` and retu
 
 [`vm_restore_test.py`](../../tests/recovery/vm_restore_test.py) works through the three examples and the inner subvolume on an installed system, and restores across another kernel and another GRUB on both firmwares. [`preserve_check.py`](../../tests/recovery/preserve_check.py) shares no code with it and compares `/home`, the logs and a second disk from outside: content, owner, mode, time, links and attributes. Only virtual machines were used.
 
-## For the owner to decide
+## Who decided what
 
-1. May service data in `/var/lib` go back with the system, as long as the restore says so first?
-2. May passwords go back, with the same condition?
-3. May the boot code stay as it is, with its modules, instead of going back to the version of the snapshot?
+The owner [decided](https://github.com/Astraive/Ferox/issues/475#issuecomment-8150809469) that restoring a snapshot also rolls back passwords and service data, with a warning first, and that files in `/home` stay. Every other answer on this page, such as the logs and the boot code, is a [technical choice made by Claude](installed-system.md#who-decided-what).

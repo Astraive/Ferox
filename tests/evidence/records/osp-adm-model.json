@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-MODEL",
+  "deliverable": "platform-adm-model",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_model.py",
+    "revision": "fa4e6e50a6e17b3c73e8eb7b8967c4569b0597e4e65c6bee61c3f645892e52de"
+  },
+  "cases": [
+    {
+      "id": "tested-revision",
+      "role": "reference",
+      "situation": "In a copy, admit one revision of a made-up laptop, and offer a receipt from exactly that one.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "50335d945ed6f1e86df9f844caa602f7d9523cc3f945668b6e7f8ab03268fd24"
+      },
+      "expected": "The receipt counts for this revision.",
+      "required": {
+        "verdict": "Pass"
+      },
+      "observed": {
+        "verdict": "Pass"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "same-name",
+      "role": "contrasting",
+      "situation": "Offer receipts of other revisions with the same name on the box, and one with the name alone.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "50335d945ed6f1e86df9f844caa602f7d9523cc3f945668b6e7f8ab03268fd24"
+      },
+      "expected": "None of them counts, not even one whose number starts the same.",
+      "required": {
+        "longerNumber": "other-machine",
+        "nameAlone": "other-machine",
+        "nextRevision": "other-machine",
+        "otherFirmware": "other-machine"
+      },
+      "observed": {
+        "longerNumber": "other-machine",
+        "nameAlone": "other-machine",
+        "nextRevision": "other-machine",
+        "otherFirmware": "other-machine"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

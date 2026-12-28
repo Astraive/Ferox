@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-243",
+  "deliverable": "Closed-file digest receipt",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_243.py",
+    "revision": "7bf60730a4e1e6b8fe8842f2f700b595e040d7beec421a55b3b4fc954c876594"
+  },
+  "cases": [
+    {
+      "id": "closed-file",
+      "role": "reference",
+      "situation": "Finish every stage, close the file, and make its receipt. sha256sum reads the file once more.",
+      "inputs": {
+        "image/build-stages.json": "1db73b37115569226ea36f96897f6a7ad99b9c342db3a0153d640431641de62b"
+      },
+      "outputs": {},
+      "expected": "Record the byte length, algorithm and full observed digest.",
+      "required": {
+        "digits": 64,
+        "refused": null,
+        "sameAsSha256sum": true,
+        "sizeBytes": 28
+      },
+      "observed": {
+        "algorithm": "sha256",
+        "digits": 64,
+        "image": {
+          "filename": "small.iso",
+          "sha256": "07beb3eb4dee5ca302c55ed489caa9b2c2f31b22bb495d184de01b28a8d45c80",
+          "sizeBytes": 28,
+          "volumeLabel": "SMALL"
+        },
+        "refused": null,
+        "sameAsSha256sum": true,
+        "sizeBytes": 28
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "writer-at-work",
+      "role": "contrasting",
+      "situation": "Ask while the stage that writes the image is not complete. Then offer a file that is shorter than the one that was read back.",
+      "inputs": {
+        "image/build-stages.json": "1db73b37115569226ea36f96897f6a7ad99b9c342db3a0153d640431641de62b"
+      },
+      "outputs": {},
+      "expected": "Refuse final identity until the artifact is complete.",
+      "required": {
+        "partOfTheFile": [
+          null,
+          "the authoring record does not describe the staged ISO's bytes"
+        ],
+        "unfinishedStage": [
+          null,
+          "the job does not have the ordered completed stages and their seals"
+        ]
+      },
+      "observed": {
+        "partOfTheFile": [
+          null,
+          "the authoring record does not describe the staged ISO's bytes"
+        ],
+        "unfinishedStage": [
+          null,
+          "the job does not have the ordered completed stages and their seals"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "A file of a few bytes stands for the ISO. The receipt comes from image/build_records.py, which every build calls.",
+    "The stage boundary stops the writer. The receipt cannot see whether some other process still has the file open."
+  ]
+}

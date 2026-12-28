@@ -44,6 +44,9 @@ jobs:
       - name: Test the verification receipts
         run: '"$RUNNER_TEMP/venv/bin/python" -B -m unittest discover -s tests/verification'
 
+      - name: Check the table of test targets
+        run: python3 -B scripts/check-targets.py
+
       - name: Make a receipt for each evidence case
         run: |
           python3 -B scripts/record-evidence.py --receipts "$RUNNER_TEMP/receipts"

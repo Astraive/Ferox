@@ -1,0 +1,30 @@
+{
+  "kind": "ferox-boot-routes",
+  "schemaVersion": 1,
+  "transports": {
+    "optical": {"status": "included", "reason": "The required one: a firmware reads the boot catalog of the disc."},
+    "removable": {"status": "included", "reason": "The same file, written to a USB drive as it is. A BIOS runs its first sector, UEFI looks for an EFI system partition."},
+    "network": {"status": "excluded", "reason": "Nothing on the medium serves a start over the network. mkarchiso adds lpxelinux.0, and no entry uses it."},
+    "floppy-emulation": {"status": "excluded", "reason": "The kernel and the initramfs are larger than any floppy disk, and both loaders are started without emulation."}
+  },
+  "shared": {
+    "archisobasedir": {"values": ["ferox"], "reason": "The directory of the one packed root, for every firmware."},
+    "archisosearchuuid": {"values": ["%ARCHISO_UUID%"], "reason": "The identity of this very medium."},
+    "ferox.image": {"values": ["%FEROX_IMAGE%"], "reason": "The identity of the image."},
+    "console": {"values": ["tty0", "ttyS0,115200"], "reason": "The screen and the first serial port. The last one is /dev/console."}
+  },
+  "only": {
+    "x86_64-bios": {
+      "SERIAL": {"values": ["0 115200"], "reason": "ISOLINUX has to be told about the serial port. UEFI firmware brings its own console."},
+      "UI": {"values": ["menu.c32"], "reason": "ISOLINUX has no menu of its own. systemd-boot has one."},
+      "MENU TITLE": {"values": ["Ferox Linux (prototype)"], "reason": "The heading of that menu."},
+      "MENU CLEAR": {"values": [""], "reason": "The menu clears the screen before the kernel writes to it."},
+      "DEFAULT": {"values": ["ferox"], "reason": "The label of the one entry."},
+      "TIMEOUT": {"values": ["30"], "reason": "Three seconds, in tenths of a second."}
+    },
+    "x86_64-uefi": {
+      "timeout": {"values": ["3"], "reason": "The same three seconds."},
+      "default": {"values": ["01-ferox.conf"], "reason": "The file of the one entry."}
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-PORT",
+  "deliverable": "platform-adm-port",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_port.py",
+    "revision": "d4837f1c461561e504486e3ac04c21b9f6cd22ded03c071bb502bde3e406b1ff"
+  },
+  "cases": [
+    {
+      "id": "drive-for-tests",
+      "role": "reference",
+      "situation": "Ask for a removable drive with its transport, real size, kept data and the computers it may enter.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The request may be put to the owner.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "access",
+          "capacity",
+          "persistence",
+          "transport"
+        ],
+        "verdict": "Not run"
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "access",
+          "capacity",
+          "persistence",
+          "transport"
+        ],
+        "status": "proposed",
+        "target": "portable-drive-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "personal-drive",
+      "role": "contrasting",
+      "situation": "Ask with somebody's own drive and computer, and leave open whether kept data is encrypted.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Both are forbidden, the open question is named, and a computer in use can't be asked for at all.",
+      "required": {
+        "anyComputer": "not-covered",
+        "inUse": {
+          "refused": {
+            "target": "excluded"
+          }
+        },
+        "refused": {
+          "everydayDisk": "forbidden",
+          "persistence": "blocked",
+          "personalDevice": "forbidden"
+        }
+      },
+      "observed": {
+        "anyComputer": "not-covered",
+        "inUse": {
+          "refused": {
+            "target": "excluded"
+          }
+        },
+        "refused": {
+          "everydayDisk": "forbidden",
+          "persistence": "blocked",
+          "personalDevice": "forbidden"
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

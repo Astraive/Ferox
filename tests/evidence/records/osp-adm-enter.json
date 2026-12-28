@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-ENTER",
+  "deliverable": "platform-adm-enter",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_enter.py",
+    "revision": "4cc8a658b32a63254b0ccd7195a9c024e14b489c70ee98273428b9d7cdd337e4"
+  },
+  "cases": [
+    {
+      "id": "open-questions",
+      "role": "reference",
+      "situation": "List what is undecided about running Ferox for others.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Support, the life of a release, recovery and privacy are each named, with what is known today.",
+      "required": {
+        "undecided": [
+          "lifecycle",
+          "privacy",
+          "recovery",
+          "supportOwner"
+        ]
+      },
+      "observed": {
+        "today": {
+          "lifecycle": "How long a release gets fixes, and who reviews that as its packages age. No release has shipped.",
+          "privacy": "What a report from a system in use may hold, who reads it and how long it is kept. Nothing is collected now.",
+          "recovery": "Who may restore a system, how fast it has to be back, and who tests that. Only the restore in virtual machines was tried.",
+          "supportOwner": "Who answers when a system in use fails. Today one maintainer is named, for the project and not for anyone's systems."
+        },
+        "undecided": [
+          "lifecycle",
+          "privacy",
+          "recovery",
+          "supportOwner"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-promise",
+      "role": "contrasting",
+      "situation": "Ask an admitted guest for staffing, for a promised uptime and for a certificate.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "None of them is authorized, whatever the guest passed.",
+      "required": {
+        "availability-promise": "not-authorized",
+        "certification": "not-authorized",
+        "staffing": "not-authorized"
+      },
+      "observed": {
+        "availability-promise": "not-authorized",
+        "certification": "not-authorized",
+        "staffing": "not-authorized"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

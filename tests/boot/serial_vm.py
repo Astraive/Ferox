@@ -9,7 +9,7 @@
 `out_dir` receives transcript.jsonl (every RX/TX event in order, timed from launch, and at last why the capture ended;
 trace_view.py makes it readable),
 serial.raw (exact RX bytes), serial.log (the cleaned text that patterns see),
-firmware-debug.log, qemu.log and qemu-command.json.
+firmware-debug.log, qemu.log, qemu-command.json and lifecycle.json (what became of the machine, step by step).
 """
 
 import base64
@@ -31,7 +31,11 @@ import threading
 import time
 import uuid
 
+import launch_plan
+from launch_plan import Refusal
+
 CONSOLE = "ttyS0,115200n8"
+CAPTURE_LOST, MACHINE_LOST = "capture lost", "machine lost"  # how the end of a trace begins when it says nothing about the guest
 ROOT_PROMPT = r"\[root@ferox [^\]]*\]# "
 LIVE_PROMPT = r"\[live@ferox [^\]]*\]\$ "  # the live session's ordinary user
 
@@ -59,12 +63,20 @@ class AcceleratorMismatch(Exception):
     """QEMU started with another accelerator than the one requested."""
 
 
+class LaunchRefused(VMUnavailable):
+    """The machine would have a device that no test may give it: nothing was booted."""
+
+
 class SerialTimeout(Exception):
     """The expected text did not arrive in time."""
 
 
 class SerialClosed(SerialTimeout):
     """QEMU went away, so the expected text can no longer arrive."""
+
+
+class CaptureLost(SerialClosed):
+    """Only the console connection went away. The guest was still running, so nothing is known about it from here on."""
 
 
 @dataclass(frozen=True)
@@ -184,6 +196,7 @@ class SerialChannel:
         self._pos = 0
         self._last_rx = self.started
         self._closed = False
+        self._closed_at = None  # by the computer's clock, which QEMU's events have, too
         self._changed = threading.Condition()
         out_dir = Path(out_dir)
         self._trace = (out_dir / "transcript.jsonl").open("w", encoding="utf-8")
@@ -209,7 +222,7 @@ class SerialChannel:
             now = time.monotonic()
             with self._changed:
                 if not data:
-                    self._closed = True
+                    self._closed, self._closed_at = True, time.time()
                     self._changed.notify_all()
                     return
                 text = self._terminal.feed(data)
@@ -283,7 +296,7 @@ class SerialChannel:
                     return match
                 remaining = deadline - time.monotonic()
                 if self._closed:
-                    raise SerialClosed(f"console closed while waiting for {pattern!r}; {self.tail()}")
+                    raise self._gone(f"console closed while waiting for {pattern!r}; {self.tail()}")
                 if remaining <= 0:
                     raise SerialTimeout(f"no {pattern!r} within {timeout:.0f} s; {self.tail()}")
                 self._changed.wait(remaining)
@@ -300,7 +313,11 @@ class SerialChannel:
         try:
             self._sock.sendall(text.encode())
         except OSError as error:
-            raise SerialClosed(f"console closed while typing: {error}") from error
+            raise self._gone(f"console closed while typing: {error}") from error
+
+    def _gone(self, message):
+        """The error for a console that closed. A bare channel knows nothing about what is behind it."""
+        return SerialClosed(message)
 
     def settle(self, quiet=0.3, limit=5):
         """Wait until the console has been silent for a moment, at most `limit` seconds."""
@@ -340,8 +357,12 @@ class SerialChannel:
                 self.note(f"challenge {attempt} unanswered; asking again with a new nonce")
                 self.send("\r")
                 continue
+            self.answered()
             return Challenge(nonce, command, expected, attempt, self.observed_at(prompt),
                              sent_at, self.observed_at(answer))
+
+    def answered(self):
+        """A shell has answered. A machine keeps that as a step of its life."""
 
     def run(self, command, prompt_regex=ROOT_PROMPT, timeout=60):
         """Run a command in the shell that is waiting at its prompt; return (status, output).
@@ -528,6 +549,10 @@ class SerialVM(SerialChannel):
         self.events = []  # what the test did to the machine, in words, with the time
         self._faults = 0
         self._cut = None  # the length of each log when the power was cut
+        self._cut_at = None  # when that was
+        self._ended_at = None  # when the guest ended by itself
+        self.lost = None  # why nothing is known about the guest from some moment on: the capture or the machine itself was lost
+        self.lifecycle = []  # preflight, launch, interaction, shutdown and cleanup, as far as they happened
         self.exit_reason = None
         self._process = None
         self._qmp = None
@@ -553,7 +578,7 @@ class SerialVM(SerialChannel):
     def _command(self, qemu, serial_fd, qmp_fd):
         command = [
             qemu, "-nodefaults", "-no-user-config", "-no-reboot", "-S",
-            "-machine", "pc" if self.firmware == "bios" else "q35",
+            "-machine", launch_plan.MACHINES[self.firmware],
             # Only one accelerator is named, so QEMU exits rather than fall back.
             "-accel", "kvm" if self.accel == "kvm" else "tcg,thread=multi",
             "-cpu", "host" if self.accel == "kvm" else "qemu64",
@@ -637,7 +662,18 @@ class SerialVM(SerialChannel):
         console, console_guest = socket.socketpair()
         control, control_guest = socket.socketpair()
         with (self.out_dir / "qemu.log").open("wb") as log, console_guest, control_guest:
-            command = self._command(qemu, console_guest.fileno(), control_guest.fileno())
+            try:
+                command = self._command(qemu, console_guest.fileno(), control_guest.fileno())
+                planned = launch_plan.inspect(command, [
+                    *(f"disk{number}" for number in range(len(self.disks))), *(["cd0"] if self.usb_writes else [])], self.network)
+            except (Refusal, VMUnavailable) as error:
+                for end in (console, control):
+                    end.close()
+                self._remove_variables()
+                if isinstance(error, Refusal):
+                    raise LaunchRefused(f"this machine may not start: {error}") from error
+                raise
+            self._step("preflight", **planned)
             (self.out_dir / "qemu-command.json").write_text(json.dumps(command, indent=2) + "\n")
             started = time.monotonic()
             self._process = subprocess.Popen(
@@ -660,7 +696,7 @@ class SerialVM(SerialChannel):
             self._process.wait()
             reason = (self.out_dir / "qemu.log").read_text(errors="replace").strip()
             raise VMUnavailable(f"QEMU did not start: {reason or error}") from error
-        # The guest is still paused here: identify the machine before it runs anything.
+        # The guest is still paused here: identify the machine and what is attached before it runs anything.
         version = self._qmp.execute("query-version")
         kvm = self._qmp.execute("query-kvm")
         self.identity |= {
@@ -673,10 +709,53 @@ class SerialVM(SerialChannel):
         }
         if self.identity["accelerator"] != self.accel:
             raise AcceleratorMismatch(f"asked for {self.accel}, QEMU reports {kvm}")
+        cards = launch_plan.network_cards(self._qmp.execute("query-pci"))
+        self.identity |= {"networkCards": cards, "attached": launch_plan.attached(self._qmp.execute("query-block"))}
+        if cards and not self.network:
+            raise LaunchRefused(f"QEMU gave the guest a network card: {', '.join(cards)}")
+        self._step("launch", machine=self.identity["machine"], accelerator=self.identity["accelerator"],
+                   attached=self.identity["attached"], networkCards=cards)
         self._qmp.execute("cont")
 
+    def _step(self, name, **facts):
+        self.lifecycle.append({"step": name, **facts})
+
+    def answered(self):
+        if not any(step["step"] == "interaction" for step in self.lifecycle):
+            self._step("interaction", seconds=round(self.elapsed(), 3))
+
+    def guest_status(self):
+        """QEMU's own word for the guest, which does not need the console: running, paused, ..., or None when QEMU has ended."""
+        if not self._qmp or self._process.poll() is not None:
+            return None
+        try:
+            return self._qmp.execute("query-status")["status"]
+        except (OSError, ValueError, RuntimeError):
+            return None
+
+    def _gone(self, message):
+        # QEMU closes the console a moment before it ends, so give it time to do so.
+        end = time.monotonic() + 3
+        while self._process.poll() is None and time.monotonic() < end:
+            time.sleep(0.05)
+        status = self.guest_status()
+        return CaptureLost(f"the capture was lost while the guest was {status}; {message}") if status else SerialClosed(message)
+
+    def lose_capture(self):
+        """Break the console connection, and leave the guest alone."""
+        self.event("console capture interrupted")
+        self._sock.shutdown(socket.SHUT_RDWR)
+
+    def _remove_variables(self):
+        if self._vars and not self.variables:
+            self._vars.unlink(missing_ok=True)
+
     def __exit__(self, *_exception):
-        ended = "stopped by the test" if self._process.poll() is None else self._ended_by() or "power cut"
+        status = self.guest_status()
+        ended = self._end(status)
+        if ended.startswith((CAPTURE_LOST, MACHINE_LOST)):
+            self.lost = ended
+        self._step("shutdown", by=ended, guest=status)
         if self._process.poll() is None:
             self._process.terminate()
             try:
@@ -687,8 +766,7 @@ class SerialVM(SerialChannel):
         self.close(ended)
         if self._qmp:
             self._qmp.close()
-        if self._vars and not self.variables:
-            self._vars.unlink(missing_ok=True)
+        self._remove_variables()
         if self.lossy:
             for number, disk in enumerate(self.disks):
                 self._overlay(number).unlink(missing_ok=True)
@@ -696,6 +774,25 @@ class SerialVM(SerialChannel):
                 self._writes(number).unlink()
                 if self._cut:
                     self.events.append(f"disk{number} kept {kept} writes that were flushed, and lost {lost} that were not")
+        self._step("cleanup", machineGone=self._process.poll() is not None, left=[
+            path.name for path in (*([] if self.variables or not self._vars else [self._vars]),
+                                   *(self._overlay(number) for number in range(len(self.disks)) if self.lossy)) if path.exists()])
+        (self.out_dir / "lifecycle.json").write_text(json.dumps(self.lifecycle, indent=2) + "\n")
+
+    def _end(self, status):
+        """Who ended this start, for the last record of the trace."""
+        if self._process.poll() is None:
+            return f"{CAPTURE_LOST} while the guest was {status}" if self._closed and status else "stopped by the test"
+        reason = self._ended_by()
+        by_itself = reason and not reason.startswith("host-")
+        if not by_itself and not self._cut_at:
+            why = f"QEMU says {reason}" if reason else f"QEMU ended with status {self._process.returncode}"
+            return f"{MACHINE_LOST}: {why}, and neither the guest nor the test had asked for it"
+        ended, moment = (reason, self._ended_at) if by_itself else ("power cut", self._cut_at)
+        # QEMU closes the console after the guest has ended. A console that closed earlier missed the end.
+        if moment and self._closed_at and self._closed_at < moment:
+            return f"{CAPTURE_LOST} before the end of the guest: {ended}"
+        return ended
 
     def type_on_keyboard(self, text):
         """Type on the machine's own keyboard, which belongs to the console on its screen. A line end is Enter."""
@@ -736,6 +833,7 @@ class SerialVM(SerialChannel):
             # these lengths belongs to stopping the machine and not to the guest.
             self._cut = [self._writes(number).stat().st_size for number in range(len(self.disks))]
             self._qmp.execute("stop")
+        self._cut_at = time.time()
         self._process.kill()
         self._process.wait()
 
@@ -779,6 +877,8 @@ class SerialVM(SerialChannel):
             for event in self._qmp.events:
                 if event.get("event") == "SHUTDOWN":
                     self.exit_reason = event["data"]["reason"]
+                    at = event.get("timestamp", {})
+                    self._ended_at = at.get("seconds", 0) + at.get("microseconds", 0) / 1e6
         return self.exit_reason
 
     def firmware_log(self):

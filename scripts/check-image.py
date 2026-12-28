@@ -28,6 +28,7 @@ from ferox_image import archivers, assets, boot_path, iso_layout, linkage, lock,
 from ferox_image.documents import Refusal  # noqa: E402
 
 PROFILE = ROOT / "image/profile"
+ROUTES = ROOT / "image/boot-routes.json"
 MANIFEST = ROOT / "image/toolchain.json"
 
 
@@ -135,8 +136,14 @@ def run(args) -> object:
         files = toolchain.origins(toolchain.trace(args.run, stdout=sys.stderr), policy.base.inventory)
         return {"fingerprint": toolchain.fingerprint(files), "files": files}
     rows = included(policy, args)
-    return {"entries": iso_layout.representation(iso_layout.inspect(args.file), tuple(row.firmware for row in rows)),
-            "paths": boot_path.follow(boot_path.Medium.open(args.file), rows)}
+    entries = iso_layout.representation(iso_layout.inspect(args.file), tuple(row.firmware for row in rows))
+    report = boot_path.review(boot_path.Medium.open(args.file), rows, boot_path.read_policy(ROUTES.read_bytes()))
+    boot_path.check_transports(report)
+    # The whole report goes to a file; these are the lines for the log of a build.
+    print(f"one root, {json.dumps(report['payload']['roots'])}", file=sys.stderr)
+    for name, ways in report["transports"].items():
+        print(f"{name}: {report['routes'][name]['loader']['digest']}; {json.dumps(ways)}", file=sys.stderr)
+    return {"entries": entries, "paths": report}
 
 
 def main() -> int:
