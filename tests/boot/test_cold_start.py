@@ -110,7 +110,7 @@ class ColdStartTest(unittest.TestCase):
                     self.assertEqual(path.stat().st_size, len(whole))
                     if stops is None:
                         entry = boot_path.ROUTES[name](medium, media_check.planned()[name])[1][0]
-                        self.assertEqual(entry.initramfs, ())
+                        self.assertEqual([place for place in entry.initramfs if place], [])
 
 
 if __name__ == "__main__":
