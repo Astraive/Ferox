@@ -74,7 +74,8 @@ class ProfileTest(unittest.TestCase):
     def test_microcode_is_loaded_early(self):
         hooks = re.search(r"^HOOKS=\((.*)\)$", (OVERLAY / "etc/mkinitcpio.conf.d/archiso.conf").read_text(), re.M)
         # "autodetect" would fit the build machine only. "ferox-live" adds the microcode; test_early_boot.py reads it.
-        self.assertEqual(hooks[1].split(), ["base", "udev", "ferox-live"])
+        # It is before "udev", which is the first to use the file systems that it checks.
+        self.assertEqual(hooks[1].split(), ["base", "ferox-live", "udev"])
         self.assertIn("add_file_early - /kernel/x86/microcode/GenuineIntel.bin",
                       (OVERLAY / "etc/initcpio/install/ferox-live").read_text())
 
@@ -121,6 +122,14 @@ class SafeDefaultsTest(unittest.TestCase):
                  if path.name != "ferox-install" and "--autologin" in path.read_text()]
         self.assertCountEqual(found, [f"etc/systemd/system/{unit}@.service.d/ferox-live-autologin.conf"
                                       for unit in ("getty", "serial-getty")])
+
+    def test_a_shell_that_cannot_run_is_not_started_for_ever(self):
+        """The guest test breaks the shell on the serial line only, so the screen's file is read here."""
+        for unit in ("getty", "serial-getty"):
+            with self.subTest(unit):
+                text = (OVERLAY / f"etc/systemd/system/{unit}@.service.d/ferox-live-autologin.conf").read_text()
+                section = text.partition("[Unit]\n")[2].partition("\n[")[0].split()
+                self.assertEqual(section, ["StartLimitIntervalSec=120", "StartLimitBurst=10"])
 
     def test_connectivity_check_is_off(self):
         config = configparser.ConfigParser()

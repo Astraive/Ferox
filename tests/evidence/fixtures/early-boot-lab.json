@@ -74,7 +74,7 @@
   "links": {
     "bin": "usr/bin", "lib": "usr/lib", "lib64": "usr/lib", "sbin": "usr/bin", "usr/lib64": "lib", "usr/sbin": "bin",
     "usr/bin/ash": "busybox", "usr/bin/awk": "busybox", "usr/bin/cat": "busybox", "usr/bin/cp": "busybox", "usr/bin/cut": "busybox", "usr/bin/dd": "busybox",
-    "usr/bin/env": "busybox", "usr/bin/grep": "busybox", "usr/bin/head": "busybox", "usr/bin/hexdump": "busybox", "usr/bin/ln": "busybox", "usr/bin/mkdir": "busybox",
+    "usr/bin/env": "busybox", "usr/bin/grep": "busybox", "usr/bin/head": "busybox", "usr/bin/hexdump": "busybox", "usr/bin/ln": "busybox", "usr/bin/mkdir": "busybox", "usr/bin/mknod": "busybox",
     "usr/bin/paste": "busybox", "usr/bin/readlink": "busybox", "usr/bin/rm": "busybox", "usr/bin/sed": "busybox", "usr/bin/sh": "busybox", "usr/bin/sha512sum": "busybox",
     "usr/bin/sleep": "busybox", "usr/bin/sort": "busybox", "usr/bin/stat": "busybox", "usr/bin/tail": "busybox", "usr/bin/tee": "busybox", "usr/bin/uname": "busybox",
     "usr/lib/systemd/systemd-udevd": "../../bin/udevadm", "usr/bin/modprobe": "kmod", "usr/lib/libzstd.so.1": "libzstd.so.1.6.0", "var/run": "../run"

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-250",
+  "deliverable": "Absolute-path reproducibility test",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_250.py",
+    "revision": "141d8f70ea6b8dce3c392770160d277c7ccbe9bbf27a0f534a2d7806a90eff30"
+  },
+  "cases": [
+    {
+      "id": "two-directories",
+      "role": "reference",
+      "situation": "Build the same inputs in two directories whose paths have other lengths and names.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "receipt-1.json": "034374e10bbe46ddf3bb6aefb16463e340d6b5671377545694147a5a7540fec5",
+        "receipt-2.json": "dc1ac64a13da437cdc31331c3b4937fb5a0be1a805c7d7f1668a8960e120b05d"
+      },
+      "expected": "Compare final output digests and preserve both jobs' receipts.",
+      "required": {
+        "independent": "eligible",
+        "sameBytes": true,
+        "verdict": "reproduced"
+      },
+      "observed": {
+        "images": [
+          "1ca3a93332a85042956d6156e47db4dc88e3a320edca6ee864a6985245591c8d",
+          "1ca3a93332a85042956d6156e47db4dc88e3a320edca6ee864a6985245591c8d"
+        ],
+        "independent": "eligible",
+        "sameBytes": true,
+        "verdict": "reproduced"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "path-in-a-file",
+      "role": "contrasting",
+      "situation": "Let a hook of the build write the path of its job into one file.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Identify the leaked path class without exposing host details.",
+      "required": {
+        "first": {
+          "change": "changed",
+          "fields": [
+            "digest"
+          ],
+          "path": "usr/lib/built-in",
+          "stage": "the fixture's hook"
+        },
+        "found": [
+          [
+            "leaked-path",
+            "/usr/lib/built-in",
+            [
+              "work directory"
+            ]
+          ],
+          [
+            "leaked-path",
+            "/usr/lib/built-in",
+            [
+              "work directory"
+            ]
+          ]
+        ],
+        "pathShown": false,
+        "verdict": "nondeterministic"
+      },
+      "observed": {
+        "first": {
+          "change": "changed",
+          "fields": [
+            "digest"
+          ],
+          "path": "usr/lib/built-in",
+          "stage": "the fixture's hook"
+        },
+        "found": [
+          [
+            "leaked-path",
+            "/usr/lib/built-in",
+            [
+              "work directory"
+            ]
+          ],
+          [
+            "leaked-path",
+            "/usr/lib/built-in",
+            [
+              "work directory"
+            ]
+          ]
+        ],
+        "pathShown": false,
+        "verdict": "nondeterministic"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "Files of packages are not searched: they come as they are. Neither is what is compressed, apart from the comparison of all bytes."
+  ]
+}

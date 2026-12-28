@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-255",
+  "deliverable": "Input equivalence check",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_255.py",
+    "revision": "302e49440cccd110b3ff4dbd6366bb8a784acc7904c776b489ac9a8f31ff6e53"
+  },
+  "cases": [
+    {
+      "id": "same-inputs",
+      "role": "reference",
+      "situation": "Build the same inputs in two jobs, once with equal output, and once with a file that differs without a reason.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Return a reproducibility verdict tied to both identities.",
+      "required": {
+        "equal": {
+          "firstLayer": null,
+          "images": 1,
+          "inputs": 1,
+          "verdict": "reproduced"
+        },
+        "unequal": {
+          "firstLayer": "root-entry",
+          "images": 2,
+          "inputs": 1,
+          "verdict": "nondeterministic"
+        }
+      },
+      "observed": {
+        "builds": [
+          {
+            "finishedAt": "2026-01-02T00:00:00Z",
+            "id": "7692c3ad3540bb803c020b3aee66cd88",
+            "image": "3ba50f0007a3dee6ff6f4648c62e8ddbe60091e8a3c0393fabc435f15c6f176f",
+            "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+            "revision": "0000000000000000000000000000000000000000",
+            "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+          },
+          {
+            "finishedAt": "2026-01-02T00:00:00Z",
+            "id": "3fc4ccfe745870e2c0d99f71f30ff065",
+            "image": "3ba50f0007a3dee6ff6f4648c62e8ddbe60091e8a3c0393fabc435f15c6f176f",
+            "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+            "revision": "0000000000000000000000000000000000000000",
+            "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+          }
+        ],
+        "equal": {
+          "firstLayer": null,
+          "images": 1,
+          "inputs": 1,
+          "verdict": "reproduced"
+        },
+        "unequal": {
+          "firstLayer": "root-entry",
+          "images": 2,
+          "inputs": 1,
+          "verdict": "nondeterministic"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "other-helper",
+      "role": "contrasting",
+      "situation": "Let the second job have another revision of the packer, once with another output and once with the same.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Report different inputs instead of unexplained nondeterminism.",
+      "required": {
+        "named": [
+          {
+            "path": "tools",
+            "tool": [
+              "mksquashfs"
+            ]
+          }
+        ],
+        "otherOutput": {
+          "firstLayer": "input-set",
+          "images": 2,
+          "inputs": 2,
+          "verdict": "different-inputs"
+        },
+        "sameOutput": {
+          "firstLayer": "input-set",
+          "images": 1,
+          "inputs": 2,
+          "verdict": "different-inputs"
+        }
+      },
+      "observed": {
+        "named": [
+          {
+            "path": "tools",
+            "tool": [
+              "mksquashfs"
+            ]
+          }
+        ],
+        "otherOutput": {
+          "firstLayer": "input-set",
+          "images": 2,
+          "inputs": 2,
+          "verdict": "different-inputs"
+        },
+        "sameOutput": {
+          "firstLayer": "input-set",
+          "images": 1,
+          "inputs": 2,
+          "verdict": "different-inputs"
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "The other revision of the packer is another version in the receipt; its output is made by hand."
+  ]
+}

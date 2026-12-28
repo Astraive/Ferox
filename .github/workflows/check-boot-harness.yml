@@ -7,6 +7,10 @@ name: Check the boot test harness
       - tests/boot/check-harness.sh
       - tests/boot/power_and_fault_test.py
       - tests/boot/trace_view.py
+      - tests/boot/launch_plan.py
+      - tests/boot/attempts.py
+      - tests/boot/media_check.py
+      - image/targets.json
       - tests/boot/make-fixture.sh
       - tests/boot/fixtures.json
       - tests/toolchain/fixtures/small-medium/**

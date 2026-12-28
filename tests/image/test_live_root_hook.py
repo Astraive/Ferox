@@ -114,8 +114,59 @@ class HookTest(unittest.TestCase):
                     self.assertIn(says, self.hook([], f"medium={directory} wanted_root=/airootfs.sfs device=/dev/sr0 image={IMAGE}\n"
                                                   "find_payload && check_payload", ("copytoram=n",)))
 
+    def test_a_cleanup_says_what_is_left(self):
+        """The mounts and the loop devices are made up, and nothing is unmounted."""
+        ordinary = "proc /proc proc rw 0 0\n"
+        for name, mounts, loops, says in (
+                ("nothing", ordinary, "", "cleanup: complete, no mount and no loop device of the search is left\n"),
+                ("the medium", ordinary + "/dev/sr0 /run/archiso/bootmnt iso9660 ro 0 0\n", "",
+                 "cleanup: incomplete, these are left: /run/archiso/bootmnt\n"),
+                ("the root", ordinary + "overlay /new_root overlay rw 0 0\n", "", "cleanup: incomplete, these are left: /new_root\n"),
+                ("a loop device", ordinary, "/dev/loop0", "cleanup: incomplete, these are left: /dev/loop0\n")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                hook, table = Path(directory) / "hook", Path(directory) / "mounts"
+                table.write_text(mounts)
+                hook.write_text(HOOK.read_text().replace("/proc/mounts", str(table)))
+                out = self.hook([], f"""
+                    . {hook}
+                    record={directory}/record
+                    umount() {{ :; }}
+                    losetup() {{ [ "$1" != --list ] || printf "%s" "{loops}"; }}
+                    release /new_root""")
+                self.assertTrue(out.endswith(says), out)
+
     def test_init_waits_for_no_device_of_the_command_line(self):
         self.assertEqual(self.hook([], 'root=/dev/sda1; run_hook; echo "<$root> $mount_handler"'), "<> mount_live_root\n")
+
+
+class LiveStartedTest(unittest.TestCase):
+    """The first service of the live root, with made-up tables of mounts."""
+
+    def test_a_number_that_was_used_again_is_another_mount(self):
+        early = "21 1 0:19 / /proc rw - proc proc rw\n22 1 0:20 / /sys rw - sysfs sys rw\n"
+        root, again = "30 1 0:27 / / rw - overlay airootfs rw\n", "21 30 0:31 / /proc rw - proc proc rw\n"
+        for name, table, says in (
+                ("the same", early + root, "mounts: the same after the switch"),
+                ("used again", early.splitlines(keepends=True)[1] + root + again,
+                 "mounts: lost at the switch: systemd mounted /proc again, before any service"),
+                ("gone", early.splitlines(keepends=True)[1] + root, "mounts: lost at the switch: /proc is not there")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                work = Path(directory)
+                (work / "record").write_text("live-root 12345678.1 mounts: at the switch: /proc=21 /sys=22\n"
+                                             "live-root 12345678.1 handover: to /sbin/init of the root /dev/loop0\n")
+                (work / "mountinfo").write_text(table)
+                (work / "boot_id").write_text("12345678-1234-1234-1234-123456789abc\n")
+                (work / "comm").write_text("systemd\n")
+                (work / "console").touch()
+                text = (ROOT / "image/profile/airootfs/usr/lib/ferox/live-started").read_text()
+                for place, copy in (("/run/initramfs/live-root", "record"), ("/proc/self/mountinfo", "mountinfo"),
+                                    ("/proc/sys/kernel/random/boot_id", "boot_id"), ("/proc/1/comm", "comm"), ("/dev/console", "console")):
+                    self.assertIn(place, text)
+                    text = text.replace(place, str(work / copy))
+                script = "findmnt() { echo lowerdir=/run/archiso/airootfs; }\n" + text
+                run = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
+                self.assertEqual(run.stderr, "")
+                self.assertEqual((work / "record").read_text().splitlines()[2], f"live-root 12345678.1 {says}")
 
 
 class TopologyTest(unittest.TestCase):
@@ -276,6 +327,83 @@ class TopologyTest(unittest.TestCase):
         self.assertIn("STOP at medium: missing-topology:", run.stdout)
         self.assertNotIn("medium-lost", run.stdout)
         self.assertEqual(calls, ["settle", "probe", "settle", "probe", "sleep"])
+
+
+class KernelMountsTest(unittest.TestCase):
+    """The check before udev, against a made-up table of mounts. Real starts are in tests/boot/early_mounts_test.py."""
+
+    ALL = (("proc", "/proc"), ("sysfs", "/sys"), ("devtmpfs", "/dev"), ("tmpfs", "/run"))
+
+    def observe(self, rows=ALL, files: tuple[str, ...] = (), record: str = "", gone: str = "", script="check_mounts") -> tuple[str, list[str]]:
+        """What a script with the hook's functions says, and the table of mounts afterwards."""
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            for name in ("proc/sys/kernel/random", "proc/1", "sys/class/tty/console", "dev", "run/initramfs"):
+                (work / name).mkdir(parents=True)
+            (work / "proc/sys/kernel/random/boot_id").write_text("12345678-1234-1234-1234-123456789abc\n")
+            (work / "proc/1/comm").write_text("init\n")
+            (work / "proc/mounts").write_text("".join(f"x {place} {kind} rw 0 0\n" for kind, place in rows))
+            (work / "sys/class/tty/console/active").write_text("tty0 ttyS0\n")
+            for name in {"console", "tty0", "ttyS0"} - {gone}:
+                (work / "dev" / name).symlink_to("/dev/null")
+            for name in files:
+                (work / "run" / name).write_text("")
+            if record:
+                (work / "run/initramfs/live-root").write_text(record)
+            source = HOOK.read_text()
+            for place in ("/proc/", "/sys/class", "/dev/", "/run/"):
+                source = source.replace(place, f"{work}{place}")
+            (work / "hook").write_text(source)
+            setup = f"""
+                . {work}/hook
+                settings={work}/settings
+                echo root=x >"$settings"
+                mount() {{ echo "x $6 $2 rw 0 0" >>{work}/proc/mounts; echo "mount $*"; }}
+            """
+            run = subprocess.run(["sh", "-c", setup + script], capture_output=True, text=True, timeout=10, check=False)
+            self.assertEqual(run.stderr, "")
+            return (run.stdout.replace(str(work), ""),
+                    [" ".join(line.split()[1:3]) for line in (work / "proc/mounts").read_text().splitlines()])
+
+    def test_all_four_are_there_once(self):
+        out, _ = self.observe()
+        self.assertEqual(out, "live-root 12345678.1 mounts: /proc proc, /sys sysfs, /dev devtmpfs, /run tmpfs, process 1 is init, "
+                              "the console is ttyS0\n")
+
+    def test_what_is_missing_is_named_and_mounted_once(self):
+        for row in self.ALL:
+            with self.subTest(row):
+                out, table = self.observe([other for other in self.ALL if other != row],
+                                          script="check_mounts; mount_missing; mount_missing; check_mounts")
+                self.assertIn(f"STOP at mounts: missing-mount: nothing is mounted at {row[1]}, and ", out)
+                self.assertEqual(out.count("mount -t"), 1)
+                self.assertIn(" mounts: /proc proc, /sys sysfs, ", out)
+                self.assertEqual(sorted(table), sorted(f"{place} {kind}" for kind, place in self.ALL))
+
+    def test_a_foreign_mount_is_left_as_it_is(self):
+        for rows, has in (([("proc", "/proc"), ("tmpfs", "/sys"), ("devtmpfs", "/dev"), ("tmpfs", "/run")], "tmpfs"),
+                          ([*self.ALL, ("tmpfs", "/sys")], "sysfs tmpfs"), ([*self.ALL, ("sysfs", "/sys")], "sysfs sysfs")):
+            with self.subTest(has):
+                out, table = self.observe(rows, script="mount_missing; check_mounts")
+                self.assertIn(f"STOP at mounts: conflicting-mount: /sys has to have sysfs once, and has: {has}. ", out)
+                self.assertNotIn("mount -t", out)
+                self.assertEqual(table, [f"{place} {kind}" for kind, place in rows])
+
+    def test_the_runtime_directory_is_of_this_start(self):
+        for files, record, says in ((("ferox-marker",), "", "it has /run/ferox-marker"),
+                                    (("initramfs/marker",), "", "it has /run/initramfs/marker"),
+                                    ((), "live-root aaaaaaaa.1 handover: to /sbin/init\n", "it has /run/initramfs/live-root of another start"),
+                                    ((), "live-root 12345678.1 STOP at mounts\nlive-root 00000000.1 STOP at mounts\n", None),
+                                    (("initramfs/rdlogger.pipe",), "", None)):
+            with self.subTest(says=says, files=files):
+                out, _ = self.observe(files=files, record=record)
+                self.assertEqual("STOP" in out, says is not None)
+                self.assertIn(says or " mounts: /proc proc", out)
+
+    def test_each_console_of_the_kernel_has_a_device(self):
+        for name in ("console", "tty0", "ttyS0"):
+            with self.subTest(name):
+                self.assertIn(f"STOP at mounts: missing-console: the kernel's console is {name}, ", self.observe(gone=name)[0])
 
 
 if __name__ == "__main__":

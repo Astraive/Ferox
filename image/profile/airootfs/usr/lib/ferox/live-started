@@ -1,12 +1,41 @@
 #!/usr/bin/bash
 # Live medium only. The initramfs can only say that it hands over to a root. This says that a program of that root runs,
-# as the last line of the same start in /run/initramfs/live-root and on the console.
+# as the last line of the same start in /run/initramfs/live-root and on the console. Before that it says whether /proc,
+# /sys, /dev and /run are still the mounts that the initramfs had.
 record=/run/initramfs/live-root
 read -r start </proc/sys/kernel/random/boot_id
 read -r program </proc/1/comm
-[[ $(tail -n 1 "$record") =~ ^live-root\ [0-9a-f]+\.([0-9]+)\ handover: ]] || exit 1
-attempt="${BASH_REMATCH[1]}"
+
+# args: attempt, the rest of the line
+say() {
+    echo "live-root ${start::8}.$1 $2" >/dev/console
+    [[ ! -e $record ]] || echo "live-root ${start::8}.$1 $2" >>"$record"
+}
+
+mapfile -t last < <(tail -n 2 "$record" 2>/dev/null)
+if [[ ! ${last[1]} =~ ^live-root\ [0-9a-f]+\.([0-9]+)\ handover:\  ]]; then
+    say 0 "STOP at started: lost-record: /run is not the one of the initramfs. This service is the first that needs it"
+    exit 1
+fi
+attempt="${BASH_REMATCH[1]}" lost=""
+# The kernel may give the number of a lost mount to the next one. But it lists mounts in the order in which they were made, and
+# the four are older than the root.
+for row in ${last[0]#*mounts: at the switch: }; do
+    number="$(awk -v place="${row%=*}" '$5 == "/" { late="-late" } $5 == place { printf "%s%s%s", sep, $1, late; sep="," }' \
+        /proc/self/mountinfo)"
+    case "$number" in
+        "${row#*=}") ;;
+        '') lost+="${lost:+, }${row%=*} is not there" ;;
+        *) lost+="${lost:+, }$program mounted ${row%=*} again, before any service" ;;
+    esac
+done
+if [[ $lost ]]; then
+    say "$attempt" "mounts: lost at the switch: $lost"
+else
+    say "$attempt" "mounts: the same after the switch"
+fi
+
 # What lies under / now, not what the record says.
 base="$(findmnt --noheadings --output OPTIONS / | grep -o 'lowerdir=[^,]*')"
 root="$(findmnt --noheadings --output SOURCE "${base#lowerdir=}")"
-echo "live-root ${start::8}.$attempt started: $program runs from the root $root" | tee -a "$record" >/dev/console
+say "$attempt" "started: $program runs from the root $root"

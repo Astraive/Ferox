@@ -1,0 +1,545 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-291/this-candidate",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:00:53Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Ask the running system for its kernel, its image and its packed root, with uname, pacman, /proc/cmdline, findmnt, losetup and sha512sum. Expected: Match the running kernel and root to the candidate evidence. Observed: {\"backing\": \"/run/archiso/bootmnt/ferox/x86_64/airootfs.sfs\", \"candidate\": {\"image\": \"0a99e040e41468e1e418e9f0b91b3181898a6263f8d5f3e5f1b8ca49def288a4\", \"kernel\": \"7.3.8.arch1-1\", \"root\": \"228d64ed67f9ca385b620ba036dcdb7c9a2fd472afe604c5d1cde5213db20c3d5900c6d7dfc676b334c9cb99bee7e4e29101e1464e33ddaaae23d865530ceff4\"}, \"differences\": [], \"kernelPackage\": \"linux\", \"receiptIsOfThisISO\": true, \"release\": \"7.3.8-arch1-1\", \"running\": {\"image\": \"0a99e040e41468e1e418e9f0b91b3181898a6263f8d5f3e5f1b8ca49def288a4\", \"kernel\": \"7.3.8.arch1-1\", \"root\": \"228d64ed67f9ca385b620ba036dcdb7c9a2fd472afe604c5d1cde5213db20c3d5900c6d7dfc676b334c9cb99bee7e4e29101e1464e33ddaaae23d865530ceff4\"}}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-291/another-manifest",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:00:53Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Compare the same answers with the manifest of another image that also calls itself Ferox Linux (prototype) and has the same kernel. Expected: Flag the incorrect association despite similar release text. Observed: {\"codes\": [\"other-candidate\", \"other-candidate\"], \"flagged\": [\"image\", \"root\"], \"messages\": [\"/image: other-candidate: is '0a99e040e41468e1e418e9f0b91b3181898a6263f8d5f3e5f1b8ca49def288a4' in the running system, and '0000000000000000000000000000000000000000000000000000000000000000' in the candidate (image)\", \"/root: other-candidate: is '228d64ed67f9ca385b620ba036dcdb7c9a2fd472afe604c5d1cde5213db20c3d5900c6d7dfc676b334c9cb99bee7e4e29101e1464e33ddaaae23d865530ceff4' in the running system, and '00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000' in the candidate (root)\"], \"releaseText\": \"Ferox Linux (prototype)\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The contrast was made up on the machine that runs the test. The guest was not changed for it."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-292/shell-owner",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:20Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Ask the package records which package the live user's shell comes from. Expected: Resolve its exact package origin without a repository refresh. Observed: {\"answer\": \"/usr/bin/bash is owned by bash 5.3.20-1\", \"interfaces\": [\"lo\"], \"lockedDigest\": \"sha256:73a67dc509ed4a6dd64e4c7eca2895643f48083940f49431782ce78c4d4619e1\", \"lockedFile\": \"core/bash-5.3.20-1-x86_64.pkg.tar.zst\", \"packager\": \"Tobias Powalowski <tpowa@archlinux.org>\", \"refreshed\": [], \"validatedBy\": \"Signature\", \"version\": \"5.3.20-1\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The repository and the digest are those of the input lock. The installed records name the version and the packager."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-292/unowned-file",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:21Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Ask the same about a file that the test has just made. Expected: Report the absent owner rather than manufacturing package attribution. Observed: {\"answer\": \"error: No package owns /tmp/ferox-unowned\", \"status\": 1}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-293/required-service",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:23Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Inspect the login service serial-getty@ttyS0.service and systemd-logind.service with systemctl, and what wants them. Expected: Map observed status to the approved startup graph. Observed: {\"consumers\": {\"serial-getty@ttyS0.service\": [\"getty.target\"], \"systemd-logind.service\": [\"multi-user.target\"]}, \"expectedConsumers\": [true, true], \"planned\": {\"serial-getty@ttyS0.service\": true, \"systemd-logind.service\": true}, \"reaches\": true, \"reasons\": {\"serial-getty@ttyS0.service\": \"The login on the serial console.\", \"systemd-logind.service\": \"Tracks sessions and the power button. A login works without it.\"}, \"states\": {\"serial-getty@ttyS0.service\": \"active running\", \"systemd-logind.service\": \"active running\"}, \"statusReadable\": true, \"tree\": [\"serial-getty@ttyS0.service\", \"getty.target\", \"multi-user.target\"]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-293/inactive-service",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:24Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Inspect systemd-timesyncd.service, which is installed and off. Expected: Show the different state without starting it. Observed: {\"after\": {\"ActiveEnterTimestampMonotonic\": \"0\", \"ActiveState\": \"inactive\", \"LoadState\": \"loaded\", \"SubState\": \"dead\", \"UnitFileState\": \"disabled\"}, \"before\": {\"ActiveEnterTimestampMonotonic\": \"0\", \"ActiveState\": \"inactive\", \"LoadState\": \"loaded\", \"SubState\": \"dead\", \"UnitFileState\": \"disabled\"}, \"said\": true, \"status\": 3, \"unchanged\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-294/observe-and-return",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:26Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "As the notice at login says, put sudo before one harmless question, about root's account. Expected: The operation and subsequent ordinary context are both observable. Observed: {\"after\": \"live 1000 /dev/ttyS0\", \"answer\": [\"root\", \"L\"], \"during\": \"root\", \"logged\": 1, \"notice\": true, \"withoutSudo\": \"refused\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-294/declined",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:01:51Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "In a fresh start, type the same command and take it back with Ctrl-C. Expected: Retain an ordinary usable shell with no administrative effect. Observed: {\"after\": \"live 1000 /dev/ttyS0\", \"answers\": \"4\", \"logged\": 0, \"loggedBefore\": 0}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-187/offline",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:02:19Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Read the clock, the zone and the synchronization with timedatectl and date, and the computer's clock from the kernel, without a network. Expected: Show the configured fallback and honest sync status. Observed: {\"date\": \"UTC +0000\", \"followsTheComputersClock\": true, \"interfaces\": [\"lo\"], \"readable\": true, \"secondsApart\": 1, \"service\": \"inactive\", \"status\": 0, \"synchronized\": \"no\", \"timesyncd\": \"inactive\", \"zone\": \"UTC (UTC, +0000)\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-295/offline",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:02:19Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Read the clock, the zone and the synchronization with timedatectl and date, and the computer's clock from the kernel, without a network. Expected: Record the actual offline status and selected fallback. Observed: {\"date\": \"UTC +0000\", \"followsTheComputersClock\": true, \"interfaces\": [\"lo\"], \"readable\": true, \"secondsApart\": 1, \"service\": \"inactive\", \"status\": 0, \"synchronized\": \"no\", \"timesyncd\": \"inactive\", \"zone\": \"UTC (UTC, +0000)\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-187/unset-zone",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:02:22Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Take the setting of the time zone away, /etc/localtime. Expected: Retain a documented safe default without claiming synchronized time. Observed: {\"date\": \"UTC +0000\", \"interfaces\": [\"lo\"], \"readable\": true, \"service\": \"inactive\", \"setting\": \"absent\", \"status\": 0, \"synchronized\": \"no\", \"timesyncd\": \"inactive\", \"zone\": \"UTC (UTC, +0000)\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-295/no-zone-data",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:02:27Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Hide the data of all time zones, and read the same. Expected: Preserve readable status without fetching external data. Observed: {\"back\": {\"date\": \"UTC +0000\", \"interfaces\": [\"lo\"], \"readable\": true, \"service\": \"inactive\", \"status\": 0, \"synchronized\": \"no\", \"timesyncd\": \"inactive\", \"zone\": \"UTC (UTC, +0000)\"}, \"date\": \"UTC +0000\", \"interfaces\": [\"lo\"], \"readable\": true, \"service\": \"inactive\", \"status\": 0, \"synchronized\": \"no\", \"timesyncd\": \"inactive\", \"unknownZone\": \"+0000\", \"zone\": \"UTC (UTC, +0000)\", \"zoneFiles\": \"0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-189/every-command",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:07:59Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Ask each essential command for its own usage text, with --help. Expected: Show how to inspect the selected operation offline. Observed: {\"commands\": 31, \"matrix\": {\"bash\": {\"line\": \"Usage:\\tbash [GNU long option] [option] ...\", \"lines\": 29, \"topic\": true, \"usage\": true}, \"cat\": {\"line\": \"Usage: cat [OPTION]... [FILE]...\", \"lines\": 28, \"topic\": true, \"usage\": true}, \"cp\": {\"line\": \"Usage: cp [OPTION]... [-T] SOURCE DEST\", \"lines\": 128, \"topic\": true, \"usage\": true}, \"ferox-install\": {\"line\": \"Usage: ferox-install [--disk /dev/X] [options]\", \"lines\": 23, \"topic\": true, \"usage\": true}, \"ferox-restore\": {\"line\": \"Usage: ferox-restore [--disk /dev/X] [options]\", \"lines\": 15, \"topic\": true, \"usage\": true}, \"ferox-status\": {\"line\": \"ferox-status\", \"lines\": 6, \"topic\": true, \"usage\": true}, \"find\": {\"line\": \"Usage: find [-H] [-L] [-P] [-Olevel] [-D debugopts] [path...] [expression]\", \"lines\": 48, \"topic\": true, \"usage\": true}, \"grep\": {\"line\": \"Usage: grep [OPTION]... PATTERNS [FILE]...\", \"lines\": 74, \"topic\": true, \"usage\": true}, \"ip\": {\"line\": \"Usage: ip [ OPTIONS ] OBJECT { COMMAND | help }\", \"lines\": 15, \"topic\": true, \"usage\": true}, \"journalctl\": {\"line\": \"> journalctl [OPTION…] [MATCH…]\", \"lines\": 97, \"topic\": true, \"usage\": true}, \"less\": {\"line\": \"Commands marked with * may be preceded by a number, _N.\", \"lines\": 338, \"topic\": true, \"usage\": true}, \"ls\": {\"line\": \"Usage: ls [OPTION]... [FILE]...\", \"lines\": 177, \"topic\": true, \"usage\": true}, \"lsblk\": {\"line\": \"Usage:\", \"lines\": 51, \"topic\": true, \"usage\": true}, \"man\": {\"line\": \"Usage: man [OPTION...] [SECTION] PAGE...\", \"lines\": 73, \"topic\": true, \"usage\": true}, \"mkdir\": {\"line\": \"Usage: mkdir [OPTION]... DIRECTORY...\", \"lines\": 27, \"topic\": true, \"usage\": true}, \"mount\": {\"line\": \"Usage:\", \"lines\": 75, \"topic\": true, \"usage\": true}, \"mv\": {\"line\": \"Usage: mv [OPTION]... [-T] SOURCE DEST\", \"lines\": 69, \"topic\": true, \"usage\": true}, \"nano\": {\"line\": \"Usage: nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...\", \"lines\": 66, \"topic\": true, \"usage\": true}, \"nmtui\": {\"line\": \"Usage:\", \"lines\": 5, \"topic\": true, \"usage\": true}, \"pacman\": {\"line\": \"usage:  pacman <operation> [...]\", \"lines\": 13, \"topic\": true, \"usage\": true}, \"passwd\": {\"line\": \"Usage: passwd [options] [LOGIN]\", \"lines\": 21, \"topic\": true, \"usage\": true}, \"poweroff\": {\"line\": \"> poweroff [OPTION…]\", \"lines\": 18, \"topic\": true, \"usage\": true}, \"ps\": {\"line\": \"Usage:\", \"lines\": 8, \"topic\": true, \"usage\": true}, \"reboot\": {\"line\": \"> reboot [OPTION…] [ARG]\", \"lines\": 18, \"topic\": true, \"usage\": true}, \"rm\": {\"line\": \"Usage: rm [OPTION]... [FILE]...\", \"lines\": 56, \"topic\": true, \"usage\": true}, \"sed\": {\"line\": \"Usage: sed [OPTION]... {script-only-if-no-other-script} [input-file]...\", \"lines\": 42, \"topic\": true, \"usage\": true}, \"sudo\": {\"line\": \"usage: sudo -h | -K | -k | -V\", \"lines\": 49, \"topic\": true, \"usage\": true}, \"systemctl\": {\"line\": \"> systemctl [OPTION…] COMMAND …\", \"lines\": 232, \"topic\": true, \"usage\": true}, \"tar\": {\"line\": \"Usage: tar [OPTION...] [FILE]...\", \"lines\": 324, \"topic\": true, \"usage\": true}, \"timedatectl\": {\"line\": \"> timedatectl [OPTION…] COMMAND …\", \"lines\": 35, \"topic\": true, \"usage\": true}, \"umount\": {\"line\": \"Usage:\", \"lines\": 30, \"topic\": true, \"usage\": true}}, \"topics\": {\"ip\": \"addr\", \"journalctl\": \"--boot\", \"lsblk\": \"--fs\", \"pacman\": \"--query\", \"systemctl\": \"status\", \"timedatectl\": \"status\"}, \"unusable\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-189/no-documentation",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:07:59Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Hide the manual pages and all other documentation, and ask each command again. Expected: Required usage remains discoverable without a browser. Observed: {\"manual\": \"No manual entry for ls\", \"manualStatus\": 16, \"sameTexts\": true, \"unusable\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-296/built-in-help",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:07:59Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Find in pacman's own usage text how to ask for the owner of a file, and ask it. Expected: The result is understandable using local resources only. Observed: {\"answer\": \"/usr/bin/ls is owned by coreutils 9.12-3\", \"found\": \"-o\", \"manual\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-296/no-manual-pages",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:07:59Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Do the same with the manual pages hidden. Expected: Keep the designated basic usage path independent of the missing bundle. Observed: {\"answer\": \"/usr/bin/ls is owned by coreutils 9.12-3\", \"found\": \"-o\", \"manual\": \"No manual entry for ls\", \"manualStatus\": 16}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-183/clean-exit",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:08:27Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Leave the first shell with exit. Expected: The approved login path becomes available again. Observed: {\"newSession\": true, \"service\": \"active\", \"who\": \"live 1000 /dev/ttyS0\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-183/failing-shell",
+    "source": {
+      "revision": "95ca9804a993fc3e8b6a080864439864dc586cd4"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "f8aba3d0af985e87d726a257d729a610b8ba3cd583a4c279a8ec0ad632ef8046"
+    },
+    "target": {
+      "id": "x86-64-qemu-uefi-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-q35-8.2, accelerator kvm, firmware uefi [OVMF_CODE_4M.fd sha256 ad23261d43116abc3747d59a7837fbf578c9586a8993f4eeba064cd07eccb083, OVMF_VARS_4M.fd sha256 5d2ac383371b408398accee7ec27c8c09ea5b74a0de0ceea6513388b15be5d1e], 2048 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "live_use_test.py",
+      "revision": "1a243bfe8ccac377cb3bd6efefbd6bcce4bb81441f313e35e7077a4722f33fac"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T12:09:36Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52284546637, attempt 1, job log",
+      "result": "Give the live user a shell that ends at once, and leave the good one. Look after 45 and 65 seconds. Then take the fault away and start the login service again. Expected: Record a bounded failure instead of an unobserved restart loop. Observed: {\"afterRepair\": \"live 1000 /dev/ttyS0\", \"bounded\": true, \"log\": \"serial-getty@ttyS0.service: Start request repeated too quickly.\", \"logged\": true, \"otherTerminal\": \"active\", \"result\": \"start-limit-hit\", \"starts\": 8, \"state\": \"failed\", \"stoppedForGood\": true}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The fault was made in the running system. The ISO was not changed."
+      ]
+    }
+  }
+]
