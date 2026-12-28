@@ -22,14 +22,18 @@ POLICY = ROOT / "image/targets.json"
 MACHINES = {"bios": "pc", "uefi": "q35"}  # the one machine on which each firmware is tested
 SOURCES = ("optical", "usb", "disk")
 # What may be attached: the id of the drive, its role, and what happens to it after the run.
+KEPT = "stays as it is"
 ROLES = {
-    "cd0": ("candidate", "stays as it is"),
-    "usb0": ("second medium", "stays as it is"),
-    "later": ("medium that is plugged in later", "stays as it is"),
-    "pflash0": ("firmware", "stays as it is"),
+    "cd0": ("candidate", KEPT),
+    "usb0": ("second medium", KEPT),
+    "later": ("medium that is plugged in later", KEPT),
+    "pflash0": ("firmware", KEPT),
     "pflash1": ("variable store", "a copy, deleted with the machine"),
 }
 TEST_DISK = ("test disk", "belongs to the test, which deletes it")
+# The devices that a test machine can have. A network card also needs a machine that may have one.
+DEVICES = {"isa-debugcon", "qemu-xhci", "usb-storage", "ide-cd", "ide-hd", "ich9-ahci", "nvme", "virtio-blk-pci"}
+CARDS = {"virtio-net-pci"}
 # Options that would attach something without an id that can be looked up here.
 UNKNOWN_STORAGE = ("-cdrom", "-hda", "-hdb", "-hdc", "-hdd", "-fda", "-fdb", "-sd", "-pflash", "-mtdblock", "-virtfs", "-fsdev")
 NETWORK_CLASS = 2  # PCI class 02h: network controller
@@ -94,7 +98,7 @@ def values(command: Sequence[str]) -> Iterable[tuple[str, dict]]:
 def inspect(command: Sequence[str], disks: Iterable[str] = (), network: bool = False) -> dict:
     """The storage and the network that a command line gives the guest. Anything without a role is refused.
 
-    `disks` has the ids of the images that the test declared.
+    `disks` has the ids of the images that the test declared as its own, so the guest may write to them.
     """
     found, storage, cards = [], [], []
     roles = {**ROLES, **{name: TEST_DISK for name in disks}}
@@ -103,8 +107,10 @@ def inspect(command: Sequence[str], disks: Iterable[str] = (), network: bool = F
             found.append(Diagnostic("unknown-device", "/storage", "has no declared role", subject=word))
         elif word in ("-nic", "-net", "-netdev") and part.get("kind") != "none":
             cards.append(f"{word} {part.get('kind')}")
-        elif word == "-device" and any(name in part.get("kind", "") for name in ("net", "e1000", "rtl8139", "ne2k", "pcnet")):
-            cards.append(f"{word} {part['kind']}")
+        elif word == "-device" and (kind := part.get("kind", "")) in CARDS:
+            cards.append(f"{word} {kind}")
+        elif word == "-device" and kind not in DEVICES:  # it could be a card, or a device of this computer
+            found.append(Diagnostic("unknown-device", "/devices", "is not on the list of devices", subject=kind))
         elif word in ("-drive", "-blockdev"):
             name = f"pflash{part.get('unit')}" if part.get("if") == "pflash" else part.get("id") or "without a name"
             writes = "none" if part.get("readonly") == "on" else "discarded" if part.get("snapshot") == "on" else "kept"
@@ -114,7 +120,10 @@ def inspect(command: Sequence[str], disks: Iterable[str] = (), network: bool = F
                 continue
             storage.append({"id": name, "role": roles[name][0], "file": Path(part.get("file", "")).name, "writes": writes,
                             "lifetime": roles[name][1]})
-            if writes == "kept" and (problem := unfit(Path(part.get("file", "")))):
+            if writes == "kept" and roles[name][1] == KEPT:
+                found.append(Diagnostic("writable-original", "/storage", "the guest could change a file that has to stay as it is", subject=name,
+                                        related=(Path(part.get("file", "")).name,)))
+            elif writes == "kept" and (problem := unfit(Path(part.get("file", "")))):
                 found.append(Diagnostic("unfit-target", "/storage", problem, subject=name, related=(Path(part.get("file", "")).name,)))
     if cards and not network:
         found += [Diagnostic("network-attached", "/network", "the guest has to be without a network", subject=card) for card in cards]

@@ -25,7 +25,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-from serial_vm import TerminalText
+from serial_vm import CAPTURE_LOST, MACHINE_LOST, TerminalText
 
 SILENCE = 10  # seconds without output that the view shows
 FAILURES = {
@@ -153,8 +153,10 @@ def look(data: bytes, receipt: dict | None = None, rules: list[dict] = ()) -> tu
         gaps += ["the trace does not say which capture it is"]
     if len(ends) != 1 or rows[-1]["direction"] != "end":
         wrong.append("the capture has no end of its own")
-    if ends and ends[0].startswith("capture lost"):
+    if ends and ends[0].startswith(CAPTURE_LOST):
         wrong.append("the capture was lost before the guest ended")
+    if ends and ends[0].startswith(MACHINE_LOST):
+        wrong.append("the machine was lost before the guest ended")
     if not answered:
         wrong.append("no shell answered a question of this capture")
     outcome = "blocked" if gaps else "failed" if failures else "incomplete" if wrong else "complete"

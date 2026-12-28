@@ -35,6 +35,7 @@ import launch_plan
 from launch_plan import Refusal
 
 CONSOLE = "ttyS0,115200n8"
+CAPTURE_LOST, MACHINE_LOST = "capture lost", "machine lost"  # how the end of a trace begins when it says nothing about the guest
 ROOT_PROMPT = r"\[root@ferox [^\]]*\]# "
 LIVE_PROMPT = r"\[live@ferox [^\]]*\]\$ "  # the live session's ordinary user
 
@@ -195,6 +196,7 @@ class SerialChannel:
         self._pos = 0
         self._last_rx = self.started
         self._closed = False
+        self._closed_at = None  # by the computer's clock, which QEMU's events have, too
         self._changed = threading.Condition()
         out_dir = Path(out_dir)
         self._trace = (out_dir / "transcript.jsonl").open("w", encoding="utf-8")
@@ -220,7 +222,7 @@ class SerialChannel:
             now = time.monotonic()
             with self._changed:
                 if not data:
-                    self._closed = True
+                    self._closed, self._closed_at = True, time.time()
                     self._changed.notify_all()
                     return
                 text = self._terminal.feed(data)
@@ -547,6 +549,9 @@ class SerialVM(SerialChannel):
         self.events = []  # what the test did to the machine, in words, with the time
         self._faults = 0
         self._cut = None  # the length of each log when the power was cut
+        self._cut_at = None  # when that was
+        self._ended_at = None  # when the guest ended by itself
+        self.lost = None  # why nothing is known about the guest from some moment on: the capture or the machine itself was lost
         self.lifecycle = []  # preflight, launch, interaction, shutdown and cleanup, as far as they happened
         self.exit_reason = None
         self._process = None
@@ -659,7 +664,8 @@ class SerialVM(SerialChannel):
         with (self.out_dir / "qemu.log").open("wb") as log, console_guest, control_guest:
             try:
                 command = self._command(qemu, console_guest.fileno(), control_guest.fileno())
-                planned = launch_plan.inspect(command, [f"disk{number}" for number in range(len(self.disks))], self.network)
+                planned = launch_plan.inspect(command, [
+                    *(f"disk{number}" for number in range(len(self.disks))), *(["cd0"] if self.usb_writes else [])], self.network)
             except (Refusal, VMUnavailable) as error:
                 for end in (console, control):
                     end.close()
@@ -746,8 +752,9 @@ class SerialVM(SerialChannel):
 
     def __exit__(self, *_exception):
         status = self.guest_status()
-        ended = (self._ended_by() or "power cut" if self._process.poll() is not None
-                 else f"capture lost while the guest was {status}" if self._closed and status else "stopped by the test")
+        ended = self._end(status)
+        if ended.startswith((CAPTURE_LOST, MACHINE_LOST)):
+            self.lost = ended
         self._step("shutdown", by=ended, guest=status)
         if self._process.poll() is None:
             self._process.terminate()
@@ -771,6 +778,21 @@ class SerialVM(SerialChannel):
             path.name for path in (*([] if self.variables or not self._vars else [self._vars]),
                                    *(self._overlay(number) for number in range(len(self.disks)) if self.lossy)) if path.exists()])
         (self.out_dir / "lifecycle.json").write_text(json.dumps(self.lifecycle, indent=2) + "\n")
+
+    def _end(self, status):
+        """Who ended this start, for the last record of the trace."""
+        if self._process.poll() is None:
+            return f"{CAPTURE_LOST} while the guest was {status}" if self._closed and status else "stopped by the test"
+        reason = self._ended_by()
+        by_itself = reason and not reason.startswith("host-")
+        if not by_itself and not self._cut_at:
+            why = f"QEMU says {reason}" if reason else f"QEMU ended with status {self._process.returncode}"
+            return f"{MACHINE_LOST}: {why}, and neither the guest nor the test had asked for it"
+        ended, moment = (reason, self._ended_at) if by_itself else ("power cut", self._cut_at)
+        # QEMU closes the console after the guest has ended. A console that closed earlier missed the end.
+        if moment and self._closed_at and self._closed_at < moment:
+            return f"{CAPTURE_LOST} before the end of the guest: {ended}"
+        return ended
 
     def type_on_keyboard(self, text):
         """Type on the machine's own keyboard, which belongs to the console on its screen. A line end is Enter."""
@@ -811,6 +833,7 @@ class SerialVM(SerialChannel):
             # these lengths belongs to stopping the machine and not to the guest.
             self._cut = [self._writes(number).stat().st_size for number in range(len(self.disks))]
             self._qmp.execute("stop")
+        self._cut_at = time.time()
         self._process.kill()
         self._process.wait()
 
@@ -854,6 +877,8 @@ class SerialVM(SerialChannel):
             for event in self._qmp.events:
                 if event.get("event") == "SHUTDOWN":
                     self.exit_reason = event["data"]["reason"]
+                    at = event.get("timestamp", {})
+                    self._ended_at = at.get("seconds", 0) + at.get("microseconds", 0) / 1e6
         return self.exit_reason
 
     def firmware_log(self):

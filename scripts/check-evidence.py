@@ -105,7 +105,7 @@ def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict
 # This summary grammar was reviewed against the successful-observation
 # producer. A change to any of boot_test.PROCEDURE_FILES requires a fresh
 # F1 coverage review, not guessing that the old declaration still means Pass.
-F1_SERIAL_PROCEDURE_REVISION = "774bb3c87a018014b2b0ec43fa4776c1d63e8373861d22ed276cc293cef90b68"
+F1_SERIAL_PROCEDURE_REVISION = "eb9ea1409b68bbe1d9e3106f9ff0550dfb61969d93c44fc5bda3e540c89a06aa"
 
 
 def declared_shell_checkpoint(result, revision):

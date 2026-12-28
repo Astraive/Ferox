@@ -6,8 +6,8 @@ answer, in one console session and before deadlines pinned at launch. Writes rec
 facts.json and the console transcript to --out. Exit status: 0 Pass, 1 Fail, 2 Not run.
 
 Nothing starts unless image/targets.json has the machine, and with --build-receipt unless the ISO is the very image of that
-build receipt. A guest that failed is a Fail. When the harness stopped, or the capture was lost, there is no verdict about
-the guest and the result is Not run. diagnostic.json says how far the start came, without values of this computer.
+build receipt. A guest that failed is a Fail. When the harness stopped, or the capture or QEMU itself was lost, there is no
+verdict about the guest and the result is Not run. diagnostic.json says how far the start came, without values of this computer.
 """
 
 import argparse
@@ -471,6 +471,8 @@ def main(argv=None):
                 if run.stage:
                     reason = run.missed(reason)
             record["elapsedSeconds"] = round(vm.elapsed(), 3)
+        if vm.lost and not interrupted:  # seen only when the machine has ended
+            reason = interrupted = f"{vm.lost}; {reason}" if reason else vm.lost
         if same_file(args.subject) != before:
             reason = interrupted = "the medium changed while the guest ran, so the run is not about the digest that was read"
         verdict = "Not run" if interrupted else "Fail" if reason else "Pass"
@@ -483,8 +485,9 @@ def main(argv=None):
             interrupted = reason
         else:
             prelaunch = {"cause": "medium" if isinstance(error, WrongMedium) else "infrastructure", "reason": reason}
-    except AcceleratorMismatch as error:
-        verdict, reason = "Fail", str(error)
+    except AcceleratorMismatch as error:  # QEMU was there, and its guest never ran
+        verdict, reason = "Not run", str(error)
+        prelaunch = {"cause": "infrastructure", "reason": reason}
     record["lifecycle"] = vm.lifecycle if vm else []
 
     trace = args.out / "transcript.jsonl"

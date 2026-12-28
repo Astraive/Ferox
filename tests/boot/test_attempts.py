@@ -42,15 +42,34 @@ class ClassifyTests(unittest.TestCase):
     def test_a_trace_without_an_end_is_a_lost_capture(self):
         self.assertEqual(attempts.classify(trace(ROUTE, end=None))["cause"], "capture")
 
+    def test_a_lost_capture_or_machine_is_no_failure_in_either_order(self):
+        answered = (ROUTE, ("rx", "[live@ferox ~]$ "), ("tx", "printf 'FEROX-%s:%s\\n' '0123456789abcdef' \"$((12 * 34))\"\r"),
+                    ("rx", "\r\nFEROX-0123456789abcdef:408\r\n"))
+        for rows in ((ROUTE,), answered):
+            for end, cause in (("capture lost while the guest was running", "capture"),
+                               ("capture lost before the end of the guest: guest-shutdown", "capture"),
+                               ("capture lost before the end of the guest: guest-reset", "capture"),
+                               ("machine lost: QEMU ended with status -9, and neither the guest nor the test had asked for it", "infrastructure")):
+                with self.subTest(rows=len(rows), end=end):
+                    found = attempts.classify(trace(*rows, end=end))
+                    self.assertEqual((found["outcome"], found["cause"], found["failure"]), ("unverified", cause, None))
+
+    def test_a_panic_before_a_loss_still_counts(self):
+        found = attempts.classify(trace(ROUTE, ("rx", "Kernel panic - not syncing: x\r\n"), end="machine lost: QEMU ended with status -9"))
+        self.assertEqual(found["outcome"], "guest-failed")
+
     def test_a_stop_of_the_harness_does_not_hide_a_failure(self):
         found = attempts.classify(trace(ROUTE, ("rx", "Kernel panic - not syncing: x\r\n")), interrupted="stopped")
         self.assertEqual(found["outcome"], "guest-failed")
 
 
 class ExportTests(unittest.TestCase):
-    def test_a_value_that_decides_cannot_be_private(self):
-        with self.assertRaises(attempts.Refused):
-            attempts.export(trace(ROUTE), private=["firmware-route"])
+    def test_a_computer_called_guest_takes_no_deciding_word(self):
+        data = trace(ROUTE, ("rx", "Kernel panic - not syncing: asked by guest\r\n"))
+        found, whole = attempts.export(data, private=["guest", "firmware-route"])["classification"], attempts.classify(data)
+        self.assertEqual([found[name] for name in ("outcome", "cause", "lastConfirmed")], [whole[name] for name in ("outcome", "cause", "lastConfirmed")])
+        self.assertEqual(found["stages"], whole["stages"])
+        self.assertEqual(found["failure"]["text"], "Kernel panic - not syncing: asked by <private>")
 
     def test_short_names_only_match_whole_words(self):
         self.assertEqual(attempts.redacted("ada adapter /srv/ada", ["ada"])[0], "<private> adapter /srv/<private>")

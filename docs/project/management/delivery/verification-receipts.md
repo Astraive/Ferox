@@ -46,14 +46,14 @@ Ferox build, boot, or hardware evidence.
 
 ## Who stopped a start
 
-`boot_test.py` writes `diagnostic.json` beside each receipt and prints it when the result is no **Pass**. It says how far the start came and who stopped it, without the names and paths of the computer that ran it. A receipt has a **Fail** only for a guest. When the harness stopped, or lost the console while the guest was running, the result is **Not run** with that reason, and the exit status is 2.
+`boot_test.py` writes `diagnostic.json` beside each receipt and prints it when the result is no **Pass**. It says how far the start came and who stopped it, without the names and paths of the computer that ran it. Its receipt has a **Fail** only for a guest. When the harness stopped, the console was lost before the guest ended, QEMU itself died, or QEMU had another accelerator than the one asked for, the result is **Not run** with that reason, and the exit status is 2. What the guest had said before that still counts.
 
 | Outcome | Meaning |
 | --- | --- |
 | `usable-shell` | Every stage was confirmed, up to the fresh answer of a shell. |
 | `guest-failed` | The guest reported a failure or ended by itself. `failure` names the stage. |
-| `unverified` | Nothing failed, but a stage was not confirmed. `cause` is `observation` (the time was over), `harness` or `capture`. |
-| `not-started` | No guest ran. `cause` is `plan` (no row of [targets.json](../../../../image/targets.json) allows the machine), `medium` (the ISO is damaged or another one) or `infrastructure` (firmware, QEMU or KVM is missing). |
+| `unverified` | Nothing failed, but a stage or the end was not seen. `cause` is `observation` (the time was over), `harness`, `capture` or `infrastructure` (QEMU ended, and neither the guest nor the test had asked for it). |
+| `not-started` | No guest ran. `cause` is `plan` (no row of [targets.json](../../../../image/targets.json) allows the machine), `medium` (the ISO is damaged or another one) or `infrastructure` (firmware, QEMU or KVM is missing, or QEMU reports another accelerator). |
 
 `lastConfirmed` is the last stage without a gap before it, and `nextUnknown` the one after it, also when something later was seen. The stages are in `tests/boot/attempts.py`. `facts.json` has the plan, the devices that QEMU reported and the steps of the machine's life.
 
