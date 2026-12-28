@@ -1,5 +1,6 @@
 """What is in a finished ISO: one packed root, the boot files, and the medium's own data. And how two ISOs differ."""
 from collections.abc import Iterable, Iterator, Mapping
+from datetime import datetime, timedelta
 from fnmatch import fnmatchcase
 from pathlib import Path
 import gzip
@@ -433,15 +434,31 @@ def region_differences(first: Mapping, second: Mapping) -> list[dict]:
     return found
 
 
+def finished(value: str | None, ahead: int = 0) -> datetime | None:
+    """The time in a build receipt, less what the clock of that computer was known to be ahead."""
+    try:
+        return datetime.strptime(value or "", "%Y-%m-%dT%H:%M:%SZ") - timedelta(seconds=ahead)
+    except ValueError:
+        return None
+
+
 def dossier(before: Mapping, correction: str, after: Mapping | None) -> dict:
-    """What a discrepancy came to. Only two new builds with the same bytes close it; an explanation alone never does."""
+    """What a discrepancy came to. Only two new builds with the same bytes close it; an explanation alone never does.
+
+    New means that both finished after the builds that differed. An older pair says nothing about the correction.
+    """
     earlier = {build["id"] for build in before["builds"]}
+    times = [[finished(build.get("finishedAt")) for build in report["builds"]] for report in (before, after) if report]
     if after is None:
         why = "nothing was built again after the correction"
     elif reused := sorted(earlier & {build["id"] for build in after["builds"]}):
         why = f"the later comparison uses a build of the earlier one: {', '.join(reused)}"
     elif after["verdict"] != "reproduced":
         why = f"the later comparison is {after['verdict']}"
+    elif None in (*times[0], *times[1]):
+        why = "a build does not say when it finished"
+    elif min(times[1]) <= max(times[0]):
+        why = "the later comparison has a build that is not newer than the discrepancy"
     else:
         why = ""
     return {
@@ -452,9 +469,11 @@ def dossier(before: Mapping, correction: str, after: Mapping | None) -> dict:
     }
 
 
-def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) -> dict:
+def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping], ahead: int = 0) -> dict:
     """Compare two builds, the digests first. Only equal bytes of independent builds are a match.
 
+    `ahead` says by how many seconds the clock of the second build was set forward on purpose. Its time is given without
+    them, and the report says so.
     A difference is put into the layer where it starts, but naming a cause never turns it into a match.
     """
     pair = pairing(*receipts)
@@ -489,12 +508,15 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
             "blocksOfBytes": first["blocks"]["bytes"], "blocks": ranges(wrong)
         }]
     matched = same and not layers["input-set"]
+    builds = [{"id": receipt["build"]["id"], "root": receipt["build"]["root"], "revision": receipt["source"]["revision"],
+               "image": receipt["image"]["sha256"], "inputs": sha256(canonical_bytes(tuple_)), "finishedAt": receipt.get("finishedAt")}
+              for receipt, tuple_ in zip(receipts, inputs)]
+    if ahead:
+        real = finished(builds[1]["finishedAt"], ahead)
+        builds[1] |= {"finishedAt": real and real.strftime("%Y-%m-%dT%H:%M:%SZ"), "clockWasAhead": ahead}
     return {
         "kind": "ferox-build-comparison", "schemaVersion": 1,
-        "builds": [{"id": receipt["build"]["id"], "root": receipt["build"]["root"], "revision": receipt["source"]["revision"],
-                    "image": receipt["image"]["sha256"],
-                    "inputs": sha256(canonical_bytes(tuple_)), "finishedAt": receipt.get("finishedAt")}
-                   for receipt, tuple_ in zip(receipts, inputs)],
+        "builds": builds,
         "pair": pair,
         "identicalBytes": same,
         "status": "reproduced" if matched else "unresolved",

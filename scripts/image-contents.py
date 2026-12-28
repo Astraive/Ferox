@@ -8,11 +8,11 @@
         check the files of a build result against its receipt, and the receipt against the input lock
     image-contents.py review DIR [--lock LOCK]
         the same, and the receipt against the recipe of this checkout, image/targets.json and every boot file and root in the ISO
-    image-contents.py compare DIR DIR [--output REPORT] [--receipt FILE] [--criterion ID --situation TEXT]
+    image-contents.py compare DIR DIR [--output REPORT] [--receipt FILE] [--criterion ID --situation TEXT] [--clock-ahead SECONDS]
         compare two results; exit status 0 only when both were built independently and have the same bytes
     image-contents.py dossier REPORT [REPORT] --correction TEXT
-        put a comparison that found a difference beside the one after the correction; exit status 0 only when two new builds
-        have the same bytes
+        put a comparison that found a difference beside the one after the correction; exit status 0 only when two builds
+        that finished after the first ones have the same bytes
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,7 +83,7 @@ def review(args) -> int:
 
 def compare(args) -> int:
     sides = [candidate.evidence(directory) for directory in args.directories]
-    report = contents.compare(sides[0][1], sides[1][1], (sides[0][0], sides[1][0]))
+    report = contents.compare(sides[0][1], sides[1][1], (sides[0][0], sides[1][0]), args.clock_ahead)
     if args.output:
         args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for build in report["builds"]:
@@ -161,6 +161,8 @@ def main() -> int:
     command.add_argument("--receipt", type=Path)
     command.add_argument("--criterion", default="IMG-006/two-clean-builds")
     command.add_argument("--situation", default="two separate job directories")
+    command.add_argument("--clock-ahead", type=int, default=0, metavar="SECONDS",
+                         help="how far the clock of the second build was set forward for a test; the report has its real time")
     command.set_defaults(run=compare)
     command = commands.add_parser("dossier")
     command.add_argument("reports", type=Path, nargs="+")

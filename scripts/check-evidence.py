@@ -94,13 +94,13 @@ def other_machine(targets: dict[str, list[str]], receipt: dict) -> list[str]:
     return [value for value in targets.get(firmware_of(receipt), []) if not re.search(re.escape(value) + r"(?=[],) ])", seen)]
 
 
-def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict]]) -> list[str]:
-    """What the receipts of one image say against the matrix. A firmware without any compared receipt is a finding too, so
-    that receipts which describe their machine in another way do not pass unseen."""
+def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict]], whole: bool = True) -> list[str]:
+    """What the receipts of one image say against the matrix. When they are a whole set, a firmware without any compared
+    receipt is a finding too, so that receipts which describe their machine in another way do not pass unseen."""
     compared = {firmware_of(receipt) for _, receipt in receipts}
     return [f"{name}: the matrix has another machine; it says {', '.join(other)}"
             for name, receipt in receipts if (other := other_machine(targets, receipt))] + [
-        f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if firmware not in compared]
+        f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if whole and firmware not in compared]
 
 
 # This summary grammar was reviewed against the successful-observation
@@ -240,6 +240,11 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
             "complete": not unassigned and all(row["status"] == "Pass observed" for row in rows.values())}
 
 
+def complain(problems: list) -> None:
+    for problem in problems:
+        print(f"ERROR: {problem}", file=sys.stderr)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("image", type=Path)
@@ -269,17 +274,17 @@ def main(argv=None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["complete"] else 1
     receipts = [(str(path), json.loads(path.read_bytes())) for path in args.receipts]
+    register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
+    misused = [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
+    matrix = MATRIX.read_text(encoding="utf-8")
+    machines, installed = other_machines(matrix_targets(matrix), receipts, whole=not earlier), without_row(install_rows(matrix), receipts)
     if earlier:
         table = candidate.invalidated(wanted, receipts, earlier[0], built)
         print(json.dumps(table, indent=2))
-        return 1 if table["repeat"] else 0
+        complain(found := misused + machines + installed)
+        return 1 if table["repeat"] or found else 0
     good, found = candidate.eligible(wanted, receipts)
-    register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
-    found += [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
-    matrix = MATRIX.read_text(encoding="utf-8")
-    found += other_machines(matrix_targets(matrix), receipts) + without_row(install_rows(matrix), receipts)
-    for problem in found:
-        print(f"ERROR: {problem}", file=sys.stderr)
+    complain(found := [*found, *misused, *machines, *installed])
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")
     return 1 if found else 0
 
