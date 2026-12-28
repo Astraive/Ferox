@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Join each patch to the provenance its author supplied.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {},
       "expected": "Keep the source reference and review decision per edit.",
@@ -73,10 +73,10 @@
       "role": "contrasting",
       "situation": "Drop the source reference of one patch.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {
-        "no-source.json": "0d084253123ce11a1f29c74f1d22cd4fdf4e60511eb7f70444c7338d24aff674"
+        "no-source.json": "2364966a8954f9cd198ca65d2ef05ade3a6dd49d34939e6a17ca93ce0c9426a1"
       },
       "expected": "Exclude that edit from candidate eligibility.",
       "required": {

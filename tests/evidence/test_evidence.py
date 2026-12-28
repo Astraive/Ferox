@@ -32,6 +32,17 @@ class RecordTest(unittest.TestCase):
                 self.assertEqual(evidence.record_path(ticket).read_text(encoding="utf-8"), evidence.spell(result),
                                  "stale; run scripts/record-evidence.py and review the difference")
 
+    def test_package_records_are_current_and_pass(self):
+        packages = evidence.load_packages()
+        self.assertEqual({path.name for path in evidence.PACKAGES.glob("*.json")},
+                         {evidence.package_path(path).name for path, _ in packages})
+        for path, tickets in packages:
+            with self.subTest(path.stem):
+                result = evidence.package_record(path, tickets)
+                self.assertEqual({case["verdict"] for row in result["tickets"] for case in row["cases"]}, {"Pass"})
+                self.assertEqual(evidence.package_path(path).read_text(encoding="utf-8"), evidence.spell(result),
+                                 "stale; run scripts/record-evidence.py and review the difference")
+
 
 class FrameworkTest(unittest.TestCase):
     def run_case(self, text: str, name: str = "demo_001.py") -> dict:
@@ -80,9 +91,16 @@ class FrameworkTest(unittest.TestCase):
 
     def test_receipts_keep_each_verdict_apart(self):
         result = self.run_case(CASE.replace("WANTED", "'b'"))
-        first, second = evidence.receipts(result, "0" * 40, "2026-01-02T03:04:05Z")
+        first, second = evidence.receipts(result, "0" * 40, "2026-01-02T03:04:05Z", "demo.json#/cases")
         self.assertEqual((first["observation"]["verdict"], second["observation"]["verdict"]), ("Fail", "Pass"))
         self.assertIn('"text":"b"', first["observation"]["result"])
+        self.assertEqual(second["observation"]["evidencePointer"], "demo.json#/cases/1")
+
+    def test_a_package_names_each_ticket_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "demo.py").write_text(CASE + "tickets = (ticket, ticket)\n")
+            with self.assertRaisesRegex(ValueError, "demo.py has one ticket twice"):
+                evidence.load_packages(Path(directory))
 
 
 if __name__ == "__main__":

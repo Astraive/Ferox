@@ -18,10 +18,10 @@
       "role": "reference",
       "situation": "Read an ordered series and write it again.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {
-        "written.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "written.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "expected": "Sequence, prerequisites and base identity survive.",
       "required": {
@@ -49,7 +49,7 @@
           "sha256:c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
           "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8"
         ],
-        "identity": "sha256:37bac1b937c1204103a0075d41e5e85fdde2b33eceeacb6bff266e9b3b549806",
+        "identity": "sha256:598a7793e1ae6d4513e7b9fbdd7da91dd5870cb8645bcf4b28a44964ca0766b9",
         "prerequisites": {
           "example-early": [
             "example-timeout"
@@ -71,10 +71,10 @@
       "role": "contrasting",
       "situation": "Give two entries the same id.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {
-        "repeated.json": "287a5bf95526be2f6591916f8a14eee4903b6106289c88c9a2220dff0b210c99"
+        "repeated.json": "6d9085167ae18b59ef1a4626fa4a0736acdae8f91a17320104b34d3e8073239c"
       },
       "expected": "Report both positions before any application.",
       "required": {

@@ -3,6 +3,8 @@
 
   check                            compare the records with each other and with the input lock
   reasons                          print every configuration difference with its reason
+  stage --source DIR --work DIR    apply the series to a copy of the reviewed source; --output DIR also lets that
+                                   source's Kconfig settle the options, and --override OPTION=VALUE tries a change
   observe --inputs DIR --output D  make the observed records from downloaded inputs; the workflow
                                    check-kernel-records.yml prepares DIR
 """
@@ -68,6 +70,21 @@ def reasons() -> None:
     _, review, _, differences = load()
     for row in kernel.explain(differences, review):
         print(row.option, row.default, row.effective, row.kind, "; ".join(row.names), sep="\t")
+
+
+def stage(source: Path, work: Path, output: Path | None, trials: list[str]) -> None:
+    baseline, review, series, _ = load()
+    configuration = (RECORDS / "config.x86_64").read_bytes()
+    options = kernel.bound_configuration(baseline, configuration)
+    overrides = (*review.overrides, *(kernel.Override(option, value, "trial", None)
+                                      for option, _, value in (trial.partition("=") for trial in trials)))
+    replay = kernel_patches.apply_series(series, RECORDS, source, work, options, overrides)
+    kernel_patches.check_staged(replay, work)
+    print(json.dumps(replay.journal(), indent=2))
+    if output:
+        report = kernel_patches.resolve_configuration(series, configuration, overrides, work, output)
+        kernel_patches.check_staged(replay, work)  # Kconfig wrote only to the output
+        print(json.dumps(report, indent=2))
 
 
 def run(*command, **options) -> str:
@@ -237,12 +254,18 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check")
     commands.add_parser("reasons")
+    apply = commands.add_parser("stage")
+    apply.add_argument("--source", type=Path, required=True)
+    apply.add_argument("--work", type=Path, required=True)
+    apply.add_argument("--output", type=Path)
+    apply.add_argument("--override", action="append", default=[], metavar="OPTION=VALUE")
     make = commands.add_parser("observe")
     make.add_argument("--inputs", type=Path, required=True)
     make.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        {"check": check, "reasons": reasons}.get(args.command, lambda: observe(args.inputs, args.output))()
+        {"check": check, "reasons": reasons, "observe": lambda: observe(args.inputs, args.output),
+         "stage": lambda: stage(args.source, args.work, args.output, args.override)}[args.command]()
     except Refusal as refusal:
         for diagnostic in refusal.diagnostics:
             print(f"ERROR: {diagnostic}", file=sys.stderr)

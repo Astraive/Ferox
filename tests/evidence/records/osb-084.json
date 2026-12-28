@@ -19,7 +19,7 @@
       "situation": "Compare a patch that needs a changed option with one that needs none.",
       "inputs": {
         "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {},
       "expected": "Each entry states its effective configuration requirements.",
@@ -52,7 +52,7 @@
       "situation": "Declare an override that turns the needed option off.",
       "inputs": {
         "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {},
       "expected": "Require reconciliation before selecting the series.",

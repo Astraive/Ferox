@@ -33,6 +33,10 @@ A record is not a [receipt](verification-receipts.md). It has no time and no com
    Add an `@ticket.reference(...)` case the same way. Both roles are required, and each may have several cases. `require` may not be empty.
 3. Run `python3 scripts/record-evidence.py OSB-022` and read `tests/evidence/records/osb-022.json`. Commit it with the case.
 
+### Tickets of one work package
+
+Tickets that share code and fixtures can share one file, `tests/evidence/packages/PACKAGE.py`. It has one `Ticket` object for each, with its own cases, and lists them in `tickets = (...)`. The record is `PACKAGE.json` beside it. Everything else here applies to it too.
+
 ## How it works
 
 - Each case runs in its own temporary directory, which holds only copies of its `inputs`, under the last part of their names. Two inputs with the same last part are refused; put them in a directory and name that. The record lists the SHA-256 of every input by its path in the repository, and of every file the case wrote by its path in the directory.
