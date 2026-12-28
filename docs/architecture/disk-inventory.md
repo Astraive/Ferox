@@ -13,7 +13,7 @@
 ## From the computer to an answer
 
 1. **Records.** The program notes every device in `/sys/class/block`, then the mounts and the swap, and then every device again. A record has what the kernel says about size, flags, parent, holders and slaves, what udev found on the device, and both copies of the GPT. `ferox-plan records` prints them.
-2. **One observation.** If anything differs between the two looks at the devices, the records are discarded. The answer then has only the differences, no disk can be selected, and the exit status is 1. On a computer the program looks up to three times. An observation without a difference has a generation: the digest of all its records.
+2. **One observation.** If anything differs between the two looks at the devices, the records are discarded. The answer then has only the differences, no disk can be selected, and the exit status is 1. On a computer the program looks up to three times. An observation without a difference has a generation: the digest of the devices, mounts and swap that were seen, and of the ID of this start.
 3. **One graph.** Every device points at those it rests on. `--json` prints it. With `--records FILE` the answer is made from a file, so a reviewer can repeat it without the computer.
 
 ## What holds

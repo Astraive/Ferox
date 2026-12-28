@@ -41,8 +41,9 @@ impl Document for Inventory {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Observation {
-    /// Both looks agree. The generation is the digest of all that was seen, so two observations
-    /// have the same one only if nothing at all changed between them.
+    /// Both looks agree. The generation is the digest of all devices, mounts and swap that were
+    /// seen and of the start of the system, so two observations have the same one only if none of
+    /// that changed.
     Complete { generation: Digest },
     /// Something changed in between, so nothing else is said.
     Discarded { differences: Vec<Difference> },
@@ -189,6 +190,18 @@ impl Code {
     }
 }
 
+/// What a generation is the digest of. How full the swap is does not matter, for example.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Seen<'r> {
+    boot: &'r Fact<String>,
+    devices: &'r [Block],
+    mounts: &'r [Mounted],
+    swaps: BTreeSet<DeviceNumber>,
+    held: &'r BTreeSet<Reason>,
+    unreadable_rows: &'r [UnreadableRow],
+}
+
 type Edges = BTreeMap<DeviceNumber, BTreeSet<DeviceNumber>>;
 
 /// The reasons that are being collected, each for one device or for all.
@@ -229,10 +242,6 @@ impl Records {
         if !differences.is_empty() {
             return Ok(inventory);
         }
-        inventory.observation = Observation::Complete {
-            generation: Digest::of_json(self)?,
-        };
-
         let blocks = &self.after;
         let mut reasons = Reasons::default();
         for block in blocks {
@@ -245,7 +254,17 @@ impl Records {
         }
         inventory.file_systems = file_systems(blocks, &mut reasons);
         self.add_mounts(&mut inventory, &mut reasons);
-        self.add_swaps(&mut inventory, &mut reasons);
+        let swaps = self.add_swaps(&mut inventory, &mut reasons);
+        inventory.observation = Observation::Complete {
+            generation: Digest::of_json(&Seen {
+                boot: &self.boot,
+                devices: blocks,
+                mounts: &inventory.mounts,
+                swaps,
+                held: &reasons.held,
+                unreadable_rows: &inventory.unreadable_rows,
+            })?,
+        };
 
         inventory.devices = blocks
             .iter()
@@ -308,13 +327,22 @@ impl Records {
         }
     }
 
-    fn add_swaps(&self, inventory: &mut Inventory, reasons: &mut Reasons) {
+    fn add_swaps(
+        &self,
+        inventory: &mut Inventory,
+        reasons: &mut Reasons,
+    ) -> BTreeSet<DeviceNumber> {
+        let mut used = BTreeSet::new();
         let Some(swaps) = self.swaps.known() else {
-            return reasons.hold(Code::SwapsUnknown, "swaps");
+            reasons.hold(Code::SwapsUnknown, "swaps");
+            return used;
         };
         for row in read_swaps(swaps) {
             match row.map(|path| self.at_path(&path)) {
-                Ok(Some(block)) => reasons.add(block.number, Code::Swap, block.number),
+                Ok(Some(block)) => {
+                    reasons.add(block.number, Code::Swap, block.number);
+                    used.insert(block.number);
+                }
                 Ok(None) => reasons.hold(Code::SwapWithoutDevice, "swaps"),
                 Err(row) => {
                     reasons.hold(Code::RowUnreadable, format!("swaps, line {}", row.line));
@@ -322,6 +350,7 @@ impl Records {
                 }
             }
         }
+        used
     }
 
     fn at_path(&self, path: &str) -> Option<&Block> {
