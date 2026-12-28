@@ -1,0 +1,48 @@
+{
+  "kind": "ferox-build-stages",
+  "schemaVersion": 1,
+  "programs": {
+    "coreutils": ["cat", "cp", "install", "mkdir", "mv", "sort", "tee"],
+    "mksquashfs": ["mksquashfs", "unsquashfs"],
+    "mtools": ["mcopy", "mdir", "mmd"],
+    "pacman": ["pacman", "pacman-key"]
+  },
+  "stages": {
+    "inputs": {
+      "runs": "scripts/build-iso.sh",
+      "use": "Fetch and verify the locked inputs.",
+      "host": ["flock", "gpg", "python3", "zstd"],
+      "buildRoot": []
+    },
+    "prepare": {
+      "runs": "image/chroot-build.sh",
+      "use": "Unpack the bootstrap system and bring it to the snapshot.",
+      "host": ["python3", "tar", "unshare", "zstd"],
+      "buildRoot": ["bash", "coreutils", "gpg", "pacman"]
+    },
+    "root": {
+      "runs": "image/chroot-build.sh",
+      "use": "Install the packages and the profile, and make the initramfs and the EFI partition.",
+      "host": ["python3", "unshare"],
+      "buildRoot": ["bash", "coreutils", "find", "gpg", "grep", "mkarchiso", "mkfs.fat", "mksquashfs", "mtools", "pacman", "pacstrap", "sed", "zstd"]
+    },
+    "payload": {
+      "runs": "image/chroot-build.sh",
+      "use": "Pack the root and read it back.",
+      "host": ["python3", "unshare"],
+      "buildRoot": ["bash", "bsdtar", "coreutils", "find", "grep", "libburn", "libisofs", "mkarchiso", "mksquashfs", "mtools", "xorriso"]
+    },
+    "medium": {
+      "runs": "image/chroot-build.sh",
+      "use": "Write the medium.",
+      "host": ["python3", "unshare"],
+      "buildRoot": ["bash", "libburn", "libisofs", "xorriso"]
+    },
+    "result": {
+      "runs": "scripts/build-iso.sh",
+      "use": "Compare the medium with its plan, and write the records.",
+      "host": ["awk", "blkid", "python3", "sha256sum"],
+      "buildRoot": []
+    }
+  }
+}
