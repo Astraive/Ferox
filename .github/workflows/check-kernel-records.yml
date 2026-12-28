@@ -64,6 +64,8 @@ jobs:
           $in_root pacman -Swdd --noconfirm linux linux-headers
           # What the kernel's recipe builds with, as far as the options depend on it.
           $in_root pacman -Suu --noconfirm --needed base-devel bc libelf pahole rust rust-bindgen rust-src
+          # What the script needs when it runs in the root.
+          $in_root pacman -S --noconfirm --needed git python
 
       - name: Unpack the packages
         working-directory: ${{ runner.temp }}/kernel
@@ -114,3 +116,25 @@ jobs:
             echo "::endgroup::"
           done
           exit 1
+
+      # The source is the reviewed one now: the step before compared it with the signed releases.
+      - name: Stage the source with the patch series, and let its Kconfig settle the options
+        run: |
+          mkdir "$RUNNER_TEMP/kernel/ferox"
+          cp -r image scripts "$RUNNER_TEMP/kernel/ferox"
+          source="/kernel/source/linux-$(jq -r .build.release image/kernel/baseline.json | sed 's/-arch.*//')"
+          stage="$in_root python3 -B /kernel/ferox/scripts/kernel-records.py stage --source $source"
+          $stage --work /kernel/first --output /kernel/options | tee first.txt
+          $stage --work /kernel/second | tee second.txt
+          for name in first second; do
+            [[ "$(jq -rs '.[0].tree' "$name.txt")" == "$(jq -r .tree image/kernel/baseline.json)" ]]
+          done
+          sudo rm -r "$RUNNER_TEMP/kernel/first" "$RUNNER_TEMP/kernel/second"
+          # KUnit is off, so Kconfig drops this option. That has to stop here, not in a kernel without it.
+          if $stage --work /kernel/trial --output /kernel/trial-options --override CONFIG_EXT4_KUNIT_TESTS=y \
+              2>refused.txt; then
+            echo "::error::an option that Kconfig dropped was accepted"
+            exit 1
+          fi
+          cat refused.txt
+          grep -q '^ERROR: /overrides/0: unresolved-option: .*(CONFIG_EXT4_KUNIT_TESTS)' refused.txt

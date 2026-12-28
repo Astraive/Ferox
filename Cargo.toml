@@ -1,0 +1,31 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT"
+repository = "https://github.com/Astraive/Ferox"
+publish = false
+
+[workspace.dependencies]
+clap = { version = "4.6", default-features = false, features = ["derive", "error-context", "help", "std", "usage"] }
+ferox-api = { path = "crates/ferox-api" }
+ferox-core = { path = "crates/ferox-core" }
+jiff = { version = "0.2", default-features = false, features = ["serde", "std"] }
+rustix = { version = "1.1", default-features = false, features = ["std"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.129"
+sha2 = { version = "0.11", default-features = false }
+tempfile = "3.27"
+thiserror = "2.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Code that is not written yet does not count as a crate.
+[workspace.lints.clippy]
+todo = "deny"
+unimplemented = "deny"

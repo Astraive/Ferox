@@ -50,7 +50,8 @@ def main() -> int:
             print(evidence.spell(result))
         if args.receipts:
             now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            for receipt in evidence.receipts(result, args.revision, now):
+            for receipt in evidence.receipts(result, args.revision, now,
+                                             f"{committed.relative_to(evidence.ROOT).as_posix()}#/cases"):
                 name = receipt["criterionId"].lower().replace("/", "-")
                 (args.receipts / f"{name}-receipt.json").write_text(evidence.spell(receipt), encoding="utf-8")
     return 1 if failed else 0

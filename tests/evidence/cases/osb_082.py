@@ -15,7 +15,7 @@ def apply(work) -> str:
     folder = work / "kernel-patches"
     return apply_series(decode_series((folder / "series.json").read_bytes()), folder, work / "kernel-source",
                         work / "work", read_options((folder / "example.config").read_bytes()),
-                        (Override("CONFIG_EXAMPLE_EARLY", "y", "example-early", None),))
+                        (Override("CONFIG_EXAMPLE_EARLY", "y", "example-early", None),)).tree
 
 
 @ticket.reference("Read the whole series in its declared order, then apply it to a copy.",

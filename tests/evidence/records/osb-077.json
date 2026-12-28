@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Review a patch with a boot requirement and an upstream reference.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {},
       "expected": "Record rationale, maintenance owner and retirement condition.",
@@ -64,10 +64,10 @@
       "role": "contrasting",
       "situation": "Offer a patch without an upstream state or an owner.",
       "inputs": {
-        "tests/evidence/fixtures/kernel-patches/series.json": "9c7a9d3211d2b2e57ff4cacdfd29ba781f1e94eac83968540fc807141e50a3cf"
+        "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5"
       },
       "outputs": {
-        "no-owner.json": "92c6fda19b18aa8ce1ea87ad8e91eb5975054c76d9ca45ab5822cfd7ddd3be64"
+        "no-owner.json": "37e3d9dc016e91da49a4a98c4241d85e36d51341cf41eb5ab831e891d144fc5a"
       },
       "expected": "Keep it outside the approved queue.",
       "required": {

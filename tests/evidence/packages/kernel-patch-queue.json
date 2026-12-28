@@ -1,0 +1,1672 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-package",
+  "package": "kernel-patch-queue",
+  "tickets": [
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-085",
+      "deliverable": "Per-edit replay journal",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "two-edits",
+          "role": "reference",
+          "situation": "Apply two independent text edits in sequence.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "two.json": "a1b3487ba099348e000b2e754717461c36e709d81633e89dc87189690a1db1a1",
+            "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "work/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "work/drivers/example/example.c": "720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Record pre-image and post-image digests for each step.",
+          "required": {
+            "chained": true,
+            "files": [
+              {
+                "drivers/example/example.c": {
+                  "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                  "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+                }
+              },
+              {
+                "init/greeting.c": {
+                  "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                  "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                }
+              }
+            ],
+            "pristineUnchanged": true,
+            "steps": [
+              "example-timeout",
+              "greeting-text"
+            ]
+          },
+          "observed": {
+            "chained": true,
+            "files": [
+              {
+                "drivers/example/example.c": {
+                  "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                  "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+                }
+              },
+              {
+                "init/greeting.c": {
+                  "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                  "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                }
+              }
+            ],
+            "journal": {
+              "base": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+              "series": "sha256:0ce39f3228540268a6363ae8c6e947179c0e72132d7caf5db4fb85f306ddbbb7",
+              "steps": [
+                {
+                  "after": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
+                  "before": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+                  "digest": "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+                  "files": {
+                    "drivers/example/example.c": {
+                      "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                      "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+                    }
+                  },
+                  "id": "example-timeout"
+                },
+                {
+                  "after": "sha256:9082c2cf6476d69cce789387c55d3f5818ae09af6b156709e8ab8e93d6db89c0",
+                  "before": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
+                  "digest": "sha256:7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+                  "files": {
+                    "init/greeting.c": {
+                      "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                      "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                    }
+                  },
+                  "id": "greeting-text"
+                }
+              ],
+              "tree": "sha256:9082c2cf6476d69cce789387c55d3f5818ae09af6b156709e8ab8e93d6db89c0"
+            },
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "steps": [
+              "example-timeout",
+              "greeting-text"
+            ],
+            "workTree": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "inapplicable-second",
+          "role": "contrasting",
+          "situation": "Make the second change inapplicable.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "kernel-patches/greeting-text.patch": "a541898cbab9435b7179df067bc5feea90084d333727337a4e0b94b13088a46a",
+            "two.json": "a1b3487ba099348e000b2e754717461c36e709d81633e89dc87189690a1db1a1"
+          },
+          "expected": "Discard the partial result and preserve the pristine source.",
+          "required": {
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "patch-does-not-apply",
+                "/patches/1",
+                "greeting-text"
+              ]
+            ],
+            "workTree": false
+          },
+          "observed": {
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "patch-does-not-apply",
+                "/patches/1",
+                "greeting-text"
+              ]
+            ],
+            "workTree": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-086",
+      "deliverable": "Second-application trace",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "fresh-base",
+          "role": "reference",
+          "situation": "Replay the series from a fresh verified base.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "reviewed.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "The post-image matches the reviewed output.",
+          "required": {
+            "greeting": "/* A made-up file. It is never compiled. */\nconst char greeting[] = \"changed example kernel\\n\";\n",
+            "matches": true
+          },
+          "observed": {
+            "greeting": "/* A made-up file. It is never compiled. */\nconst char greeting[] = \"changed example kernel\\n\";\n",
+            "matches": true,
+            "result": "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e",
+            "reviewed": "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "modified-tree",
+          "role": "contrasting",
+          "situation": "Start from the already modified tree, whole and after its first patch.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "first/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "first/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "first/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "first/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "one/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "one/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "one/drivers/example/example.c": "720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+            "one/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "one.json": "42a6e209b3b879789c36360a705a2839a0697f7d44427980c49568874acba8ca"
+          },
+          "expected": "Reject duplicate application before producing another derivative.",
+          "required": {
+            "afterFirst": [
+              [
+                "already-applied",
+                "/base/tree",
+                "example-timeout"
+              ]
+            ],
+            "firstResultUnchanged": true,
+            "partialTree": false,
+            "whole": [
+              [
+                "already-applied",
+                "/base/tree",
+                "greeting-text"
+              ]
+            ],
+            "workTree": false
+          },
+          "observed": {
+            "afterFirst": [
+              [
+                "already-applied",
+                "/base/tree",
+                "example-timeout"
+              ]
+            ],
+            "firstDifference": [
+              "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+              "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e"
+            ],
+            "firstResultUnchanged": true,
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "whole": [
+              [
+                "already-applied",
+                "/base/tree",
+                "greeting-text"
+              ]
+            ],
+            "workTree": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-087",
+      "deliverable": "Strict-context comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "exact-context",
+          "role": "reference",
+          "situation": "Replay two neutral edits whose context is exactly in its place.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "two.json": "577f5c1a6df15f6c9bb19727a8cba23c3e3e483dd6b489961c57e9adc50ddc96",
+            "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "expected": "The recorded target and resulting bytes match.",
+          "required": {
+            "options": "config EXAMPLE\n\tbool \"Example device\"\n\tdefault y\n\thelp\n\t  A made-up device for the tests of the patch series.\n\nconfig EXAMPLE_EARLY\n\tbool \"Start the example device early\"\n\tdepends on EXAMPLE\n",
+            "target": true
+          },
+          "observed": {
+            "options": "config EXAMPLE\n\tbool \"Example device\"\n\tdefault y\n\thelp\n\t  A made-up device for the tests of the patch series.\n\nconfig EXAMPLE_EARLY\n\tbool \"Start the example device early\"\n\tdepends on EXAMPLE\n",
+            "target": true,
+            "tree": "sha256:f79209b507e37f11b0cad57652e584a7a68afd55b17515f3d75839ef41138b02"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "shifted-context",
+          "role": "contrasting",
+          "situation": "Shift the context by one line, and have the shifted tree itself approved as the base.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "shifted/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "shifted/drivers/example/Kconfig": "ae2ccf66772874af9e01fd8e2ba27510b176ccd45e631d8fdff3c66127170851",
+            "shifted/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "shifted/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "shifted.json": "0e1fc62ae0b4994a724ac34f798eb7990a2db80e96d32cf129c774890b7bcfe3",
+            "two.json": "577f5c1a6df15f6c9bb19727a8cba23c3e3e483dd6b489961c57e9adc50ddc96"
+          },
+          "expected": "Report the divergence rather than silently accepting approximate application.",
+          "required": {
+            "otherToolAcceptsIt": true,
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "context-drift",
+                "/patches/1",
+                "example-early"
+              ]
+            ],
+            "withOldBase": [
+              [
+                "rebase-review-required",
+                "/base/tree",
+                "example 1.2"
+              ]
+            ],
+            "workTree": false
+          },
+          "observed": {
+            "otherToolAcceptsIt": true,
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "context-drift",
+                "/patches/1",
+                "example-early"
+              ]
+            ],
+            "withOldBase": [
+              [
+                "rebase-review-required",
+                "/base/tree",
+                "example 1.2"
+              ]
+            ],
+            "workTree": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "git's own report of a moved hunk is what is read, so the check needs git."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-088",
+      "deliverable": "Per-patch path delta",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "intended-files",
+          "role": "reference",
+          "situation": "Apply the reviewed series to its intended files.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Every changed path maps to a specific edit.",
+          "required": {
+            "changed": {
+              "drivers/example/Kconfig": [
+                "example-early"
+              ],
+              "drivers/example/example.c": [
+                "example-timeout",
+                "example-early"
+              ],
+              "init/greeting.c": [
+                "greeting-text"
+              ]
+            },
+            "unexplained": []
+          },
+          "observed": {
+            "changed": {
+              "drivers/example/Kconfig": [
+                "example-early"
+              ],
+              "drivers/example/example.c": [
+                "example-timeout",
+                "example-early"
+              ],
+              "init/greeting.c": [
+                "greeting-text"
+              ]
+            },
+            "delta": {
+              "example-early": {
+                "drivers/example/Kconfig": {
+                  "after": "file sha256:7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+                  "before": "file sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe"
+                },
+                "drivers/example/example.c": {
+                  "after": "file sha256:c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+                  "before": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+                }
+              },
+              "example-timeout": {
+                "drivers/example/example.c": {
+                  "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                  "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+                }
+              },
+              "greeting-text": {
+                "init/greeting.c": {
+                  "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                  "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                }
+              }
+            },
+            "unexplained": []
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "unrelated-file",
+          "role": "contrasting",
+          "situation": "Let the first patch change an unrelated file too, with a digest and a result that agree.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "kernel-patches/example-timeout.patch": "c8d4b2684fd2950856474e56279e30e35d0ddac73b66c333c49d753b10fd64de",
+            "wider.json": "e819cc7851fa8e29513c72302493a1b89724db5a08915c2ed216b66f008e3f2c"
+          },
+          "expected": "Flag the unreviewed path and withhold promotion.",
+          "required": {
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              {
+                "code": "unreviewed-path",
+                "path": "/patches/0/paths",
+                "related": [
+                  "Makefile"
+                ],
+                "subject": "example-timeout"
+              }
+            ],
+            "workTree": false
+          },
+          "observed": {
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              {
+                "code": "unreviewed-path",
+                "path": "/patches/0/paths",
+                "related": [
+                  "Makefile"
+                ],
+                "subject": "example-timeout"
+              }
+            ],
+            "workTree": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-089",
+      "deliverable": "No-op source comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "two-stages",
+          "role": "reference",
+          "situation": "Stage a reviewed empty queue twice.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "empty.json": "eb0c129e1a01469088c8f5c0390c3d2d008517dbf3ef7c260fd676bca71319d2",
+            "first/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "first/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "first/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "first/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "second/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "second/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "second/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "second/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "expected": "Both source inventories equal the pristine baseline.",
+          "required": {
+            "first": true,
+            "second": true,
+            "steps": 0
+          },
+          "observed": {
+            "first": true,
+            "inventory": {
+              "Makefile": [
+                "file",
+                "sha256:4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f"
+              ],
+              "drivers/example/Kconfig": [
+                "file",
+                "sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe"
+              ],
+              "drivers/example/example.c": [
+                "file",
+                "sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+              ],
+              "init/greeting.c": [
+                "file",
+                "sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+              ]
+            },
+            "second": true,
+            "steps": 0,
+            "trees": [
+              "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+              "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "unlisted-change",
+          "role": "contrasting",
+          "situation": "Change a file and add one in the staged copy, which no patch entry lists.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "empty.json": "eb0c129e1a01469088c8f5c0390c3d2d008517dbf3ef7c260fd676bca71319d2",
+            "work/Makefile": "776b6824eab6e88a4cf344af16f3818596b47ef8b86aef4cbc07a9c5b90e3fc4",
+            "work/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "work/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "work/init/extra.c": "7273e959ce4a40ad4b34234fb602a8ce80813fb5c634765ed853537c3036ff2e",
+            "work/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "expected": "Identify the drift even though no patch entry exists.",
+          "required": {
+            "drift": [
+              [
+                "source-drift",
+                "/Makefile",
+                "Makefile"
+              ],
+              [
+                "source-drift",
+                "/init~1extra.c",
+                "init/extra.c"
+              ]
+            ],
+            "pristineUnchanged": true
+          },
+          "observed": {
+            "drift": [
+              [
+                "source-drift",
+                "/Makefile",
+                "Makefile"
+              ],
+              [
+                "source-drift",
+                "/init~1extra.c",
+                "init/extra.c"
+              ]
+            ],
+            "firstDifference": [
+              "file sha256:4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+              "file sha256:776b6824eab6e88a4cf344af16f3818596b47ef8b86aef4cbc07a9c5b90e3fc4"
+            ],
+            "pristineUnchanged": true
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "The workflow check-kernel-records.yml stages the real reviewed source twice with the real empty series and prints the digests; this record does not hold that run."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-090",
+      "deliverable": "Resolved option report",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "kept-option",
+          "role": "reference",
+          "situation": "Generate the effective configuration for the patched tree.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-options/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "tests/evidence/fixtures/kernel-options/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd",
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "configured.json": "c8182b0a6ab09f0a486df172d22991ad0f0784d4b52eed370842ff0a536d9939",
+            "kernel-patches/example.config": "74b195f38b991171a00f68b1589a74c7a9b8abade7280cb8ed3b3a503966ca30",
+            "kernel-source/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "kernel-source/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd",
+            "output/.config": "73ee5a5f8cb603f2941ab48c04b7e461ac348139033abd05df6f8833514d855f",
+            "work/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "work/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd"
+          },
+          "expected": "Report the final value of every patch-required option.",
+          "required": {
+            "effectiveText": "CONFIG_EXAMPLE=y\nCONFIG_EXAMPLE_EARLY=y\n",
+            "options": {
+              "CONFIG_EXAMPLE_EARLY": {
+                "configuration": "n",
+                "effective": "y",
+                "neededBy": [
+                  "override",
+                  "example-early"
+                ]
+              }
+            }
+          },
+          "observed": {
+            "effective": "sha256:73ee5a5f8cb603f2941ab48c04b7e461ac348139033abd05df6f8833514d855f",
+            "effectiveText": "CONFIG_EXAMPLE=y\nCONFIG_EXAMPLE_EARLY=y\n",
+            "options": {
+              "CONFIG_EXAMPLE_EARLY": {
+                "configuration": "n",
+                "effective": "y",
+                "neededBy": [
+                  "override",
+                  "example-early"
+                ]
+              }
+            },
+            "requested": "sha256:73ee5a5f8cb603f2941ab48c04b7e461ac348139033abd05df6f8833514d855f",
+            "settledByKconfig": {}
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "discarded-override",
+          "role": "contrasting",
+          "situation": "Ask for the option while the one that it depends on is off.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-options/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "tests/evidence/fixtures/kernel-options/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd",
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "configured.json": "c8182b0a6ab09f0a486df172d22991ad0f0784d4b52eed370842ff0a536d9939",
+            "kernel-patches/example.config": "8dbabfdad9f1899cd7914a42fdd0bb11ba742a490a4b8d73ab638c1d2c0ad416",
+            "kernel-source/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "kernel-source/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd",
+            "output/.config": "8dbabfdad9f1899cd7914a42fdd0bb11ba742a490a4b8d73ab638c1d2c0ad416",
+            "work/Makefile": "3ab2fb0084ecdecd2e1c982ee330333e569f48e17977badbf5377d6b36966305",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "work/scripts/olddefconfig.awk": "4408ad77861ba6dc9aea8fa79a02e9a14e1fcab79665dd88974fb2d90e52c5fd"
+          },
+          "expected": "Stop before compilation and name the unresolved requirement.",
+          "required": {
+            "effectiveText": "# CONFIG_EXAMPLE is not set\n",
+            "outputFiles": [
+              ".config"
+            ],
+            "refused": [
+              [
+                "unresolved-option",
+                "/overrides/0",
+                "CONFIG_EXAMPLE_EARLY"
+              ],
+              [
+                "unresolved-option",
+                "/patches/1/configuration/CONFIG_EXAMPLE_EARLY",
+                "CONFIG_EXAMPLE_EARLY"
+              ]
+            ]
+          },
+          "observed": {
+            "effectiveText": "# CONFIG_EXAMPLE is not set\n",
+            "firstDifference": [
+              "override",
+              "y",
+              "n"
+            ],
+            "outputFiles": [
+              ".config"
+            ],
+            "refused": [
+              [
+                "unresolved-option",
+                "/overrides/0",
+                "CONFIG_EXAMPLE_EARLY"
+              ],
+              [
+                "unresolved-option",
+                "/patches/1/configuration/CONFIG_EXAMPLE_EARLY",
+                "CONFIG_EXAMPLE_EARLY"
+              ]
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "The made-up tree resolves its options with an awk model of one Kconfig rule. The workflow check-kernel-records.yml runs the same function with the kernel's own Kconfig; this record does not hold that run."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-098",
+      "deliverable": "Patch interruption trace",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "restarted",
+          "role": "reference",
+          "situation": "Restart from the verified pristine copy after a completed replay.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "first/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "first/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "first/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "first/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "second/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "second/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "second/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "second/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "The series yields the same final digest.",
+          "required": {
+            "reviewed": true,
+            "same": true
+          },
+          "observed": {
+            "reviewed": true,
+            "same": true,
+            "trees": [
+              "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e",
+              "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "killed",
+          "role": "contrasting",
+          "situation": "Kill the program while its second patch has changed half a file.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "bin/git": "c47d205da9e864b30d963384b362c57cb6c2d6a3071e3196bd51552d5b9610af",
+            "first-patch": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "work/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Require a fresh base and do not reuse the dirty tree.",
+          "required": {
+            "afterRemoval": true,
+            "dirtyTreeAfterKill": true,
+            "dirtyTreeAsBase": [
+              [
+                "rebase-review-required",
+                "/base/tree",
+                "example 1.2"
+              ]
+            ],
+            "dirtyTreeUntouched": true,
+            "halfFile": "/* A made-up driver. It is never compiled. */\n#define EXAMPL",
+            "killedBy": 9,
+            "nextRun": [
+              [
+                "interrupted-work-tree",
+                "/",
+                null
+              ]
+            ],
+            "pristineUnchanged": true,
+            "wholeTreeAfterKill": false
+          },
+          "observed": {
+            "afterRemoval": true,
+            "dirtyTreeAfterKill": true,
+            "dirtyTreeAsBase": [
+              [
+                "rebase-review-required",
+                "/base/tree",
+                "example 1.2"
+              ]
+            ],
+            "dirtyTreeUntouched": true,
+            "halfFile": "/* A made-up driver. It is never compiled. */\n#define EXAMPL",
+            "killedBy": 9,
+            "nextRun": [
+              [
+                "interrupted-work-tree",
+                "/",
+                null
+              ]
+            ],
+            "pristineUnchanged": true,
+            "wholeTreeAfterKill": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "The process is killed. A loss of power, which can also lose finished writes, is not tried."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-099",
+      "deliverable": "Upstream equivalence record",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "accepted-upstream",
+          "role": "reference",
+          "situation": "Compare the reviewed files, the intended change and a new tree that has the first change.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "next/drivers/example/example.c": "720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Retire an equivalent edit only after review.",
+          "required": {
+            "retiredAfterReview": [
+              "example-timeout"
+            ],
+            "scratchLeft": false,
+            "states": {
+              "example-early": "required",
+              "example-timeout": "equivalent",
+              "greeting-text": "required"
+            },
+            "timeout": {
+              "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+              "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+              "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+            },
+            "withoutReview": [
+              [
+                "unreviewed-edit",
+                "/patches/0",
+                "example-timeout"
+              ]
+            ]
+          },
+          "observed": {
+            "edits": [
+              {
+                "after": "sha256:df4ee8542ce00f1c81503f02d2df572309189fd0c90ab90459b5fcd06b1fc805",
+                "before": "sha256:df4ee8542ce00f1c81503f02d2df572309189fd0c90ab90459b5fcd06b1fc805",
+                "files": {
+                  "drivers/example/example.c": {
+                    "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                    "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+                    "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+                  }
+                },
+                "id": "example-timeout",
+                "reason": "the new tree has the whole change in its place",
+                "state": "equivalent"
+              },
+              {
+                "after": "sha256:3f3bb322f929d835e82432d326fb587b0890253cd5fb806a3a3116436462c5c6",
+                "before": "sha256:df4ee8542ce00f1c81503f02d2df572309189fd0c90ab90459b5fcd06b1fc805",
+                "files": {
+                  "drivers/example/Kconfig": {
+                    "after": "file sha256:7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+                    "before": "file sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+                    "candidate": "file sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe"
+                  },
+                  "drivers/example/example.c": {
+                    "after": "file sha256:c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+                    "before": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                    "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+                  }
+                },
+                "id": "example-early",
+                "reason": "the new tree does not have the change, and the patch fits exactly",
+                "state": "required"
+              },
+              {
+                "after": "sha256:82c4afd9dd2eff94e9e12e10d3634c9caba3148e2af15632f8cf57f2fb802a12",
+                "before": "sha256:3f3bb322f929d835e82432d326fb587b0890253cd5fb806a3a3116436462c5c6",
+                "files": {
+                  "init/greeting.c": {
+                    "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                    "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+                    "candidate": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                  }
+                },
+                "id": "greeting-text",
+                "reason": "the new tree does not have the change, and the patch fits exactly",
+                "state": "required"
+              }
+            ],
+            "record": [
+              {
+                "digest": "sha256:41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+                "id": "example-timeout",
+                "review": "example-decision/next/example-timeout",
+                "tree": "sha256:df4ee8542ce00f1c81503f02d2df572309189fd0c90ab90459b5fcd06b1fc805",
+                "upstream": "accepted in example 1.3, https://upstream.example.invalid/changes/example-timeout"
+              }
+            ],
+            "retiredAfterReview": [
+              "example-timeout"
+            ],
+            "scratchLeft": false,
+            "states": {
+              "example-early": "required",
+              "example-timeout": "equivalent",
+              "greeting-text": "required"
+            },
+            "timeout": {
+              "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+              "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+              "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+            },
+            "withoutReview": [
+              [
+                "unreviewed-edit",
+                "/patches/0",
+                "example-timeout"
+              ]
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "half-accepted",
+          "role": "contrasting",
+          "situation": "Compare a new tree that has only one of the two files of the second change.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "next/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Retain a conflict requiring a human decision.",
+          "required": {
+            "evenWithDecisions": [
+              [
+                "upstream-conflict",
+                "/patches/1",
+                "example-early"
+              ]
+            ],
+            "states": {
+              "example-early": "conflict",
+              "example-timeout": "required",
+              "greeting-text": "required"
+            }
+          },
+          "observed": {
+            "conflict": {
+              "drivers/example/Kconfig": {
+                "after": "file sha256:7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+                "before": "file sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+                "candidate": "file sha256:7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa"
+              },
+              "drivers/example/example.c": {
+                "after": "file sha256:c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+                "before": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+              }
+            },
+            "evenWithDecisions": [
+              [
+                "upstream-conflict",
+                "/patches/1",
+                "example-early"
+              ]
+            ],
+            "states": {
+              "example-early": "conflict",
+              "example-timeout": "required",
+              "greeting-text": "required"
+            }
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "Equivalent means that the exact change is there, in its place. Whether upstream solved the same problem in another way is the reviewer's question; the program calls that a conflict."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-100",
+      "deliverable": "Rebase review bundle",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "retained-edits",
+          "role": "reference",
+          "situation": "Replay the still-required edits on the new approved tree.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "author.json": "6717ae9d14b24e8bd068b7efbee22b01bb882cc165429744b56384e6277b1992",
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "ffa19db1a2ac39f06dc69c24a87aded2589990f467b11cb0f3d1de804d83cf28",
+            "next/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "next-series.json": "c5ca33796f6680c7944e03d6ca7aeb8370dc98694bc32e7ca03c64e298d5433b",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "work/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "work/drivers/example/Kconfig": "c03440de70393e7cbc98679cf2c234c0b8712e00ca813611818fb3a926b59e97",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Produce a new series identity and reviewed per-edit differences.",
+          "required": {
+            "beforeReview": [
+              [
+                "unreviewed-series",
+                "/review",
+                null
+              ]
+            ],
+            "changedInput": {
+              "example-early": [
+                "drivers/example/Kconfig"
+              ],
+              "example-timeout": [],
+              "greeting-text": []
+            },
+            "matches": true,
+            "newIdentity": true,
+            "readsBack": true,
+            "reviews": {
+              "example-early": "example-decision/next/example-early",
+              "example-timeout": "example-decision/next/example-timeout",
+              "greeting-text": "example-decision/next/greeting-text"
+            }
+          },
+          "observed": {
+            "beforeReview": [
+              [
+                "unreviewed-series",
+                "/review",
+                null
+              ]
+            ],
+            "bundle": {
+              "edits": [
+                {
+                  "after": "sha256:04c5ac4d8b0d65cf1c53a942809efd1dbe7910cd8e90b77a106feebd4b09d023",
+                  "before": "sha256:55ca73a911bdf49a7290422d25c10b3ba86a085f4fd6f3c7561382cbbc811cfe",
+                  "decision": {
+                    "review": "example-decision/next/example-timeout",
+                    "upstream": "accepted in example 1.3, https://upstream.example.invalid/changes/example-timeout"
+                  },
+                  "files": {
+                    "drivers/example/example.c": {
+                      "after": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                      "before": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+                      "candidate": "file sha256:d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8"
+                    }
+                  },
+                  "id": "example-timeout",
+                  "reason": "the new tree does not have the change, and the patch fits exactly",
+                  "reviewedAfter": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
+                  "reviewedBefore": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3",
+                  "state": "required"
+                },
+                {
+                  "after": "sha256:e0479858af0899e1af2746e0f35c721df6f8727d756d312373f2a51c6b7779b2",
+                  "before": "sha256:04c5ac4d8b0d65cf1c53a942809efd1dbe7910cd8e90b77a106feebd4b09d023",
+                  "decision": {
+                    "review": "example-decision/next/example-early"
+                  },
+                  "files": {
+                    "drivers/example/Kconfig": {
+                      "after": "file sha256:7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+                      "before": "file sha256:3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+                      "candidate": "file sha256:ffa19db1a2ac39f06dc69c24a87aded2589990f467b11cb0f3d1de804d83cf28"
+                    },
+                    "drivers/example/example.c": {
+                      "after": "file sha256:c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+                      "before": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+                      "candidate": "file sha256:720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead"
+                    }
+                  },
+                  "id": "example-early",
+                  "reason": "the new tree does not have the change, and the patch fits exactly",
+                  "reviewedAfter": "sha256:f79209b507e37f11b0cad57652e584a7a68afd55b17515f3d75839ef41138b02",
+                  "reviewedBefore": "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1",
+                  "state": "required"
+                },
+                {
+                  "after": "sha256:9b198c99986b121ae76f6ae1ae3d05c1ad7c15a37d8ca5286d779bc8b26527ec",
+                  "before": "sha256:e0479858af0899e1af2746e0f35c721df6f8727d756d312373f2a51c6b7779b2",
+                  "decision": {
+                    "review": "example-decision/next/greeting-text"
+                  },
+                  "files": {
+                    "init/greeting.c": {
+                      "after": "file sha256:6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+                      "before": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+                      "candidate": "file sha256:a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+                    }
+                  },
+                  "id": "greeting-text",
+                  "reason": "the new tree does not have the change, and the patch fits exactly",
+                  "reviewedAfter": "sha256:2bd7c8a1970b0c2485b84f91cf0890621aa75f773b17297d4f7029b16058765e",
+                  "reviewedBefore": "sha256:f79209b507e37f11b0cad57652e584a7a68afd55b17515f3d75839ef41138b02",
+                  "state": "required"
+                }
+              ],
+              "from": {
+                "label": "example 1.2",
+                "series": "sha256:598a7793e1ae6d4513e7b9fbdd7da91dd5870cb8645bcf4b28a44964ca0766b9",
+                "tree": "sha256:d0e5b4e795de006dc7fc1d18d943d62a0643c4ed30e0a8ef9a9363e337c016b3"
+              },
+              "to": {
+                "label": "example 1.3",
+                "series": "sha256:2e8d0fb6bb84790634c5cd0eb7cded9a422600bce678939624d66493161d2665",
+                "tree": "sha256:55ca73a911bdf49a7290422d25c10b3ba86a085f4fd6f3c7561382cbbc811cfe"
+              }
+            },
+            "changedInput": {
+              "example-early": [
+                "drivers/example/Kconfig"
+              ],
+              "example-timeout": [],
+              "greeting-text": []
+            },
+            "matches": true,
+            "newIdentity": true,
+            "readsBack": true,
+            "reviews": {
+              "example-early": "example-decision/next/example-early",
+              "example-timeout": "example-decision/next/example-timeout",
+              "greeting-text": "example-decision/next/greeting-text"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "stale-entry",
+          "role": "contrasting",
+          "situation": "Keep the old base digest in one retained entry.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "ffa19db1a2ac39f06dc69c24a87aded2589990f467b11cb0f3d1de804d83cf28",
+            "next/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Reject the mixed series before compilation.",
+          "required": {
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "mixed-series",
+                "/patches/1/before",
+                "example-early"
+              ]
+            ],
+            "workTree": false
+          },
+          "observed": {
+            "firstDifference": [
+              "sha256:04c5ac4d8b0d65cf1c53a942809efd1dbe7910cd8e90b77a106feebd4b09d023",
+              "sha256:18dd56810795026300dc76bcedc849d0eb429a2a23841e558cc0abc38d06e3b1"
+            ],
+            "partialTree": false,
+            "pristineUnchanged": true,
+            "refused": [
+              [
+                "mixed-series",
+                "/patches/1/before",
+                "example-early"
+              ]
+            ],
+            "workTree": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-101",
+      "deliverable": "Retirement dependency comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/kernel_patch_queue.py",
+        "revision": "a453e3956a534be7947f3e96b383876c558ad8271eb8fc49d7ffc6df69fd9bfe"
+      },
+      "cases": [
+        {
+          "id": "replaced-prerequisite",
+          "role": "reference",
+          "situation": "Remove a prerequisite that upstream took over, and record what replaces it in the new base.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "author.json": "ceeb768db924264e13567f3788e70aca8903dcc9a791f0b6862f194565fedc91",
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "next/drivers/example/example.c": "720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5",
+            "work/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "work/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "work/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "work/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "The remaining order has explicit justification.",
+          "required": {
+            "before": {
+              "example-early": {
+                "example-timeout": {
+                  "from": "series",
+                  "position": 0
+                }
+              },
+              "example-timeout": {},
+              "greeting-text": {}
+            },
+            "matches": true,
+            "queue": [
+              "example-early",
+              "greeting-text"
+            ],
+            "sources": {
+              "example-early": "base"
+            }
+          },
+          "observed": {
+            "after": {
+              "example-early": {
+                "example-timeout": {
+                  "from": "base",
+                  "review": "example-decision/next/example-timeout",
+                  "tree": "sha256:df4ee8542ce00f1c81503f02d2df572309189fd0c90ab90459b5fcd06b1fc805",
+                  "upstream": "accepted in example 1.3, https://upstream.example.invalid/changes/example-timeout"
+                }
+              },
+              "greeting-text": {}
+            },
+            "before": {
+              "example-early": {
+                "example-timeout": {
+                  "from": "series",
+                  "position": 0
+                }
+              },
+              "example-timeout": {},
+              "greeting-text": {}
+            },
+            "matches": true,
+            "queue": [
+              "example-early",
+              "greeting-text"
+            ],
+            "sources": {
+              "example-early": "base"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "unproven-prerequisite",
+          "role": "contrasting",
+          "situation": "Retire the prerequisite without evidence, and with evidence from another base.",
+          "inputs": {
+            "tests/evidence/fixtures/kernel-patches/example-early.patch": "c83770752b3583b0c007b4cff27b394f982f341fa146f31f07120312ced16f31",
+            "tests/evidence/fixtures/kernel-patches/example-timeout.patch": "41cb432a4518a7aa61fa51b83326ab617f3c010ac83a6e16874799978e61369e",
+            "tests/evidence/fixtures/kernel-patches/example.config": "aa9b6b452646e35bea3921bf58937c369c811ded3b1a49f998c5d54e97096609",
+            "tests/evidence/fixtures/kernel-patches/greeting-text.patch": "7d0a5e5306fab72eda7a3b09ec7645b0a1d6ce3db85335e244f158b5d2dad4a8",
+            "tests/evidence/fixtures/kernel-patches/series.json": "803266d5998b04771c510a9469dedfcd656abddafba3c5d57db369976a7541a5",
+            "tests/evidence/fixtures/kernel-source/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "tests/evidence/fixtures/kernel-source/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "tests/evidence/fixtures/kernel-source/drivers/example/example.c": "d3ab39c2c4b0bba5c73a2c1729667140cacd7add48109b57c1a6f2ce048f79a8",
+            "tests/evidence/fixtures/kernel-source/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362"
+          },
+          "outputs": {
+            "next/Makefile": "9ba5a11b2bfe79c0b2075321329272e1d1d2dae3a0bb1b7f24b225894215605a",
+            "next/drivers/example/Kconfig": "3edb6b8d961fd814d3dd21146b0f6848dbcfdce4404f6cd995ffd825495c44fe",
+            "next/drivers/example/example.c": "720b5064cec5cc05cd72c842d567310b40089f98e4ceae825ff7e81e2d245ead",
+            "next/init/greeting.c": "a518ff2af9e040abc50d7f1cb6a6d3d4b40ce5103113e8d3ebc21a1fe4981362",
+            "old/Makefile": "4e5465d5262636f59abfe2c67557289fdffd45b1617e2c982d1c09e0fd06e58f",
+            "old/drivers/example/Kconfig": "7fa7b2b08c8dcbc0a514d5c4c08497b0962377544fe1e3501283aff5f42778aa",
+            "old/drivers/example/example.c": "c09f95dee33df14a33613f01fca428b5047586458affc00ee9129bb1a2e76357",
+            "old/init/greeting.c": "6ded8140af1e331180eecb4486c0d3a3068792b63347e9c764a13c48c98038d5"
+          },
+          "expected": "Leave dependents blocked rather than deleting the edge.",
+          "required": {
+            "noEvidence": {
+              "edge": [
+                "example-timeout"
+              ],
+              "missing": [
+                "prerequisite example-timeout"
+              ],
+              "queue": [
+                "greeting-text"
+              ],
+              "refused": [
+                [
+                  "patch-not-admitted",
+                  "/patches/0",
+                  "example-early"
+                ]
+              ],
+              "workTree": false
+            },
+            "otherBase": {
+              "edge": [
+                "example-timeout"
+              ],
+              "missing": [
+                "prerequisite example-timeout"
+              ],
+              "queue": [
+                "greeting-text"
+              ],
+              "refused": [
+                [
+                  "patch-not-admitted",
+                  "/patches/0",
+                  "example-early"
+                ]
+              ],
+              "workTree": false
+            }
+          },
+          "observed": {
+            "noEvidence": {
+              "edge": [
+                "example-timeout"
+              ],
+              "missing": [
+                "prerequisite example-timeout"
+              ],
+              "queue": [
+                "greeting-text"
+              ],
+              "refused": [
+                [
+                  "patch-not-admitted",
+                  "/patches/0",
+                  "example-early"
+                ]
+              ],
+              "workTree": false
+            },
+            "otherBase": {
+              "edge": [
+                "example-timeout"
+              ],
+              "missing": [
+                "prerequisite example-timeout"
+              ],
+              "queue": [
+                "greeting-text"
+              ],
+              "refused": [
+                [
+                  "patch-not-admitted",
+                  "/patches/0",
+                  "example-early"
+                ]
+              ],
+              "workTree": false
+            }
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The source tree, the patches and the decisions are made up. Ferox has no kernel patch.",
+        "The program checks that the evidence names this base and a decision. It does not follow the references."
+      ]
+    }
+  ]
+}

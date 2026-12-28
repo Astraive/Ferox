@@ -32,7 +32,7 @@ Ferox owns the base OS, installer, images, system profiles, kernel and driver ma
 
 ## Proposed technical direction (not final)
 
-Arch-derived host, Rust orchestration, systemd, Btrfs snapshots, namespaces/OCI, KVM for higher-risk workspaces, Wayland/X11 support, stable snapshots and rolling channels. Enterprise LTS requires independent testing, maintenance and security response.
+Arch-derived host, Rust orchestration ([the workspace](docs/architecture/rust-workspace.md) has begun), systemd, Btrfs snapshots, namespaces/OCI, KVM for higher-risk workspaces, Wayland/X11 support, stable snapshots and rolling channels. Enterprise LTS requires independent testing, maintenance and security response.
 
 ## Project files
 

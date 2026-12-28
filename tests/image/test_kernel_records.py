@@ -224,7 +224,7 @@ class SeriesTest(RefusalCase):
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory) / "work"
             self.value["patches"] = self.value["patches"][1:2]
-            self.value["patches"][0]["requires"] = []
+            self.value["patches"][0] |= {"requires": [], "before": self.value["base"]["tree"]}
             series = self.series()
             broken = Path(directory) / "example-early.patch"
             broken.write_bytes((FIXTURES / "kernel-patches/example-early.patch").read_bytes().replace(

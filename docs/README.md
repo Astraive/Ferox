@@ -6,6 +6,7 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Ecosystem Architecture](architecture/ecosystem-architecture.md)
 - [Boot and recovery evidence matrix](architecture/target-contract/boot-and-recovery-evidence-matrix.md)
 - [Host and package contract v1](architecture/host-package-transaction-boundary.md): who approves, applies and recovers a package change.
+- [Rust workspace](architecture/rust-workspace.md): the 16 crates of Ferox's own management code, what each may use, and the contracts between them.
 - [Profile Catalog](profiles/profile-catalog.md)
 - [Naming conventions](standards/naming-conventions.md)
 - [Project management](project/management/README.md): issue intake, milestones, project views and acceptance evidence.
