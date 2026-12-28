@@ -18,5 +18,6 @@
 - An installed system that does not start asks for the first user's password and opens a root shell. The steps to get a system back are in `/usr/share/ferox/recovery.txt`, on the live medium too.
 - Started the [Rust workspace](docs/architecture/rust-workspace.md) with `ferox-core` and `feroxctl`. `feroxctl status` says what a system is made of and changes nothing. It is not in the image yet.
 - `ferox-core` has the types for every later change of a system: plans with a fingerprint, approvals for one use, locks, and [records](docs/architecture/rust-workspace.md#changing-a-system) that survive a crash and a restore. `ferox-api` has the local protocol, and `feroxctl` speaks it. Nothing changes a system with them yet.
+- `ferox-scud` asks a pinned build of Scud for the installed packages and for what a change would do, and `ferox-updates` holds the conversation about one update. See [what Ferox uses of Scud](docs/architecture/consumer-contract.md). Scud changes nothing for Ferox, and no real build is approved yet.
 
 No software releases have shipped.

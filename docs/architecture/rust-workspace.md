@@ -27,7 +27,7 @@ New management code of Ferox is written in Rust, in one Cargo workspace of at mo
 
 Each is at `crates/` and its name. The names in the last column are without `ferox-`. The first phase is the earliest [milestone](../project/management/planning/milestones.md) of the tickets that name the crate. `ferox-services` has F3 because the gate of F3 asks for its service lifecycle, and `ferox-portability` has F4 because that gate asks for its archives. [Every ticket has one accountable crate or component](../project/management/planning/ticket-owners.md).
 
-`ferox-core`, `ferox-api` and `ferox-cli` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
+`ferox-core`, `ferox-api`, `ferox-cli`, `ferox-scud` and `ferox-updates` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
 
 `ferox-plan` shows and checks the plan of an installation, and `ferox-rescue` finds and shows installed systems. Both work without the daemon, because the live medium and a damaged system have none. A library may join before its program.
 
@@ -37,7 +37,7 @@ An edge in the table may be used and need not be. A new edge or crate changes th
 
 - The image build, the installer, the restore and the boot tools are Bash and Python, have been tested in virtual machines, and stay. `ferox-installer` and `ferox-recovery` call or wrap them. Nothing is rewritten only to be in Rust.
 - `ferox-status`, `ferox-install` and `ferox-restore` keep working without any Rust program. A system without `feroxctl`, `feroxd`, Scud or Glint can still be started, repaired and managed with its own tools.
-- Scud resolves and applies packages, and keeps its adapters and receipts. `ferox-scud` only speaks to it. Who approves and who recovers is in the [package boundary](host-package-transaction-boundary.md), which this page does not change.
+- Scud resolves and applies packages, and keeps its adapters and receipts. `ferox-scud` only speaks to it, and [another page](consumer-contract.md) says what it may use. Who approves and who recovers is in the [package boundary](host-package-transaction-boundary.md), which this page does not change.
 - Glint owns what is inside the desktop. No crate depends on it.
 
 ## feroxctl
@@ -156,5 +156,7 @@ The digest finds accidents, not an attacker: whoever can write as root can also 
 The tests of operations use a made-up root and a made-up provider, in directories that they delete. One reads a [whole record](../../crates/ferox-core/tests/fixtures/20261227T130700Z-9f86d081884c7d65.json) that Python made from the rules on this page, with every kind of effect and every state, and has to write the same bytes. They kill a real process at each step of a write, and race three processes for one root and kill the one that holds it. A killed process is not a power cut: that the disk keeps what was flushed is not tested. No package manager and no restore was run. That the records are in `@log` is compared with the layout in `ferox-install`.
 
 [The workflow](../../.github/workflows/check-workspace.yml) runs that, formatting, Clippy and the tests. It also builds the image, starts it on BIOS and UEFI, and compares `feroxctl status` with what `uname`, `findmnt`, `stat` and the firmware's variables say there. The program is on a second disk in that test, because the image does not have it yet ([CORE-008](https://github.com/Astraive/Ferox/issues/384)). No physical computer was used.
+
+[Another workflow](../../.github/workflows/check-scud-adapter.yml) builds Scud at the revision that [the description of its interface](../../crates/ferox-scud/interfaces/scud.json) names, and lets Ferox ask it in the disposable Arch root of Scud's own tests. It compares the conversation with a written one, pacman's records with Scud's, and every file of the root before and after.
 
 The toolchain is pinned in `rust-toolchain.toml`, and `Cargo.lock` is part of the repository. Unsafe code is forbidden in every crate.
