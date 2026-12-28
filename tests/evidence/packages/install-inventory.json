@@ -15,7 +15,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -23,15 +23,17 @@
           "role": "reference",
           "situation": "Two equal looks at the devices with the mounts in between.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "expected": "One generation for all of it, the drawn graph, and the free disk can be selected.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -50,9 +52,11 @@
             "state": "complete"
           },
           "observed": {
-            "generation": "sha256:b2e42d9672419bfc437d3844ee2d99bf9e8171d8ca654583ca65574dfe01da7f",
+            "generation": "sha256:eeafdc15c46eba445ac37d3b0479f1e1c73dbfb03f1c289a2fa3fed4b6f8e806",
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -79,10 +83,10 @@
           "role": "contrasting",
           "situation": "Another disk takes the place and name of the free one between the two looks.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "changed.json": "e0415211f77018a64fc6d1e7f13061f6ba5a550134a51b330a1d6e6d1853fe69"
+            "changed.json": "634a64c7a130361a198aafb77c94ac85f699e9aa76e0357f8af596436b9b410d"
           },
           "expected": "The observation is discarded with the first difference, and nothing can be selected.",
           "required": {
@@ -129,11 +133,11 @@
           "role": "contrasting",
           "situation": "A disk appears between the two looks, and in another run one goes away.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "appeared.json": "1514d917d733e2786ba10b1c6469192291f4681688483ef10592d25c9822f608",
-            "gone.json": "1ab4b291c7b888a62c69d5f99f7e3127c2c400c6f5f37b7480b437e4985110f2"
+            "appeared.json": "0407ed0832c25f0b728c22e1f3c6bce093055d5ea77f943beed821c9abb19891",
+            "gone.json": "9ac5a9d41430d603dce50e7c89ae9ad9081225385f55285da4ec0141eb5211ef"
           },
           "expected": "Both are discarded.",
           "required": {
@@ -190,7 +194,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -198,15 +202,17 @@
           "role": "reference",
           "situation": "One drive without a medium, and one disk of 64 GiB.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "14c078cbb2d1fef16c4cff703b4949d1999875c4707855c8ea168ac5692886e7"
+            "records.json": "5f0e0ffba601e4940243fe31698f9585814c1321fecd277e050aa9635e78f986"
           },
           "expected": "0 and 68719476736 bytes, each with its unit and the file it is from.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -227,6 +233,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -253,11 +261,11 @@
           "role": "contrasting",
           "situation": "The size of the 64 GiB disk cannot be read.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "bc8d07ac2567afbb2303940009683f9f0831138dc21f87b65d79d3ba9b5b30d4",
-            "reference.json": "14c078cbb2d1fef16c4cff703b4949d1999875c4707855c8ea168ac5692886e7"
+            "control.json": "a6bfd2cd78355c16c08becb68e8f30d8d6793f8bda9f5342baf42639d6eccbbd",
+            "reference.json": "5f0e0ffba601e4940243fe31698f9585814c1321fecd277e050aa9635e78f986"
           },
           "expected": "Its size is unknown with the reason, not 0 and not endless, and it cannot be selected.",
           "required": {
@@ -306,7 +314,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -314,15 +322,17 @@
           "role": "reference",
           "situation": "Two disks, each with a partition number 1.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "expected": "Each partition rests on its own disk.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -348,6 +358,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -382,11 +394,11 @@
           "role": "contrasting",
           "situation": "The record of the disk of `sdb1` is missing, while `sdb` is the name of another disk.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "91556363db2f984f8e23e133b4628a1e9163a26dd5b02c2bb64243d92805724b",
-            "reference.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "control.json": "56ad395231e74a832e1f6f772db115181840412078f687b8e977b93034360e15",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "expected": "The partition is not put on the disk that has the fitting name, and no disk can be selected.",
           "required": {
@@ -437,7 +449,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -445,15 +457,17 @@
           "role": "reference",
           "situation": "One Btrfs on a partition and on a whole disk, and it says that it has two devices.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "587013b62032e73774580b6847957d1ac6cbb5256f561f51fd654267cc85fce7"
+            "records.json": "b97f6360d0c44a24777fffc68c10e6bff25efa01bb3d372e7d04cc24c6809e1b"
           },
           "expected": "One file system with both members. Neither disk can be selected without the other.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -473,6 +487,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -498,11 +514,11 @@
           "role": "contrasting",
           "situation": "The same, but both say that there are three devices.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "f106c830e6911de75c1e125d02958ab36b761ad9ad806a17294083490f296015",
-            "reference.json": "587013b62032e73774580b6847957d1ac6cbb5256f561f51fd654267cc85fce7"
+            "control.json": "86f09bfdadfc076571ef4dd6f0c58beb54fd31c664f50b82d91c08fa4c4e532a",
+            "reference.json": "b97f6360d0c44a24777fffc68c10e6bff25efa01bb3d372e7d04cc24c6809e1b"
           },
           "expected": "The file system is incomplete, and both disks are left out for that reason.",
           "required": {
@@ -538,6 +554,66 @@
             "untouched": true
           },
           "verdict": "Pass"
+        },
+        {
+          "id": "other-sets",
+          "role": "contrasting",
+          "situation": "The partition is a member of another kind of set, or the journal of a file system elsewhere.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "80e3294db5b6f6350d4082660c8361441638ad055a31158395bf2727956ffe77",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "expected": "Nothing on it says how many devices there are, so it is incomplete, whatever the kind.",
+          "required": {
+            "reasons": {
+              "LVM2_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "bcache": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "jbd": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "linux_raid_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "xfs_external_log": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "zfs_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ]
+            },
+            "selectable": []
+          },
+          "observed": {
+            "reasons": {
+              "LVM2_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "bcache": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "jbd": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "linux_raid_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "xfs_external_log": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ],
+              "zfs_member": [
+                "8:16 not usable: setIncomplete (8:17)"
+              ]
+            },
+            "selectable": []
+          },
+          "verdict": "Pass"
         }
       ],
       "limitations": [
@@ -557,7 +633,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -565,15 +641,17 @@
           "role": "reference",
           "situation": "One partition, mounted at two places, each time another directory of it.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "50259cc2abdc6485dd5d7d868c0ab36b4f9cab72cccde40e403275589eed4451"
+            "records.json": "21770bdd15ce3b6de609cd0397858184285a0809e48e71bea2b12fb05ed2e9b0"
           },
           "expected": "Both mounts are on the same partition and keep their directory.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -594,6 +672,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -620,11 +700,11 @@
           "role": "contrasting",
           "situation": "The number of the device of the second mount is of no device that was seen.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "854d1900410abf195206d7c6842ec0a568b0e2cbe2809fb7bfe54aa9924a73de",
-            "reference.json": "50259cc2abdc6485dd5d7d868c0ab36b4f9cab72cccde40e403275589eed4451"
+            "control.json": "b0c138e4a30e6fdaf22e2da0bd9af3addde6b0133f208a62e456e65922b320bf",
+            "reference.json": "21770bdd15ce3b6de609cd0397858184285a0809e48e71bea2b12fb05ed2e9b0"
           },
           "expected": "The mount stays, without a device. As it could be on any disk, it keeps all of them from being used.",
           "required": {
@@ -675,7 +755,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -683,15 +763,17 @@
           "role": "reference",
           "situation": "A mount point with a space, a backslash and a `#` in its name.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "6b1ef475ad95c7bcb4775a8de907663969a0304e11c9566eb495c665429e7b0c"
+            "records.json": "ebbfa77da3f943d823b8149c7ce18a317853855f56340aad756a1d8497f24111"
           },
           "expected": "The name as a person sees it, with the ID of its own line.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -713,6 +795,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -741,11 +825,11 @@
           "role": "contrasting",
           "situation": "The same line with `\\04` and nothing after it in the source.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "5fa027aae34f82c619226646795213b9403241baeb546efa8e7c0ae3d8d36631",
-            "reference.json": "6b1ef475ad95c7bcb4775a8de907663969a0304e11c9566eb495c665429e7b0c"
+            "control.json": "d8887e98c758da410fdd54a8872d50218013d2e046dec595925d381ad78cee62",
+            "reference.json": "ebbfa77da3f943d823b8149c7ce18a317853855f56340aad756a1d8497f24111"
           },
           "expected": "The line is reported as unreadable and keeps every disk from being used.",
           "required": {
@@ -796,7 +880,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -804,10 +888,10 @@
           "role": "reference",
           "situation": "A mapped device on a partition, and another one on the first.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "0beff55097653f654421c21775e00dbf1a9b75531ac408264b277661db1c3821"
+            "records.json": "e08c4d2df34c6c0c1ce1aded9f8bc06eaefc24bef883882f89d47b7cb2795574"
           },
           "expected": "Each device comes after the one it rests on: disk, partition, first, second.",
           "required": {
@@ -817,6 +901,8 @@
               "253:1 rests on 253:0",
               "253:1 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/dm-1/size",
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -846,6 +932,8 @@
               "253:1 rests on 253:0",
               "253:1 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/dm-1/size",
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -877,11 +965,11 @@
           "role": "contrasting",
           "situation": "The first mapped device also says that it rests on the second.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "06bf56a7b8a24f76c6243f703ac4a071c4ec0bb36b50d1012254486587e40ab9",
-            "reference.json": "0beff55097653f654421c21775e00dbf1a9b75531ac408264b277661db1c3821"
+            "control.json": "f3b24885d807385284e61e07b8eac4ac6a011313df4cc4a0f0d6a74b5ee6ab34",
+            "reference.json": "e08c4d2df34c6c0c1ce1aded9f8bc06eaefc24bef883882f89d47b7cb2795574"
           },
           "expected": "It ends, and everything that is connected with the circle is indeterminate. The other disk is not.",
           "required": {
@@ -925,6 +1013,148 @@
             "untouched": true
           },
           "verdict": "Pass"
+        },
+        {
+          "id": "loop-on-a-partition",
+          "role": "contrasting",
+          "situation": "A loop device shows the second partition. As on a real kernel, neither of the two lists the other.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "bb5e993bb3ed33b968dd700317a71ab0b227262e06c5538b1e36cef5701f1c2e",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "expected": "The loop device rests on the partition, so the disk is in use.",
+          "required": {
+            "difference": {
+              "gone": [],
+              "new": [
+                "7:0 rests on 8:17",
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "8:16 not usable: inUse (7:0)"
+              ]
+            },
+            "selectable": []
+          },
+          "observed": {
+            "difference": {
+              "gone": [],
+              "new": [
+                "7:0 rests on 8:17",
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "8:16 not usable: inUse (7:0)"
+              ]
+            },
+            "selectable": [],
+            "status": 0,
+            "untouched": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "loop-on-something-else",
+          "role": "contrasting",
+          "situation": "It is unknown what a loop device shows, or it is a device that was not seen. In a third run it is an ordinary file.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "285ed9b279f2876bdf98be2a3511c624d813de27635fd15c242c280ca7ad8182",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "expected": "In the first two runs it could be any disk, so none can be used. The file is on a mounted file system.",
+          "required": {
+            "file": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size"
+              ],
+              "selectable": [
+                "8:16"
+              ]
+            },
+            "gone": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "no disk usable: relationUnknown (7:0)"
+              ],
+              "selectable": []
+            },
+            "notSeen": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "no disk usable: relationUnknown (7:0)"
+              ],
+              "selectable": []
+            }
+          },
+          "observed": {
+            "file": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size"
+              ],
+              "selectable": [
+                "8:16"
+              ]
+            },
+            "gone": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "no disk usable: relationUnknown (7:0)"
+              ],
+              "selectable": []
+            },
+            "notSeen": {
+              "new": [
+                "7:0 virtual, 134213632 x 512 = 68717379584 bytes, from /sys/devices/virtual/block/loop0/size",
+                "no disk usable: relationUnknown (7:0)"
+              ],
+              "selectable": []
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "unreadable-relations",
+          "role": "contrasting",
+          "situation": "The holders of the second partition cannot be read, and in another run what the mapped device rests on.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "fe83628ade9ad402a259e727317c6f051859a58036c46a364a69191286e0eb2b",
+            "reference.json": "3af7cdc358bd0ffff640a195a18388950acb9db71a2d051950aefd0a3ca7fd4d"
+          },
+          "expected": "Nobody can say what rests on the partition. A device that could rest on any disk holds back all.",
+          "required": {
+            "holders": {
+              "new": [
+                "8:16 not usable: relationUnknown (8:17)"
+              ],
+              "selectable": []
+            },
+            "slaves": {
+              "new": [
+                "no disk usable: relationUnknown (253:0)"
+              ],
+              "selectable": []
+            }
+          },
+          "observed": {
+            "holders": {
+              "new": [
+                "8:16 not usable: relationUnknown (8:17)"
+              ],
+              "selectable": []
+            },
+            "slaves": {
+              "new": [
+                "no disk usable: relationUnknown (253:0)"
+              ],
+              "selectable": []
+            }
+          },
+          "verdict": "Pass"
         }
       ],
       "limitations": [
@@ -944,7 +1174,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -952,15 +1182,16 @@
           "role": "reference",
           "situation": "One disk that is read-only, and one that can be written and has a mounted file system.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "be05450cd85df764b7822d3aa9c0e6ebcef9b29111fa34aef2608826beae54d7"
+            "records.json": "5b112d19cffc7978edfbefa28758149829a79acc527c0bcfd85765e3855b5c0f"
           },
           "expected": "Two reasons with codes of their own.",
           "required": {
             "codes": {
               "8:0": [
+                "claimed",
                 "mounted"
               ],
               "8:16": [
@@ -969,6 +1200,8 @@
             },
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -987,6 +1220,7 @@
           "observed": {
             "codes": {
               "8:0": [
+                "claimed",
                 "mounted"
               ],
               "8:16": [
@@ -995,6 +1229,8 @@
             },
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -1019,11 +1255,11 @@
           "role": "contrasting",
           "situation": "Nobody can say any more whether the read-only disk can be written.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "fa9e1d9fc1ec27ca9acb1d2bd7804668844c201a3fda15c13733d997ce6d59aa",
-            "reference.json": "be05450cd85df764b7822d3aa9c0e6ebcef9b29111fa34aef2608826beae54d7"
+            "control.json": "55f746056d3f8139fafb350324d0e8e0dc9ad63161546610aedfb6d9b8328197",
+            "reference.json": "5b112d19cffc7978edfbefa28758149829a79acc527c0bcfd85765e3855b5c0f"
           },
           "expected": "It is unknown, which is no permission. The disk still cannot be selected.",
           "required": {
@@ -1055,6 +1291,88 @@
             "untouched": true
           },
           "verdict": "Pass"
+        },
+        {
+          "id": "mounted-elsewhere",
+          "role": "contrasting",
+          "situation": "The kernel refuses to give the second partition to one program alone, and nothing says why. In another run, it cannot be asked.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "05c6547cac5798c82e95ce6516e6c0a87480bc5ae871378f761e5c923c2320ba",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "expected": "The disk is taken in the first run. In the second one that is unknown, which is no permission.",
+          "required": {
+            "selectable": [],
+            "taken": {
+              "gone": [],
+              "new": [
+                "8:16 not usable: claimed (8:17)"
+              ]
+            },
+            "unknown": {
+              "gone": [],
+              "new": [
+                "8:16 not usable: claimUnknown (8:17)"
+              ]
+            }
+          },
+          "observed": {
+            "selectable": [],
+            "taken": {
+              "gone": [],
+              "new": [
+                "8:16 not usable: claimed (8:17)"
+              ]
+            },
+            "unknown": {
+              "gone": [],
+              "new": [
+                "8:16 not usable: claimUnknown (8:17)"
+              ]
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "swap-and-lists",
+          "role": "contrasting",
+          "situation": "The second partition is used as swap. In other runs, the list of swap or of mounts cannot be read.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "outputs": {
+            "control.json": "76f1276c6934ba5bef512493a7d2218c642e10cc8b0952be5397292031b62660",
+            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+          },
+          "expected": "The disk is in use for swap. Without one of the lists any disk could be in use, so none can be used.",
+          "required": {
+            "mounts": [
+              "no disk usable: mountsUnknown (mounts)"
+            ],
+            "selectable": [],
+            "swaps": [
+              "no disk usable: swapsUnknown (swaps)"
+            ],
+            "used": [
+              "8:16 not usable: swap (8:17)"
+            ]
+          },
+          "observed": {
+            "mounts": [
+              "no disk usable: mountsUnknown (mounts)"
+            ],
+            "selectable": [],
+            "swaps": [
+              "no disk usable: swapsUnknown (swaps)"
+            ],
+            "used": [
+              "8:16 not usable: swap (8:17)"
+            ]
+          },
+          "verdict": "Pass"
         }
       ],
       "limitations": [
@@ -1074,7 +1392,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -1082,15 +1400,17 @@
           "role": "reference",
           "situation": "The two copies of the GPT say the same.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "expected": "One scheme that both agree on.",
           "required": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -1114,6 +1434,8 @@
           "observed": {
             "graph": [
               "8:0 disk, 134217728 x 512 = 68719476736 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/size",
+              "8:0 not usable: claimed (8:0)",
+              "8:0 not usable: claimed (8:1)",
               "8:0 not usable: mounted (mount 20)",
               "8:1 partition, 134213632 x 512 = 68717379584 bytes, from /sys/devices/pci0000:00/0000:00:1f.2/ata1/host1/target1:0:0/1:0:0:0/block/sda/sda1/size",
               "8:1 rests on 8:0",
@@ -1146,10 +1468,10 @@
           "role": "contrasting",
           "situation": "The backup says that the partition ends 2048 blocks earlier.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "control.json": "92ffd09f230cd0e7fb0543b099e76c809ef9fc5713839f6186c68fbab7b16d93"
+            "control.json": "af148bb40bbc2543a1a2e4f32d926942da40df2f2ed3297e633b9d77553321b0"
           },
           "expected": "Both copies are kept, with the place where they differ. Nothing is repaired, so a second look says the same.",
           "required": {
@@ -1196,7 +1518,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "6c24e853fc8ed38e45edb9b2444f2063dd628555ed2a290f4416ec6292c6b05a"
+        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
       },
       "cases": [
         {
@@ -1204,10 +1526,10 @@
           "role": "reference",
           "situation": "The first disk with two other names, and a second disk.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "expected": "Two tokens stay together with the first disk, the second has others, and no serial number is left.",
           "required": {
@@ -1253,10 +1575,10 @@
           "role": "contrasting",
           "situation": "The tokens of two serial numbers are equal in their first eight digits.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "2fdc9cd8379e298c190185224ae824159a1ac4253ff233c9632de645f30062be"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
           },
           "outputs": {
-            "records.json": "76a8a8684830c9c3522652070c28a24d4a46ade685b0dbb1e3c26a7f2d437306"
+            "records.json": "70c55019d8756ac188ff7a067b870083245d016112de66e07fef03c287dc5753"
           },
           "expected": "Every token gets longer until these two differ.",
           "required": {

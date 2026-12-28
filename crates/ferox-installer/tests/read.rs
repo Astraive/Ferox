@@ -196,6 +196,32 @@ fn what_cannot_be_read_is_unknown_and_holds_the_disk_back() {
     computer.file("sys/devices/pci0/block/sda/ro", "0");
     fs::remove_file(computer.path("run/udev/data/b8:0")).unwrap();
     assert_eq!(reasons(), [Code::ContentUnknown]);
+    computer.file("run/udev/data/b8:0", "");
+    fs::remove_file(computer.path("dev/sda")).unwrap();
+    assert_eq!(reasons(), [Code::ClaimUnknown]);
+}
+
+#[test]
+fn a_loop_device_whose_file_is_not_there_holds_every_disk_back() {
+    let computer = Computer::new();
+    computer.disk("sda", "8:0", "");
+    computer.block("virtual/block/loop0", "7:0", &[("size", "8")], "");
+    let free = [device(&computer.inventory(), "sda").number];
+    // Without a file it shows nothing.
+    assert_eq!(computer.inventory().selectable, free);
+    let shows = "sys/devices/virtual/block/loop0/loop/backing_file";
+    for path in ["/gone.img", "/gone.img (deleted)", "gone.img", ""] {
+        computer.file(shows, &format!("{path}\n"));
+        let inventory = computer.inventory();
+        assert_eq!(inventory.selectable, [], "{path}");
+        let [held] = &inventory.held[..] else {
+            panic!("{inventory:#?}");
+        };
+        assert_eq!((held.code, &*held.subject), (Code::RelationUnknown, "7:0"));
+    }
+    computer.file("home/a file ", "");
+    computer.file(shows, "/home/a file \n");
+    assert_eq!(computer.inventory().selectable, free);
 }
 
 #[test]

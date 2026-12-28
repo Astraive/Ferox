@@ -32,6 +32,11 @@
         "state": "known",
         "value": 1
       },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -129,6 +134,11 @@
         "state": "known",
         "value": 1
       },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -180,6 +190,11 @@
         "state": "known",
         "value": 2
       },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -277,6 +292,11 @@
         "state": "known",
         "value": 2
       },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -342,6 +362,11 @@
         "state": "known",
         "value": 1
       },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -439,6 +464,11 @@
         "state": "known",
         "value": 1
       },
+      "claimed": {
+        "state": "known",
+        "value": true
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -490,6 +520,11 @@
         "state": "known",
         "value": 2
       },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
@@ -587,6 +622,11 @@
         "state": "known",
         "value": 2
       },
+      "claimed": {
+        "state": "known",
+        "value": false
+      },
+      "shows": null,
       "holders": {
         "state": "known",
         "value": []
