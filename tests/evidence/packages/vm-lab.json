@@ -1,0 +1,2132 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-package",
+  "package": "vm-lab",
+  "tickets": [
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-257",
+      "deliverable": "Lab planning receipt",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "approved-row",
+          "role": "reference",
+          "situation": "Plan a machine for BIOS and for UEFI from the image's table of targets, and start one.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The effective values are recorded beside the request.",
+          "required": {
+            "architectureAsAsked": "amd64",
+            "effective": {
+              "bios": [
+                "x86_64",
+                "bios",
+                "pc",
+                "optical"
+              ],
+              "uefi": [
+                "x86_64",
+                "uefi",
+                "q35",
+                "optical"
+              ]
+            },
+            "startedMachine": "pc-stand-in"
+          },
+          "observed": {
+            "architectureAsAsked": "amd64",
+            "effective": {
+              "bios": [
+                "x86_64",
+                "bios",
+                "pc",
+                "optical"
+              ],
+              "uefi": [
+                "x86_64",
+                "uefi",
+                "q35",
+                "optical"
+              ]
+            },
+            "plans": {
+              "bios": {
+                "effective": {
+                  "architecture": "x86_64",
+                  "firmware": "bios",
+                  "loader": "syslinux",
+                  "machine": "pc",
+                  "memory": 2048,
+                  "network": "none",
+                  "source": "optical"
+                },
+                "policy": "sha256:204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+                "requested": {
+                  "accelerator": "kvm",
+                  "architecture": "amd64",
+                  "firmware": "bios",
+                  "machine": null,
+                  "memory": 2048,
+                  "source": "optical"
+                },
+                "row": "x86_64-bios"
+              },
+              "uefi": {
+                "effective": {
+                  "architecture": "x86_64",
+                  "firmware": "uefi",
+                  "loader": "systemd-boot",
+                  "machine": "q35",
+                  "memory": 2048,
+                  "network": "none",
+                  "source": "optical"
+                },
+                "policy": "sha256:204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1",
+                "requested": {
+                  "accelerator": "kvm",
+                  "architecture": "amd64",
+                  "firmware": "uefi",
+                  "machine": null,
+                  "memory": 2048,
+                  "source": "optical"
+                },
+                "row": "x86_64-uefi"
+              }
+            },
+            "startedMachine": "pc-stand-in"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "outside-the-row",
+          "role": "contrasting",
+          "situation": "Ask for a machine, an architecture and a firmware that the row does not have.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The plan is refused before the ISO is read.",
+          "required": {
+            "cause": "plan",
+            "isoRead": false,
+            "machinesStarted": 0,
+            "refused": {
+              "architecture": "unknown-architecture",
+              "firmware": "out-of-scope",
+              "machine": "unapproved-machine"
+            },
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "plan",
+            "isoRead": false,
+            "lastConfirmed": null,
+            "machinesStarted": 0,
+            "nextUnknown": "launch",
+            "outcome": "not-started",
+            "refused": {
+              "architecture": "unknown-architecture",
+              "firmware": "out-of-scope",
+              "machine": "unapproved-machine"
+            },
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-258",
+      "deliverable": "Offline launch preflight",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "no-card",
+          "role": "reference",
+          "situation": "Read the command line of a planned machine, and the devices that the paused machine reports.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The boundary of this run: no network option and no network card.",
+          "required": {
+            "planned": {
+              "network": [],
+              "offline": true
+            },
+            "reported": [],
+            "verdict": "Pass"
+          },
+          "observed": {
+            "planned": {
+              "network": [],
+              "offline": true
+            },
+            "reported": [],
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "attached-card",
+          "role": "contrasting",
+          "situation": "Add a network card to the command line, and let another machine report a card that nobody asked for.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "Neither can be evidence of a start without a network.",
+          "required": {
+            "outcome": "not-started",
+            "planned": [
+              "network-attached",
+              "network-attached"
+            ],
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "infrastructure",
+            "lastConfirmed": null,
+            "machinesStarted": 1,
+            "nextUnknown": "launch",
+            "outcome": "not-started",
+            "planned": [
+              "network-attached",
+              "network-attached"
+            ],
+            "reason": "QEMU gave the guest a network card: 1af4:1000",
+            "subjects": [
+              "-netdev user",
+              "-device virtio-net-pci"
+            ],
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-259",
+      "deliverable": "Guest device allowlist",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "declared-devices",
+          "role": "reference",
+          "situation": "Read the storage of a UEFI machine with the ISO, a fresh variable store and one empty disk.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {
+            "scratch.img": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+          },
+          "expected": "Each device has a declared role and a lifetime. Only the disk of the test and the copied store can be written.",
+          "required": {
+            "roles": {
+              "cd0": "candidate",
+              "disk0": "test disk",
+              "pflash0": "firmware",
+              "pflash1": "variable store"
+            },
+            "written": [
+              "pflash1",
+              "disk0"
+            ]
+          },
+          "observed": {
+            "roles": {
+              "cd0": "candidate",
+              "disk0": "test disk",
+              "pflash0": "firmware",
+              "pflash1": "variable store"
+            },
+            "storage": [
+              {
+                "file": "code.fd",
+                "id": "pflash0",
+                "lifetime": "stays as it is",
+                "role": "firmware",
+                "writes": "none"
+              },
+              {
+                "file": "vars.fd",
+                "id": "pflash1",
+                "lifetime": "a copy, deleted with the machine",
+                "role": "variable store",
+                "writes": "kept"
+              },
+              {
+                "file": "small.iso",
+                "id": "cd0",
+                "lifetime": "stays as it is",
+                "role": "candidate",
+                "writes": "none"
+              },
+              {
+                "file": "scratch.img",
+                "id": "disk0",
+                "lifetime": "belongs to the test, which deletes it",
+                "role": "test disk",
+                "writes": "kept"
+              }
+            ],
+            "written": [
+              "pflash1",
+              "disk0"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "undeclared-devices",
+          "role": "contrasting",
+          "situation": "Add a second writable disk without a role, name a device of this computer as the test's disk, and use an option without a name.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "Each is refused, and nothing is attached.",
+          "required": {
+            "device": [
+              "unfit-target"
+            ],
+            "noRole": [
+              "unknown-device"
+            ],
+            "option": [
+              "unknown-device"
+            ]
+          },
+          "observed": {
+            "device": [
+              "unfit-target"
+            ],
+            "noRole": [
+              "unknown-device"
+            ],
+            "option": [
+              "unknown-device"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-260",
+      "deliverable": "Execution mode observation",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "reported-mode",
+          "role": "reference",
+          "situation": "Start a machine for which acceleration was asked, or not, and ask QEMU which mode it runs in.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The receipt has the reported mode beside the requested one.",
+          "required": {
+            "receipt": "accelerator tcg (requested tcg)",
+            "reported": "tcg"
+          },
+          "observed": {
+            "queryKvm": {
+              "enabled": false,
+              "present": false
+            },
+            "receipt": "accelerator tcg (requested tcg)",
+            "reported": "tcg"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-acceleration",
+          "role": "contrasting",
+          "situation": "Let QEMU report another mode than the one that was asked for, and take acceleration away.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "No accelerated result: the first machine never runs a guest, and the second is not started.",
+          "required": {
+            "guestRan": false,
+            "other": [
+              "Fail",
+              "asked for tcg, QEMU reports {'enabled': True, 'present': True}"
+            ],
+            "without": [
+              "Not run",
+              0,
+              "infrastructure"
+            ]
+          },
+          "observed": {
+            "guestRan": false,
+            "other": [
+              "Fail",
+              "asked for tcg, QEMU reports {'enabled': True, 'present': True}"
+            ],
+            "without": [
+              "Not run",
+              0,
+              "infrastructure"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-261",
+      "deliverable": "Cutoff behavior trace",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "advancing",
+          "role": "reference",
+          "situation": "Play a start that goes on to its shell, with a budget of 60 seconds.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "Each checkpoint and the completion.",
+          "required": {
+            "budget": 60,
+            "checkpoints": [
+              "firmware-route",
+              "live-userspace",
+              "shell-prompt",
+              "challenge-response"
+            ],
+            "outcome": "usable-shell",
+            "verdict": "Pass"
+          },
+          "observed": {
+            "budget": 60,
+            "cause": null,
+            "checkpoints": [
+              "firmware-route",
+              "live-userspace",
+              "shell-prompt",
+              "challenge-response"
+            ],
+            "lastConfirmed": "answer",
+            "machinesStarted": 1,
+            "nextUnknown": null,
+            "outcome": "usable-shell",
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "stalled",
+          "role": "contrasting",
+          "situation": "Play a start that falls silent after the medium was opened, with a budget of 3 seconds.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The last checkpoint and an explicit cutoff, and no Pass.",
+          "required": {
+            "checkpoints": [
+              "firmware-route"
+            ],
+            "cutoff": "total cutoff 3 s",
+            "lastConfirmed": "live-medium",
+            "nextUnknown": "live-root",
+            "verdict": "Fail"
+          },
+          "observed": {
+            "cause": "observation",
+            "checkpoints": [
+              "firmware-route"
+            ],
+            "cutoff": "total cutoff 3 s",
+            "lastConfirmed": "live-medium",
+            "machinesStarted": 1,
+            "nextUnknown": "live-root",
+            "outcome": "unverified",
+            "verdict": "Fail"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-262",
+      "deliverable": "Challenge correlation receipt",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "two-questions",
+          "role": "reference",
+          "situation": "Ask the shell of two starts a fresh question each.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "Each answer is the computed one, and belongs to the session and the question of its own start.",
+          "required": {
+            "computed": [
+              true,
+              true
+            ],
+            "different": true,
+            "ownSession": [
+              true,
+              true
+            ],
+            "verdicts": [
+              "Pass",
+              "Pass"
+            ]
+          },
+          "observed": {
+            "computed": [
+              true,
+              true
+            ],
+            "different": true,
+            "ownSession": [
+              true,
+              true
+            ],
+            "verdicts": [
+              "Pass",
+              "Pass"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "old-session",
+          "role": "contrasting",
+          "situation": "Play the console of an earlier start, with its question and its answer, to a new one.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The old answer does not fit the new question.",
+          "required": {
+            "lastConfirmed": "shell-prompt",
+            "nextUnknown": "answer",
+            "outcome": "unverified",
+            "verdict": "Fail"
+          },
+          "observed": {
+            "cause": "observation",
+            "lastConfirmed": "shell-prompt",
+            "machinesStarted": 1,
+            "nextUnknown": "answer",
+            "outcome": "unverified",
+            "verdict": "Fail"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-263",
+      "deliverable": "Media preflight trace",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "the-candidate",
+          "role": "reference",
+          "situation": "Compare the ISO with its build receipt, start it, and ask the machine which file it opened.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "One exact candidate, read-only.",
+          "required": {
+            "opened": [
+              {
+                "device": "cd0",
+                "file": "small.iso",
+                "readOnly": true
+              }
+            ],
+            "same": true,
+            "verdict": "Pass"
+          },
+          "observed": {
+            "candidate": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+            "opened": [
+              {
+                "device": "cd0",
+                "file": "small.iso",
+                "readOnly": true
+              }
+            ],
+            "same": true,
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "another-file",
+          "role": "contrasting",
+          "situation": "Put other bytes under the same name, once before the start and once while the guest runs.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "Neither run is about the ISO of the receipt.",
+          "required": {
+            "before": [
+              "Not run",
+              0,
+              "medium"
+            ],
+            "changed": true,
+            "during": [
+              "Not run",
+              1,
+              "harness"
+            ]
+          },
+          "observed": {
+            "before": [
+              "Not run",
+              0,
+              "medium"
+            ],
+            "beforeReason": "the ISO is 62ee0ac6d4708c506b34efb24e95e4193912f7154628a5fa1940d790592f48e1, and build-receipt.json is about 0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16; the medium is another ISO, and every part of it is whole",
+            "changed": true,
+            "during": [
+              "Not run",
+              1,
+              "harness"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO.",
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-264",
+      "deliverable": "Harness lifecycle test",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-life",
+          "role": "reference",
+          "situation": "Play a whole life of a UEFI guest.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "A record for the launch, the interaction, the shutdown and the clean-up.",
+          "required": {
+            "left": [],
+            "machineGone": true,
+            "steps": [
+              "preflight",
+              "launch",
+              "interaction",
+              "shutdown",
+              "cleanup"
+            ],
+            "verdict": "Pass"
+          },
+          "observed": {
+            "left": [],
+            "lifecycle": [
+              {
+                "network": [],
+                "offline": true,
+                "step": "preflight",
+                "storage": [
+                  {
+                    "file": "code.fd",
+                    "id": "pflash0",
+                    "lifetime": "stays as it is",
+                    "role": "firmware",
+                    "writes": "none"
+                  },
+                  {
+                    "file": "ovmf-vars.fd",
+                    "id": "pflash1",
+                    "lifetime": "a copy, deleted with the machine",
+                    "role": "variable store",
+                    "writes": "kept"
+                  },
+                  {
+                    "file": "small.iso",
+                    "id": "cd0",
+                    "lifetime": "stays as it is",
+                    "role": "candidate",
+                    "writes": "none"
+                  }
+                ]
+              },
+              {
+                "accelerator": "tcg",
+                "attached": [
+                  {
+                    "device": "pflash0",
+                    "file": "code.fd",
+                    "readOnly": true
+                  },
+                  {
+                    "device": "pflash1",
+                    "file": "ovmf-vars.fd",
+                    "readOnly": false
+                  },
+                  {
+                    "device": "cd0",
+                    "file": "small.iso",
+                    "readOnly": true
+                  }
+                ],
+                "machine": "q35-stand-in",
+                "networkCards": [],
+                "step": "launch"
+              },
+              {
+                "step": "interaction"
+              },
+              {
+                "by": "stopped by the test",
+                "guest": "running",
+                "step": "shutdown"
+              },
+              {
+                "left": [],
+                "machineGone": true,
+                "step": "cleanup"
+              }
+            ],
+            "machineGone": true,
+            "steps": [
+              "preflight",
+              "launch",
+              "interaction",
+              "shutdown",
+              "cleanup"
+            ],
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "stopped-harness",
+          "role": "contrasting",
+          "situation": "Stop the harness after the launch and before anybody talked to the guest.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "A failure of the harness and no verdict about the guest. What was disposable is gone.",
+          "required": {
+            "cause": "harness",
+            "left": [],
+            "machineGone": true,
+            "outcome": "unverified",
+            "steps": [
+              "preflight",
+              "launch",
+              "shutdown",
+              "cleanup"
+            ],
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "harness",
+            "lastConfirmed": "launch",
+            "left": [],
+            "machineGone": true,
+            "machinesStarted": 1,
+            "nextUnknown": "firmware-route",
+            "outcome": "unverified",
+            "result": "The guest was started, and no verdict about it was reached.",
+            "steps": [
+              "preflight",
+              "launch",
+              "shutdown",
+              "cleanup"
+            ],
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-279",
+      "deliverable": "Stage classification vectors",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "every-stage",
+          "role": "reference",
+          "situation": "Classify a trace with every stage from the launch to the answer.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "One outcome, and each stage accounted for.",
+          "required": {
+            "outcome": "usable-shell",
+            "states": {
+              "answer": "confirmed",
+              "early-userspace": "confirmed",
+              "firmware-route": "confirmed",
+              "kernel": "confirmed",
+              "launch": "confirmed",
+              "live-medium": "confirmed",
+              "live-root": "confirmed",
+              "loader": "confirmed",
+              "root-transfer": "confirmed",
+              "shell-prompt": "confirmed",
+              "target-init": "confirmed"
+            }
+          },
+          "observed": {
+            "outcome": "usable-shell",
+            "states": {
+              "answer": "confirmed",
+              "early-userspace": "confirmed",
+              "firmware-route": "confirmed",
+              "kernel": "confirmed",
+              "launch": "confirmed",
+              "live-medium": "confirmed",
+              "live-root": "confirmed",
+              "loader": "confirmed",
+              "root-transfer": "confirmed",
+              "shell-prompt": "confirmed",
+              "target-init": "confirmed"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-transfer",
+          "role": "contrasting",
+          "situation": "Take the line of the root transfer out, once with and once without what followed it.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "The last confirmed stage is the one before it, and the transfer is unknown.",
+          "required": {
+            "later": {
+              "lastConfirmed": "live-root",
+              "later": "seen after a gap",
+              "nextUnknown": "root-transfer",
+              "outcome": "unverified"
+            },
+            "nothingLater": {
+              "lastConfirmed": "live-root",
+              "later": "not reached",
+              "nextUnknown": "root-transfer",
+              "outcome": "unverified"
+            }
+          },
+          "observed": {
+            "later": {
+              "lastConfirmed": "live-root",
+              "later": "seen after a gap",
+              "nextUnknown": "root-transfer",
+              "outcome": "unverified"
+            },
+            "nothingLater": {
+              "lastConfirmed": "live-root",
+              "later": "not reached",
+              "nextUnknown": "root-transfer",
+              "outcome": "unverified"
+            }
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-280",
+      "deliverable": "Bounded diagnostic sample",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "normal-start",
+          "role": "reference",
+          "situation": "Sample a healthy start with the usual budget.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "The identity of the capture and its end are kept, and nothing is left out.",
+          "required": {
+            "end": "stopped by the test",
+            "failure": null,
+            "identity": true,
+            "omitted": {
+              "characters": 0,
+              "lines": 0,
+              "repetitions": 0
+            }
+          },
+          "observed": {
+            "budget": {
+              "bytes": 16384,
+              "first": 40,
+              "last": 40
+            },
+            "end": "stopped by the test",
+            "failure": null,
+            "identity": true,
+            "omitted": {
+              "characters": 0,
+              "lines": 0,
+              "repetitions": 0
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "flood",
+          "role": "contrasting",
+          "situation": "Flood a trace with 5000 repeated and 5000 different notices around two failures, with a small budget.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "The first failure stays, and what was left out is counted.",
+          "required": {
+            "counted": true,
+            "end": "stopped by the test",
+            "failure": "live-root 0a1b2c3d.1 STOP at medium: no-medium: none",
+            "repetitions": 4999,
+            "withinBudget": true
+          },
+          "observed": {
+            "counted": true,
+            "end": "stopped by the test",
+            "failure": "live-root 0a1b2c3d.1 STOP at medium: no-medium: none",
+            "keptRecords": 5008,
+            "lines": [
+              "ISOLINUX 6.04  Copyright",
+              "[    0.000000] Linux version 0.0.0 (stand-in)",
+              "[    0.512000] Run /init as init process",
+              "[    1.000000] the same notice",
+              "live-root 0a1b2c3d.1 STOP at medium: no-medium: none",
+              "[    2.000000] notice 4998",
+              "[    2.000000] notice 4999",
+              "[    9.000000] Kernel panic - not syncing: later",
+              "stopped by the test"
+            ],
+            "omitted": {
+              "characters": 128838,
+              "lines": 4998,
+              "repetitions": 4999
+            },
+            "repetitions": 4999,
+            "withinBudget": true
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-281",
+      "deliverable": "Redaction comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "harmless",
+          "role": "reference",
+          "situation": "Export a start whose lines have harmless labels and a digest.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "The digest and every stage stay, and nothing is replaced.",
+          "required": {
+            "digest": true,
+            "redactions": 0,
+            "stages": [
+              "launch",
+              "firmware-route",
+              "loader",
+              "kernel",
+              "early-userspace",
+              "live-medium",
+              "live-root",
+              "root-transfer",
+              "target-init",
+              "shell-prompt",
+              "answer"
+            ]
+          },
+          "observed": {
+            "digest": true,
+            "redactions": 0,
+            "stages": [
+              "launch",
+              "firmware-route",
+              "loader",
+              "kernel",
+              "early-userspace",
+              "live-medium",
+              "live-root",
+              "root-transfer",
+              "target-init",
+              "shell-prompt",
+              "answer"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "private-values",
+          "role": "contrasting",
+          "situation": "Put marked dummy names, an address and absolute paths of a workspace into the console and into the failure's own line.",
+          "inputs": {
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
+            "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
+            "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
+          },
+          "outputs": {},
+          "expected": "None of them is in the export, and the failure is classified as before.",
+          "required": {
+            "failure": {
+              "stage": "live-medium",
+              "what": "early-stop"
+            },
+            "left": [],
+            "same": true
+          },
+          "observed": {
+            "digest": true,
+            "failure": {
+              "stage": "live-medium",
+              "what": "early-stop"
+            },
+            "left": [],
+            "line": "live-root 0a1b2c3d.1 STOP at medium: no-medium: asked by <private> from <private>/ferox/x",
+            "redactions": 14,
+            "same": true
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The names and paths are made up for this case.",
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-282",
+      "deliverable": "Prelaunch failure matrix",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "past-the-firmware",
+          "role": "reference",
+          "situation": "Start a valid plan whose guest stops after the firmware's first checkpoint.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "What follows is attributed to the guest.",
+          "required": {
+            "cause": "guest",
+            "lastConfirmed": "firmware-route",
+            "machinesStarted": 1,
+            "outcome": "guest-failed",
+            "verdict": "Fail"
+          },
+          "observed": {
+            "cause": "guest",
+            "lastConfirmed": "firmware-route",
+            "machinesStarted": 1,
+            "nextUnknown": "loader",
+            "outcome": "guest-failed",
+            "verdict": "Fail"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "withheld",
+          "role": "contrasting",
+          "situation": "Withhold the firmware of each machine, and then the ISO.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The laboratory is not available, and there is no verdict about a guest.",
+          "required": {
+            "biosFirmware": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ],
+            "medium": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ],
+            "uefiFirmware": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ]
+          },
+          "observed": {
+            "biosFirmware": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ],
+            "medium": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ],
+            "uefiFirmware": [
+              "Not run",
+              0,
+              "not-started",
+              "infrastructure"
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-283",
+      "deliverable": "Truncated-media comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-medium",
+          "role": "reference",
+          "situation": "Read the length of the ISO and the end of its last file.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The source is accepted, with its length and digest.",
+          "required": {
+            "accepted": true
+          },
+          "observed": {
+            "accepted": true,
+            "medium": {
+              "bytes": 9930752,
+              "file": "small.iso",
+              "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+            },
+            "part": {
+              "bytes": 9930752,
+              "declared": 9930752,
+              "lastByte": 184536,
+              "lastFile": "/ferox/x86_64/airootfs.sha512",
+              "state": "intact"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "truncated",
+          "role": "contrasting",
+          "situation": "Take the last MiB from a copy.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The copy is refused before a start, and the original keeps its identity.",
+          "required": {
+            "cause": "medium",
+            "code": "truncated-medium",
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "length",
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "medium",
+            "change": "the last 1048576 bytes are gone",
+            "code": "truncated-medium",
+            "damaged": {
+              "efi-image": {
+                "code": "outside-medium",
+                "path": "/catalog"
+              },
+              "length": {
+                "code": "truncated-medium",
+                "path": "/volume"
+              }
+            },
+            "intact": [
+              "bios-catalog",
+              "initial-archive",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "length",
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-284",
+      "deliverable": "BIOS damaged-catalog receipt",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-catalog",
+          "role": "reference",
+          "situation": "Follow the boot catalog's BIOS entry.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The entry leads to ISOLINUX and its configuration.",
+          "required": {
+            "accepted": true,
+            "loader": "/boot/syslinux/isolinux.bin"
+          },
+          "observed": {
+            "accepted": true,
+            "loader": "/boot/syslinux/isolinux.bin",
+            "medium": {
+              "bytes": 9930752,
+              "file": "small.iso",
+              "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+            },
+            "part": {
+              "digest": "sha256:23a895084168ce851a206d8e7a82de9269ab8190c49086b39895e3ae9f3ead1e",
+              "entries": [
+                "ferox"
+              ],
+              "loader": "/boot/syslinux/isolinux.bin",
+              "state": "intact"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-catalog",
+          "role": "contrasting",
+          "situation": "Empty the sector of the boot catalog of a copy.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The reader stops at the catalog, and nothing is said about a kernel.",
+          "required": {
+            "cause": "medium",
+            "code": "damaged-catalog",
+            "intact": [
+              "length",
+              "initial-archive",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "bios-catalog",
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "medium",
+            "change": "the sector of the boot catalog is empty",
+            "code": "damaged-catalog",
+            "damaged": {
+              "bios-catalog": {
+                "code": "damaged-catalog",
+                "path": "/catalog"
+              },
+              "efi-image": {
+                "code": "damaged-catalog",
+                "path": "/catalog"
+              }
+            },
+            "intact": [
+              "length",
+              "initial-archive",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "bios-catalog",
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-285",
+      "deliverable": "UEFI damaged-media receipt",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-efi-image",
+          "role": "reference",
+          "situation": "Follow the boot catalog's UEFI entry into the EFI image.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The loader that the firmware looks for is there.",
+          "required": {
+            "accepted": true,
+            "loader": "/efi/boot/bootx64.efi"
+          },
+          "observed": {
+            "accepted": true,
+            "loader": "/efi/boot/bootx64.efi",
+            "medium": {
+              "bytes": 9930752,
+              "file": "small.iso",
+              "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+            },
+            "part": {
+              "digest": "sha256:751ce2fa74f684804e91b1dc4526a76a211ab00530065a92ee67d6db58ac9fd9",
+              "entries": [
+                "01-ferox.conf"
+              ],
+              "loader": "/efi/boot/bootx64.efi",
+              "state": "intact"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-efi-image",
+          "role": "contrasting",
+          "situation": "Leave the EFI image, its entry and its partition out of a copy.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The assembly for UEFI is at fault. The root and the BIOS route are intact.",
+          "required": {
+            "cause": "medium",
+            "code": "missing-boot-entry",
+            "intact": [
+              "length",
+              "bios-catalog",
+              "initial-archive",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "efi-image",
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "medium",
+            "change": "the EFI image, its boot entry and its partition are gone",
+            "code": "missing-boot-entry",
+            "damaged": {
+              "efi-image": {
+                "code": "missing-boot-entry",
+                "path": "/catalog"
+              }
+            },
+            "intact": [
+              "length",
+              "bios-catalog",
+              "initial-archive",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "efi-image",
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-286",
+      "deliverable": "Damaged initial archive report",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-archive",
+          "role": "reference",
+          "situation": "Read every copy of the initial archive.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The first program is in each of them.",
+          "required": {
+            "accepted": true,
+            "copies": 2,
+            "earlyEntry": "init"
+          },
+          "observed": {
+            "accepted": true,
+            "copies": 2,
+            "earlyEntry": "init",
+            "medium": {
+              "bytes": 9930752,
+              "file": "small.iso",
+              "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+            },
+            "part": {
+              "copies": {
+                "efi:/ferox/boot/x86_64/initramfs-linux.img": 2,
+                "iso:/ferox/boot/x86_64/initramfs-linux.img": 2
+              },
+              "earlyEntry": "init",
+              "state": "intact"
+            }
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "short-archive",
+          "role": "contrasting",
+          "situation": "Empty the second half of the initial archive of a copy.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "Early userspace is incomplete. That is no failure to find the live root.",
+          "required": {
+            "cause": "medium",
+            "code": "invalid-archive",
+            "intact": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "initial-archive",
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "medium",
+            "change": "the second half of the initial archive is empty",
+            "code": "invalid-archive",
+            "damaged": {
+              "initial-archive": {
+                "code": "invalid-archive",
+                "path": "iso:/ferox/boot/x86_64/initramfs-linux.img"
+              }
+            },
+            "intact": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "packed-root"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "initial-archive",
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-287",
+      "deliverable": "Root corruption comparison",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-root",
+          "role": "reference",
+          "situation": "Read the whole packed root and compare it with its recorded digest.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The path and the digest of the control.",
+          "required": {
+            "accepted": true,
+            "path": "/ferox/x86_64/airootfs.sfs"
+          },
+          "observed": {
+            "accepted": true,
+            "medium": {
+              "bytes": 9930752,
+              "file": "small.iso",
+              "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+            },
+            "part": {
+              "digest": "sha512:d4e55eee52e20d24a9de954ca11c7b7cb660d0eff98765b3b170e8b33933f17f589b318c929e99a65e418d52502bbd2e867e862f50400e460ec99037374292e6",
+              "path": "/ferox/x86_64/airootfs.sfs",
+              "state": "intact"
+            },
+            "path": "/ferox/x86_64/airootfs.sfs"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "changed-root",
+          "role": "contrasting",
+          "situation": "Change one byte of the packed root of a copy.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {
+            "build-receipt.json": "990cdd716a29c592166b34a1985ce5c463907b082aaafd65c6c9396752cece8e"
+          },
+          "expected": "The root is refused before it is mounted. The rest of the medium is intact.",
+          "required": {
+            "cause": "medium",
+            "code": "wrong-record",
+            "intact": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "initial-archive"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "packed-root",
+            "verdict": "Not run"
+          },
+          "observed": {
+            "cause": "medium",
+            "change": "one bit in the middle of the packed root is another one",
+            "code": "wrong-record",
+            "damaged": {
+              "packed-root": {
+                "code": "wrong-record",
+                "path": "/ferox/x86_64/airootfs.sha512"
+              }
+            },
+            "intact": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "initial-archive"
+            ],
+            "machinesStarted": 0,
+            "original": true,
+            "stopsAt": "packed-root",
+            "verdict": "Not run"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-288",
+      "deliverable": "Post-handoff failure trace",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "goes-on",
+          "role": "reference",
+          "situation": "Play the markers of the medium, the mount and the start.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The transfer and the usable shell are confirmed.",
+          "required": {
+            "outcome": "usable-shell",
+            "shell": "confirmed",
+            "transfer": "confirmed",
+            "verdict": "Pass"
+          },
+          "observed": {
+            "cause": null,
+            "lastConfirmed": "answer",
+            "machinesStarted": 1,
+            "nextUnknown": null,
+            "outcome": "usable-shell",
+            "shell": "confirmed",
+            "transfer": "confirmed",
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "init-ends",
+          "role": "contrasting",
+          "situation": "Let the first program of the live root end before the login.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The stage after the transfer failed, and not the medium.",
+          "required": {
+            "lastConfirmed": "root-transfer",
+            "medium": "confirmed",
+            "outcome": "guest-failed",
+            "stage": "target-init",
+            "verdict": "Fail",
+            "what": "kernel-panic"
+          },
+          "observed": {
+            "cause": "guest",
+            "lastConfirmed": "root-transfer",
+            "machinesStarted": 1,
+            "medium": "confirmed",
+            "nextUnknown": "target-init",
+            "outcome": "guest-failed",
+            "stage": "target-init",
+            "verdict": "Fail",
+            "what": "kernel-panic"
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-289",
+      "deliverable": "Console loss resolution",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "whole-capture",
+          "role": "reference",
+          "situation": "Compare the trace of a healthy start with what the machine says about the guest.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "Both say that the guest ran until the test ended it.",
+          "required": {
+            "answer": "confirmed",
+            "end": "stopped by the test",
+            "guest": "running"
+          },
+          "observed": {
+            "answer": "confirmed",
+            "cause": null,
+            "end": "stopped by the test",
+            "guest": "running",
+            "lastConfirmed": "answer",
+            "machinesStarted": 1,
+            "nextUnknown": null,
+            "outcome": "usable-shell",
+            "verdict": "Pass"
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "lost-capture",
+          "role": "contrasting",
+          "situation": "Close only the console connection, and in another start let the guest end itself.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e"
+          },
+          "outputs": {},
+          "expected": "The loss leaves the guest unverified. Only the guest that ended is called a failure.",
+          "required": {
+            "ended": [
+              "Fail",
+              "guest-failed",
+              "guest",
+              null,
+              "ended"
+            ],
+            "lost": [
+              "Not run",
+              "unverified",
+              "capture",
+              "running",
+              null
+            ]
+          },
+          "observed": {
+            "ended": [
+              "Fail",
+              "guest-failed",
+              "guest",
+              null,
+              "ended"
+            ],
+            "lost": [
+              "Not run",
+              "unverified",
+              "capture",
+              "running",
+              null
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSB-290",
+      "deliverable": "Paired fault and recovery ledger",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "The boot harness with a stand-in for QEMU and a small ISO of stand-in programs; no virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/vm_lab.py",
+        "revision": "9ca012d29170d3ea86bffbebd27bc19a6deaf3270d66ea266dbe3aaf0a9c94dc"
+      },
+      "cases": [
+        {
+          "id": "each-with-a-control",
+          "role": "reference",
+          "situation": "Damage a copy in each of the five ways, and start the unchanged ISO after each.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Every line has the original digest, one change and a healthy start.",
+          "required": {
+            "conclusive": true,
+            "copies": 5,
+            "observed": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "initial-archive",
+              "packed-root"
+            ],
+            "oneOriginal": true
+          },
+          "observed": {
+            "conclusive": true,
+            "copies": 5,
+            "observed": [
+              "length",
+              "bios-catalog",
+              "efi-image",
+              "initial-archive",
+              "packed-root"
+            ],
+            "oneOriginal": true,
+            "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+            "pairs": [
+              {
+                "attribution": "the change",
+                "change": "the last 1048576 bytes are gone",
+                "changed": "c973ec6033cc98dca13193a2166456d1e3587727cec0e8b185611333587daf25",
+                "control": {
+                  "outcome": "usable-shell",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "length",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": []
+              },
+              {
+                "attribution": "the change",
+                "change": "the sector of the boot catalog is empty",
+                "changed": "5ac81bd759f3b393c1632101f66af5b8f3406eeef63eb09025bd6db4e300cec9",
+                "control": {
+                  "outcome": "usable-shell",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "bios-catalog",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": []
+              },
+              {
+                "attribution": "the change",
+                "change": "the EFI image, its boot entry and its partition are gone",
+                "changed": "4cf81dd27d1864eaac6a2861017822d97ed7bda35795d1bab61eb4d1ffa0b496",
+                "control": {
+                  "outcome": "usable-shell",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "efi-image",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": []
+              },
+              {
+                "attribution": "the change",
+                "change": "the second half of the initial archive is empty",
+                "changed": "b12d159217082e81219ed9282356a5b3c72559ec38e790588e8a64fe892be522",
+                "control": {
+                  "outcome": "usable-shell",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "initial-archive",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": []
+              },
+              {
+                "attribution": "the change",
+                "change": "one bit in the middle of the packed root is another one",
+                "changed": "bc8a598cfb7bb2efb22dd75b08f71cf6757156dbe5cca18961aa88afb0266182",
+                "control": {
+                  "outcome": "usable-shell",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "packed-root",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": []
+              }
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-healthy-control",
+          "role": "contrasting",
+          "situation": "Let the control after a fault stay without a shell, and leave another fault without any control.",
+          "inputs": {
+            "tests/evidence/fixtures/vm-lab/small.iso.xz": "b2b6aee382d6b3dababd2a420dcccdb2988b03851a0bc475dc643af90c0b6d7e",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "The cause of both faults is inconclusive.",
+          "required": {
+            "attributions": [
+              "inconclusive",
+              "inconclusive"
+            ],
+            "conclusive": false
+          },
+          "observed": {
+            "attributions": [
+              "inconclusive",
+              "inconclusive"
+            ],
+            "conclusive": false,
+            "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+            "pairs": [
+              {
+                "attribution": "inconclusive",
+                "change": "one bit in the middle of the packed root is another one",
+                "changed": "bc8a598cfb7bb2efb22dd75b08f71cf6757156dbe5cca18961aa88afb0266182",
+                "control": {
+                  "outcome": "unverified",
+                  "sha256": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16"
+                },
+                "observed": "packed-root",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": [
+                  "no healthy start of the original followed"
+                ]
+              },
+              {
+                "attribution": "inconclusive",
+                "change": "one bit in the middle of the packed root is another one",
+                "changed": "bc8a598cfb7bb2efb22dd75b08f71cf6757156dbe5cca18961aa88afb0266182",
+                "control": null,
+                "observed": "packed-root",
+                "original": "0c396e78ce366766311b5d84bce15bdff44e1b57d75b0aefe2d900af9e10fe16",
+                "problems": [
+                  "no healthy start of the original followed"
+                ]
+              }
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The small ISO has the layout of the real one, and its programs are stand-ins. The guest test repeats this on the real ISO.",
+        "QEMU is a stand-in that plays recorded lines, so this is a synthetic replay and no boot."
+      ]
+    }
+  ]
+}

@@ -55,6 +55,10 @@ class ObservedReceiptsTest(unittest.TestCase):
             for receipt in json.loads(path.read_text(encoding="utf-8")):
                 if receipt["target"]["modality"] == "vm":
                     cases.setdefault(receipt["criterionId"], set()).add(receipt["target"]["id"])
+        # A medium without its BIOS catalog says nothing about UEFI, and one without its EFI image nothing about BIOS.
+        for firmware, criteria in {"bios": ("OSB-284/intact", "OSB-284/no-catalog"), "uefi": ("OSB-285/intact", "OSB-285/no-efi-image")}.items():
+            for criterion in criteria:
+                self.assertEqual(cases.pop(criterion), {f"x86-64-qemu-{firmware}-kvm-optical"}, criterion)
         self.assertEqual({len(targets) for targets in cases.values()}, {2}, cases)
 
     def test_the_installer_receipts_are_about_one_image(self):

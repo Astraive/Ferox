@@ -1,0 +1,641 @@
+[
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-257/approved",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:07Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Plan the machine of this row, and ask the running QEMU for its own. Expected: Record effective values beside the request. Observed: {\"accelerator\": \"kvm\", \"effective\": {\"architecture\": \"x86_64\", \"firmware\": \"bios\", \"loader\": \"syslinux\", \"machine\": \"pc\", \"memory\": 3072, \"network\": \"none\", \"source\": \"optical\"}, \"machine\": \"pc-i440fx-8.2\", \"matches\": true, \"requested\": {\"accelerator\": \"kvm\", \"architecture\": \"x86_64\", \"firmware\": \"bios\", \"machine\": null, \"memory\": 3072, \"source\": \"optical\"}, \"row\": \"x86_64-bios\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-258/no-card",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:07Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read the command line, QEMU's list of devices and the guest's own list. Expected: No network card anywhere. Observed: {\"cards\": [], \"links\": \"lo\", \"planned\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-259/allowed",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:07Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read which storage the machine has and who may write to it. Expected: Each device has a role and a lifetime, and the ISO is read-only. Observed: {\"iso\": [true], \"roles\": [\"candidate\"], \"storage\": [{\"file\": \"ferox-0.1.0-alpha.1-x86_64.iso\", \"id\": \"cd0\", \"lifetime\": \"stays as it is\", \"role\": \"candidate\", \"writes\": \"none\"}]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-263/attached",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:08Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Compare the file that QEMU opened with the ISO and its digest. Expected: One exact candidate, opened read-only and unchanged by the run. Observed: {\"attached\": [\"ferox-0.1.0-alpha.1-x86_64.iso\"], \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-264/whole-life",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:08Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Start the guest, talk to it and end the machine. Expected: A record of each step, and nothing disposable left. Observed: {\"left\": [], \"machineGone\": true, \"steps\": [\"preflight\", \"launch\", \"interaction\", \"shutdown\", \"cleanup\"]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-260/reported",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator tcg, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:08Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Start the same machine with and without acceleration, and ask QEMU which one runs. Expected: The mode that QEMU reports, and never an accelerated result for the software mode. Observed: {\"reported\": \"kvm\", \"software\": \"tcg\", \"softwareKvm\": false}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-262/two-starts",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:33Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Ask the shell of two starts, and look for each answer in the other's console. Expected: Each answer belongs to one start. Observed: {\"different\": true, \"replayed\": []}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-257/refused-plans",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:30:33Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Offer another machine, a network card and a disk without a role to the launch plan. Expected: Each is refused, and QEMU is not started. Observed: {\"adapter\": [\"network-attached\", \"network-attached\"], \"machine\": [\"unapproved-machine\"], \"second disk\": [\"unknown-device\"]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "No guest was started for these plans."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-283/intact",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:31:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read the unchanged ISO, and start it. Expected: The length is intact, and the ISO starts to a shell. Observed: {\"accepted\": true, \"bytes\": 831860736, \"control\": \"usable-shell\", \"damaged\": {}, \"found\": {\"bytes\": 831860736, \"declared\": 831860736, \"lastByte\": 771848332, \"lastFile\": \"/loader/loader.conf\"}, \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"initial-archive\", \"packed-root\"], \"part\": \"intact\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"stopsAt\": null}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-284/intact",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:31:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read the unchanged ISO, and start it. Expected: The bios-catalog is intact, and the ISO starts to a shell. Observed: {\"accepted\": true, \"bytes\": 831860736, \"control\": \"usable-shell\", \"damaged\": {}, \"found\": {\"digest\": \"sha256:f2d364f51c90a4a99be010981e6a1b27a5e65c4f4f7009448604896783158c43\", \"entries\": [\"ferox\"], \"loader\": \"/boot/syslinux/isolinux.bin\"}, \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"initial-archive\", \"packed-root\"], \"part\": \"intact\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"stopsAt\": null}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-286/intact",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:31:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read the unchanged ISO, and start it. Expected: The initial-archive is intact, and the ISO starts to a shell. Observed: {\"accepted\": true, \"bytes\": 831860736, \"control\": \"usable-shell\", \"damaged\": {}, \"found\": {\"copies\": {\"efi:/ferox/boot/x86_64/initramfs-linux.img\": 290, \"iso:/ferox/boot/x86_64/initramfs-linux.img\": 290}, \"earlyEntry\": \"init\"}, \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"initial-archive\", \"packed-root\"], \"part\": \"intact\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"stopsAt\": null}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-287/intact",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:31:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Read the unchanged ISO, and start it. Expected: The packed-root is intact, and the ISO starts to a shell. Observed: {\"accepted\": true, \"bytes\": 831860736, \"control\": \"usable-shell\", \"damaged\": {}, \"found\": {\"digest\": \"sha512:da95c6a99db729d1210e40867c82c886c204abfeff0b6d89bee48a7b4c46d35282ba3fc3bb7c61ba604eedd95295042f20049487146b019a17e235260eb34cda\", \"path\": \"/ferox/x86_64/airootfs.sfs\"}, \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"initial-archive\", \"packed-root\"], \"part\": \"intact\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"stopsAt\": null}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-283/truncated",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:31:30Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "On a copy, the last 1048576 bytes are gone. Read it. It is not started. Expected: Stop at the length before a start, and leave the ISO as it is. Observed: {\"copy\": true, \"damaged\": {\"efi-image\": {\"code\": \"outside-medium\", \"path\": \"/partition\"}, \"length\": {\"code\": \"truncated-medium\", \"path\": \"/volume\"}}, \"guest\": null, \"guestLast\": null, \"guestStage\": null, \"intact\": [\"bios-catalog\", \"initial-archive\", \"packed-root\"], \"originalUnchanged\": true, \"stopsAt\": \"length\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The medium was a disposable copy of the ISO with the described change."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-284/no-catalog",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:32:02Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "On a copy, the sector of the boot catalog is empty. Read it, and start it. Expected: Stop at the bios-catalog before a start, and leave the ISO as it is. Observed: {\"copy\": true, \"damaged\": {\"bios-catalog\": {\"code\": \"damaged-catalog\", \"path\": \"/catalog\"}, \"efi-image\": {\"code\": \"damaged-catalog\", \"path\": \"/catalog\"}}, \"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"loader\", \"text\": \"firmware says: No bootable device.\", \"what\": \"firmware-stopped\"}, \"lastConfirmed\": \"firmware-route\", \"nextUnknown\": \"loader\", \"outcome\": \"guest-failed\"}, \"guestLast\": \"firmware-route\", \"guestStage\": \"loader\", \"intact\": [\"length\", \"initial-archive\", \"packed-root\"], \"originalUnchanged\": true, \"stopsAt\": \"bios-catalog\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The medium was a disposable copy of the ISO with the described change."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-286/short-archive",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:32:42Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "On a copy, the second half of the initial archive is empty. Read it, and start it. Expected: Stop at the initial-archive before a start, and leave the ISO as it is. Observed: {\"copy\": true, \"damaged\": {\"initial-archive\": {\"code\": \"invalid-archive\", \"path\": \"iso:/ferox/boot/x86_64/initramfs-linux.img\"}}, \"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"early-userspace\", \"text\": \"[    0.299736][    T1] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)\", \"what\": \"kernel-panic\"}, \"lastConfirmed\": \"kernel\", \"nextUnknown\": \"early-userspace\", \"outcome\": \"guest-failed\"}, \"guestLast\": \"kernel\", \"guestStage\": \"early-userspace\", \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"packed-root\"], \"originalUnchanged\": true, \"stopsAt\": \"initial-archive\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The medium was a disposable copy of the ISO with the described change."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-287/changed-root",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:33:25Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "On a copy, one bit in the middle of the packed root is another one. Read it, and start it. Expected: Stop at the packed-root before a start, and leave the ISO as it is. Observed: {\"copy\": true, \"damaged\": {\"packed-root\": {\"code\": \"wrong-record\", \"path\": \"/ferox/x86_64/airootfs.sha512\"}}, \"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"live-root\", \"text\": \"live-root 5328a901.1 STOP at contents: wrong-payload: all 720330752 bytes were read, and have the digest 23803021e79693f747d9d27e393dd918186158c24bf93e2d5fb5a6024f31e65281af114a676b01433bd923cce1838291ab8ab6ec955869e2f95a2d518d8a7566, not da95c6a99db729d1210e40867c82c886c204abfeff0b6d89bee48a7b4c46d35282ba3fc3bb7c61ba604eedd95295042f20049487146b019a17e235260eb34cda\", \"what\": \"early-stop\"}, \"lastConfirmed\": \"live-medium\", \"nextUnknown\": \"live-root\", \"outcome\": \"guest-failed\"}, \"guestLast\": \"live-medium\", \"guestStage\": \"live-root\", \"intact\": [\"length\", \"bios-catalog\", \"efi-image\", \"initial-archive\"], \"originalUnchanged\": true, \"stopsAt\": \"packed-root\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The medium was a disposable copy of the ISO with the described change."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-290/paired",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:33:25Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Start the unchanged ISO again after each damaged copy. Expected: Every result names the original digest and one isolated change. Observed: {\"conclusive\": true, \"controls\": [\"usable-shell\", \"usable-shell\", \"usable-shell\", \"usable-shell\"], \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"pairs\": [{\"attribution\": \"the change\", \"change\": \"the last 1048576 bytes are gone\", \"changed\": \"2bc914d0903b70bceb3d1378d793ea15712936b554c0a5600b37be071f3fbbb6\", \"control\": {\"outcome\": \"usable-shell\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\"}, \"observed\": {\"guest\": null, \"reader\": \"length\"}, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"problems\": []}, {\"attribution\": \"the change\", \"change\": \"the sector of the boot catalog is empty\", \"changed\": \"896507bc8828b8f3f06c9cf9b377fa07cee419eab16d942433b08a1a8638c417\", \"control\": {\"outcome\": \"usable-shell\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\"}, \"observed\": {\"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"loader\", \"text\": \"firmware says: No bootable device.\", \"what\": \"firmware-stopped\"}, \"lastConfirmed\": \"firmware-route\", \"nextUnknown\": \"loader\", \"outcome\": \"guest-failed\"}, \"reader\": \"bios-catalog\"}, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"problems\": []}, {\"attribution\": \"the change\", \"change\": \"the second half of the initial archive is empty\", \"changed\": \"9497459db6bfd27a31d753f518a73c30c5394cdae09f01dffed04b143e7db060\", \"control\": {\"outcome\": \"usable-shell\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\"}, \"observed\": {\"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"early-userspace\", \"text\": \"[    0.299736][    T1] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)\", \"what\": \"kernel-panic\"}, \"lastConfirmed\": \"kernel\", \"nextUnknown\": \"early-userspace\", \"outcome\": \"guest-failed\"}, \"reader\": \"initial-archive\"}, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"problems\": []}, {\"attribution\": \"the change\", \"change\": \"one bit in the middle of the packed root is another one\", \"changed\": \"a2a8e03874d48e2335418ee71de23f007ed002745ccf6729c7e26554767526e3\", \"control\": {\"outcome\": \"usable-shell\", \"sha256\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\"}, \"observed\": {\"guest\": {\"cause\": \"guest\", \"failure\": {\"stage\": \"live-root\", \"text\": \"live-root 5328a901.1 STOP at contents: wrong-payload: all 720330752 bytes were read, and have the digest 23803021e79693f747d9d27e393dd918186158c24bf93e2d5fb5a6024f31e65281af114a676b01433bd923cce1838291ab8ab6ec955869e2f95a2d518d8a7566, not da95c6a99db729d1210e40867c82c886c204abfeff0b6d89bee48a7b4c46d35282ba3fc3bb7c61ba604eedd95295042f20049487146b019a17e235260eb34cda\", \"what\": \"early-stop\"}, \"lastConfirmed\": \"live-medium\", \"nextUnknown\": \"live-root\", \"outcome\": \"guest-failed\"}, \"reader\": \"packed-root\"}, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"problems\": []}]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The medium was a disposable copy of the ISO with the described change."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-290/without-a-control",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:33:25Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Take the control out of one pair of this run. Expected: Mark attribution inconclusive. Observed: {\"conclusive\": false, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"pairs\": [{\"attribution\": \"inconclusive\", \"change\": \"the last 1048576 bytes are gone\", \"changed\": \"2bc914d0903b70bceb3d1378d793ea15712936b554c0a5600b37be071f3fbbb6\", \"control\": null, \"observed\": {\"guest\": null, \"reader\": \"length\"}, \"original\": \"28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462\", \"problems\": [\"no healthy start of the original followed\"]}]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "The same observations, without a further start."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-289/capture-lost",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:33:54Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Interrupt only the console connection of a running system, and then shut it down from its keyboard. Expected: The guest goes on, and the record does not call the loss a crash. Observed: {\"cause\": \"observation\", \"ended\": \"guest-shutdown\", \"failure\": null, \"lastConfirmed\": \"launch\", \"lost\": \"the capture was lost while the guest was running\", \"nextUnknown\": \"firmware-route\", \"outcome\": \"unverified\", \"status\": \"running\"}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-288/started",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:34:20Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Start the live root's own first program. Expected: Name the stage after the mount, and not the medium. Observed: {\"failure\": null, \"last\": [\"live-medium\", \"live-root\", \"root-transfer\", \"target-init\", \"shell-prompt\", \"answer\"], \"reached\": [\"launch\", \"loader\", \"kernel\", \"early-userspace\", \"live-medium\", \"live-root\", \"root-transfer\", \"target-init\", \"shell-prompt\", \"answer\"]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU loaded the kernel and the initramfs itself, so no firmware route or loader was observed."
+      ]
+    }
+  },
+  {
+    "schemaVersion": "1.0",
+    "criterionId": "OSB-288/init-ends",
+    "source": {
+      "revision": "4cf83b23313ddbb8834b343a42094e6312f2fada"
+    },
+    "subject": {
+      "kind": "image",
+      "identity": "ferox-0.1.0-alpha.1-x86_64.iso",
+      "sha256": "28337361d39ef8e593304560b4d8f49485dc2291fe2ed012b7a22e419af82462"
+    },
+    "target": {
+      "id": "x86-64-qemu-bios-kvm-optical",
+      "modality": "vm",
+      "configuration": "x86_64 QEMU 8.2.2, machine pc-i440fx-8.2, accelerator kvm, firmware bios [bios-256k.bin sha256 1a9ea4f17bcfb27bda5728e2c21d9fa074cf7947b9b4910bb28213a735c96735], 3072 MiB, 2 vCPU, no network card, serial ttyS0,115200n8"
+    },
+    "procedure": {
+      "id": "media_fault_test.py",
+      "revision": "24da1419b0b26e970c638a24b6b598baaf6c3f635b2f4838e2c265358a84679a"
+    },
+    "observation": {
+      "capturedAt": "2026-12-28T01:34:20Z",
+      "verdict": "Pass",
+      "evidencePointer": "https://github.com/Astraive/Ferox/actions/runs/52200999412, attempt 1, job log",
+      "result": "Let the first program of the live root end at once. Expected: Name the stage after the mount, and not the medium. Observed: {\"failure\": {\"stage\": \"target-init\", \"what\": \"kernel-panic\"}, \"last\": [\"live-medium\", \"live-root\", \"root-transfer\"], \"reached\": [\"launch\", \"loader\", \"kernel\", \"early-userspace\", \"live-medium\", \"live-root\", \"root-transfer\"]}",
+      "limitations": [
+        "One observation of this exact image in a virtual machine; not evidence about physical hardware and not a milestone or release decision.",
+        "QEMU loaded the kernel and the initramfs itself, so no firmware route or loader was observed."
+      ]
+    }
+  }
+]

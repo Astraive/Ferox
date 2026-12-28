@@ -5,10 +5,13 @@ Follows docs/architecture/target-contract: shell prompt, then a fresh challenge,
 answer, in one console session and before deadlines pinned at launch. Writes receipt.json,
 facts.json and the console transcript to --out. Exit status: 0 Pass, 1 Fail, 2 Not run.
 
-With --build-receipt nothing starts unless the ISO is the very image of that build receipt.
+Nothing starts unless image/targets.json has the machine, and with --build-receipt unless the ISO is the very image of that
+build receipt. A guest that failed is a Fail. When the harness stopped, or the capture was lost, there is no verdict about
+the guest and the result is Not run. diagnostic.json says how far the start came, without values of this computer.
 """
 
 import argparse
+import getpass
 from datetime import UTC, datetime
 import hashlib
 import json
@@ -22,7 +25,11 @@ import time
 
 sys.dont_write_bytecode = True  # keep the checkout clean, also when this runs under sudo
 
-from serial_vm import (CONSOLE, AcceleratorMismatch, SerialClosed, SerialTimeout, SerialVM,
+import attempts
+import launch_plan
+import media_check
+from launch_plan import Refusal
+from serial_vm import (CONSOLE, AcceleratorMismatch, CaptureLost, SerialClosed, SerialTimeout, SerialVM,
                        VMUnavailable, sha256)
 
 import trace_view
@@ -30,6 +37,7 @@ import trace_view
 HERE = Path(__file__).resolve().parent
 PROCEDURE = "interactive-shell-over-serial"
 ROOT = HERE.parents[1]
+PROCEDURE_FILES = ("boot_test.py", "serial_vm.py", "trace_view.py", "launch_plan.py", "attempts.py", "media_check.py")
 EXIT_STATUS = {"Pass": 0, "Fail": 1, "Not run": 2}
 
 # Longest wait in seconds for each next checkpoint, and for the whole observation. They bound
@@ -130,6 +138,7 @@ class Observation:
                 raise
             except SerialTimeout:
                 if "No bootable device." in self.vm.firmware_log():
+                    self.vm.note(f"{attempts.FIRMWARE}No bootable device.")
                     raise DeadEnd("SeaBIOS: No bootable device") from None
                 if self.remaining() <= 0:
                     raise SerialTimeout(f"nothing more came; {self.vm.tail()}") from None
@@ -248,21 +257,42 @@ def observe(run, args, record):
     return judge_guest(record["guest"], args.firmware, args.subject_kind)
 
 
-def wrong_build(args):
-    """Why the ISO is not the one that a build receipt describes, or None."""
+class WrongMedium(VMUnavailable):
+    """The ISO is not the candidate, or it is damaged. No guest was started."""
+
+
+def wrong_build(args, found):
+    """Why the ISO with the digest `found` is not the one that a build receipt describes, or None."""
     built = json.loads(args.build_receipt.read_text(encoding="utf-8"))
     if built.get("kind") != "ferox-image-build":
         return f"{args.build_receipt.name} is no build receipt"
-    wanted, found = built["image"]["sha256"], sha256(args.iso)
-    return None if wanted == found else f"the ISO is {found}, and {args.build_receipt.name} is about {wanted}"
+    wanted = built["image"]["sha256"]
+    if wanted == found:
+        return None
+    # The digest already decides. Say where the ISO differs, so that nobody looks for a fault of the guest.
+    return (f"the ISO is {found}, and {args.build_receipt.name} is about {wanted}; "
+            f"{media_check.explain(media_check.check(args.iso, built['image']))}")
+
+
+def same_file(path):
+    """What changes when somebody replaces or rewrites a file, without reading all of it again."""
+    seen = os.stat(path)
+    return seen.st_dev, seen.st_ino, seen.st_size, seen.st_mtime_ns
+
+
+def private(args):
+    """Values that say who and where this computer is."""
+    places = {path for one in (args.subject.parent, args.out, ROOT, Path.home(), args.build_receipt and args.build_receipt.parent)
+              if one for path in (str(one), str(one.resolve())) if path not in (".", "/")}
+    names = {getpass.getuser(), os.uname().nodename} - {"root", "live", "ferox", "localhost"}
+    return places | {name for name in names if len(name) > 2}
 
 
 def redacted(text, args):
-    """Paths of the computer that runs this say who and where it is, and nothing about the guest."""
-    places = {path for one in (args.subject.parent, args.out, ROOT, Path.home(), args.build_receipt and args.build_receipt.parent)
-              if one for path in (str(one), str(one.resolve())) if path not in (".", "/")}
-    for place in sorted(places, key=len, reverse=True):
-        text = text.replace(place, "...")
+    """Values of the computer that runs this say who and where it is, and nothing about the guest."""
+    for value in sorted(private(args), key=len, reverse=True):
+        if "/" in value:
+            text = text.replace(value, "...")
     return text
 
 
@@ -346,7 +376,8 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
         "capturedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "verdict": verdict,
         "evidencePointer": evidence_pointer(record.get("transcriptSha256")),
-        "result": "Nothing was booted." if verdict == "Not run" else summarize(record, reason) + record.get("build", ""),
+        "result": ("The guest was started, and no verdict about it was reached." if "session" in record else
+                   "Nothing was booted.") if verdict == "Not run" else summarize(record, reason) + record.get("build", ""),
         "limitations": limitations,
     }
     if reason:
@@ -364,9 +395,9 @@ def build_receipt(args, record, identity, verdict, reason, revision, dirty):
 
 
 def procedure_revision():
-    """sha256 over boot_test.py followed by serial_vm.py and trace_view.py, as they are."""
+    """sha256 over the files that make a receipt, in this order, as they are."""
     procedure = hashlib.sha256()
-    for name in ("boot_test.py", "serial_vm.py", "trace_view.py"):
+    for name in PROCEDURE_FILES:
         procedure.update((HERE / name).read_bytes())
     return procedure.hexdigest()
 
@@ -378,6 +409,7 @@ def parse_arguments(argv):
     medium.add_argument("--disk", type=Path, help="boot this raw disk image; writes are discarded")
     parser.add_argument("--firmware", choices=("bios", "uefi"), required=True)
     parser.add_argument("--accel", choices=("tcg", "kvm"), required=True)
+    parser.add_argument("--machine", help="refuse any other machine than the one on which this firmware is tested")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--memory", type=int, default=2048, metavar="MiB")
     parser.add_argument("--total-timeout", type=int, metavar="S", help="replace the total budget")
@@ -402,7 +434,8 @@ def main(argv=None):
     args = parse_arguments(argv)
     signal.signal(signal.SIGTERM, stop_on_signal)  # leave a receipt when a CI job is cancelled
     args.out.mkdir(parents=True, exist_ok=True)
-    for name in ("receipt.json", "facts.json", "transcript.jsonl", "trace.txt", "trace-index.json"):
+    for name in ("receipt.json", "facts.json", "transcript.jsonl", "trace.txt", "trace-index.json", "diagnostic.json",
+                 "lifecycle.json"):
         (args.out / name).unlink(missing_ok=True)  # never leave an earlier run's evidence behind
 
     budgets = dict(BUDGETS[args.accel])
@@ -411,12 +444,15 @@ def main(argv=None):
     revision, dirty = repository_state()
     record = {"subject": args.subject.name, "subjectSha256": None, "budgetSeconds": budgets,
               "hostCpu": host_cpu()}
-    identity = {}
+    identity, vm, prelaunch, interrupted = {}, None, None, None
     try:
+        record["plan"] = launch_plan.plan(launch_plan.Request(
+            args.firmware, args.accel, "optical" if args.iso else "disk", machine=args.machine, memory=args.memory))
+        before = same_file(args.subject)
         record["subjectSha256"] = sha256(args.subject)
         if args.build_receipt:
-            if problem := wrong_build(args):
-                raise VMUnavailable(problem)
+            if problem := wrong_build(args, record["subjectSha256"]):
+                raise WrongMedium(problem)
             built = json.loads(args.build_receipt.read_text(encoding="utf-8"))
             record["build"] = f" The ISO is the image of build {built['build']['id']}, from commit {built['source']['revision']}."
         media = {"iso": args.iso} if args.iso else {"disks": [args.disk], "snapshot": True}
@@ -428,17 +464,40 @@ def main(argv=None):
             record |= {"session": vm.session, "checkpoints": run.checkpoints}
             try:
                 reason = observe(run, args, record)
-            except (SerialTimeout, DeadEnd, KeyboardInterrupt) as error:
-                reason = str(error) or "stopped by the operator"
+            except (CaptureLost, KeyboardInterrupt) as error:
+                reason = interrupted = str(error) or "stopped by the operator"
+            except (SerialTimeout, DeadEnd) as error:
+                reason = str(error)
                 if run.stage:
                     reason = run.missed(reason)
             record["elapsedSeconds"] = round(vm.elapsed(), 3)
-        verdict = "Fail" if reason else "Pass"
+        if same_file(args.subject) != before:
+            reason = interrupted = "the medium changed while the guest ran, so the run is not about the digest that was read"
+        verdict = "Not run" if interrupted else "Fail" if reason else "Pass"
+    except Refusal as refusal:
+        verdict, reason = "Not run", str(refusal)
+        prelaunch = {"cause": "plan", "reason": reason}
     except (OSError, VMUnavailable) as error:
-        # Once the console session exists the attempt counts, whatever went wrong later.
-        verdict, reason = ("Fail" if "session" in record else "Not run"), str(error)
+        verdict, reason = "Not run", str(error)
+        if "session" in record:
+            interrupted = reason
+        else:
+            prelaunch = {"cause": "medium" if isinstance(error, WrongMedium) else "infrastructure", "reason": reason}
     except AcceleratorMismatch as error:
         verdict, reason = "Fail", str(error)
+    record["lifecycle"] = vm.lifecycle if vm else []
+
+    trace = args.out / "transcript.jsonl"
+    exported = attempts.export(trace.read_bytes(), args.subject_kind, private(args), interrupted=interrupted) if trace.exists() \
+        and not prelaunch else {"classification": attempts.redacted(attempts.classify(
+            None, args.subject_kind, prelaunch=prelaunch), private(args))[0]}
+    record["classification"] = exported["classification"]
+    if interrupted and record["classification"]["outcome"] == "guest-failed":
+        verdict = "Fail"  # what the guest said before the harness stopped still counts
+    (args.out / "diagnostic.json").write_text(json.dumps(exported, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("OUTCOME " + " ".join(f"{name}={exported['classification'][name]}" for name in ("outcome", "lastConfirmed", "nextUnknown")))
+    if verdict != "Pass":
+        print("DIAGNOSTIC " + json.dumps(exported, ensure_ascii=False))
 
     reason = reason and redacted(reason, args)
     if (args.out / "transcript.jsonl").exists():

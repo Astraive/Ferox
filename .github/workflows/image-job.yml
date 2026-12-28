@@ -338,7 +338,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [disks, interrupted, restore, choices]
+        part: [disks, interrupted, restore, choices, media]
     name: installer, ${{ matrix.part }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -412,6 +412,7 @@ jobs:
           case "$PART" in
             disks | choices) options=(--contents "$RUNNER_TEMP/contents") ;;
             restore) options=(--packages "$RUNNER_TEMP/packages.img") test=tests/recovery/vm_restore_test.py ;;
+            media) test=tests/boot/media_fault_test.py ;;  # needs no installation, only the same ISO
           esac
           for firmware in bios uefi; do
             python3 -B "$test" --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
