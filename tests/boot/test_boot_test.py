@@ -343,7 +343,7 @@ class CommandLineTests(unittest.TestCase):
             Path(directory, "small.iso").write_bytes(b"one")
             with mock.patch.object(boot_test, "SerialVM") as machine:
                 vm = machine.return_value
-                vm.identity, vm.session, vm.firmware = {}, "a session", "bios"
+                vm.identity, vm.session, vm.firmware, vm.lifecycle, vm.lost = {}, "a session", "bios", [], None
                 vm.__enter__.return_value, vm.__exit__.return_value = vm, False
                 vm.elapsed.return_value, vm.firmware_log.return_value = 1, "Booting from DVD/CD..."
                 vm.expect.side_effect = boot_test.SerialClosed(f"QEMU ended; its log is {directory}/out/qemu.log")

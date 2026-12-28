@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-TRANSFER",
+  "deliverable": "platform-adm-transfer",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_transfer.py",
+    "revision": "f69d6e17ca2c2ba1e6f4e2c378962efc6685929927a4a757d78dd7731ca0e197"
+  },
+  "cases": [
+    {
+      "id": "public-record",
+      "role": "reference",
+      "situation": "Export a made-up record that holds only public names and classes.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The record is given out as it is.",
+      "required": {
+        "exported": {
+          "criterion": "LAPTOP/audio",
+          "firmwareVersion": "7",
+          "layout": "one host, one switch, one test drive",
+          "publicModel": "Example Laptop 1",
+          "publicRevision": "board revision 1.2",
+          "targetClass": "laptop",
+          "verdict": "Not run"
+        }
+      },
+      "observed": {
+        "exported": {
+          "criterion": "LAPTOP/audio",
+          "firmwareVersion": "7",
+          "layout": "one host, one switch, one test drive",
+          "publicModel": "Example Laptop 1",
+          "publicRevision": "board revision 1.2",
+          "targetClass": "laptop",
+          "verdict": "Not run"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "private-record",
+      "role": "contrasting",
+      "situation": "Add a raw log, a list of installed programs, a serial number and a field that nobody listed. Then hide addresses, home directories, a second line and a long list in public fields.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The whole record is refused, with each reason, and the refusal doesn't repeat the values.",
+      "required": {
+        "fields": {
+          "/colour": "not-shareable",
+          "/rawLog": "not-shareable",
+          "/serialNumber": "not-shareable",
+          "/userInventory": "not-shareable"
+        },
+        "repeated": [],
+        "values": {
+          "/criterion": "too-long",
+          "/firmwareVersion": "private-value",
+          "/layout": "private-value",
+          "/publicModel": "private-value",
+          "/publicRevision": "private-value",
+          "/targetClass": "private-value",
+          "/verdict": "private-value"
+        }
+      },
+      "observed": {
+        "fields": {
+          "/colour": "not-shareable",
+          "/rawLog": "not-shareable",
+          "/serialNumber": "not-shareable",
+          "/userInventory": "not-shareable"
+        },
+        "repeated": [],
+        "values": {
+          "/criterion": "too-long",
+          "/firmwareVersion": "private-value",
+          "/layout": "private-value",
+          "/publicModel": "private-value",
+          "/publicRevision": "private-value",
+          "/targetClass": "private-value",
+          "/verdict": "private-value"
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

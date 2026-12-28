@@ -1,0 +1,301 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-254",
+  "deliverable": "Media region comparison",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_254.py",
+    "revision": "d946c85a32de86665a14c6dbd9dfdf07e96d41db004cd1f1c5ba3fc96153d4c7"
+  },
+  "cases": [
+    {
+      "id": "equal-payload",
+      "role": "reference",
+      "situation": "Write two media from the same root and loaders with other labels, and compare them region by region.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Separate filesystem and catalog metadata from payload bytes.",
+      "required": {
+        "firstLayer": "media-metadata",
+        "kinds": [
+          "metadata"
+        ],
+        "payloadRegionsThatDiffer": [],
+        "whole": true
+      },
+      "observed": {
+        "differ": [
+          "primary volume descriptor",
+          "Joliet volume descriptor",
+          "directories, path tables and padding"
+        ],
+        "firstLayer": "media-metadata",
+        "kinds": [
+          "metadata"
+        ],
+        "payloadRegionsThatDiffer": [],
+        "regions": [
+          [
+            "boot code and partition table",
+            "metadata",
+            "xorriso",
+            0,
+            32768
+          ],
+          [
+            "primary volume descriptor",
+            "metadata",
+            "xorriso",
+            32768,
+            2048
+          ],
+          [
+            "boot record descriptor",
+            "metadata",
+            "xorriso",
+            34816,
+            2048
+          ],
+          [
+            "Joliet volume descriptor",
+            "metadata",
+            "xorriso",
+            36864,
+            2048
+          ],
+          [
+            "end of the descriptors",
+            "metadata",
+            "xorriso",
+            38912,
+            2048
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            40960,
+            126976
+          ],
+          [
+            "/boot/syslinux/boot.cat",
+            "metadata",
+            "xorriso",
+            167936,
+            2048
+          ],
+          [
+            "/boot/syslinux/isolinux.bin",
+            "payload",
+            "the fixture",
+            169984,
+            5400
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            175384,
+            744
+          ],
+          [
+            "/boot/initramfs-small.img",
+            "payload",
+            "mkinitcpio",
+            176128,
+            128
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            176256,
+            1920
+          ],
+          [
+            "/boot/syslinux/syslinux.cfg",
+            "payload",
+            "the fixture",
+            178176,
+            48
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            178224,
+            2000
+          ],
+          [
+            "/boot/vmlinuz-small",
+            "payload",
+            "linux",
+            180224,
+            26
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            180250,
+            2022
+          ],
+          [
+            "/EFI/BOOT/BOOTx64.EFI",
+            "payload",
+            "the fixture",
+            182272,
+            27
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            182299,
+            2021
+          ],
+          [
+            "/loader/entries/01-small.conf",
+            "payload",
+            "the fixture",
+            184320,
+            49
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            184369,
+            1999
+          ],
+          [
+            "/small/version",
+            "payload",
+            "the fixture",
+            186368,
+            6
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            186374,
+            2042
+          ],
+          [
+            "/small/x86_64/airootfs.sfs",
+            "payload",
+            "mksquashfs",
+            188416,
+            4096
+          ],
+          [
+            "directories, path tables and padding",
+            "metadata",
+            "xorriso",
+            192512,
+            856064
+          ],
+          [
+            "EFI system partition",
+            "payload",
+            "mkfs.fat and mtools",
+            1048576,
+            1048576
+          ],
+          [
+            "second partition table and padding",
+            "metadata",
+            "xorriso",
+            2097152,
+            339968
+          ]
+        ],
+        "whole": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "one-descriptor",
+      "role": "contrasting",
+      "situation": "Change one byte of the primary volume descriptor in the second medium.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Report its corresponding byte region and responsible writer.",
+      "required": {
+        "changedByteInside": true,
+        "regions": [
+          {
+            "change": "bytes",
+            "kind": "metadata",
+            "name": "primary volume descriptor",
+            "places": [
+              [
+                32768,
+                34816
+              ],
+              [
+                32768,
+                34816
+              ]
+            ],
+            "writer": "xorriso"
+          }
+        ],
+        "rootEqual": true,
+        "verdict": "nondeterministic"
+      },
+      "observed": {
+        "changedByteInside": true,
+        "regions": [
+          {
+            "change": "bytes",
+            "kind": "metadata",
+            "name": "primary volume descriptor",
+            "places": [
+              [
+                32768,
+                34816
+              ],
+              [
+                32768,
+                34816
+              ]
+            ],
+            "writer": "xorriso"
+          }
+        ],
+        "rootEqual": true,
+        "verdict": "nondeterministic"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "The medium is cut at its own boundaries: tables, descriptors, files and partition. The directories and path tables between them are one region."
+  ]
+}

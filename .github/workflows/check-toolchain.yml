@@ -11,6 +11,7 @@ name: Check the image toolchain
       - scripts/acquire-image-inputs.py
       - scripts/admit-image-inputs.py
       - scripts/check-image.py
+      - scripts/compare-packing.py
       - tests/evidence/evidence.py
       - tests/toolchain/**
       - .github/workflows/check-toolchain.yml
@@ -85,6 +86,14 @@ jobs:
           sudo unshare --net "$RUNNER_TEMP/root/usr/bin/arch-chroot" "$RUNNER_TEMP/root" \
             /usr/bin/python -B /srv/repository/tests/toolchain/run_cases.py \
             --receipts /srv/receipts --revision "$(git rev-parse HEAD)"
+
+      # Sizes and times of a larger root than the cases have: the programs of the build root itself.
+      - name: Compare the formats and the number of processors of the packer
+        if: ${{ !cancelled() }}
+        run: |
+          sudo unshare --net "$RUNNER_TEMP/root/usr/bin/arch-chroot" "$RUNNER_TEMP/root" \
+            /usr/bin/python -B /srv/repository/scripts/compare-packing.py /usr/bin --processors 1 4 --scratch /srv \
+            --class "$(nproc) processors of a hosted Linux runner, $(lscpu | sed -n 's/^Model name: *//p')"
 
       - name: Check the receipts' form
         if: ${{ !cancelled() }}

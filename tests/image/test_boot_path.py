@@ -1,5 +1,6 @@
 """Read synthetic PE metadata, without creating an image or running a loader."""
 from pathlib import Path
+import json
 import struct
 import sys
 import unittest
@@ -124,6 +125,70 @@ class FirmwareIdentityTest(unittest.TestCase):
     def test_unknown_machine_remains_distinct_from_a_supported_target(self):
         self.assertEqual(boot_path.identify(header(0x1234)), ("uefi", "machine 0x1234"))
         self.assert_refused(header(0x1234), "machine 0x1234", "uefi")
+
+
+class LoaderSettingsTest(unittest.TestCase):
+    """The configurations of the image, and the same with one more line."""
+
+    def setUp(self):
+        self.policy = boot_path.read_policy((ROOT / "image/boot-routes.json").read_bytes())
+        self.syslinux = (ROOT / "image/profile/syslinux/syslinux.cfg").read_text()
+        self.loader = (ROOT / "image/profile/efiboot/loader/loader.conf").read_text()
+        self.entry = (ROOT / "image/profile/efiboot/loader/entries/01-ferox.conf").read_text()
+
+    def found(self, syslinux="", loader="", entry=""):
+        texts = self.syslinux + syslinux, self.loader + loader, self.entry + entry
+        routes = {"x86_64-bios": ({}, boot_path.syslinux_entries(texts[0]), None, boot_path.syslinux_settings(texts[0])),
+                  "x86_64-uefi": ({}, [boot_path.systemd_entry("01-ferox.conf", texts[2])], None, boot_path.systemd_settings(texts[1]))}
+        for _, (item,), _, _ in routes.values():
+            self.assertEqual(item.values("archisobasedir"), ["%INSTALL_DIR%"])
+        self.policy["shared"]["archisobasedir"]["values"] = ["%INSTALL_DIR%"]
+        return [(item.path, *item.related) for item in boot_path.option_delta(routes, self.policy)[1]]
+
+    def test_the_configurations_of_the_image_are_approved(self):
+        self.assertEqual(self.found(), [])
+
+    def test_a_bios_line_after_the_entry_is_compared(self):
+        for line, related in (("TIMEOUT 9000", ("TIMEOUT 30", "TIMEOUT 9000")), ("DEFAULT other", ("DEFAULT ferox", "DEFAULT other")),
+                              ("ONTIMEOUT other", ("ONTIMEOUT other",)), ("SYSAPPEND 0x3ffff", ("SYSAPPEND 0x3ffff",)),
+                              ("ALLOWOPTIONS 1", ("ALLOWOPTIONS 1",)), ("menu default", ("MENU DEFAULT",)),
+                              ("KERNEL /other", ("KERNEL /other",)), ("TIMEOUT\t9000", ("TIMEOUT\t9000",))):
+            with self.subTest(line=line):
+                self.assertEqual(self.found(syslinux=line + "\n"), [("/loader", *related)])
+
+    def test_a_uefi_line_that_nobody_approved_is_named(self):
+        self.assertEqual(self.found(loader="editor yes\n"), [("/loader", "editor yes")])
+        for line in ("devicetree /other.dtb", "linux /other", "efi /shell.efi"):
+            with self.subTest(line=line):
+                self.assertEqual(self.found(entry=line + "\n"), [("/entries/01-ferox.conf", line)])
+
+
+class RoutePolicyTest(unittest.TestCase):
+    """image/boot-routes.json, and what happens to a copy with a mistake."""
+
+    def setUp(self):
+        self.policy = json.loads((ROOT / "image/boot-routes.json").read_bytes())
+
+    def refused(self):
+        with self.assertRaises(Refusal) as caught:
+            boot_path.read_policy(json.dumps(self.policy).encode())
+        return [(item.code, item.path) for item in caught.exception.diagnostics]
+
+    def test_the_map_names_the_included_rows(self):
+        included = {row.id for row in targets.decode((ROOT / "image/targets.json").read_bytes()).rows
+                    if row.decision.status == "included"}
+        self.assertEqual(set(boot_path.read_policy(json.dumps(self.policy).encode())["only"]), included)
+
+    def test_a_setting_without_a_reason_or_with_one_text_is_refused(self):
+        del self.policy["shared"]["console"]["reason"]
+        self.policy["only"]["x86_64-uefi"]["timeout"]["values"] = "3"
+        self.policy["transports"]["network"]["status"] = "maybe"
+        self.assertEqual(self.refused(), [("unknown-value", "/transports/network/status"), ("missing-field", "/shared/console/reason"),
+                                          ("wrong-type", "/only/x86_64-uefi/timeout/values")])
+
+    def test_another_version_is_refused(self):
+        self.policy["schemaVersion"] = 2
+        self.assertEqual(self.refused(), [("unknown-kind", "/kind")])
 
 
 if __name__ == "__main__":

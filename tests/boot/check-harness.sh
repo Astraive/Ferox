@@ -61,6 +61,7 @@ printf '{"kind": "ferox-image-build", "image": {"sha256": "%064d"}}\n' 0 > "$out
 check other-build 2 'other-build.json is about 0000' --iso "$out/shell.iso" --firmware bios --subject-kind image \
   --build-receipt "$out/other-build.json"
 check missing 2 'No such file' --iso "$out/absent.iso" --firmware bios
+check other-machine 2 'unapproved-machine' --iso "$out/shell.iso" --firmware bios --machine microvm
 if [[ ! -w /dev/kvm ]]; then
   check no-kvm 2 '/dev/kvm' --iso "$out/shell.iso" --firmware bios --accel kvm
 fi
@@ -74,6 +75,14 @@ for expected in shell-bios:complete shell-uefi:complete noisy-bios:complete bann
   seen=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["outcome"])' "$out/${expected%:*}/trace-index.json")
   [[ $seen == "${expected#*:}" ]] || { echo "WRONG   the trace of ${expected%:*} is $seen"; bad=1; }
 done
+# Who stopped each start, and that each machine left its record.
+for expected in shell-bios:usable-shell noisy-uefi:usable-shell banner:unverified stall:unverified panic:guest-failed truncated-uefi:guest-failed \
+  missing:not-started other-build:not-started other-machine:not-started; do
+  seen=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["classification"]["outcome"])' "$out/${expected%:*}/diagnostic.json")
+  [[ $seen == "${expected#*:}" ]] || { echo "WRONG   the start of ${expected%:*} is $seen"; bad=1; }
+done
+seen=$(python3 -c 'import json, sys; print(*(step["step"] for step in json.load(open(sys.argv[1]))["lifecycle"]))' "$out/shell-uefi/facts.json")
+[[ $seen == "preflight launch interaction shutdown cleanup" ]] || { echo "WRONG   the life of shell-uefi is $seen"; bad=1; }
 # One receipt of each kind, for the log.
 for name in shell-bios shell-uefi banner panic other-build; do
   echo "EXAMPLE $name $(python3 -c 'import json, sys; print(json.dumps(json.load(open(sys.argv[1]))))' "$out/$name/receipt.json")"

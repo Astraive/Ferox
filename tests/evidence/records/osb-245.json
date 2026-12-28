@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-245",
+  "deliverable": "Per-stage toolchain record",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_245.py",
+    "revision": "0eac6870af18a435a0793f3180cd2d674ccf629c9d6c03c1f449f2de6b901c9b"
+  },
+  "cases": [
+    {
+      "id": "one-build",
+      "role": "reference",
+      "situation": "Join the versions of the writer, the packer and the helpers with the stages of one build.",
+      "inputs": {
+        "image/build-stages.json": "1db73b37115569226ea36f96897f6a7ad99b9c342db3a0153d640431641de62b",
+        "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
+      },
+      "outputs": {},
+      "expected": "Every executed stage references the applicable toolchain identity.",
+      "required": {
+        "packer": "squashfs-tools 4.7.5-1",
+        "stages": [
+          "inputs",
+          "prepare",
+          "root",
+          "payload",
+          "medium",
+          "result"
+        ],
+        "withoutIdentity": [],
+        "writer": "libisoburn 1.5.8.2-1"
+      },
+      "observed": {
+        "packer": "squashfs-tools 4.7.5-1",
+        "record": {
+          "inputs": {
+            "buildRoot": {},
+            "host": {
+              "flock": "flock of this computer",
+              "gpg": "gpg of this computer",
+              "python3": "python3 of this computer",
+              "zstd": "zstd of this computer"
+            },
+            "runs": "scripts/build-iso.sh"
+          },
+          "medium": {
+            "buildRoot": {
+              "bash": "bash 5.3.20-1",
+              "libburn": "libburn 1.5.8-1",
+              "libisofs": "libisofs 1.5.8.2-2",
+              "xorriso": "libisoburn 1.5.8.2-1"
+            },
+            "host": {
+              "python3": "python3 of this computer",
+              "unshare": "unshare of this computer"
+            },
+            "runs": "image/chroot-build.sh"
+          },
+          "payload": {
+            "buildRoot": {
+              "bash": "bash 5.3.20-1",
+              "bsdtar": "libarchive 3.8.11-2",
+              "coreutils": "coreutils 9.12-3",
+              "find": "findutils 4.11.0-1",
+              "grep": "grep of the package list",
+              "libburn": "libburn 1.5.8-1",
+              "libisofs": "libisofs 1.5.8.2-2",
+              "mkarchiso": "archiso 92-1",
+              "mksquashfs": "squashfs-tools 4.7.5-1",
+              "mtools": "mtools 1:4.0.50-1",
+              "xorriso": "libisoburn 1.5.8.2-1"
+            },
+            "host": {
+              "python3": "python3 of this computer",
+              "unshare": "unshare of this computer"
+            },
+            "runs": "image/chroot-build.sh"
+          },
+          "prepare": {
+            "buildRoot": {
+              "bash": "bash 5.3.20-1",
+              "coreutils": "coreutils 9.12-3",
+              "gpg": "gnupg 2.4.9-4",
+              "pacman": "pacman 7.1.0.r9.g54d9411-4"
+            },
+            "host": {
+              "python3": "python3 of this computer",
+              "tar": "tar of this computer",
+              "unshare": "unshare of this computer",
+              "zstd": "zstd of this computer"
+            },
+            "runs": "image/chroot-build.sh"
+          },
+          "result": {
+            "buildRoot": {},
+            "host": {
+              "awk": "awk of this computer",
+              "blkid": "blkid of this computer",
+              "python3": "python3 of this computer",
+              "sha256sum": "sha256sum of this computer"
+            },
+            "runs": "scripts/build-iso.sh"
+          },
+          "root": {
+            "buildRoot": {
+              "bash": "bash 5.3.20-1",
+              "coreutils": "coreutils 9.12-3",
+              "find": "findutils 4.11.0-1",
+              "gpg": "gnupg 2.4.9-4",
+              "grep": "grep of the package list",
+              "mkarchiso": "archiso 92-1",
+              "mkfs.fat": "dosfstools 4.2-5",
+              "mksquashfs": "squashfs-tools 4.7.5-1",
+              "mtools": "mtools 1:4.0.50-1",
+              "pacman": "pacman 7.1.0.r9.g54d9411-4",
+              "pacstrap": "arch-install-scripts 32-1",
+              "sed": "sed 4.10-2",
+              "zstd": "zstd 1.6.0-1"
+            },
+            "host": {
+              "python3": "python3 of this computer",
+              "unshare": "unshare of this computer"
+            },
+            "runs": "image/chroot-build.sh"
+          }
+        },
+        "stages": [
+          "inputs",
+          "prepare",
+          "root",
+          "payload",
+          "medium",
+          "result"
+        ],
+        "startedByTheRecipe": {
+          "medium": [
+            "xorriso"
+          ],
+          "payload": [
+            "bsdtar",
+            "find",
+            "grep",
+            "mcopy",
+            "mdir",
+            "mkarchiso",
+            "mkdir",
+            "mksquashfs",
+            "mmd",
+            "mv",
+            "sort",
+            "tee",
+            "unsquashfs",
+            "xorriso"
+          ],
+          "prepare": [
+            "install",
+            "pacman",
+            "pacman-key"
+          ],
+          "root": [
+            "find",
+            "grep",
+            "mcopy",
+            "mdir",
+            "mkarchiso",
+            "mksquashfs",
+            "mmd",
+            "pacman",
+            "sed",
+            "sort",
+            "tee"
+          ]
+        },
+        "withoutIdentity": [],
+        "writer": "libisoburn 1.5.8.2-1"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "omitted-helper",
+      "role": "contrasting",
+      "situation": "Leave the reader of the packed root out of what was measured. Then leave mtools out of the table, and let the recipe start a program that nobody named.",
+      "inputs": {
+        "image/build-stages.json": "1db73b37115569226ea36f96897f6a7ad99b9c342db3a0153d640431641de62b",
+        "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+        "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
+      },
+      "outputs": {},
+      "expected": "Flag the incomplete build context.",
+      "required": {
+        "newProgram": [
+          [
+            "unnamed-helper",
+            "/stages/medium",
+            "implantisomd5"
+          ]
+        ],
+        "notInTheTable": [
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mcopy"
+          ],
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mdir"
+          ],
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mmd"
+          ]
+        ],
+        "notMeasured": [
+          [
+            "incomplete-context",
+            "/stages/payload",
+            "bsdtar"
+          ]
+        ]
+      },
+      "observed": {
+        "newProgram": [
+          [
+            "unnamed-helper",
+            "/stages/medium",
+            "implantisomd5"
+          ]
+        ],
+        "notInTheTable": [
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mcopy"
+          ],
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mdir"
+          ],
+          [
+            "unnamed-helper",
+            "/stages/payload",
+            "mmd"
+          ]
+        ],
+        "notMeasured": [
+          [
+            "incomplete-context",
+            "/stages/payload",
+            "bsdtar"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The real recipe, table of stages and pinned versions; the versions of the computer are made up. A build joins the table with what it measured, and writes it into its receipt.",
+    "The programs that image/chroot-build.sh starts are found in its text. Those that mkarchiso and pacstrap start are in the table by review; no program was traced."
+  ]
+}

@@ -106,7 +106,8 @@ def planned_medium(work: Path, look: Callable[[Path, dict, Path, Path], dict], u
     blocks = int(author(work, None, uefi=uefi, identity=IDENTITY, preparer=preparer).split()[-1])
     plan = {
         "names": plans.check_names(sizes, ("iso9660", "joliet", "rockRidge")), "index": plans.index(layout, files, {}, IDENTITY),
-        "regions": plans.plan_extents(sizes, (work / "esp.img").stat().st_size, blocks) if uefi else []
+        "regions": plans.plan_extents(sizes, (work / "esp.img").stat().st_size, blocks) if uefi else [],
+        "partition": {}  # a filler, no file system
     }
     author(work, "small.iso", uefi=uefi, identity=IDENTITY, preparer=preparer, environment=builder)
     try:
@@ -117,9 +118,11 @@ def planned_medium(work: Path, look: Callable[[Path, dict, Path, Path], dict], u
             path.unlink(missing_ok=True)
 
 
-def medium(work: Path, change=unchanged, change_root=unchanged, volume: str = "SMALL"
+def medium(work: Path, change=unchanged, change_root=unchanged, volume: str = "SMALL", ambient: Mapping[str, str] | None = None
            ) -> tuple[Path, inventory.Inventory, inventory.Inventory]:
     """Write the small medium. `change` edits its files, and `change_root` its root before that is packed.
+
+    `ambient` are more settings for the packer and the writer, such as another time zone.
 
     Returns the medium with its root, as built and as packed.
     """
@@ -131,14 +134,14 @@ def medium(work: Path, change=unchanged, change_root=unchanged, volume: str = "S
     (tree / "small/x86_64").mkdir(parents=True)
     (tree / "small/version").write_text("small\n")
     (tree / f"boot/{MARK}.uuid").touch()
-    pack(built, tree / "small/x86_64/airootfs.sfs")
+    pack(built, tree / "small/x86_64/airootfs.sfs", **(ambient or {}))
     change(tree)
     packed = unpack(tree / "small/x86_64/airootfs.sfs", work / "unpacked") if (tree /
                                                                                "small/x86_64/airootfs.sfs").exists() else {}
     for path in (tree, *tree.rglob("*")):  # the medium keeps the times of its files
         os.utime(path, (EPOCH, EPOCH))
     fillers(work)
-    author(work, "small.iso", volume=volume)
+    author(work, "small.iso", volume=volume, environment=ambient)
     taken = inventory.take(built)
     for name in ("tree", "built"):
         shutil.rmtree(work / name)
@@ -147,9 +150,11 @@ def medium(work: Path, change=unchanged, change_root=unchanged, volume: str = "S
     return work / "small.iso", taken, packed
 
 
-def describe(work: Path, change=unchanged, **options) -> dict:
+def describe(work: Path, change=unchanged, finished=unchanged, **options) -> dict:
+    """What is in a small medium. `finished` gets the written medium first, and may change it."""
     iso, built, packed = medium(work, change, **options)
     try:
+        finished(iso)
         layout = contents.read_layout((work / "small-medium/media-layout.json").read_bytes())
         return contents.describe(iso, layout, built, packed, EPOCH)
     finally:

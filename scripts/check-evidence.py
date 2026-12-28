@@ -2,6 +2,7 @@
 """Sort the test receipts of one built image: which may be reviewed as evidence about it, and why the others may not.
 
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
+    check-evidence.py --earlier BUILD_RECEIPT IMAGE RECEIPT...    which receipts of an earlier build still hold for this image
     check-evidence.py --f1-coverage IMAGE [RECEIPT...]    explicit declared F1 serial boot coverage, with the receipt validator dependency
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
@@ -29,7 +30,7 @@ import early_boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
 from ferox_image import candidate, fixtures  # noqa: E402
-from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.documents import Refusal, parse_json  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
 
@@ -39,7 +40,7 @@ def procedures() -> dict[str, str]:
     live_root = util.module_from_spec(spec)
     spec.loader.exec_module(live_root)
     guests = [*sorted((ROOT / "tests/boot").glob("live_*_test.py")),
-              *(ROOT / f"tests/{name}_test.py" for name in ("installer/vm_choices", "installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
+              *(ROOT / f"tests/{name}_test.py" for name in ("boot/early_mounts", "boot/media_fault", "installer/vm_choices", "installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
     return {boot_test.PROCEDURE: boot_test.procedure_revision(), vm_install_test.PROCEDURE: vm_install_test.procedure_revision(),
             live_root.PROCEDURE[0]: live_root.procedure_revision(),
             early_boot_test.PROCEDURE[0]: early_boot_test.procedure_revision(),
@@ -93,19 +94,19 @@ def other_machine(targets: dict[str, list[str]], receipt: dict) -> list[str]:
     return [value for value in targets.get(firmware_of(receipt), []) if not re.search(re.escape(value) + r"(?=[],) ])", seen)]
 
 
-def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict]]) -> list[str]:
-    """What the receipts of one image say against the matrix. A firmware without any compared receipt is a finding too, so
-    that receipts which describe their machine in another way do not pass unseen."""
+def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict]], whole: bool = True) -> list[str]:
+    """What the receipts of one image say against the matrix. When they are a whole set, a firmware without any compared
+    receipt is a finding too, so that receipts which describe their machine in another way do not pass unseen."""
     compared = {firmware_of(receipt) for _, receipt in receipts}
     return [f"{name}: the matrix has another machine; it says {', '.join(other)}"
             for name, receipt in receipts if (other := other_machine(targets, receipt))] + [
-        f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if firmware not in compared]
+        f"no receipt could be compared with BOOT-KVM-{firmware.upper()} of the matrix" for firmware in targets if whole and firmware not in compared]
 
 
 # This summary grammar was reviewed against the successful-observation
-# producer. A change to any of its three procedure files requires a fresh
+# producer. A change to any of boot_test.PROCEDURE_FILES requires a fresh
 # F1 coverage review, not guessing that the old declaration still means Pass.
-F1_SERIAL_PROCEDURE_REVISION = "e9260862ef6290aca3372edc4e5e8493ed05e6544d4db044e6dd37986f0cbbf7"
+F1_SERIAL_PROCEDURE_REVISION = "eb9ea1409b68bbe1d9e3106f9ff0550dfb61969d93c44fc5bda3e540c89a06aa"
 
 
 def declared_shell_checkpoint(result, revision):
@@ -239,23 +240,30 @@ def f1_coverage(wanted, image_identity, targets, register, receipts):
             "complete": not unassigned and all(row["status"] == "Pass observed" for row in rows.values())}
 
 
+def complain(problems: list) -> None:
+    for problem in problems:
+        print(f"ERROR: {problem}", file=sys.stderr)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("image", type=Path)
     parser.add_argument("receipts", type=Path, nargs="*", metavar="RECEIPT")
     parser.add_argument("--f1-coverage", action="store_true", help="report the two explicit F1 serial boot observations only; not an acceptance decision")
+    parser.add_argument("--earlier", type=Path, metavar="BUILD_RECEIPT",
+                        help="the receipt of the build that the test receipts are about; print which claims need a fresh result")
     args = parser.parse_args(argv)
     if not args.receipts and not args.f1_coverage:
         parser.error("the following arguments are required: RECEIPT")
     try:
         built = candidate.verify(args.image, decode((ROOT / "image/inputs.lock.json").read_bytes()))
-        wanted = candidate.candidate_of(built, procedures())
+        earlier = [parse_json(args.earlier.read_bytes())] if args.earlier else []
+        wanted = candidate.candidate_of(built, procedures(), earlier)
     except (Refusal, OSError) as error:
         print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
         return 1
     if args.f1_coverage:
         try:
-            from ferox_image.documents import parse_json
             receipts = [(str(path), parse_json(path.read_bytes())) for path in args.receipts]
             register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
             matrix = MATRIX.read_text(encoding="utf-8")
@@ -266,13 +274,17 @@ def main(argv=None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["complete"] else 1
     receipts = [(str(path), json.loads(path.read_bytes())) for path in args.receipts]
-    good, found = candidate.eligible(wanted, receipts)
     register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
-    found += [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
+    misused = [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]
     matrix = MATRIX.read_text(encoding="utf-8")
-    found += other_machines(matrix_targets(matrix), receipts) + without_row(install_rows(matrix), receipts)
-    for problem in found:
-        print(f"ERROR: {problem}", file=sys.stderr)
+    machines, installed = other_machines(matrix_targets(matrix), receipts, whole=not earlier), without_row(install_rows(matrix), receipts)
+    if earlier:
+        table = candidate.invalidated(wanted, receipts, earlier[0], built)
+        print(json.dumps(table, indent=2))
+        complain(found := misused + machines + installed)
+        return 1 if table["repeat"] or found else 0
+    good, found = candidate.eligible(wanted, receipts)
+    complain(found := [*found, *misused, *machines, *installed])
     print(f"{len(good)} of {len(args.receipts)} receipts are eligible for a review of image {wanted.digest}")
     return 1 if found else 0
 

@@ -2,7 +2,7 @@
 
 image/packed-root.json holds the decision and the settings. See docs/architecture/image-root.md.
 """
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 import itertools
 import re
 
@@ -111,6 +111,25 @@ def fingerprint(policy: Mapping, version: str, help_text: str, command: Iterable
     settings = {"program": f"{writer['package']} {version}", "environment": writer["environment"],
                 "options": {name: row["value"] for name, row in writer["options"].items()}, "superblock": present}
     return {"fingerprint": sha256(canonical_bytes(settings)), **settings}
+
+
+def comparable(runs: Sequence[Mapping], varying: Iterable[str]) -> None:
+    """Measurements say something about a setting only when nothing else was different: not the root, not another setting."""
+    found, varying, first = [], set(varying), runs[0]
+    for number, run in enumerate(runs[1:], 1):
+        if run["input"] != first["input"]:
+            found.append(Diagnostic("other-input", f"/runs/{number}/input", "packed another root, so its size and its time say "
+                                    "nothing about the settings", subject=run["id"], related=(first["input"], run["input"])))
+        if run["class"] != first["class"]:
+            found.append(Diagnostic("other-class", f"/runs/{number}/class", "ran on another kind of computer",
+                                    subject=run["id"], related=(first["class"], run["class"])))
+        for name in sorted({*first["settings"], *run["settings"]} - varying):
+            pair = str(first["settings"].get(name)), str(run["settings"].get(name))
+            if pair[0] != pair[1]:
+                found.append(Diagnostic("other-setting", f"/runs/{number}/settings/{name}", "is another one, so the runs are no "
+                                        f"controls for {', '.join(sorted(varying))}", subject=run["id"], related=pair))
+    if found:
+        raise Refusal(found)
 
 
 def flags(number: int) -> list[str]:

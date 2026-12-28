@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-WS",
+  "deliverable": "platform-adm-ws",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_ws.py",
+    "revision": "2bdb759955c9f1f54c6ad846902a26bdc60d5b0485d1e22b98bcb6b08cebf042"
+  },
+  "cases": [
+    {
+      "id": "shell-and-choices",
+      "role": "reference",
+      "situation": "List what a workstation needs, and what comes only with a chosen profile.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The shell for a developer belongs to the base. Compilers, virtual machines and a desktop are choices.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "base": [
+          "accessible-console",
+          "developer-shell",
+          "device-start"
+        ],
+        "chosen": [
+          "compilers",
+          "desktop-session",
+          "virtual-machines"
+        ]
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "base": [
+          "accessible-console",
+          "developer-shell",
+          "device-start"
+        ],
+        "chosen": [
+          "compilers",
+          "desktop-session",
+          "virtual-machines"
+        ],
+        "status": "proposed",
+        "target": "workstation-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "tools-by-default",
+      "role": "contrasting",
+      "situation": "Change the table so that a workstation needs its compilers and its virtual machines.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "eeaf4355f3bf4fe0102c50326d67b43112589201bff682f07ab18855e01dbc0b"
+      },
+      "expected": "The table is refused at both places.",
+      "required": {
+        "codes": [
+          "optional-tool-required"
+        ],
+        "refused": [
+          "compilers",
+          "virtual-machines"
+        ]
+      },
+      "observed": {
+        "codes": [
+          "optional-tool-required"
+        ],
+        "refused": [
+          "compilers",
+          "virtual-machines"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}
