@@ -31,4 +31,5 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Installation and recovery ledger](project/evidence/f2-ledger.md): which run answers which ticket, and what the older ticket drafts are called now.
 - [Live root](architecture/live-root.md): how the initramfs finds, checks and mounts the root, and where a start stops.
 - [Early mounts](architecture/early-mounts.md): what the initramfs checks before it looks for the root, and what survives the switch to it.
+- [Firmware starts](architecture/firmware-starts.md): how each firmware reaches the live system, from a disc or a USB drive, and what counts as a cold start.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
