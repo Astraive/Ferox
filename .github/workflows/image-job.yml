@@ -269,6 +269,26 @@ jobs:
           python3 -B tests/boot/live_integration_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/integration-uefi"
 
+      - name: Whole system test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_system_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/system-bios"
+
+      - name: Whole system test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_system_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/system-uefi"
+
+      # One bounded record for each start of the two boot tests, and the form of all of them.
+      - name: Make and check the boot diagnostics
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/boot_diagnostic.py "$RUNNER_TEMP"/results/boot-{bios,uefi}
+          mapfile -t diagnostics < <(find "$RUNNER_TEMP/results" -name boot-diagnostic.json)
+          "$RUNNER_TEMP/venv/bin/python" -B tests/boot/boot_diagnostic.py --check "${diagnostics[@]}"
+
       - name: Install test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -316,7 +336,7 @@ jobs:
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
           for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "early-mounts-bios", "early-mounts-uefi", "session-bios", "session-uefi",
                        "baseline-bios", "baseline-uefi", "integration-bios", "integration-uefi",
-                       "state-bios", "state-uefi", "payload-bios", "payload-uefi", "terminal-bios", "terminal-uefi", "use-bios", "use-uefi", "layer-bios", "layer-uefi", "install-bios", "install-uefi"):
+                       "state-bios", "state-uefi", "payload-bios", "payload-uefi", "terminal-bios", "terminal-uefi", "use-bios", "use-uefi", "layer-bios", "layer-uefi", "system-bios", "system-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")

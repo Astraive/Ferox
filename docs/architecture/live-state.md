@@ -44,6 +44,8 @@ python3 -B tests/boot/live_state_test.py --iso build/image/ferox-0.1.0-alpha.1-x
 
 The first virtual machine test starts the same ISO three times: it ends the first session in order and cuts the power of the second. It compares the IDs, looks for markers of the session before, and checks that the ISO and an attached `home` disk are byte-identical afterwards. The IDs themselves are not recorded.
 
+[live_system_test.py](../../tests/boot/live_system_test.py) checks the whole promise with one marker ([SYS-015](https://github.com/Astraive/Ferox/issues/1052)): it is in the memory layer only, the medium refuses writes, the next start has nothing of it, and the ISO has the same digest. It also asks for a store with Archiso's options and gets none.
+
 ## Limits
 
 Seen only in QEMU with KVM. The log's limit was reached with 48 MB of messages in one burst. Memory that keeps its content after the power is cut, and what a running system's memory gives away, are not covered.

@@ -38,6 +38,14 @@ The switch moves the four mounts to the new root, and the kernel keeps the numbe
 | `mounts: lost at the switch: systemd mounted /sys again, before any service` | The first program of the root was the first that needed it. The system goes on. |
 | `STOP at started: lost-record: ...` | `/run` was lost, with everything that the initramfs had written. The service is the first that needs it. It fails, and the login still comes. |
 
+## In the running system
+
+[virtual-mounts.json](../../image/virtual-mounts.json) lists every file system that the kernel gives the running live system, with its type and what it is for ([SYS-009](https://github.com/Astraive/Ferox/issues/1032)). Nine are essential: the four above, terminals, shared memory, systemd's control groups, `/tmp`, and the memory that holds the session's changes. The others may be absent, because they depend on the firmware, the kernel's modules or what is running.
+
+[virtual_mounts.py](../../image/ferox_image/virtual_mounts.py) compares a `/proc/self/mountinfo` with the list. A missing essential mount, one of another type, one that covers itself and one that nobody listed are findings, and the system is then not a usable baseline. Drives, the packed root and the layered root are storage: they are named beside the virtual mounts and not judged, so an unsupported drive is never reported as a missing mount.
+
+[live_system_test.py](../../tests/boot/live_system_test.py) reads the list of a running guest, and takes one mount away in another.
+
 ## After a stop of the search
 
 When the search for the medium stops, the hook gives back its mounts and loop devices, and then looks whether they are gone. Its answer is a line of its own, `cleanup: complete, ...` or `cleanup: incomplete, these are left: ...`, beside the reason for the stop.

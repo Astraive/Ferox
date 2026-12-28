@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "SYS-014",
+  "deliverable": "Boot diagnostic",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "tests/boot/boot_diagnostic.py on made-up console transcripts; no virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/sys_014.py",
+    "revision": "a055f727e7aab58c2ec70ebf649221bbf8f140318ea8d93d8e93d445cb59c0a0"
+  },
+  "cases": [
+    {
+      "id": "four-outcomes",
+      "role": "reference",
+      "situation": "Read a start that ends with an answer of its shell, and one record of each kind of failure without private values.",
+      "inputs": {
+        "tests/boot/attempts.py": "8034942ce0db773e4a53b9f826582be36efd26aec34af8addf1c97da1b18adcb",
+        "schemas/boot-diagnostic.schema.json": "e1e4129905c723360f1ac572813d552b86623dcf8df7d2b3ee920d01726b53cc",
+        "tests/boot/trace_view.py": "584fbc97fc9e89834112b229262273ec4a0d6b8588828fc01a7dad6054a4457d"
+      },
+      "outputs": {},
+      "expected": "Each record names the artifact, the last verified stage and one kind of failure.",
+      "required": {
+        "artifacts": [
+          {
+            "name": "stand-in.iso",
+            "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+          }
+        ],
+        "distinct": 4,
+        "records": {
+          "console": [
+            "console-timeout",
+            "target-init",
+            "shell-prompt",
+            null
+          ],
+          "early mount": [
+            "early-mount-failed",
+            "early-userspace",
+            "live-medium",
+            "early-userspace"
+          ],
+          "loader": [
+            "loader-failed",
+            "loader",
+            "kernel",
+            "loader"
+          ],
+          "root selection": [
+            "root-selection-failed",
+            "early-userspace",
+            "live-medium",
+            "live-medium"
+          ]
+        },
+        "words": true
+      },
+      "observed": {
+        "artifacts": [
+          {
+            "name": "stand-in.iso",
+            "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+          }
+        ],
+        "distinct": 4,
+        "failures": {
+          "console": null,
+          "early mount": {
+            "stage": "early-userspace",
+            "text": "live-root 0a1b2c3d.1 STOP at mounts: missing-mount: nothing is mounted at /sys, says <private>"
+          },
+          "loader": {
+            "stage": "loader",
+            "text": "Could not find kernel image: linux from <private>"
+          },
+          "root selection": {
+            "stage": "live-medium",
+            "text": "live-root 0a1b2c3d.1 STOP at medium: no-medium: no drive holds the medium of <private>"
+          }
+        },
+        "records": {
+          "console": [
+            "console-timeout",
+            "target-init",
+            "shell-prompt",
+            null
+          ],
+          "early mount": [
+            "early-mount-failed",
+            "early-userspace",
+            "live-medium",
+            "early-userspace"
+          ],
+          "loader": [
+            "loader-failed",
+            "loader",
+            "kernel",
+            "loader"
+          ],
+          "root selection": [
+            "root-selection-failed",
+            "early-userspace",
+            "live-medium",
+            "live-medium"
+          ]
+        },
+        "words": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "private-values",
+      "role": "contrasting",
+      "situation": "Look for the dummy person, computer, password, hardware address and path in the records of all four.",
+      "inputs": {
+        "tests/boot/attempts.py": "8034942ce0db773e4a53b9f826582be36efd26aec34af8addf1c97da1b18adcb",
+        "schemas/boot-diagnostic.schema.json": "e1e4129905c723360f1ac572813d552b86623dcf8df7d2b3ee920d01726b53cc",
+        "tests/boot/trace_view.py": "584fbc97fc9e89834112b229262273ec4a0d6b8588828fc01a7dad6054a4457d"
+      },
+      "outputs": {},
+      "expected": "The excerpts still show the stage, and hold none of the values.",
+      "required": {
+        "bounded": true,
+        "found": {},
+        "redacted": true,
+        "stageShown": true,
+        "wereInTheTranscripts": true
+      },
+      "observed": {
+        "bounded": true,
+        "excerpt": [
+          "ISOLINUX 6.04  Copyright",
+          "[    0.000000] Linux version 0.0.0 (stand-in)",
+          "[    0.512000] Run /init as init process",
+          "building <private> for <private>@example.invalid",
+          "wifi password=<secret> on <hardware address>",
+          "home <home> on <private>",
+          "live-root 0a1b2c3d.1 STOP at mounts: missing-mount: nothing is mounted at /sys, says <private>"
+        ],
+        "found": {},
+        "redacted": true,
+        "stageShown": true,
+        "wereInTheTranscripts": true
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "no-invented-stage",
+      "role": "contrasting",
+      "situation": "Cut the start off at each line of its console, and lose the capture of one.",
+      "inputs": {
+        "tests/boot/attempts.py": "8034942ce0db773e4a53b9f826582be36efd26aec34af8addf1c97da1b18adcb",
+        "schemas/boot-diagnostic.schema.json": "e1e4129905c723360f1ac572813d552b86623dcf8df7d2b3ee920d01726b53cc",
+        "tests/boot/trace_view.py": "584fbc97fc9e89834112b229262273ec4a0d6b8588828fc01a7dad6054a4457d"
+      },
+      "outputs": {},
+      "expected": "No record names a stage that the console did not show, and a lost capture is no failure of the guest.",
+      "required": {
+        "kinds": [
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "console-timeout",
+          "console-timeout",
+          "console-timeout"
+        ],
+        "last": [
+          "loader",
+          "kernel",
+          "early-userspace",
+          "live-medium",
+          "live-root",
+          "root-transfer",
+          "target-init",
+          "target-init",
+          "target-init"
+        ],
+        "lost": [
+          "observation-lost",
+          "target-init",
+          "shell-prompt",
+          null
+        ]
+      },
+      "observed": {
+        "kinds": [
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "stage-timeout",
+          "console-timeout",
+          "console-timeout",
+          "console-timeout"
+        ],
+        "last": [
+          "loader",
+          "kernel",
+          "early-userspace",
+          "live-medium",
+          "live-root",
+          "root-transfer",
+          "target-init",
+          "target-init",
+          "target-init"
+        ],
+        "lost": [
+          "observation-lost",
+          "target-init",
+          "shell-prompt",
+          null
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "The transcripts are made up. The guest test live_system_test.py makes such records of real starts."
+  ]
+}

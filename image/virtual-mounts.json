@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "mounts": {
+    "/proc": {"types": ["proc"], "essential": true, "for": "processes and the kernel's settings"},
+    "/sys": {"types": ["sysfs"], "essential": true, "for": "devices and their drivers"},
+    "/dev": {"types": ["devtmpfs"], "essential": true, "for": "device nodes, the console among them"},
+    "/run": {"types": ["tmpfs"], "essential": true, "for": "sockets, locks and the record of the start"},
+    "/dev/pts": {"types": ["devpts"], "essential": true, "for": "terminals of programs such as sudo"},
+    "/dev/shm": {"types": ["tmpfs"], "essential": true, "for": "memory that programs share"},
+    "/sys/fs/cgroup": {"types": ["cgroup2"], "essential": true, "for": "systemd's control groups"},
+    "/tmp": {"types": ["tmpfs"], "essential": true, "for": "temporary files"},
+    "/run/archiso/cowspace": {"types": ["tmpfs"], "essential": true, "for": "every change of the session"},
+    "/run/user/1000": {"types": ["tmpfs"], "essential": false, "for": "the live user's sockets, while that user is logged in"},
+    "/run/credentials/*": {"types": ["ramfs", "tmpfs"], "essential": false, "for": "what systemd hands to one service"},
+    "/run/lock": {"types": ["tmpfs"], "essential": false, "for": "lock files"},
+    "/dev/hugepages": {"types": ["hugetlbfs"], "essential": false, "for": "large memory pages"},
+    "/dev/mqueue": {"types": ["mqueue"], "essential": false, "for": "message queues"},
+    "/proc/sys/fs/binfmt_misc": {"types": ["autofs", "binfmt_misc"], "essential": false, "for": "formats of programs"},
+    "/sys/firmware/efi/efivars": {"types": ["efivarfs"], "essential": false, "for": "the firmware's variables, with UEFI only"},
+    "/sys/fs/bpf": {"types": ["bpf"], "essential": false, "for": "the kernel's small programs"},
+    "/sys/fs/fuse/connections": {"types": ["fusectl"], "essential": false, "for": "file systems in user programs"},
+    "/sys/fs/pstore": {"types": ["pstore"], "essential": false, "for": "the last messages of a kernel that crashed"},
+    "/sys/kernel/config": {"types": ["configfs"], "essential": false, "for": "settings of drivers"},
+    "/sys/kernel/debug": {"types": ["debugfs"], "essential": false, "for": "the kernel's own diagnosis"},
+    "/sys/kernel/security": {"types": ["securityfs"], "essential": false, "for": "security modules"},
+    "/sys/kernel/tracing": {"types": ["tracefs"], "essential": false, "for": "the kernel's tracing"}
+  }
+}
