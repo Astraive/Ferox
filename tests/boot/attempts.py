@@ -31,8 +31,8 @@ NOTE, FIRMWARE = "checkpoint: ", "firmware says: "  # what a test notes in a tra
 IMAGE = {
     "launch": None,  # confirmed by the machine and not by the console
     "firmware-route": r'.*BdsDxe: starting .*',
-    "loader": r".*(?:ISOLINUX|SYSLINUX) \d.*|.*(?:Welcome to|GNU) GRUB\b.*|.*EFI stub: .*",  # or by the kernel, which nothing else can start
-    "kernel": r".*\bLinux version .*",
+    "loader": r".*(?:ISOLINUX|SYSLINUX) \d.*|.*(?:Welcome to|GNU) GRUB\b.*|.*EFI stub: .*",
+    "kernel": r".*\[ *\d+\.\d{6}\].*",  # any line with the kernel's time; an ordinary start of the image shows none
     "early-userspace": r".*Run /init as init process.*|.*live-root \S+ entry: .*",
     "live-medium": r".*live-root \S+ medium: opened .*",
     "live-root": r".*live-root \S+ root: changes go to .*",
@@ -41,6 +41,8 @@ IMAGE = {
     "shell-prompt": r"\[[a-z]+@ferox [^\]]*\][#$] .*",
     "answer": None,  # confirmed by trace_view, which knows the question
 }
+# A stage that says nothing on many machines, and the later one that cannot be reached without it.
+IMPLIED = {"kernel": "early-userspace", "loader": "kernel"}
 STAGES = {"image": IMAGE, "fixture": {name: IMAGE[name] for name in (
     "launch", "firmware-route", "loader", "kernel", "early-userspace", "target-init", "shell-prompt", "answer")}}
 STOP = re.compile(r".*live-root \S+ STOP at ([\w-]+): .*")
@@ -50,7 +52,7 @@ STOPS = {"options": "live-medium", "medium": "live-medium", "payload": "live-roo
 SELF_ENDED = ("guest-reset", "guest-panic", "guest-shutdown")
 CAPTURE_LOST = "capture lost"
 BUDGET = {"first": 40, "last": 40, "bytes": 16384}  # what a sample keeps: lines of each end, and characters of all of them
-STAMP = re.compile(r"^\[ *\d+\.\d+\] ")
+STAMP = re.compile(r"^\[ *\d+\.\d+\](?:\[ *\w+\])? ")
 
 
 class Refused(Exception):
@@ -69,33 +71,37 @@ def classify(data: bytes | None, stages: str = "image", *, prelaunch: Mapping | 
                 "stages": [{"stage": name, "state": "not reached"} for name in wanted]}
     rows, _ = trace_view.events(data)
     index, _ = trace_view.look(data)  # what decides, and how the capture ended
-    seen, told = {"launch": 0.0} if rows else {}, []
-    shown = trace_view.lines(rows)
-    for time, kind, text in shown:
+    seen, noted, told = {"launch": (0, 0.0)} if rows else {}, set(), []  # the line and the second of each stage
+    for line, (time, kind, text) in enumerate(trace_view.lines(rows), 1):
         if kind == "note" and text.startswith(NOTE):
             name = {"live-userspace": "target-init", "challenge-response": "answer"}.get(text.removeprefix(NOTE), text.removeprefix(NOTE))
             if name in wanted and name != "answer":
-                seen.setdefault(name, time)
+                seen.setdefault(name, (line, time))
+                noted.add(name)  # a test can write down later what it saw earlier
         elif kind == "note" and text.startswith(FIRMWARE):
-            told.append({"seconds": time, "what": "firmware-stopped", "text": text})
+            told.append({"line": line, "seconds": time, "what": "firmware-stopped", "text": text})
         elif kind == "rx":
             for name, pattern in wanted.items():
                 if pattern and re.fullmatch(pattern, text):
-                    seen.setdefault(name, time)
+                    seen.setdefault(name, (line, time))
     if answer := next((item for item in index["witnesses"] if item["what"] == "answer"), None):
-        seen["answer"] = answer["seconds"]
-    if "kernel" in seen:
-        seen.setdefault("loader", seen["kernel"])
+        seen["answer"] = answer["line"], answer["seconds"]
     names = list(wanted)
-    gap = next((number for number, name in enumerate(names) if name not in seen), len(names))
     failure = next(({"stage": None, **item} for item in (*index["witnesses"], *told) if item["what"] in trace_view.FAILURES), None)
     end = index["end"]
     if failure is None and end in SELF_ENDED and "answer" not in seen:
-        failure = {"stage": None, "seconds": index["capture"]["seconds"], "what": "ended", "text": end}
+        failure = {"stage": None, "line": index["view"]["lines"], "seconds": index["capture"]["seconds"], "what": "ended", "text": end}
+    if failure:  # what the machine tried afterwards is no progress of this start
+        seen = {name: place for name, place in seen.items() if name in noted or place[0] <= failure["line"]}
+    implied = {}
+    for name, later in IMPLIED.items():
+        if later in seen and name not in seen:
+            seen[name], implied[name] = seen[later], later
+    gap = next((number for number, name in enumerate(names) if name not in seen), len(names))
     if failure:
         stopped = STOP.fullmatch(failure["text"])
         # A stop names its stage. Any other failure happened after the last thing that was confirmed before it.
-        before = [number for number, name in enumerate(names) if name in seen and seen[name] <= failure["seconds"]]
+        before = [number for number, name in enumerate(names) if name in seen]
         failure["stage"] = STOPS.get(stopped[1], "early-userspace") if stopped else names[min(max(before, default=-1) + 1, len(names) - 1)]
     lost = str(end or "").startswith(CAPTURE_LOST) or not end
     if failure:
@@ -112,7 +118,8 @@ def classify(data: bytes | None, stages: str = "image", *, prelaunch: Mapping | 
         "outcome": outcome, "cause": cause, "reason": reason, "lastConfirmed": names[gap - 1] if gap else None,
         "nextUnknown": names[gap] if gap < len(names) else None, "failure": failure, "stages": [
             {"stage": name, "state": "confirmed" if number < gap else "unknown" if number == gap else "seen after a gap" if name in seen
-             else "not reached"} | ({"seconds": seen[name]} if name in seen else {}) for number, name in enumerate(names)],
+             else "not reached"} | ({"seconds": seen[name][1]} if name in seen else {})
+            | ({"by": implied[name]} if name in implied else {}) for number, name in enumerate(names)],
     }
 
 

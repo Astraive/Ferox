@@ -887,7 +887,7 @@
           "role": "reference",
           "situation": "Classify a trace with every stage from the launch to the answer.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },
@@ -932,7 +932,7 @@
           "role": "contrasting",
           "situation": "Take the line of the root transfer out, once with and once without what followed it.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },
@@ -993,7 +993,7 @@
           "role": "reference",
           "situation": "Sample a healthy start with the usual budget.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },
@@ -1031,7 +1031,7 @@
           "role": "contrasting",
           "situation": "Flood a trace with 5000 repeated and 5000 different notices around two failures, with a small budget.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },
@@ -1095,7 +1095,7 @@
           "role": "reference",
           "situation": "Export a start whose lines have harmless labels and a digest.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },
@@ -1142,7 +1142,7 @@
           "role": "contrasting",
           "situation": "Put marked dummy names, an address and absolute paths of a workspace into the console and into the failure's own line.",
           "inputs": {
-            "tests/boot/boot_test.py": "8689cbc22a8234f670171adbbd8acf0a55904413f8e00235fe41a65b237edb0e",
+            "tests/boot/boot_test.py": "cf9567926fafa9d210ea71efd8361970c77464de87d427a26eb4f5ae556437a9",
             "tests/boot/serial_vm.py": "406862189c354d7a5337acc8051daa20fdc36b23a5d43f8ff5908c3de435e869",
             "tests/boot/trace_view.py": "fc96e2feba6ecb0d3ab27a94f2ea5261778de32c15b09d992f434fa84d7578f9"
           },

@@ -20,6 +20,21 @@ class ClassifyTests(unittest.TestCase):
         found = attempts.classify(trace(ROUTE, ("rx", "[    0.000000] Linux version 1\r\n")))
         self.assertEqual((found["lastConfirmed"], found["nextUnknown"]), ("kernel", "early-userspace"))
 
+    def test_a_quiet_kernel_is_confirmed_by_its_first_program(self):
+        """The image's kernel shows only warnings, so an ordinary start has no line of it."""
+        found = attempts.classify(trace(("rx", 'BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM"\r\n'), ("rx", "live-root 0a.1 entry: attempt 1\r\n")))
+        self.assertEqual((found["lastConfirmed"], found["nextUnknown"]), ("early-userspace", "live-medium"))
+        self.assertEqual({row["stage"]: row["by"] for row in found["stages"] if "by" in row}, {"loader": "kernel", "kernel": "early-userspace"})
+
+    def test_a_panic_of_the_kernel_shows_that_it_ran(self):
+        panic = "[    0.366048][    T1] Kernel panic - not syncing: VFS: Unable to mount root fs on unknown-block(0,0)\r\n"
+        found = attempts.classify(trace(("rx", panic), ROUTE))
+        self.assertEqual((found["lastConfirmed"], found["failure"]["stage"]), ("kernel", "early-userspace"))
+
+    def test_another_boot_option_is_no_progress(self):
+        found = attempts.classify(trace(("rx", 'BdsDxe: failed to load Boot0001 "DVD": Not Found\r\nBdsDxe: starting Boot0002 "Other"\r\n')))
+        self.assertEqual((found["lastConfirmed"], found["failure"]["stage"]), ("launch", "firmware-route"))
+
     def test_firmware_that_finds_nothing_is_no_kernel_failure(self):
         found = attempts.classify(trace(ROUTE, ("note", f"{attempts.FIRMWARE}No bootable device.")))
         self.assertEqual((found["outcome"], found["failure"]["stage"]), ("guest-failed", "loader"))

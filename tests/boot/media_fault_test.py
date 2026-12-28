@@ -135,10 +135,20 @@ def trace_of(cases, name: str, **options) -> dict:
         "failure": found["failure"] and {key: found["failure"][key] for key in ("stage", "what", "text")}}
 
 
+def note_route(vm) -> None:
+    """SeaBIOS tells its debug port what it starts, and the console nothing."""
+    said = vm.firmware_log()
+    if "Booting from DVD/CD..." in said:
+        vm.note("checkpoint: firmware-route")
+    if "No bootable device." in said:
+        vm.note(f"{attempts.FIRMWARE}No bootable device.")
+
+
 def healthy(cases, name: str) -> dict:
     """Start the unchanged ISO to a shell that answers, and read its digest again."""
     with cases.boot(name) as vm:
         cases.log_in(vm)
+        note_route(vm)
     return {"sha256": sha256(cases.args.iso), "outcome": trace_of(cases, name)["outcome"]}
 
 
@@ -172,19 +182,18 @@ def faults(cases):
                                 break
                             vm.settle(quiet=30, limit=1)
                         vm.settle(quiet=2, limit=10)
-                        if "No bootable device." in vm.firmware_log():
-                            vm.note("checkpoint: firmware-route")
-                            vm.note(f"{attempts.FIRMWARE}No bootable device.")
+                        note_route(vm)
                     except CaptureLost:
                         pass
                 seen = trace_of(cases, name)
         control = healthy(cases, f"control-after-{name}")
-        stage = {"no-catalog": "loader", "no-efi-image": "firmware-route", "short-archive": "early-userspace", "changed-root": "live-root"}.get(name)
+        last, stage = {"no-catalog": ("firmware-route", "loader"), "no-efi-image": ("launch", "firmware-route"),
+                       "short-archive": ("kernel", "early-userspace"), "changed-root": ("live-medium", "live-root")}.get(name, (None, None))
         observed = {**short(found), "copy": found["medium"]["sha256"] != original, "guest": seen,
-                    "guestStage": seen and seen["failure"] and seen["failure"]["stage"], "originalUnchanged": control["sha256"] == original}
+                    "guestLast": seen and seen["lastConfirmed"], "guestStage": seen and seen["failure"] and seen["failure"]["stage"], "originalUnchanged": control["sha256"] == original}
         cases.case(f"{tickets[name]}/{name}", f"On a copy, {change}. Read it" + (", and start it." if seen else ". It is not started."),
                    expected=f"Stop at the {CHANGES[name][1]} before a start, and leave the ISO as it is.",
-                   require={"stopsAt": CHANGES[name][1], "copy": True, "guestStage": stage, "originalUnchanged": True}, observed=observed, limits=COPY)
+                   require={"stopsAt": CHANGES[name][1], "copy": True, "guestLast": last, "guestStage": stage, "originalUnchanged": True}, observed=observed, limits=COPY)
         pairs.append(({"change": change, "sha256": found["medium"]["sha256"], "observed": {"reader": found["stopsAt"], "guest": seen}}, control))
     paired = attempts.ledger(original, pairs)
     cases.case("OSB-290/paired", "Start the unchanged ISO again after each damaged copy.",

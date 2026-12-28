@@ -495,6 +495,7 @@ def main(argv=None):
     if interrupted and record["classification"]["outcome"] == "guest-failed":
         verdict = "Fail"  # what the guest said before the harness stopped still counts
     (args.out / "diagnostic.json").write_text(json.dumps(exported, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("OUTCOME " + " ".join(f"{name}={exported['classification'][name]}" for name in ("outcome", "lastConfirmed", "nextUnknown")))
     if verdict != "Pass":
         print("DIAGNOSTIC " + json.dumps(exported, ensure_ascii=False))
 
