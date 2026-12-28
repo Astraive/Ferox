@@ -68,12 +68,15 @@ class Records:
         """A device of the device mapper on others, as both sides say it."""
         self.add("sda1", name, number, **{
             "place": f"/devices/virtual/block/{name}", "class": "virtual", "partition": None, "slaves": known(list(lower)),
-            "holders": known([]),
-            "aliases": {}, "content": known({}), "serial": None} | fields)
+            "holders": known([]), "claimed": None, "aliases": {}, "content": known({}), "serial": None} | fields)
         for blocks in self.looks():
             for block in blocks:
                 if block["number"] in lower:
                     block["holders"]["value"].append(number)
+
+    def loop(self, shows, name="loop0", number="7:0"):
+        """A loop device. As on a real kernel, no side lists it as a holder."""
+        self.mapped(name, number, shows=shows, place=f"/devices/virtual/block/{name}")
 
     def mount(self, *rows):
         self.data["mounts"]["value"] += "".join(f"{row}\n" for row in rows)

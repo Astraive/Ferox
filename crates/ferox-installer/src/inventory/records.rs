@@ -102,6 +102,12 @@ pub struct Block {
     /// What rests on this device, and what it rests on, as each of the two sides says it.
     pub holders: Fact<BTreeSet<DeviceNumber>>,
     pub slaves: Fact<BTreeSet<DeviceNumber>>,
+    /// Whether something has the device for itself, such as a file system that is mounted for other
+    /// programs only, or that has its journal here. The kernel lists neither of these as holders.
+    /// Only for what an installation could write: a whole disk or a partition.
+    pub claimed: Option<Fact<bool>>,
+    /// Only for a loop device that shows something. The kernel does not list it as a holder.
+    pub shows: Option<Fact<Shown>>,
     /// Other names in `/dev`, each with the device it led to.
     pub aliases: BTreeMap<String, Option<DeviceNumber>>,
     pub model: Option<String>,
@@ -113,6 +119,16 @@ pub struct Block {
     pub table: Option<Fact<Copies>>,
     /// How many devices the Btrfs file system on this one has. Only for Btrfs.
     pub btrfs_devices: Option<Fact<u64>>,
+}
+
+/// What a loop device shows as a disk.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Shown {
+    pub path: String,
+    /// The device at this path. Without one it is an ordinary file, which is on a mounted file
+    /// system, and that is found by itself.
+    pub device: Option<DeviceNumber>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -13,8 +13,10 @@ import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
+import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tests/boot"))
 
@@ -132,8 +134,9 @@ def inventory(cases):
         selectable = [device["name"] for device in plan["devices"] if device["number"] in plan["selectable"]]
         cases.case("OSI-GRAPH/reasons", "Look at the reasons for the same disks.",
                    expected="Only the empty disk and the one with an unused partition table can be selected. The others say why not.",
-                   require={"selectable": sorted([disk["free"], nvme]), "held": [], "one": ["mounted", "setMember"],
-                            "two": ["setMember"], "nested": ["inUse"], "swap": ["swap"], "program": ["mounted"]},
+                   require={"selectable": sorted([disk["free"], nvme]), "held": [], "one": ["claimed", "mounted", "setMember"],
+                            "two": ["claimed", "setMember"], "nested": ["claimed", "inUse"], "swap": ["claimed", "swap"],
+                            "program": ["claimed", "mounted"]},
                    observed={"selectable": sorted(selectable), "held": plan["held"], "program": codes(plan, found[0]),
                              **{name: codes(plan, disk[name]) for name in ("one", "two", "nested", "swap")}},
                    limits=(NOT_IN_IMAGE, MADE_UP))
@@ -152,9 +155,11 @@ def inventory(cases):
         tables(cases, vm, plan, nvme)
         ordinary = answer(cases, vm, sudo=False)
         cases.case("OSI-GRAPH/without-privilege", "Ask as the ordinary user, who may not read a disk.",
-                   expected="The tables are unknown, and the set of two disks is not taken for complete.",
-                   require={"table": "unknown", "one": ["mounted", "setIncomplete"], "two": ["setIncomplete"]},
-                   observed={"table": device(ordinary, nvme)["table"]["state"], "one": codes(ordinary, disk["one"]),
+                   expected="The tables are unknown, the set of two disks is not taken for complete, and no disk for a free one.",
+                   require={"selectable": [], "free": ["claimUnknown"], "table": "unknown",
+                            "one": ["claimUnknown", "mounted", "setIncomplete"], "two": ["claimUnknown", "setIncomplete"]},
+                   observed={"selectable": ordinary["selectable"], "free": codes(ordinary, disk["free"]),
+                             "table": device(ordinary, nvme)["table"]["state"], "one": codes(ordinary, disk["one"]),
                              "two": codes(ordinary, disk["two"])}, limits=(NOT_IN_IMAGE, MADE_UP))
     cases.disks = ""
 
@@ -184,5 +189,77 @@ def tables(cases, vm, plan, name):
                          "unchanged": before == cases.ask(vm, f"sudo -n sha256sum /dev/{name}")}, limits=(NOT_IN_IMAGE, MADE_UP))
 
 
+def member(path):
+    """A disk that LVM would take for one of its own. The image has no LVM to make one."""
+    body = struct.pack("<I", 32) + b"LVM2 001" + b"A" * 32 + struct.pack("<Q", 256 * MIB)
+    body = body.ljust(492, b"\0")
+    start = 0xf597a6cf  # where LVM starts its CRC-32, which it does not invert
+    checksum = zlib.crc32(body, start ^ 0xffffffff) ^ 0xffffffff
+    with empty(path).open("r+b") as image:
+        image.seek(512)
+        image.write(b"LABELONE" + struct.pack("<QI", 1, checksum) + body)
+    return path
+
+
+def in_use(cases):
+    """Disks that are used in ways that no mount, swap or holder shows."""
+    out = cases.args.out / "in-use-images"
+    shutil.rmtree(out, ignore_errors=True)
+    kinds = {"loop": "sata", "journal": "virtio", "data": "nvme", "elsewhere": "usb", "member": "virtio"}
+    disks = [program_disk(out)] + [Disk((member if name == "member" else empty)(out / f"{name}.img"), kind)
+                                   for name, kind in kinds.items()]
+    cases.disks = "disks " + ", ".join(f"{name} ({kind})" for name, kind in kinds.items())
+    with cases.boot("in-use", disks=disks) as vm:
+        prepare(cases, vm)
+        found = names(cases, vm)
+        disk = {name: found[number] for number, name in enumerate(kinds, 1)}
+
+        def look():
+            plan = answer(cases, vm)
+            free = [name for name in kinds if device(plan, disk[name])["number"] in plan["selectable"]]
+            return {"held": plan["held"], "free": free, **{name: codes(plan, disk[name]) for name in kinds}}
+
+        part = f"/dev/{disk['loop']}1"
+        do(cases, vm,
+           f"printf 'label: gpt\\nsize=128MiB\\n' | sudo -n sfdisk -q /dev/{disk['loop']}", "sudo -n udevadm settle",
+           f"sudo -n mkfs.ext4 -q {part}", f"sudo -n mkfs.ext4 -q -F /dev/{disk['elsewhere']}",
+           f"sudo -n mkfs.ext4 -q -F -b 4096 -O journal_dev /dev/{disk['journal']}",
+           f"sudo -n mkfs.ext4 -q -F -b 4096 -J device=/dev/{disk['journal']} /dev/{disk['data']}",
+           "sudo -n mkdir -p /mnt/loop /mnt/data /mnt/elsewhere", "sudo -n udevadm settle")
+        unused = {"held": [], "free": ["loop", "data", "elsewhere"], "loop": [], "data": [], "elsewhere": [],
+                  "journal": ["setIncomplete"], "member": ["setIncomplete"]}
+        cases.case("OSI-GRAPH/not-in-use", "Make file systems on a partition and two disks, one of them with its journal on another disk. "
+                   "A further disk has the label of LVM.", expected="Disks that nothing uses are free. The journal and the member of LVM "
+                   "belong to something that is not known.", require=unused, observed=look(), limits=(NOT_IN_IMAGE, MADE_UP))
+
+        loop = cases.ask(vm, f"sudo -n losetup --find --show {part}")
+        do(cases, vm, f"sudo -n mount {loop} /mnt/loop", f"sudo -n mount /dev/{disk['data']} /mnt/data",
+           "sudo -n systemd-run --quiet --unit=elsewhere --property=PrivateMounts=yes "
+           f"sh -c 'mount /dev/{disk['elsewhere']} /mnt/elsewhere && exec sleep 3600'",
+           "for i in $(seq 30); do sudo -n nsenter --mount --target \"$(systemctl show -P MainPID elsewhere)\" "
+           "findmnt /mnt/elsewhere >/dev/null && break; sleep 1; done; [ \"$i\" -lt 30 ]", "sudo -n udevadm settle")
+        name = loop.removeprefix("/dev/")
+        cases.case("OSI-GRAPH/hidden-use", "Mount the partition through a loop device, the disk with the journal elsewhere, and the third "
+                   "one for another program only. Ask ferox-plan, and the system for the holders and mounts.",
+                   expected="None of the disks is free, though neither the holders nor the mounts name three of them.",
+                   require={"held": [], "free": [], "loop": ["inUse"], "journal": ["claimed", "setIncomplete"],
+                            "data": ["claimed", "mounted"], "elsewhere": ["claimed"], "member": ["setIncomplete"],
+                            "holders": "", "mounted": f"/dev/{disk['data']}", "shows": part},
+                   observed={**look(), "holders": cases.ask(vm, "cat " + " ".join(
+                       f"/sys/class/block/{one}/holders/*/dev" for one in (part.removeprefix("/dev/"), disk["journal"], disk["elsewhere"]))
+                       + " 2>/dev/null"),
+                       "mounted": cases.ask(vm, "for one in " + " ".join(
+                           [part, *(f"/dev/{disk[one]}" for one in ("journal", "data", "elsewhere"))])
+                           + "; do findmnt -rno SOURCE --source \"$one\"; done"),
+                       "shows": cases.ask(vm, f"cat /sys/block/{name}/loop/backing_file")},
+                   limits=(NOT_IN_IMAGE, MADE_UP))
+
+        do(cases, vm, "sudo -n umount /mnt/loop /mnt/data", f"sudo -n losetup --detach {loop}", "sudo -n systemctl stop elsewhere",
+           "sudo -n udevadm settle")
+        cases.case("OSI-GRAPH/use-ended", "Unmount all of them, and take the loop device away.",
+                   expected="The same disks as before are free.", require=unused, observed=look(), limits=(NOT_IN_IMAGE, MADE_UP))
+    cases.disks = ""
+
+
 if __name__ == "__main__":
-    sys.exit(main(__doc__, __file__, [inventory]))
+    sys.exit(main(__doc__, __file__, [inventory, in_use]))

@@ -24,6 +24,7 @@ A build knows the identity of its image before it packs the root: it is the dige
 
 | Stage | What happens | Reasons to stop |
 | --- | --- | --- |
+| `mounts` | Checks `/proc`, `/sys`, `/dev`, `/run` and the console before anything else, see [early mounts](early-mounts.md). | `missing-mount`, `conflicting-mount`, `earlier-state`, `missing-console` |
 | `entry` | Counts the attempts of this start. | |
 | `options` | Reads the boot entry. | `missing-selector`, `conflicting-selectors`, `invalid-selector`, `unsupported-option` |
 | `medium` | Checks for sysfs at `/sys` and readable block-class and device-tree directories, not obscured by a non-sysfs mount at `/sys/class`, `/sys/class/block` or `/sys/devices`. Reads the start of every disk, disc and partition, and lists them. What the kernel makes itself, such as loop and device-mapper devices, is left out. Exactly one has to be an ISO 9660 volume with the identity from the boot entry. Names of the same disk count once. The order of the devices and their labels do not matter. It then checks the topology and looks again before it opens the medium, and once more before it mounts the root. A missing topology is distinct from a valid inventory with no matching medium. | `missing-topology`, `no-medium`, `ambiguous-medium`, `medium-lost`, `medium-replaced`, `unreadable-medium` |
@@ -80,7 +81,7 @@ The console names the stage and the reason, for example:
 live-root 3a4c8b5f.1 STOP at medium: ambiguous-medium: sda sr0 have the same identity. None is used. Leave one of them
 ```
 
-Then there is a shell of the initramfs. No other medium or root is tried, and nothing was written to a disk. Correct the cause and type `exit`: everything is unmounted, and the search begins again from the start. `reboot -f` restarts the computer. The options are in `/tmp/cmdline`, one on each line, and can be edited there.
+Then there is a shell of the initramfs. No other medium or root is tried, and nothing was written to a disk. Correct the cause and type `exit`: the search begins again from the start. Before the shell opens, everything is unmounted, and a line `cleanup:` says whether something is left. `reboot -f` restarts the computer. The options are in `/tmp/cmdline`, one on each line, and can be edited there.
 
 If systemd itself ends, the kernel stops with "Attempted to kill init". It does not go back to the initramfs.
 

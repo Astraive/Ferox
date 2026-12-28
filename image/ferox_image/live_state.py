@@ -140,3 +140,34 @@ def check_log(policy: Policy, root: Path) -> list[Diagnostic]:
     wanted = {"Storage": policy.log_storage, "RuntimeMaxUse": policy.log_limit}
     return [Diagnostic("log-setting", "/etc/systemd/journald.conf.d", f"{key} is {settings.get(key)}, not {value}",
                        subject=key) for key, value in wanted.items() if settings.get(key) != value]
+
+
+def check_layers(mounts: str) -> tuple[dict[str, dict], list[Diagnostic]]:
+    """What the root of a live system is made of, from its /proc/mounts. The report proves the separation only when / is one overlay of
+    a read-only SquashFS below and a memory file system for the changes, and each of the two is mounted once at its place."""
+    rows = [(device, place, kind, frozenset(options.split(",")))
+            for device, place, kind, options, *_ in (line.split() for line in mounts.splitlines() if line.strip())]
+
+    def around(path: str) -> list[tuple]:
+        """The mounts at the nearest place that holds this path."""
+        places = [row[1] for row in rows if path == row[1] or path.startswith(row[1].rstrip("/") + "/")]
+        return [row for row in rows if places and row[1] == max(places, key=len)]
+
+    top = [row for row in rows if row[1] == "/"]
+    if len(top) != 1 or top[0][2] != "overlay":
+        return {}, [Diagnostic("no-layers", "/", f"the root is {', '.join(row[2] for row in top) or 'not in the report'}, not one overlay")]
+    named = dict(option.split("=", 1) for option in top[0][3] if "=" in option)
+    layers, found = {}, []
+    for part, option, kind, mode in (("base", "lowerdir", "squashfs", "ro"), ("changes", "upperdir", "tmpfs", "rw")):
+        path = named.get(option, "")
+        below = around(path) if path.startswith("/") and ":" not in path else []
+        if len(below) != 1 or below[0][1] == "/":
+            found.append(Diagnostic("ambiguous-layer", f"/{part}", f"{option}={path} leads to {len(below)} mounts of its own, not to one",
+                                    subject=part))
+            continue
+        _, place, seen, options = below[0]
+        layers[part] = {"path": path, "place": place, "type": seen, "writable": "rw" in options}
+        if seen != kind or mode not in options:
+            found.append(Diagnostic("wrong-layer", f"/{part}", f"{place} is {seen}, {'writable' if 'rw' in options else 'read-only'}. It has "
+                                    f"to be {kind}, {'writable' if mode == 'rw' else 'read-only'}", subject=part))
+    return layers, found

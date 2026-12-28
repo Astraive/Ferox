@@ -1,16 +1,22 @@
 use std::{
     collections::{BTreeMap, BTreeSet},
+    ffi::OsStr,
     fs::{self, File},
     io::{self, ErrorKind, Read, Seek, SeekFrom},
+    os::unix::{
+        ffi::OsStrExt,
+        fs::{FileTypeExt, MetadataExt, OpenOptionsExt},
+    },
     path::Path,
     str::FromStr,
 };
 
 use ferox_core::Fact;
+use rustix::fs::{OFlags, major, minor};
 
 use super::{
     gpt::{Copies, read_copies},
-    records::{Block, Class, DeviceNumber, Place, Records},
+    records::{Block, Class, DeviceNumber, Place, Records, Shown},
 };
 
 const CLASS: &str = "sys/class/block";
@@ -131,6 +137,8 @@ fn block(root: &Path, name: &str) -> Option<Block> {
         read_only: flag(&place, "ro"),
         removable: flag(&place, "removable"),
         disk_sequence: parsed(&place, "diskseq"),
+        claimed: (is_whole || class == Class::Partition).then(|| claimed(&device)),
+        shows: shows(root, &place),
         holders: neighbours(&place, "holders"),
         slaves: neighbours(&place, "slaves"),
         aliases,
@@ -192,6 +200,55 @@ fn neighbours(place: &Path, direction: &str) -> Fact<BTreeSet<DeviceNumber>> {
         }
         Err(error) => Fact::unknown(format!("{direction}: {error}")),
     }
+}
+
+/// Asks for the device alone, which the kernel refuses if something else has it, and gives it back
+/// at once. A disk also counts as taken if one of its partitions is, and the other way round.
+fn claimed(device: &Path) -> Fact<bool> {
+    // A drive without a medium is opened too, and its tray stays as it is.
+    let alone = OFlags::EXCL | OFlags::NONBLOCK;
+    let opened = File::options()
+        .read(true)
+        .custom_flags(alone.bits().cast_signed())
+        .open(device);
+    match opened {
+        Ok(_) => Fact::Known { value: false },
+        Err(error) if error.kind() == ErrorKind::ResourceBusy => Fact::Known { value: true },
+        Err(error) => Fact::unknown(format!("the device could not be opened alone: {error}")),
+    }
+}
+
+/// The kernel says the path as it was when the loop device was set up. If nothing is there now, for
+/// example because it was seen from another place, nobody can say which device it was.
+fn shows(root: &Path, place: &Path) -> Option<Fact<Shown>> {
+    let settings = place.join("loop");
+    if !settings.exists() {
+        return None;
+    }
+    let read = || -> io::Result<Shown> {
+        let text = fs::read(settings.join("backing_file"))?;
+        let path = Path::new(OsStr::from_bytes(text.strip_suffix(b"\n").unwrap_or(&text)));
+        let Ok(below_root) = path.strip_prefix("/") else {
+            return Err(io::Error::new(
+                ErrorKind::InvalidData,
+                "it is no whole path",
+            ));
+        };
+        let found = fs::metadata(root.join(below_root))?;
+        let number = found.rdev();
+        let device = found.file_type().is_block_device().then(|| DeviceNumber {
+            major: major(number),
+            minor: minor(number),
+        });
+        Ok(Shown {
+            path: path.to_string_lossy().into_owned(),
+            device,
+        })
+    };
+    Some(match read() {
+        Ok(value) => Fact::Known { value },
+        Err(error) => Fact::unknown(format!("backing_file: {error}")),
+    })
 }
 
 type Properties = (

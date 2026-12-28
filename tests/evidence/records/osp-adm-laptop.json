@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-LAPTOP",
+  "deliverable": "platform-adm-laptop",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_laptop.py",
+    "revision": "11748348ecaea570b21bcdd286f7cb8c0c8190d301351aa9b0973ab40abeb7d4"
+  },
+  "cases": [
+    {
+      "id": "five-functions",
+      "role": "reference",
+      "situation": "List what a laptop has to show, and look for a chosen device.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Display, input, network, audio and power are each named, and no device is chosen.",
+      "required": {
+        "machine": [],
+        "needed": [
+          "audio",
+          "internal-display",
+          "internal-input",
+          "suspend-and-battery",
+          "wireless-network"
+        ],
+        "status": "proposed"
+      },
+      "observed": {
+        "machine": [],
+        "needed": [
+          "audio",
+          "internal-display",
+          "internal-input",
+          "suspend-and-battery",
+          "wireless-network"
+        ],
+        "status": "proposed"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "guest-is-no-laptop",
+      "role": "contrasting",
+      "situation": "In a copy, admit a made-up laptop, and offer a receipt of a guest for its suspend and its panel.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "aefe2a6812ee399008af5342bb554990f685e387d595c525620da403325e923c"
+      },
+      "expected": "Both are refused, and both functions stay Not run.",
+      "required": {
+        "display": "wrong-modality",
+        "guestAsLaptop": "not-covered",
+        "suspend": "wrong-modality",
+        "withoutReceipt": "Not run"
+      },
+      "observed": {
+        "display": "wrong-modality",
+        "guestAsLaptop": "not-covered",
+        "suspend": "wrong-modality",
+        "withoutReceipt": "Not run"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

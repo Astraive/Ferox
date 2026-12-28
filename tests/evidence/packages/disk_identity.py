@@ -244,7 +244,7 @@ def two_ways(work, both=True):
     records.remove("sdb1")
     third_disk(records, serial=2)
     lower = [SECOND, THIRD] if both else [SECOND]
-    records.mapped("dm-0", "253:0", *lower, **{"class": "multipath", "content": known({"ID_SERIAL": SERIAL.format(2)})})
+    records.mapped("dm-0", "253:0", *lower, **{"class": "multipath", "claimed": known(False), "content": known({"ID_SERIAL": SERIAL.format(2)})})
     return records
 
 

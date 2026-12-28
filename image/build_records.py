@@ -15,6 +15,8 @@ import tarfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from ferox_image import build_stages  # noqa: E402
+from ferox_image.acquire import origins  # noqa: E402
 from ferox_image.documents import Refusal  # noqa: E402
 from ferox_image.lock import Lock, decode  # noqa: E402
 from ferox_image.workspace import STAGES  # noqa: E402
@@ -281,12 +283,12 @@ def write_receipt(args, inputs: dict) -> None:
         "inputs/admission.json", "plan.json", "tools.json", "acquisition.json"))
     contents = json.loads(gzip.decompress(args.contents.read_bytes()))
     payload, authored = (json.loads((args.job / name).read_text()) for name in ("build/payload.json", "authoring.json"))
+    stages = build_stages.join(build_stages.decode((HERE / "build-stages.json").read_bytes()),
+                               (HERE / "chroot-build.sh").read_text(encoding="utf-8"), tools,
+                               {row["name"]: row["version"] for row in lock["buildEnvironment"]})
     image = readback(args.iso)
     check_readback(image, authored, "ferox-medium-authoring", "iso", "authoring")
     check_readback(image, contents, "ferox-image-contents", "image", "contents")
-    # The first attempt at an object is the store. One that it completes was there from an earlier run.
-    found = [one["attempts"][0]["source"] == "store" and one["attempts"][0]["outcome"] == "complete"
-             for one in acquisition["observations"]]
     write_json(
         args.output, {
             "schemaVersion": 2,
@@ -310,7 +312,7 @@ def write_receipt(args, inputs: dict) -> None:
                     "identity": admission["lock"], "policy": admission["policy"], "admissionSha256": sha256(
                         args.job / "inputs/admission.json"), "admitted": len(admission["inputs"])
                 },
-                "objects": {"fromStore": sum(found), "fetched": len(found) - sum(found)},
+                "objects": origins(acquisition),
             },
             "contents": {
                 "filename": args.contents.name, "sha256": sha256(args.contents), "root": contents["root"]["identity"],
@@ -320,6 +322,7 @@ def write_receipt(args, inputs: dict) -> None:
             "medium": {key: authored[key] for key in ("identity", "transports", "payload", "volume")},
             "targets": [row["row"] for row in plan["rows"]],
             "tools": tools,
+            "stages": stages,
             "packageLock": {"filename": args.lock.name, "sha256": sha256(args.lock), "packages": len(lock["packages"])},
             "kernel": versions["linux"],
             "microcode": versions["intel-ucode"],

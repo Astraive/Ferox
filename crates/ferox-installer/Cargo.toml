@@ -15,7 +15,7 @@ path = "src/main.rs"
 [dependencies]
 clap.workspace = true
 ferox-core.workspace = true
-rustix = { workspace = true, features = ["rand"] }
+rustix = { workspace = true, features = ["fs", "rand"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

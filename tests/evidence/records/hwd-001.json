@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "HWD-001",
+  "deliverable": "Compatibility and access matrix",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/hwd_001.py",
+    "revision": "3ec69eb1c8f0b4db62c9b9b5c6505d73222ba4894d29dfa0461f60daf32a3bfa"
+  },
+  "cases": [
+    {
+      "id": "matrix",
+      "role": "reference",
+      "situation": "Read the table, and judge the receipts of one image's start on the two admitted guests.",
+      "inputs": {
+        "tests/boot/observed/boot-bios-receipts.json": "d006f89b35c210f44a11dd0f85b54c551af41943872b3ed2d04e74370874635a",
+        "tests/boot/observed/boot-uefi-receipts.json": "d23814f12461647280e27f5872a668d69ec4f41b5e72ee260d6455a3a48bbab0",
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Guests, computers and a cloud are listed with an owner each. A receipt counts for its own guest, and no target is supported.",
+      "required": {
+        "receipts": {
+          "x86_64-qemu-bios-kvm-optical": "Pass",
+          "x86_64-qemu-uefi-kvm-optical": "Pass"
+        },
+        "rows": {
+          "admitted": [
+            "vm"
+          ],
+          "excluded": [
+            "physical"
+          ],
+          "proposed": [
+            "cloud",
+            "physical",
+            "vm"
+          ]
+        },
+        "supported": false,
+        "withoutEvidenceOwner": []
+      },
+      "observed": {
+        "receipts": {
+          "x86_64-qemu-bios-kvm-optical": "Pass",
+          "x86_64-qemu-uefi-kvm-optical": "Pass"
+        },
+        "rows": {
+          "admitted": [
+            "vm"
+          ],
+          "excluded": [
+            "physical"
+          ],
+          "proposed": [
+            "cloud",
+            "physical",
+            "vm"
+          ]
+        },
+        "supported": false,
+        "withoutEvidenceOwner": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "gaps",
+      "role": "contrasting",
+      "situation": "Withhold one receipt, use the other firmware's instead, offer the installation on the proposed guest with disks to the admitted one, and ask for a computer, an encrypted root, Secure Boot and a speech review.",
+      "inputs": {
+        "tests/boot/observed/boot-bios-receipts.json": "d006f89b35c210f44a11dd0f85b54c551af41943872b3ed2d04e74370874635a",
+        "tests/installer/observed/install-bios-receipts.json": "c35ed07fdea10c916539fb758e10506650a60989ccc1ca9785055aa56a238f93",
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "A missing receipt is Not run, a wrong one is refused, and nothing that the owner hasn't admitted gets a verdict.",
+      "required": {
+        "combined": "not-admitted",
+        "computer": "not-admitted",
+        "driversInAGuest": "not-covered",
+        "encryptedRoot": "not-admitted",
+        "guestWithDisks": "other-target",
+        "otherFirmware": "other-target, other-machine",
+        "secureBoot": "not-admitted",
+        "speech": "not-admitted",
+        "withheld": "Not run"
+      },
+      "observed": {
+        "combined": "not-admitted",
+        "computer": "not-admitted",
+        "driversInAGuest": "not-covered",
+        "encryptedRoot": "not-admitted",
+        "guestWithDisks": "other-target",
+        "otherFirmware": "other-target, other-machine",
+        "secureBoot": "not-admitted",
+        "speech": "not-admitted",
+        "withheld": "Not run"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

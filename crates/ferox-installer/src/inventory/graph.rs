@@ -152,6 +152,9 @@ pub enum Code {
     Swap,
     /// Another device rests on it.
     InUse,
+    /// Something has it for itself, such as a mount that only other programs see.
+    Claimed,
+    ClaimUnknown,
     /// A file system or set needs this device and others, and all of them are there.
     SetMember,
     /// The same, but some are missing or it is unknown how many there are.
@@ -183,6 +186,8 @@ impl Code {
             Self::Mounted => "a file system on it is mounted",
             Self::Swap => "it is used as swap",
             Self::InUse => "another device rests on it",
+            Self::Claimed => "something on this computer has it for itself",
+            Self::ClaimUnknown => "nobody can say whether something has it for itself",
             Self::SetMember => "it belongs together with other devices",
             Self::SetIncomplete => "it belongs to a set that is not complete",
             Self::Indeterminate => "its relations go in a circle",
@@ -414,6 +419,16 @@ impl Block {
         if self.content.known().is_none() {
             add(Code::ContentUnknown);
         }
+        if matches!(
+            self.class,
+            Class::Disk | Class::Multipath | Class::Partition
+        ) {
+            match self.claimed.as_ref().and_then(Fact::known) {
+                Some(false) => {}
+                Some(true) => add(Code::Claimed),
+                None => add(Code::ClaimUnknown),
+            }
+        }
     }
 
     fn device(&self, below: &Edges) -> Device {
@@ -539,6 +554,14 @@ fn edges(blocks: &[Block], reasons: &mut Reasons) -> Edges {
                 .for_each(|&upper| relate(upper, block.number, reasons)),
             None => reasons.add(block.number, Code::RelationUnknown, block.number),
         }
+        match block.shows.as_ref().map(Fact::known) {
+            Some(Some(shown)) => shown
+                .device
+                .iter()
+                .for_each(|&lower| relate(block.number, lower, reasons)),
+            Some(None) => reasons.hold(Code::RelationUnknown, block.number),
+            None => {}
+        }
     }
     for (upper, lowers) in &below {
         let is_part = |lower| {
@@ -639,9 +662,13 @@ fn order(below: &Edges) -> (Vec<DeviceNumber>, Vec<DeviceNumber>) {
     (order, connected.into_iter().collect())
 }
 
-/// What needs, or can need, more than one device.
+/// What needs, or can need, more than one device. The journals belong to a file system elsewhere.
 fn is_set(kind: &str) -> bool {
-    kind.ends_with("_member") || matches!(kind, "bcache" | "bcachefs" | "btrfs" | "drbd")
+    kind.ends_with("_member")
+        || matches!(
+            kind,
+            "bcache" | "bcachefs" | "btrfs" | "drbd" | "jbd" | "stratis" | "xfs_external_log"
+        )
 }
 
 fn file_systems(blocks: &[Block], reasons: &mut Reasons) -> Vec<FileSystem> {

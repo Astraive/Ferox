@@ -140,6 +140,25 @@ class Test:
                               "readAlways": [True, True], "readElsewhere": 0, "writeWithoutFlush": 0, "flushAlways": [True, True]}, seen)
 
 
+    def losses(self):
+        """QEMU killed from outside, and a console that is lost before the guest ends: both say nothing about the guest."""
+        with self.boot("killed", ()) as vm:
+            vm.expect(ROOT_PROMPT, 120 * self.slow)
+            vm._process.kill()
+            vm._process.wait()
+        killed = vm.lost
+        with self.boot("lost-then-ended", ()) as vm:
+            vm.expect(ROOT_PROMPT, 120 * self.slow)
+            vm.settle()
+            vm.send("busybox sleep 5; poweroff -f\r")
+            vm.settle(quiet=1)
+            vm.lose_capture()
+            vm.wait_exit(60 * self.slow)
+        self.check("losses", {"killed": "machine lost: QEMU ended with status -9, and neither the guest nor the test had asked for it",
+                              "lostThenEnded": "capture lost before the end of the guest: guest-shutdown"},
+                   {"killed": killed, "lostThenEnded": vm.lost})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--iso", type=Path, required=True)
@@ -150,7 +169,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     test = Test(args)
     try:
-        for part in (test.cuts, test.no_fault, test.faults):
+        for part in (test.cuts, test.no_fault, test.faults, test.losses):
             part()
     except VMUnavailable as error:
         print(f"Not run: {error}")

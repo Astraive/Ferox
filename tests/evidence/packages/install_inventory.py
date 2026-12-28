@@ -22,6 +22,7 @@ TWO_DISKS = sorted([
     f"8:16 disk, {GIB64} x 512 = {GIB64 * 512} bytes, from {ATA.format(2, 'b')}/size",
     f"8:17 partition, {PART} x 512 = {PART * 512} bytes, from {ATA.format(2, 'b')}/sdb1/size",
     "8:1 rests on 8:0", "8:17 rests on 8:16", "8:0 not usable: mounted (mount 20)",
+    "8:0 not usable: claimed (8:0)", "8:0 not usable: claimed (8:1)",
     "ext4 00000000-0000-4000-8000-000000000012 on 8:1, needs 1, complete",
     "ext4 00000000-0000-4000-8000-000000000022 on 8:17, needs 1, complete",
     "mount 20 of / at / on 8:1",
@@ -197,6 +198,21 @@ def third_is_absent(work):
     return compared(work, two_members(work, 2), two_members(work, 3))
 
 
+@members.contrasting("The partition is a member of another kind of set, or the journal of a file system elsewhere.",
+                     expected="Nothing on it says how many devices there are, so it is incomplete, whatever the kind.",
+                     require={"reasons": {kind: ["8:16 not usable: setIncomplete (8:17)"] for kind in (
+                         "LVM2_member", "linux_raid_member", "zfs_member", "bcache", "jbd", "xfs_external_log")},
+                              "selectable": []}, inputs=INPUTS)
+def other_sets(work):
+    def member(kind):
+        control = Records(work)
+        control.content("sdb1", ID_FS_TYPE=kind)
+        return compared(work, Records(work), control)
+    found = {kind: member(kind) for kind in ("LVM2_member", "linux_raid_member", "zfs_member", "bcache", "jbd", "xfs_external_log")}
+    return {"reasons": {kind: [line for line in one["difference"]["new"] if "usable" in line] for kind, one in found.items()},
+            "selectable": sorted({disk for one in found.values() for disk in one["selectable"]})}
+
+
 # --- OSI-005
 
 aliases = ticket("OSI-005")
@@ -299,6 +315,55 @@ def back_edge(work):
     return {**compared(work, unlocked(work), control), "order": inventory(work, control, "control.json")[1]["order"]}
 
 
+LOOP = f"7:0 virtual, {PART} x 512 = {PART * 512} bytes, from /sys/devices/virtual/block/loop0/size"
+
+
+def with_loop(work, shows):
+    control = Records(work)
+    control.loop(shows)
+    return compared(work, Records(work), control)
+
+
+@holders.contrasting("A loop device shows the second partition. As on a real kernel, neither of the two lists the other.",
+                     expected="The loop device rests on the partition, so the disk is in use.",
+                     require={"selectable": [], "difference": {"gone": [], "new": sorted([
+                         LOOP, "7:0 rests on 8:17", "8:16 not usable: inUse (7:0)"])}}, inputs=INPUTS)
+def loop_on_a_partition(work):
+    return with_loop(work, known({"path": "/dev/sdb1", "device": "8:17"}))
+
+
+@holders.contrasting("It is unknown what a loop device shows, or it is a device that was not seen. In a third run it is an ordinary file.",
+                     expected="In the first two runs it could be any disk, so none can be used. The file is on a mounted file system.",
+                     require={"gone": {"new": [LOOP, "no disk usable: relationUnknown (7:0)"], "selectable": []},
+                              "notSeen": {"new": [LOOP, "no disk usable: relationUnknown (7:0)"], "selectable": []},
+                              "file": {"new": [LOOP], "selectable": [FREE]}}, inputs=INPUTS)
+def loop_on_something_else(work):
+    found = {"gone": with_loop(work, unknown("backing_file: No such file or directory (os error 2)")),
+             "notSeen": with_loop(work, known({"path": "/dev/sdz", "device": "65:144"})),
+             "file": with_loop(work, known({"path": "/home/example/disk.img", "device": None}))}
+    return {name: {"new": one["difference"]["new"], "selectable": one["selectable"]} for name, one in found.items()}
+
+
+@holders.contrasting("The holders of the second partition cannot be read, and in another run what the mapped device rests on.",
+                     expected="Nobody can say what rests on the partition. A device that could rest on any disk holds back all.",
+                     require={"holders": {"new": ["8:16 not usable: relationUnknown (8:17)"], "selectable": []},
+                              "slaves": {"new": ["no disk usable: relationUnknown (253:0)"], "selectable": []}}, inputs=INPUTS)
+def unreadable_relations(work):
+    def changed(reference, name, **fields):
+        control = reference()
+        control.change(name, **fields)
+        found = compared(work, reference(), control)
+        return {"new": found["difference"]["new"], "selectable": found["selectable"]}
+
+    def apart():
+        records = Records(work)
+        records.mapped("dm-0", "253:0")
+        return records
+    denied = "Permission denied (os error 13)"
+    return {"holders": changed(lambda: Records(work), "sdb1", holders=unknown(f"holders: {denied}")),
+            "slaves": changed(apart, "dm-0", slaves=unknown(f"slaves: {denied}"))}
+
+
 # --- OSI-008
 
 media = ticket("OSI-008")
@@ -313,7 +378,7 @@ def protected(work):
 
 @media.reference("One disk that is read-only, and one that can be written and has a mounted file system.",
                  expected="Two reasons with codes of their own.",
-                 require={"codes": {SYSTEM: ["mounted"], FREE: ["readOnly"]}, "selectable": [],
+                 require={"codes": {SYSTEM: ["claimed", "mounted"], FREE: ["readOnly"]}, "selectable": [],
                           "graph": drawn(new=["8:16 not usable: readOnly (8:16)", "8:16 not usable: readOnly (8:17)"])}, inputs=INPUTS)
 def read_only_and_mounted(work):
     devices = inventory(work, protected(work), "records.json")[1]["devices"]
@@ -332,6 +397,38 @@ def flag_disappears(work):
     for name in ("sdb", "sdb1"):
         control.change(name, readOnly=unknown("ro: No such file or directory (os error 2)"))
     return compared(work, protected(work), control)
+
+
+@media.contrasting("The kernel refuses to give the second partition to one program alone, and nothing says why. In another run, it "
+                   "cannot be asked.", expected="The disk is taken in the first run. In the second one that is unknown, which is no permission.",
+                   require={"taken": {"gone": [], "new": ["8:16 not usable: claimed (8:17)"]},
+                            "unknown": {"gone": [], "new": ["8:16 not usable: claimUnknown (8:17)"]}, "selectable": []}, inputs=INPUTS)
+def mounted_elsewhere(work):
+    def claim(fact):
+        control = Records(work)
+        control.change("sdb1", claimed=fact)
+        return compared(work, Records(work), control)
+    denied = unknown("the device could not be opened alone: Permission denied (os error 13)")
+    found = {"taken": claim(known(True)), "unknown": claim(denied)}
+    return {**{name: one["difference"] for name, one in found.items()},
+            "selectable": sorted({disk for one in found.values() for disk in one["selectable"]})}
+
+
+@media.contrasting("The second partition is used as swap. In other runs, the list of swap or of mounts cannot be read.",
+                   expected="The disk is in use for swap. Without one of the lists any disk could be in use, so none can be used.",
+                   require={"used": ["8:16 not usable: swap (8:17)"], "swaps": ["no disk usable: swapsUnknown (swaps)"],
+                            "mounts": ["no disk usable: mountsUnknown (mounts)"], "selectable": []}, inputs=INPUTS)
+def swap_and_lists(work):
+    def changed(**lists):
+        control = Records(work)
+        control.data |= lists
+        return compared(work, Records(work), control)
+    denied = "Permission denied (os error 13)"
+    used = Records(work).data["swaps"]["value"] + "/dev/sdb1 partition 1024 0 -2\n"
+    found = {"used": changed(swaps=known(used)), "swaps": changed(swaps=unknown(f"/proc/swaps: {denied}")),
+             "mounts": changed(mounts=unknown(f"/proc/self/mountinfo: {denied}"))}
+    return {**{name: one["difference"]["new"] for name, one in found.items()},
+            "selectable": sorted({disk for one in found.values() for disk in one["selectable"]})}
 
 
 # --- OSI-009

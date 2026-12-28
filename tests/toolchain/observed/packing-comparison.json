@@ -1,0 +1,121 @@
+{
+  "kind": "ferox-packing-comparison",
+  "schemaVersion": 1,
+  "class": "4 processors of a hosted Linux runner, INTEL(R) XEON(R) PLATINUM 8573C",
+  "writer": {
+    "package": "squashfs-tools",
+    "version": "mksquashfs version 4.7.5 (2026/03/01)"
+  },
+  "root": {
+    "identity": "sha256:ad98d6a1a3b389e7a4a70b805f15324e484a349be96bb19863bcc70e74d0edc2",
+    "paths": 1242,
+    "files": 1052,
+    "bytes": 274498159
+  },
+  "runs": [
+    {
+      "id": "squashfs-zstd, 1 processors",
+      "format": "squashfs-zstd",
+      "input": "sha256:ad98d6a1a3b389e7a4a70b805f15324e484a349be96bb19863bcc70e74d0edc2",
+      "class": "4 processors of a hosted Linux runner, INTEL(R) XEON(R) PLATINUM 8573C",
+      "settings": {
+        "-comp": "zstd",
+        "-Xcompression-level": "15",
+        "-b": "1M",
+        "-noappend": "set",
+        "-processors": "1"
+      },
+      "payload": {
+        "bytes": 98639872,
+        "digest": "sha256:3effccac393b1cb15645bff6071abd74fbb96cae7f917dbf7e1392b7ed59e06e"
+      },
+      "readBack": {
+        "sameRoot": true,
+        "seconds": 0.415,
+        "processorSeconds": 0.603
+      }
+    },
+    {
+      "id": "squashfs-zstd, 4 processors",
+      "format": "squashfs-zstd",
+      "input": "sha256:ad98d6a1a3b389e7a4a70b805f15324e484a349be96bb19863bcc70e74d0edc2",
+      "class": "4 processors of a hosted Linux runner, INTEL(R) XEON(R) PLATINUM 8573C",
+      "settings": {
+        "-comp": "zstd",
+        "-Xcompression-level": "15",
+        "-b": "1M",
+        "-noappend": "set",
+        "-processors": "4"
+      },
+      "payload": {
+        "bytes": 98639872,
+        "digest": "sha256:3effccac393b1cb15645bff6071abd74fbb96cae7f917dbf7e1392b7ed59e06e"
+      },
+      "readBack": {
+        "sameRoot": true,
+        "seconds": 0.404,
+        "processorSeconds": 0.581
+      }
+    },
+    {
+      "id": "squashfs-xz, 1 processors",
+      "format": "squashfs-xz",
+      "input": "sha256:ad98d6a1a3b389e7a4a70b805f15324e484a349be96bb19863bcc70e74d0edc2",
+      "class": "4 processors of a hosted Linux runner, INTEL(R) XEON(R) PLATINUM 8573C",
+      "settings": {
+        "-comp": "xz",
+        "-b": "1M",
+        "-noappend": "set",
+        "-processors": "1"
+      },
+      "payload": {
+        "bytes": 84193280,
+        "digest": "sha256:9cde0e65c09a583f93bcae409f151688ef5f565383a4d9e75a5c410f7e18801e"
+      },
+      "readBack": {
+        "sameRoot": true,
+        "seconds": 3.662,
+        "processorSeconds": 3.847
+      }
+    },
+    {
+      "id": "squashfs-xz, 4 processors",
+      "format": "squashfs-xz",
+      "input": "sha256:ad98d6a1a3b389e7a4a70b805f15324e484a349be96bb19863bcc70e74d0edc2",
+      "class": "4 processors of a hosted Linux runner, INTEL(R) XEON(R) PLATINUM 8573C",
+      "settings": {
+        "-comp": "xz",
+        "-b": "1M",
+        "-noappend": "set",
+        "-processors": "4"
+      },
+      "payload": {
+        "bytes": 84193280,
+        "digest": "sha256:9cde0e65c09a583f93bcae409f151688ef5f565383a4d9e75a5c410f7e18801e"
+      },
+      "readBack": {
+        "sameRoot": true,
+        "seconds": 3.658,
+        "processorSeconds": 3.835
+      }
+    }
+  ],
+  "processors": {
+    "squashfs-zstd": {
+      "tried": [
+        "1",
+        "4"
+      ],
+      "sameBytes": true
+    },
+    "squashfs-xz": {
+      "tried": [
+        "1",
+        "4"
+      ],
+      "sameBytes": true
+    }
+  },
+  "selected": "squashfs-zstd",
+  "note": "Observed on this computer with this root. No promise about another one."
+}

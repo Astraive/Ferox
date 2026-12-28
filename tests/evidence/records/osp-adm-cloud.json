@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-CLOUD",
+  "deliverable": "platform-adm-cloud",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_cloud.py",
+    "revision": "c80d378a960fc3791c448417649fb37e9c356adb2f5e01a324978770a1ff67aa"
+  },
+  "cases": [
+    {
+      "id": "whole-request",
+      "role": "reference",
+      "situation": "Ask for a cloud machine with every question answered, and leave the end of the access open.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The request may be put to the owner. It is still not approved, and the open date stays open.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "accessWindow",
+          "account",
+          "isolation",
+          "provider",
+          "removal",
+          "resources"
+        ],
+        "result": "not-admitted",
+        "status": "proposed",
+        "verdict": "Not run"
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "accessWindow",
+          "account",
+          "isolation",
+          "provider",
+          "removal",
+          "resources"
+        ],
+        "result": "not-admitted",
+        "status": "proposed",
+        "target": "cloud-machine-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "nothing-assumed",
+      "role": "contrasting",
+      "situation": "Leave out the provider, the account and the access, and take the costs for granted. Then offer a local guest instead.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Each gap is named and nothing is filled in. A guest on our own host can't stand in for a cloud.",
+      "required": {
+        "localGuest": "not-covered",
+        "refused": {
+          "accessWindow": "blocked",
+          "account": "blocked",
+          "assumedCosts": "forbidden",
+          "provider": "blocked"
+        },
+        "seenOnlyInACloud": true
+      },
+      "observed": {
+        "localGuest": "not-covered",
+        "refused": {
+          "accessWindow": "blocked",
+          "account": "blocked",
+          "assumedCosts": "forbidden",
+          "provider": "blocked"
+        },
+        "seenOnlyInACloud": true
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

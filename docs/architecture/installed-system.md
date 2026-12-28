@@ -1,6 +1,6 @@
 # Where an installation writes, and what it leaves out
 
-**Status: Proposed.** This describes what [`ferox-install`](../../image/profile/airootfs/usr/local/bin/ferox-install) does today (ticket drafts `INS-001` and `INS-004`). The project owner has not accepted it. What is left to decide is [at the end](#for-the-owner-to-decide).
+**Status: three points are the owner's decision, the rest are technical choices made by Claude.** [The end](#who-decided-what) keeps the two apart. This describes what [`ferox-install`](../../image/profile/airootfs/usr/local/bin/ferox-install) does today (ticket [INS-001](https://github.com/Astraive/Ferox/issues/475); the drafts `INS-001` and `INS-004`).
 
 ## The written places
 
@@ -36,7 +36,7 @@ The disk is unfinished until the last write. Until then `/boot/grub/grub.cfg` sa
 | A later change | A subvolume is one command and a line in `fstab` | Sizes are fixed when the disk is partitioned | Moving a partition |
 | Risk | Depends on Btrfs, and all snapshots share its faults | Needs an update tool that does not exist yet | The simplest and best known |
 
-The first column is proposed, because F2 asks for a restore, and the other two either need a tool that Ferox does not have or cannot restore. A second Btrfs subvolume for `/var/lib` was left out on purpose; see [what a restore takes back](rollback-boundary.md).
+The first column is built. One whole disk is the owner's decision, Btrfs a technical choice, because F2 asks for a restore, and the other two either need a tool that Ferox does not have or cannot restore. A second Btrfs subvolume for `/var/lib` was left out on purpose; see [what a restore takes back](rollback-boundary.md).
 
 ## If the layout changes later
 
@@ -46,9 +46,9 @@ Installed systems keep the layout that they have. `/var/lib/ferox/installation` 
 
 Of these, F2 offers only the language, the keyboard and the time zone. The [guide](../guides/build-and-boot-the-first-image.md#install-it) says so.
 
-| Option | Need | Risk to existing data, and effect on a restore | Proposal |
+| Option | Need | Risk to existing data, and effect on a restore | Choice |
 | --- | --- | --- | --- |
-| Encrypted disk | A lost or stolen computer gives its files away. | A forgotten passphrase loses everything. The passphrase is asked for before a snapshot can be chosen, and GRUB or the initramfs has to open the disk. | Not in F2. Decide in F5, together with Secure Boot, since both change the start. No ticket yet. |
+| Encrypted disk | A lost or stolen computer gives its files away. | A forgotten passphrase loses everything. The passphrase is asked for before a snapshot can be chosen, and GRUB or the initramfs has to open the disk. | Not in F2. Decide in F5, together with Secure Boot, since both change the start. |
 | Dual boot on one disk | Trying Ferox beside another system. | The highest of all: existing partitions would have to be shrunk. | Decline for now. Use a disk of its own, which is never touched by the other installation. |
 | Language, keyboard and time zone | A password typed on another keyboard, and local time. | None. These are files in `/etc` and go back with `/`. | In F2, as `INS-017`: the installer asks, and Enter takes UTF-8 English, a US keyboard and UTC. |
 | Choosing profiles, which the [vision](../product/vision.md) wants in the installer | A system for a purpose. | None before profiles exist. | [F4](../project/management/planning/milestones.md#f4--profiles--portability). |
@@ -65,7 +65,7 @@ Root is locked, so the rescue shell of systemd refuses to open: "the root accoun
 | **The first user's own password** | No new secret, and no more than an ordinary login and `sudo` give. | Does not help when the accounts themselves are damaged. |
 | Only the live medium | Always works, and nothing has to be built. | Needs a second computer or a medium at hand for a wrong line in a file. |
 
-The third is built, as a proposal, and the text beside it names the fourth and the snapshots in the boot menu. [`rescue-login`](../../image/profile/airootfs/usr/lib/ferox/rescue-login) runs in place of systemd's shell, on the screen and on the serial line. It takes ordinary accounts that `sudo` allows everything, and always asks for the password, also when the settings of `sudo` ask for none. A normal start does not run it.
+The third is built, as a [technical choice](#who-decided-what), and the text beside it names the fourth and the snapshots in the boot menu. [`rescue-login`](../../image/profile/airootfs/usr/lib/ferox/rescue-login) runs in place of systemd's shell, on the screen and on the serial line. It takes ordinary accounts that `sudo` allows everything, and always asks for the password, also when the settings of `sudo` ask for none. A normal start does not run it.
 
 It does not protect against a person who holds the disk or can change the boot options: without encryption, both can read everything anyway. The initramfs, which runs before that, has no such login: when the root file system itself is not found, the live medium is the way.
 
@@ -79,9 +79,20 @@ It does not protect against a person who holds the disk or can change the boot o
 
 Only virtual machines were used. No physical disk was written.
 
-## For the owner to decide
+## Who decided what
 
-1. Is this the layout of an installed system, with Btrfs, one whole disk and at least 8 GiB?
-2. May encryption wait until F5, and may dual boot on one disk be declined for now?
-3. Do language, keyboard and time zone belong to F2?
-4. May the first user's password open the rescue shell, instead of a password for root?
+The owner [decided three points](https://github.com/Astraive/Ferox/issues/475#issuecomment-8150809469) on 28 December 2026, in [INS-001](https://github.com/Astraive/Ferox/issues/475):
+
+> 1. The installer takes one whole disk.
+> 2. Restoring a snapshot also rolls back passwords and service data. It warns about that first.
+> 3. Files in `/home` stay.
+
+The owner was not shown the rest. These are **technical choices made by Claude**, not words of the owner:
+
+- **Layout.** At least 8 GiB, an EFI partition, GRUB for BIOS and UEFI, and Btrfs, as [listed](#the-written-places). An installation writes nothing else. The computer's boot list changes only when the person asks for it.
+- **Going back.** Snapshots of a Btrfs subvolume are the way back. The replaced system is kept. The logs, other disks and the boot code stay. See [what a restore takes back](rollback-boundary.md).
+- **Proof.** F2 is proved only in virtual machines with KVM: the two [F2 machines](target-contract/boot-and-recovery-evidence-matrix.md#f2-targets), with a target that is made for the run and a second disk that must not change. No disk of a real computer is written.
+- **Later.** Encryption and dual boot on one disk are not in F2; F5 decides about them. Keyboard, language and time zone are in F2.
+- **Rescue.** The password of the first user opens the rescue shell. Root has no password.
+
+Neither list accepts a test result, a gate or a release. The follow-ups for encryption are [DEV-008](https://github.com/Astraive/Ferox/issues/425) and, for a disk shared with other systems, [INST-002](https://github.com/Astraive/Ferox/issues/486). The ticket names STO-008 for the larger storage scope of F5; it was never published.
