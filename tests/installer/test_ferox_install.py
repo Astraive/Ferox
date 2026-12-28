@@ -590,7 +590,24 @@ class InstallerSafetyTest(unittest.TestCase):
         disk_contents.ferox_finished(self.image)
         disk = self.attach()
         first = self.plan(disk)
-        self.assertIn("now.4.holds=Ferox Linux (prototype)", first)
+        # The fixture is physically partitioned BIOS, EFI, root. Bind the
+        # classification to each exact path and partition identity, not an lsblk
+        # row number; still compare every line of all repeated plans.
+        values = dict(line.split("=", 1) for line in first)
+        self.assertEqual(len(values), len(first))
+        paths = {key.removesuffix(".path"): value for key, value in values.items()
+                 if re.fullmatch(r"now\.[0-9]+\.path", key)}
+        self.assertCountEqual(paths.values(), (disk, f"{disk}p1", f"{disk}p2", f"{disk}p3"))
+        for path, name, kind, label, holds in (
+                (disk, "", "", "", "partitions"),
+                (f"{disk}p1", "ferox-bios", "", "", "nothing that is recognised, and only zeros where it was sampled"),
+                (f"{disk}p2", "ferox-efi", "vfat", "FEROX_EFI", "files, but no system that is recognised"),
+                (f"{disk}p3", "ferox-root", "btrfs", "ferox", "Ferox Linux (prototype)")):
+            prefix = next(key for key, value in paths.items() if value == path)
+            self.assertEqual(tuple(values[f"{prefix}.{field}"] for field in ("name", "type", "label", "holds")),
+                             (name, kind, label, holds))
+            if kind:
+                self.assertTrue(values[f"{prefix}.uuid"])
         for _ in range(40):
             self.assertEqual(self.plan(disk), first)
 
