@@ -32,7 +32,7 @@ All of these work without a network and change nothing:
 | Is a service running, and who wants it? | `systemctl status UNIT`, `systemctl list-dependencies --reverse UNIT`. Asking never starts it. |
 | What can this command do? | `COMMAND --help`. Every essential command has it, also when the manual pages are absent. |
 
-Leaving the shell brings a new login. When the shell of the live user cannot run, systemd starts the login a few times and then gives up on that terminal. `systemctl status` says so on another one, and `sudo systemctl restart serial-getty@ttyS0` tries again.
+Leaving the shell brings a new login. When the shell of the live user cannot run, that would go on for ever, at one login in about two seconds. So systemd gives up on a terminal after ten logins in two minutes. This also counts ten quick logouts by hand. `systemctl status` says so on another one, and `sudo systemctl restart serial-getty@ttyS0` tries again.
 
 ## Consoles
 
