@@ -1,0 +1,104 @@
+name: Check the Rust workspace
+'on':
+  pull_request:
+    paths: &paths
+      - crates/**
+      - Cargo.*
+      - rust-toolchain.toml
+      - scripts/*check-workspace.py
+      - .github/workflows/check-workspace.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-workspace-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustc --version
+
+      - name: Compare the crates and their use of each other with the inventory
+        run: |
+          python3 -B scripts/check-workspace.py
+          python3 -B scripts/test-check-workspace.py
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Check the code
+        run: |
+          cargo check --workspace --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run the tests
+        run: cargo test --workspace --locked
+
+      - name: Watch the calls of a status
+        run: |
+          sudo apt-get install -y -q --no-install-recommends strace
+          cargo test --package ferox-cli --test read_only --locked -- --ignored
+
+  # feroxctl in the pinned Arch system of the image, which does not have it yet.
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends \
+            pacman-package-manager qemu-system-x86 ovmf seabios \
+            btrfs-progs cpio dosfstools e2fsprogs fdisk squashfs-tools attr mtools
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+
+      - name: Build feroxctl
+        run: rustup toolchain install && cargo build --release --locked --package ferox-cli
+
+      # The image workflow saves this cache. The build verifies every file in it again.
+      - name: Restore downloaded inputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/work/cache
+          key: image-input-store-${{ hashFiles('image/inputs.lock.json') }}
+          restore-keys: image-input-store-
+
+      - name: Build the ISO
+        run: sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
+
+      - name: Compare the status with the live system on BIOS and UEFI
+        env:
+          FEROXCTL: target/release/feroxctl
+        run: |
+          # The runner user may not open /dev/kvm by default. This machine is thrown away after the job.
+          accel=tcg
+          if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; accel=kvm; fi
+          for firmware in bios uefi; do
+            python3 -B crates/ferox-cli/tests/guest/status_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
+              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$firmware"
+          done
+          for receipt in "$RUNNER_TEMP"/results/*/*-receipt.json; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done
