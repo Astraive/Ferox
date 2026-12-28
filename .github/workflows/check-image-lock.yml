@@ -29,8 +29,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # The recipe is read from the commit that the lock names.
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Install pacman
@@ -51,9 +49,8 @@ jobs:
       # pacman resolves the package lists again. The result must be the committed lock.
       - name: Make the lock again and compare
         run: |
-          revision="$(jq -r '.recipe.revision | sub("^git-sha1:"; "")' image/inputs.lock.json 2>/dev/null || echo HEAD)"
           python3 -B scripts/lock-image-inputs.py write --indexes "$RUNNER_TEMP/indexes" \
-            --recipe-revision "$revision" --output "$RUNNER_TEMP/inputs.lock.json"
+            --output "$RUNNER_TEMP/inputs.lock.json"
           python3 -B scripts/lock-image-inputs.py show "$RUNNER_TEMP/inputs.lock.json"
           python3 -B scripts/lock-image-inputs.py compare image/inputs.lock.json "$RUNNER_TEMP/inputs.lock.json" || true
           # Everything but the note has to be equal, also the addresses, which the identity leaves out.

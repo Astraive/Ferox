@@ -1,6 +1,7 @@
 """Make a build-input lock from the pinned inputs, the pinned package indexes and pacman's own resolution."""
 from collections.abc import Mapping
 from pathlib import Path
+import hashlib
 import io
 import re
 import subprocess
@@ -16,6 +17,12 @@ KEYRING = "archlinux-keyring"
 # The prepare stage brings every package of the bootstrap system to the snapshot and adds archiso, so the build system
 # is what these need. The bootstrap system itself is Arch's "base" and "arch-install-scripts".
 BUILD_PACKAGES = ("arch-install-scripts", "archiso", KEYRING, "base")
+
+
+def recipe_of(data: bytes) -> dict[str, str]:
+    """Identify the recipe by its own bytes. The revision is git's id of the file, so any clone that has the file can
+    look it up, and a rewrite of the history that keeps the file keeps the lock."""
+    return {"revision": "git-sha1:" + hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest(), "digest": sha256(data)}
 
 
 def pinned_inputs(inputs: object) -> tuple[Snapshot, dict]:
