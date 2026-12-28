@@ -37,7 +37,7 @@ An answer is only used if it belongs to its question and to the end of the progr
 - It names the command and the root that were asked for. The plan of a preview has to name the same change, package and root for itself.
 - An inventory that has a package twice is refused as a whole, Scud's as well as pacman's, because nobody can say which record is the right one.
 - The exit status is the one that Scud's reference has for its result. A program that a signal ended gave no answer, whatever it printed.
-- One answer may take two minutes, with everything that Scud starts for it. What still runs in its process group is stopped with it.
+- One answer has a time limit, and it covers everything that Scud starts for it. What still runs in its process group is stopped with it.
 
 ## A tested build, not a range
 
