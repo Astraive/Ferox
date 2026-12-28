@@ -60,13 +60,36 @@ def blank(image):
         file.truncate(DISK_BYTES)
 
 
+def detach(disk, timeout=10):
+    """Detach a loop device and wait until the kernel has let go of it.
+
+    losetup returns at once, but the device and its partitions stay while something, such as a probe of udev, has them open.
+    Whoever looks for disks then still finds this one.
+    """
+    device = Path("/sys/class/block", Path(disk).name)
+
+    def backing():
+        try:
+            return (device / "loop/backing_file").read_text()
+        except OSError:
+            return ""
+    image = backing()
+    command("losetup", "--detach", disk, timeout=5)
+    deadline = time.monotonic() + timeout
+    # Another image there means that the device was free and has a new user.
+    while (now := backing()) == image != "" or (not now and any(device.glob(f"{device.name}p*"))):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"{disk} was still in use {timeout} seconds after it was detached")
+        time.sleep(0.1)
+
+
 @contextmanager
 def attached(image, *options):
     disk = command("losetup", "--find", "--show", "--partscan", *options, str(image)).strip()
     try:
         yield disk
     finally:
-        command("losetup", "--detach", disk)
+        detach(disk)
 
 
 def partitions(disk, script):
