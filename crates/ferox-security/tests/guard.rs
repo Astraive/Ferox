@@ -22,14 +22,17 @@ const DAEMON: u32 = 990;
 const ADA: u32 = 1000;
 const BOB: u32 = 1001;
 
+type Twist = fn(&mut Proposal);
+type End = fn(&Plan) -> Option<BTreeSet<Effect>>;
+
 struct MadeUp {
     _directory: TempDir,
     operations: Operations,
     waiting: RefCell<Vec<Plan>>,
     /// Changes what the provider proposes.
-    twist: Cell<fn(&mut Proposal)>,
+    twist: Cell<Twist>,
     /// What the work leaves behind.
-    end: Cell<fn(&Plan) -> Option<BTreeSet<Effect>>>,
+    end: Cell<End>,
     message: &'static str,
     calls: Cell<usize>,
 }
@@ -237,7 +240,7 @@ fn a_yes_counts_for_one_known_plan_and_the_named_kinds() {
 fn a_provider_cannot_widen_what_was_asked_for() {
     let (policy, host) = (policy(), MadeUp::new());
     let root = guard(&policy, ROOT, &host);
-    let twists: [(fn(&mut Proposal), &str); 4] = [
+    let twists: [(Twist, &str); 4] = [
         (
             |plan| plan.target.root = "other".parse().unwrap(),
             "the provider answered for the root `other`",
@@ -347,7 +350,6 @@ fn a_diagnosis_says_what_to_do_and_no_secret() {
             .push("nobody saves /home/ada/Divorce".into());
     });
     let root = guard(&policy, ROOT, &host);
-    type End = fn(&Plan) -> Option<BTreeSet<Effect>>;
     let ends: [(End, Stage, Option<NextStep>); 4] = [
         (
             |plan| Some(plan.proposal().effects.clone()),
