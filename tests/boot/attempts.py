@@ -31,7 +31,7 @@ NOTE, FIRMWARE = "checkpoint: ", "firmware says: "  # what a test notes in a tra
 IMAGE = {
     "launch": None,  # confirmed by the machine and not by the console
     "firmware-route": r'.*BdsDxe: starting .*',
-    "loader": r".*(?:ISOLINUX|SYSLINUX) \d.*|.*Welcome to GRUB!.*|.*EFI stub: .*",  # or by the kernel, which nothing else can start
+    "loader": r".*(?:ISOLINUX|SYSLINUX) \d.*|.*(?:Welcome to|GNU) GRUB\b.*|.*EFI stub: .*",  # or by the kernel, which nothing else can start
     "kernel": r".*\bLinux version .*",
     "early-userspace": r".*Run /init as init process.*|.*live-root \S+ entry: .*",
     "live-medium": r".*live-root \S+ medium: opened .*",
@@ -102,10 +102,10 @@ def classify(data: bytes | None, stages: str = "image", *, prelaunch: Mapping | 
         outcome, cause, reason = "guest-failed", "guest", failure["text"]
     elif lost:
         outcome, cause, reason = "unverified", "capture", end or "the trace has no end, so the capture was cut off"
-    elif gap == len(names):
-        outcome, cause, reason = "usable-shell", None, None
     elif interrupted:
         outcome, cause, reason = "unverified", "harness", interrupted
+    elif gap == len(names):
+        outcome, cause, reason = "usable-shell", None, None
     else:
         outcome, cause, reason = "unverified", "observation", f"{names[gap]} was not confirmed"
     return {

@@ -60,14 +60,17 @@ class Run:
             return started(command, **settings)
 
         environment = {"PATH": f"{program.parent}:{os.environ['PATH']}", "FEROX_STAND_IN": str(self.root / "scene.json")}
-        observe = boot_test.observe
+        observe, settle = boot_test.observe, serial_vm.SerialChannel.settle
 
         def watched(run, args, record):
             if meanwhile:
                 meanwhile()
             return observe(run, args, record)
 
-        with mock.patch.dict(os.environ, environment), mock.patch.object(serial_vm, "SEABIOS", (str(files[0]),)), \
+        def quicker(channel, quiet=0.3, limit=5):
+            settle(channel, quiet / 20, limit)  # the stand-in writes everything at once
+
+        with mock.patch.dict(os.environ, environment), mock.patch.object(serial_vm.SerialChannel, "settle", quicker), mock.patch.object(serial_vm, "SEABIOS", (str(files[0]),)), \
                 mock.patch.object(serial_vm, "OVMF", ((str(files[1]), str(files[2])),)), \
                 mock.patch.object(serial_vm.subprocess, "Popen", launch), mock.patch.object(boot_test.signal, "signal"), \
                 mock.patch.object(boot_test, "observe", watched), contextlib.redirect_stdout(io.StringIO()):

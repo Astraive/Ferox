@@ -657,14 +657,16 @@ class SerialVM(SerialChannel):
         console, console_guest = socket.socketpair()
         control, control_guest = socket.socketpair()
         with (self.out_dir / "qemu.log").open("wb") as log, console_guest, control_guest:
-            command = self._command(qemu, console_guest.fileno(), control_guest.fileno())
             try:
+                command = self._command(qemu, console_guest.fileno(), control_guest.fileno())
                 planned = launch_plan.inspect(command, [f"disk{number}" for number in range(len(self.disks))], self.network)
-            except Refusal as refusal:
+            except (Refusal, VMUnavailable) as error:
                 for end in (console, control):
                     end.close()
                 self._remove_variables()
-                raise LaunchRefused(f"this machine may not start: {refusal}") from refusal
+                if isinstance(error, Refusal):
+                    raise LaunchRefused(f"this machine may not start: {error}") from error
+                raise
             self._step("preflight", **planned)
             (self.out_dir / "qemu-command.json").write_text(json.dumps(command, indent=2) + "\n")
             started = time.monotonic()

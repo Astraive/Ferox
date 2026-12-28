@@ -39,7 +39,7 @@ def procedures() -> dict[str, str]:
     live_root = util.module_from_spec(spec)
     spec.loader.exec_module(live_root)
     guests = [*sorted((ROOT / "tests/boot").glob("live_*_test.py")),
-              *(ROOT / f"tests/{name}_test.py" for name in ("installer/vm_choices", "installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
+              *(ROOT / f"tests/{name}_test.py" for name in ("boot/media_fault", "installer/vm_choices", "installer/vm_disks", "installer/vm_interrupted", "recovery/vm_restore"))]
     return {boot_test.PROCEDURE: boot_test.procedure_revision(), vm_install_test.PROCEDURE: vm_install_test.procedure_revision(),
             live_root.PROCEDURE[0]: live_root.procedure_revision(),
             early_boot_test.PROCEDURE[0]: early_boot_test.procedure_revision(),
@@ -103,9 +103,9 @@ def other_machines(targets: dict[str, list[str]], receipts: list[tuple[str, dict
 
 
 # This summary grammar was reviewed against the successful-observation
-# producer. A change to any of its three procedure files requires a fresh
+# producer. A change to any of boot_test.PROCEDURE_FILES requires a fresh
 # F1 coverage review, not guessing that the old declaration still means Pass.
-F1_SERIAL_PROCEDURE_REVISION = "e9260862ef6290aca3372edc4e5e8493ed05e6544d4db044e6dd37986f0cbbf7"
+F1_SERIAL_PROCEDURE_REVISION = "a8373547c09c66b345e984abb9bcdce2fee5c8f3a14753f4cbb637babaff2563"
 
 
 def declared_shell_checkpoint(result, revision):

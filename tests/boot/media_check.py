@@ -56,6 +56,12 @@ def check_length(iso: Path) -> dict:
     return {"bytes": size, "declared": declared, "lastFile": name, "lastByte": end}
 
 
+def planned() -> dict[str, targets.Row]:
+    """The included rows by their firmware."""
+    rows = targets.decode((ROOT / "image/targets.json").read_bytes()).rows
+    return {row.firmware: row for row in rows if row.decision.status == "included"}
+
+
 def route(iso: Path, row: targets.Row) -> dict:
     """The boot catalog's entry for a firmware, and the loader that it leads to."""
     medium = boot_path.Medium.open(iso)
@@ -75,14 +81,32 @@ def payload(iso: Path) -> tuple[boot_path.Medium, str, str]:
     return boot_path.Medium(iso, files, [], [], ""), *found
 
 
-def check_archive(iso: Path) -> dict:
+def archives(iso: Path) -> dict[str, bytes]:
+    """Every copy of the initial archive that a firmware can reach: on the ISO, and in the EFI image if that can be read."""
     medium, name, _ = payload(iso)
-    if name is None:
+    found = {} if name is None else {f"iso:{name}": medium.content(name)}
+    try:
+        _, entries, content = boot_path.uefi_route(boot_path.Medium.open(iso), planned()["uefi"])
+        found |= {f"efi:{path}": data for entry in entries for path in entry.initramfs if (data := content(path)) is not None}
+    except (Refusal, ValueError, IndexError, struct.error):
+        pass  # that is the finding of the EFI image
+    return found
+
+
+def check_archive(iso: Path) -> dict:
+    copies = archives(iso)
+    if not copies:
         raise refuse("missing-archive", "/files", "the medium has no initial archive")
-    members = initramfs.read_archive(medium.content(name)).members
-    if EARLY_ENTRY not in members:
-        raise refuse("missing-early-entry", name, "the kernel would find no first program", EARLY_ENTRY)
-    return {"path": name, "earlyEntry": EARLY_ENTRY, "members": len(members)}
+    count = {}
+    for name, data in copies.items():
+        try:
+            members = initramfs.read_archive(data).members
+        except Refusal as refusal:
+            raise refuse(refusal.diagnostics[0].code, name, f"early userspace is incomplete: {refusal.diagnostics[0].message}") from refusal
+        if EARLY_ENTRY not in members:
+            raise refuse("missing-early-entry", name, "the kernel would find no first program", EARLY_ENTRY)
+        count[name] = len(members)
+    return {"earlyEntry": EARLY_ENTRY, "copies": count}
 
 
 def check_root(iso: Path) -> dict:
@@ -97,7 +121,7 @@ def check_root(iso: Path) -> dict:
 
 def check(iso: Path, built: dict | None = None) -> dict:
     """Every part by itself, and the first damaged one. `built` is the "image" of a build receipt."""
-    rows = {row.firmware: row for row in targets.decode((ROOT / "image/targets.json").read_bytes()).rows if row.decision.status == "included"}
+    rows = planned()
     identity = {"file": iso.name, "bytes": iso.stat().st_size, "sha256": digest(iso)}
     checks: dict[str, Callable[[], dict]] = {
         "length": lambda: check_length(iso), "bios-catalog": lambda: route(iso, rows["bios"]), "efi-image": lambda: route(iso, rows["uefi"]),
