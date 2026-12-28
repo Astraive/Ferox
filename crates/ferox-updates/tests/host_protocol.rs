@@ -311,3 +311,80 @@ conversations! {
     an_unknown_failure_is_never_tried_again: "osi-188";
     a_late_cancel_is_no_cancel: "osi-189";
 }
+
+fn hello(capabilities: &[&str], mandatory: &[&str]) -> Value {
+    let mut hello = json!({
+        "message": "hello", "provider": "scud", "versions": {"from": 1, "to": 1}, "capabilities": capabilities,
+    });
+    if !mandatory.is_empty() {
+        hello["mandatory"] = json!(mandatory);
+    }
+    hello
+}
+
+/// A plan that rests on a way back, up to its preview.
+fn previewed() -> (Session, RequestId) {
+    let (mut session, _) = Session::new("this-machine".parse().unwrap());
+    let agreed = session.receive(&hello(&["rollback", "stable-plan-id"], &[]));
+    assert!(matches!(agreed, Meaning::Agreed(_)));
+    let request: RequestId = "question-1".parse().unwrap();
+    session
+        .preview(
+            request.clone(),
+            Digest::of("plan A"),
+            "host".parse().unwrap(),
+            &["rollback".to_owned()].into(),
+            Change::Update,
+        )
+        .unwrap();
+    let previewed = session.receive(&json!({
+        "message": "previewed", "version": 1, "request": request, "providerPlan": "p1",
+        "scope": {"installation": "this-machine", "root": "host"},
+    }));
+    assert!(matches!(previewed, Meaning::Previewed { .. }));
+    (session, request)
+}
+
+const NOBODY_ASKED: Meaning = Meaning::Orphan { request: None };
+
+#[test]
+fn a_guarantee_that_is_taken_back_after_the_preview_stops_the_change() {
+    for other in [
+        hello(&["stable-plan-id"], &[]),
+        hello(&["rollback", "stable-plan-id"], &["more"]),
+        hello(&["rollback", "rollforward", "stable-plan-id"], &[]),
+    ] {
+        let (mut session, request) = previewed();
+        assert_eq!(session.receive(&other), NOBODY_ASKED);
+        assert_eq!(session.apply(&request), Err(Held::TakenBack));
+        // Nor does the first word count again.
+        let first = hello(&["rollback", "stable-plan-id"], &[]);
+        assert_eq!(session.receive(&first), NOBODY_ASKED);
+        assert_eq!(session.apply(&request), Err(Held::TakenBack));
+    }
+    // The same word twice takes nothing back.
+    let (mut session, request) = previewed();
+    let same = hello(&["stable-plan-id", "rollback"], &[]);
+    assert_eq!(session.receive(&same), NOBODY_ASKED);
+    assert!(matches!(
+        session.apply(&request),
+        Ok(ToProvider::Apply { .. })
+    ));
+}
+
+#[test]
+fn a_hello_opens_no_session_again() {
+    let good = hello(&["rollback", "stable-plan-id"], &[]);
+    let (mut session, request) = previewed();
+    session.close();
+    assert_eq!(session.receive(&good), NOBODY_ASKED);
+    assert_eq!(session.agreement(), Err(&Held::NoProvider));
+    assert_eq!(session.apply(&request), Err(Held::NoProvider));
+
+    // The first one counts, also when the host cannot use it.
+    let (mut session, _) = Session::new("this-machine".parse().unwrap());
+    let duty = session.receive(&hello(&["rollback"], &["more"]));
+    assert!(matches!(duty, Meaning::Incompatible { .. }));
+    assert_eq!(session.receive(&good), NOBODY_ASKED);
+    assert_eq!(session.agreement(), Err(&Held::NoProvider));
+}

@@ -1,4 +1,7 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    mem,
+};
 
 use ferox_core::{
     Applying, CheckpointId, Completion, Digest, Effect, Generation, InstallationId, Journal,
@@ -30,6 +33,8 @@ pub enum Held {
     NoSharedVersion { ours: Versions, theirs: Versions },
     #[error("the provider does not have: {0:?}")]
     MissingCapabilities(BTreeSet<String>),
+    #[error("the provider has taken back what it said about itself")]
+    TakenBack,
     #[error("the request ID {0} was used before")]
     UsedRequest(RequestId),
     #[error("nothing was asked with the ID {0}, or it does not wait for this")]
@@ -79,9 +84,10 @@ pub enum Meaning {
         plan: Digest,
         ending: Ending,
     },
-    /// Nobody asked with this ID, or not for this. No question changes because of it.
+    /// Nobody asked with this ID, or not for this. No question changes because of it. Without an ID
+    /// it is a `hello` after the first one.
     Orphan {
-        request: RequestId,
+        request: Option<RequestId>,
     },
     /// The answer is about another machine or root. It is kept away from every plan.
     Quarantined {
@@ -139,6 +145,8 @@ impl Question {
 pub struct Session {
     installation: InstallationId,
     agreement: Result<Agreement, Held>,
+    /// Only the first one counts, and none after the end.
+    awaits_hello: bool,
     questions: BTreeMap<RequestId, Question>,
 }
 
@@ -148,6 +156,7 @@ impl Session {
         let session = Self {
             installation,
             agreement: Err(Held::NoProvider),
+            awaits_hello: true,
             questions: BTreeMap::new(),
         };
         (session, ToProvider::Hello { versions: VERSIONS })
@@ -241,6 +250,10 @@ impl Session {
             }
         };
         let about = request_of(&message).cloned();
+        if about.is_none() && !mem::take(&mut self.awaits_hello) {
+            self.hear_another_hello(message, mandatory.is_empty());
+            return Meaning::Orphan { request: None };
+        }
         if !mandatory.is_empty() {
             if let Some(question) = about.as_ref().and_then(|id| self.questions.get_mut(id)) {
                 question.disbelieve();
@@ -284,10 +297,38 @@ impl Session {
         Meaning::Agreed(agreement)
     }
 
+    /// Nobody asked for it, so nothing new is agreed on. If it is not what was agreed on, the plans
+    /// may rest on a guarantee that is gone, and nothing further is asked.
+    fn hear_another_hello(&mut self, message: FromProvider, is_understood: bool) {
+        let FromProvider::Hello {
+            provider,
+            versions,
+            capabilities,
+        } = message
+        else {
+            return;
+        };
+        let is_as_agreed = |agreement: &Agreement| {
+            is_understood
+                && agreement.provider == provider
+                && VERSIONS.shared(versions) == Some(agreement.version)
+                && agreement.capabilities == capabilities
+        };
+        if self
+            .agreement
+            .as_ref()
+            .is_ok_and(|known| !is_as_agreed(known))
+        {
+            self.agreement = Err(Held::TakenBack);
+        }
+    }
+
     fn hear(&mut self, request: RequestId, message: FromProvider) -> Meaning {
         let question = self.questions.get_mut(&request);
         let Some(question) = question.filter(|question| question.is_open()) else {
-            return Meaning::Orphan { request };
+            return Meaning::Orphan {
+                request: Some(request),
+            };
         };
         let found = match &message {
             FromProvider::Previewed { scope, .. }
@@ -342,7 +383,11 @@ impl Session {
                 },
                 _,
             ) => Ending::Refused(Failure::new(category, scope, detail)),
-            _ => return Meaning::Orphan { request },
+            _ => {
+                return Meaning::Orphan {
+                    request: Some(request),
+                };
+            }
         };
         question.stage = Stage::Over;
         Meaning::Ended {
@@ -356,6 +401,7 @@ impl Session {
     /// progress was. Nothing more can be asked.
     pub fn close(&mut self) -> Vec<(RequestId, Ending)> {
         self.agreement = Err(Held::NoProvider);
+        self.awaits_hello = false;
         let mut open = Vec::new();
         for (request, question) in &mut self.questions {
             if matches!(question.stage, Stage::Applying | Stage::Lost) {

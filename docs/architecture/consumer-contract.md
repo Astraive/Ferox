@@ -52,7 +52,7 @@ Scud can come to a system that has packages already. Ferox then compares pacman'
 
 `ferox-updates` holds the conversation about one update. Its [messages](../../crates/ferox-scud/src/contract.rs) are the same for every provider, and [nine written conversations](../../crates/ferox-updates/tests/host-protocol/) with their traces show each rule:
 
-- A version is agreed on first. Without a shared one, both ranges are named and nothing else is asked.
+- A version is agreed on first. Without a shared one, both ranges are named and nothing else is asked. Only the first `hello` counts. A later one that says anything else takes the agreement back, so a plan is not applied without the guarantee that it was shown with, and none opens a session that has ended.
 - A plan names the guarantees that it rests on. One that the provider lacks stops the question. An extra that the plan does not need is no problem.
 - Every answer names its request, its machine and its root. An answer to nobody's question changes nothing, and one about another machine is kept away from the plan.
 - A field that the host does not know is a note. An extension in `mandatory` that it does not know ends the question.
