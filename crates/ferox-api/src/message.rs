@@ -7,8 +7,9 @@ use serde_json::Value;
 /// The version of the protocol that this crate speaks.
 pub const PROTOCOL: Protocol = Protocol { major: 1, minor: 0 };
 
-/// Another `major` is another protocol. A higher `minor` has more operations or more fields in its
-/// answers, and changes nothing that was there.
+/// Another `major` is another protocol. A higher `minor` has more operations or more fields in
+/// `hello`, and changes nothing that was there. An answer that is a document, such as a status or a
+/// record, follows its own schema version instead.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Protocol {
     pub major: u16,

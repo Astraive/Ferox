@@ -1,7 +1,7 @@
 use std::io::{Read, Write};
 
-use ferox_core::{OperationId, Record, Status};
-use serde::Serialize;
+use ferox_core::{Document, OperationId, Record, Status, to_json};
+use serde_json::Value;
 
 use crate::{
     ErrorCode, FrameError, Hello, MAX_MESSAGE_BYTES, PROTOCOL, Refusal,
@@ -49,22 +49,30 @@ pub fn serve(service: &impl Service, stream: &mut (impl Read + Write)) -> Result
     }
 }
 
-fn dispatch(service: &impl Service, request: &Request) -> Result<serde_json::Value, Refusal> {
+fn dispatch(service: &impl Service, request: &Request) -> Result<Value, Refusal> {
     match request {
-        Request::Hello => json(&Hello {
+        Request::Hello => made(serde_json::to_value(Hello {
             protocol: PROTOCOL,
             operations: OPERATIONS.map(str::to_owned).to_vec(),
-        }),
-        Request::Status => json(&service.status()?),
-        Request::OperationRecord { id } => json(&service.operation_record(id)?),
+        })),
+        Request::Status => document(&service.status()?),
+        Request::OperationRecord { id } => service
+            .operation_record(id)?
+            .as_ref()
+            .map_or(Ok(Value::Null), document),
     }
 }
 
-fn json(answer: &impl Serialize) -> Result<serde_json::Value, Refusal> {
-    serde_json::to_value(answer).map_err(|error| Refusal::new(ErrorCode::Failed, error.to_string()))
+/// With its kind and schema version, so that a client can tell a later one from a damaged one.
+fn document(answer: &impl Document) -> Result<Value, Refusal> {
+    made(to_json(answer))
 }
 
-fn encode(id: Option<u64>, result: Result<serde_json::Value, Refusal>) -> Vec<u8> {
+fn made(answer: serde_json::Result<Value>) -> Result<Value, Refusal> {
+    answer.map_err(|error| Refusal::new(ErrorCode::Failed, error.to_string()))
+}
+
+fn encode(id: Option<u64>, result: Result<Value, Refusal>) -> Vec<u8> {
     let reply = ReplyMessage {
         protocol: PROTOCOL,
         id,

@@ -179,7 +179,12 @@ fn a_server_refuses_what_it_does_not_know() {
         reply(&system, &message)
     };
     assert_eq!(reply(&system, &good)["id"], 7);
-    assert!(reply(&system, &good)["answer"]["kernel"].is_object());
+    let status = &reply(&system, &good)["answer"];
+    assert_eq!(
+        (&status["kind"], &status["schemaVersion"]),
+        (&"ferox-status".into(), &1.into())
+    );
+    assert!(status["kernel"].is_object());
     // A later client that asks for nothing new.
     assert!(reply_to("protocol", json!({"major": 1, "minor": 3}))["answer"].is_object());
 
@@ -295,6 +300,72 @@ fn a_client_trusts_no_reply_that_does_not_fit() {
     assert!(matches!(
         client.status(),
         Err(ClientError::NotOffered("status"))
+    ));
+}
+
+/// A server of version 1.3: the answers of `System`, changed by `change`.
+struct Later<F>(System, F);
+
+impl<F: Fn(&mut Value)> Transport for Later<F> {
+    fn exchange(&mut self, message: &[u8]) -> Result<Vec<u8>, FrameError> {
+        let mut reply: Value = serde_json::from_slice(&answer(&self.0, message)).unwrap();
+        reply["protocol"]["minor"] = 3.into();
+        reply["later"] = true.into();
+        self.1(&mut reply["answer"]);
+        Ok(reply.to_string().into_bytes())
+    }
+}
+
+/// Each operation of 1.0 with a server of 1.3, as the table of the architecture page says.
+#[test]
+fn a_later_minor_version_works_and_a_later_document_is_named() {
+    let system = System::new();
+    let id = system.operate();
+    let mut client = Client::connect(Later(system, |answer: &mut Value| {
+        if answer.get("operations").is_some() {
+            answer["protocol"]["minor"] = 3.into();
+            answer["later"] = 1.into();
+        }
+    }))
+    .unwrap();
+    assert_eq!(client.server().protocol, Protocol { major: 1, minor: 3 });
+    assert!(client.status().is_ok());
+    assert!(client.operation_record(&id).unwrap().is_some());
+
+    let system = System::new();
+    let id = system.operate();
+    let mut client = Client::connect(Later(system, |answer: &mut Value| {
+        if answer.get("schemaVersion").is_some() {
+            answer["schemaVersion"] = 2.into();
+            answer["later"] = 1.into();
+        }
+    }))
+    .unwrap();
+    for (error, kind) in [
+        (client.status().unwrap_err(), "ferox-status"),
+        (client.operation_record(&id).unwrap_err(), "ferox-operation"),
+    ] {
+        assert!(matches!(&error, ClientError::UnsupportedDocument(_)));
+        assert_eq!(
+            error.to_string(),
+            format!(
+                "the answer cannot be used: this `{kind}` has schema version 2; this program knows only version 1"
+            )
+        );
+    }
+
+    // The version that this client knows, and yet not what the server wrote.
+    let system = System::new();
+    let id = system.operate();
+    let mut client = Client::connect(Later(system, |answer: &mut Value| {
+        if answer.get("approval").is_some() {
+            answer["approval"]["approver"]["uid"] = 1.into();
+        }
+    }))
+    .unwrap();
+    assert!(matches!(
+        client.operation_record(&id),
+        Err(ClientError::Malformed(_))
     ));
 }
 

@@ -1,7 +1,8 @@
 use std::io::{ErrorKind, Read, Write};
 
-use ferox_core::{OperationId, Record, Status};
+use ferox_core::{DocumentError, OperationId, Record, Status, from_value};
 use serde::de::DeserializeOwned;
+use serde_json::Value;
 
 use crate::{
     FrameError, Hello, PROTOCOL, Protocol, Refusal, Service, answer,
@@ -53,8 +54,20 @@ pub enum ClientError {
     OtherReply,
     #[error("the reply cannot be read: {0}")]
     Malformed(#[from] serde_json::Error),
+    /// The service has a later version of this document. Its other answers can still be read.
+    #[error("the answer cannot be used: {0}")]
+    UnsupportedDocument(#[source] DocumentError),
     #[error("the connection failed: {0}")]
     Connection(#[from] FrameError),
+}
+
+impl From<DocumentError> for ClientError {
+    fn from(error: DocumentError) -> Self {
+        match error {
+            DocumentError::Invalid(error) => Self::Malformed(error),
+            error => Self::UnsupportedDocument(error),
+        }
+    }
 }
 
 impl<T: Transport> Client<T> {
@@ -73,12 +86,14 @@ impl<T: Transport> Client<T> {
     }
 
     pub fn status(&mut self) -> Result<Status, ClientError> {
-        self.request(&Request::Status)
+        let answer = self.request(&Request::Status)?;
+        Ok(from_value(answer)?)
     }
 
     /// The record of an operation, or `None` if there is none with this ID.
     pub fn operation_record(&mut self, id: &OperationId) -> Result<Option<Record>, ClientError> {
-        self.request(&Request::OperationRecord { id: id.clone() })
+        let answer: Option<Value> = self.request(&Request::OperationRecord { id: id.clone() })?;
+        Ok(answer.map(from_value).transpose()?)
     }
 
     fn request<A: DeserializeOwned>(&mut self, request: &Request) -> Result<A, ClientError> {
