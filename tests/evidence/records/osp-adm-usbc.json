@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-USBC",
+  "deliverable": "platform-adm-usbc",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_usbc.py",
+    "revision": "ca57d06a5e9061a5423ccd66a1003c952d2335dfeda5bfdeb422ff45e8e8b7a2"
+  },
+  "cases": [
+    {
+      "id": "own-evidence",
+      "role": "reference",
+      "situation": "List the functions of a dock, and how each is seen.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Every function has a criterion, a success and a failure of its own.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "criteria": 5,
+        "failures": 5,
+        "functions": [
+          "charging",
+          "display-output",
+          "unplugging",
+          "usb-data",
+          "wired-network"
+        ]
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "criteria": 5,
+        "failures": 5,
+        "functions": [
+          "charging",
+          "display-output",
+          "unplugging",
+          "usb-data",
+          "wired-network"
+        ],
+        "status": "proposed",
+        "target": "dock-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "plug-is-no-promise",
+      "role": "contrasting",
+      "situation": "In a copy, admit a made-up dock whose data works, and use that receipt for its display and its charging.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "9adca6fcb16fe37ca7a846e3cb2297bf821cd45913e60ea03559e0ce0427f6c1"
+      },
+      "expected": "Only data passes. The port and the cable have to be named too.",
+      "required": {
+        "charging": "other-function",
+        "data": "Pass",
+        "display": "other-function",
+        "displayAlone": "Not run",
+        "plug": "not-covered",
+        "refused": {
+          "cable": "blocked",
+          "hostPort": "blocked"
+        }
+      },
+      "observed": {
+        "charging": "other-function",
+        "data": "Pass",
+        "display": "other-function",
+        "displayAlone": "Not run",
+        "plug": "not-covered",
+        "refused": {
+          "cable": "blocked",
+          "hostPort": "blocked"
+        }
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-CLAIM",
+  "deliverable": "platform-adm-claim",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_claim.py",
+    "revision": "e9db09a4e3ce2e33283445660729b8d21149283517c40b866bb6a2f51c9abbb8"
+  },
+  "cases": [
+    {
+      "id": "one-admitted-one-proposed",
+      "role": "reference",
+      "situation": "Ask the table for a guest that the owner admitted and for a laptop that is only proposed.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The two are told apart, and neither is called supported.",
+      "required": {
+        "guest": [
+          "admitted",
+          "first-candidate",
+          "Not run"
+        ],
+        "laptop": [
+          "proposed",
+          "long-term",
+          "not-admitted"
+        ]
+      },
+      "observed": {
+        "admitted": [
+          "x86_64-qemu-bios-kvm-optical",
+          "x86_64-qemu-uefi-kvm-optical"
+        ],
+        "guest": [
+          "admitted",
+          "first-candidate",
+          "Not run"
+        ],
+        "laptop": [
+          "proposed",
+          "long-term",
+          "not-admitted"
+        ]
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "vision-is-no-decision",
+      "role": "contrasting",
+      "situation": "Admit the laptop with the product vision as the reason, and then with no reason.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {
+        "changed-targets.json": "392793428243ae019d006de39715e76edd59452d0537f68be90ba166f5165e81"
+      },
+      "expected": "Both are refused: a direction is not the owner's decision about one machine.",
+      "required": {
+        "none": [
+          "missing-decision"
+        ],
+        "vision": [
+          "invalid-value",
+          "missing-decision"
+        ]
+      },
+      "observed": {
+        "none": [
+          "missing-decision"
+        ],
+        "vision": [
+          "invalid-value",
+          "missing-decision"
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}

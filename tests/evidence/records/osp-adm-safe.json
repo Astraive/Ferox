@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSP-ADM-SAFE",
+  "deliverable": "platform-adm-safe",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osp_adm_safe.py",
+    "revision": "6efbd652f17bcce2d0e00986e7a5388d9e8706e434c67607572952808f3a6360"
+  },
+  "cases": [
+    {
+      "id": "whole-request",
+      "role": "reference",
+      "situation": "Ask for a workstation with every question answered.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "The request may be put to the owner. That is not an approval.",
+      "required": {
+        "answer": "ready to ask the owner",
+        "result": "not-admitted",
+        "status": "proposed"
+      },
+      "observed": {
+        "answer": "ready to ask the owner",
+        "asks": [
+          "actions",
+          "approval",
+          "candidate",
+          "checkpoints",
+          "configuration",
+          "disposable",
+          "drivers",
+          "evidenceOwner",
+          "resourceOwner",
+          "restoration",
+          "writes"
+        ],
+        "result": "not-admitted",
+        "status": "proposed",
+        "target": "workstation-1",
+        "verdict": "Not run"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "without-consent",
+      "role": "contrasting",
+      "situation": "Leave out the owner's approval, the actions and the way back. Then ask for a device that nobody declared.",
+      "inputs": {
+        "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
+      },
+      "outputs": {},
+      "expected": "Each gap blocks the request, and so does the unknown device.",
+      "required": {
+        "refused": {
+          "actions": "blocked",
+          "approval": "blocked",
+          "disposable": "blocked",
+          "restoration": "blocked"
+        },
+        "result": "not-admitted",
+        "unknown": "unknown-target"
+      },
+      "observed": {
+        "refused": {
+          "actions": "blocked",
+          "approval": "blocked",
+          "disposable": "blocked",
+          "restoration": "blocked"
+        },
+        "result": "not-admitted",
+        "unknown": "unknown-target"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "This checks the table and its rules. No computer, cloud or dock was used, nobody's equipment was approved, and no function of a device was seen."
+  ]
+}
