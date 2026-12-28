@@ -3,6 +3,7 @@ from pathlib import Path
 import io
 import json
 import re
+import subprocess
 import sys
 import tarfile
 import unittest
@@ -50,11 +51,14 @@ class CommittedLockTest(unittest.TestCase):
                       (ROOT / "image/profile/pacman.conf").read_text())
 
     def test_same_recipe_as_the_checkout(self):
-        """After a change of the recipe, commit it and make the lock again with that commit."""
+        """After a change of the recipe, make the lock again. The id is git's own, and no commit is part of it."""
         self.assertEqual([(operation.id, operation.path) for operation in self.lock.recipe.operations],
                          [(stage, resolve.RECIPE) for stage in resolve.STAGES])
         self.assertEqual({operation.digest for operation in self.lock.recipe.operations},
                          {sha256((ROOT / resolve.RECIPE).read_bytes())})
+        blob = subprocess.run(["git", "hash-object", "--no-filters", ROOT / resolve.RECIPE], check=True,
+                              capture_output=True, text=True).stdout.strip()
+        self.assertEqual(self.lock.recipe.revision, f"git-sha1:{blob}")
 
     def test_same_build_requests_as_the_generator(self):
         self.assertEqual(self.lock.requested["build"], tuple(sorted(resolve.BUILD_PACKAGES)))

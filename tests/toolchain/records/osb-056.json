@@ -18,7 +18,7 @@
       "role": "reference",
       "situation": "Build a program that uses zlib against a root with the locked glibc and zlib.",
       "inputs": {
-        "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
+        "image/inputs.lock.json": "80aae74c461daad946cc61bb22a1e6025ee2b4889f015786b2c6e009c3c3f37e",
         "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {
@@ -64,7 +64,7 @@
       "role": "contrasting",
       "situation": "Leave zlib out of the target root and let the linker take the copy of the build system.",
       "inputs": {
-        "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
+        "image/inputs.lock.json": "80aae74c461daad946cc61bb22a1e6025ee2b4889f015786b2c6e009c3c3f37e",
         "image/toolchain.json": "816ae9d07ddd92e36c883c3b436208dc7c68c91996e4c59a77dbcbdfcac5d862"
       },
       "outputs": {
