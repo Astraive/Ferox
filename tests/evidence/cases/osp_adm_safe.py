@@ -13,11 +13,12 @@ def whole_request(work):
     return {**intake(known, "workstation-1"), "asks": sorted(known["consent"]["always"]), "result": asked(known, "workstation-1", "device-start")}
 
 
-@ticket.contrasting("Leave out the owner's approval, the actions and the way back. Then ask for a device that nobody declared.",
+@ticket.contrasting("Leave out the owner's approval, the actions, the way back and the word on costs. Then ask for a device that nobody declared.",
                     expected="Each gap blocks the request, and so does the unknown device.",
-                    require={"refused": {"approval": "blocked", "disposable": "blocked", "actions": "blocked", "restoration": "blocked"},
+                    require={"refused": {"approval": "blocked", "disposable": "blocked", "actions": "blocked", "restoration": "blocked",
+                                         "assumedCosts": "forbidden"},
                              "unknown": "unknown-target", "result": "not-admitted"}, inputs=(TABLE,))
 def without_consent(work):
     known = table(work)
-    return {**intake(known, "workstation-1", approval=None, disposable="", actions=None, restoration=None),
+    return {**intake(known, "workstation-1", approval=None, disposable="", actions=None, restoration=None, assumedCosts=None),
             "unknown": asked(known, "somebody-s-laptop", "device-start"), "result": asked(known, "workstation-1", "device-start")}

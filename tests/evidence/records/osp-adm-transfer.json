@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osp_adm_transfer.py",
-    "revision": "a4fcbc988189eca066cd58c6402574e01d79c386d71f71a8a905e5d17c32ec05"
+    "revision": "f69d6e17ca2c2ba1e6f4e2c378962efc6685929927a4a757d78dd7731ca0e197"
   },
   "cases": [
     {
@@ -49,7 +49,7 @@
     {
       "id": "private-record",
       "role": "contrasting",
-      "situation": "Add a raw log, a list of installed programs, a serial number and a field that nobody listed. Then hide an address, a home directory and a second line in public fields.",
+      "situation": "Add a raw log, a list of installed programs, a serial number and a field that nobody listed. Then hide addresses, home directories, a second line and a long list in public fields.",
       "inputs": {
         "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
       },
@@ -64,8 +64,12 @@
         },
         "repeated": [],
         "values": {
+          "/criterion": "too-long",
+          "/firmwareVersion": "private-value",
           "/layout": "private-value",
           "/publicModel": "private-value",
+          "/publicRevision": "private-value",
+          "/targetClass": "private-value",
           "/verdict": "private-value"
         }
       },
@@ -78,8 +82,12 @@
         },
         "repeated": [],
         "values": {
+          "/criterion": "too-long",
+          "/firmwareVersion": "private-value",
           "/layout": "private-value",
           "/publicModel": "private-value",
+          "/publicRevision": "private-value",
+          "/targetClass": "private-value",
           "/verdict": "private-value"
         }
       },

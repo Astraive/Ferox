@@ -17,17 +17,21 @@ def public_record(work):
     return {"exported": admission.shareable(table(work), PUBLIC)}
 
 
-@ticket.contrasting("Add a raw log, a list of installed programs, a serial number and a field that nobody listed. Then hide an address, "
-                    "a home directory and a second line in public fields.",
+@ticket.contrasting("Add a raw log, a list of installed programs, a serial number and a field that nobody listed. Then hide addresses, "
+                    "home directories, a second line and a long list in public fields.",
                     expected="The whole record is refused, with each reason, and the refusal doesn't repeat the values.",
                     require={"fields": {"/rawLog": "not-shareable", "/userInventory": "not-shareable", "/serialNumber": "not-shareable",
                                         "/colour": "not-shareable"},
-                             "values": {"/publicModel": "private-value", "/layout": "private-value", "/verdict": "private-value"},
+                             "values": {"/publicModel": "private-value", "/layout": "private-value", "/verdict": "private-value",
+                                        "/targetClass": "private-value", "/firmwareVersion": "private-value", "/publicRevision": "private-value",
+                                        "/criterion": "too-long"},
                              "repeated": []}, inputs=(TABLE,))
 def private_record(work):
     known = table(work)
     secret = {"rawLog": "boot messages", "userInventory": "one program", "serialNumber": "SN-0001", "colour": "grey"}
-    hidden = {"publicModel": "Example, 02:00:00:00:00:01", "layout": "files in /home/example", "verdict": "Pass\nand more"}
+    hidden = {"publicModel": "Example, 02:00:00:00:00:01", "layout": "files in /home/example", "verdict": "Pass\nand more",
+              "targetClass": "laptop 2001:db8::1", "firmwareVersion": "7, 02-00-00-00-00-01", "publicRevision": "C:\\Users\\example",
+              "criterion": "one more program, " * 20}
 
     def refused(record):
         return {item["path"]: item["code"] for item in evidence.refusals(lambda: admission.shareable(known, PUBLIC | record))}

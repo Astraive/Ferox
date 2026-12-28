@@ -6,6 +6,7 @@ from target_fixture import LIMIT, TABLE, asked, table
 
 ticket = evidence.Ticket("HWD-001", "Compatibility and access matrix", limits=(LIMIT,))
 RECEIPTS = tuple(f"tests/boot/observed/boot-{name}-receipts.json" for name in ("bios", "uefi"))
+INSTALLED = "tests/installer/observed/install-bios-receipts.json"
 
 
 BIOS, UEFI = "x86_64-qemu-bios-kvm-optical", "x86_64-qemu-uefi-kvm-optical"
@@ -27,15 +28,17 @@ def matrix(work):
             "supported": any(admission.verdict(known, target, "live-console", one)["supported"] for target, one in seen.items())}
 
 
-@ticket.contrasting("Withhold one receipt, use the other firmware's instead, and ask for a computer, an encrypted root, Secure Boot and a speech review.",
+@ticket.contrasting("Withhold one receipt, use the other firmware's instead, offer the installation on the proposed guest with disks to the admitted one, and ask for a computer, an encrypted root, Secure Boot and a speech review.",
                     expected="A missing receipt is Not run, a wrong one is refused, and nothing that the owner hasn't admitted gets a verdict.",
-                    require={"withheld": "Not run", "otherFirmware": "other-machine", "computer": "not-admitted", "encryptedRoot": "not-admitted",
+                    require={"withheld": "Not run", "otherFirmware": "other-target, other-machine", "guestWithDisks": "other-target", "computer": "not-admitted", "encryptedRoot": "not-admitted",
                              "secureBoot": "not-admitted", "combined": "not-admitted", "speech": "not-admitted", "driversInAGuest": "not-covered"},
-                    inputs=(TABLE, RECEIPTS[0]))
+                    inputs=(TABLE, RECEIPTS[0], INSTALLED))
 def gaps(work):
     known = table(work)
     bios = evidence.parse_json((work / Path(RECEIPTS[0]).name).read_bytes())[0]
+    installed = next(one for one in evidence.parse_json((work / Path(INSTALLED).name).read_bytes()) if one["criterionId"] == "INSTALL-VM")
     return {"withheld": asked(known, BIOS, "live-console"), "otherFirmware": asked(known, UEFI, "live-console", bios),
+            "guestWithDisks": asked(known, BIOS, "install", installed),
             "computer": asked(known, "workstation-1", "device-start"), "encryptedRoot": asked(known, "guest-luks2-root", "install"),
             "secureBoot": asked(known, "guest-uefi-secure-boot", "live-console"), "combined": asked(known, "guest-combined", "install"),
             "speech": asked(known, "workstation-1", "accessible-console"), "driversInAGuest": asked(known, BIOS, "physical-drivers", bios)}

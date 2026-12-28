@@ -23,6 +23,6 @@ def own_row(work):
                     inputs=(TABLE,))
 def no_desktop_from_a_console(work):
     known = table(work, lambda document: admit(document, "headless-1", "Example Board 1", "revision A"))
-    seen = receipt("HEADLESS/console-start", "physical", "Example Board 1, revision A, serial console")
+    seen = receipt("headless-1", "HEADLESS/console-start", "physical", "Example Board 1, revision A, serial console")
     return {"console": asked(known, "headless-1", "console-start", seen), "desktop": asked(known, "headless-1", "desktop-display", seen),
             "needed": functions(known, "headless", needed=True)}

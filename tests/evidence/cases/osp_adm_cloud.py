@@ -22,5 +22,5 @@ def whole_request(work):
 def nothing_assumed(work):
     known = table(work)
     return {**intake(known, "cloud-machine-1", provider=None, account=None, accessWindow=" ", assumedCosts=True),
-            "localGuest": asked(known, "x86_64-qemu-uefi-kvm-optical", "first-start", receipt("CLOUD/first-start", "vm", "made up")),
+            "localGuest": asked(known, "x86_64-qemu-uefi-kvm-optical", "first-start", receipt("x86_64-qemu-uefi-kvm-optical", "CLOUD/first-start", "vm", "made up")),
             "seenOnlyInACloud": functions(known, "cloud", evidence=["cloud"]) == functions(known, "cloud")}
