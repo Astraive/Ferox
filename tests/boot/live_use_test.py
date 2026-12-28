@@ -160,10 +160,11 @@ def time_state(cases, vm):
     honest = {"status": 0, "synchronized": "no", "service": "inactive", "zone": "UTC (UTC, +0000)", "date": "UTC +0000", "readable": True,
               "timesyncd": "inactive", "interfaces": ["lo"]}
     seen = clock(cases, vm)
-    distance = abs(int(cases.ask(vm, "date +%s")) - int(cases.ask(vm, "sudo hwclock --show --utc | date +%s -f -")))
+    # The kernel's own reading. hwclock waits for a tick of the clock, which QEMU's UEFI machine does not always send.
+    distance = abs(int(cases.ask(vm, "date +%s")) - int(cases.ask(vm, "cat /sys/class/rtc/rtc0/since_epoch")))
     for criterion, expected in (("OSB-187/offline", "Show the configured fallback and honest sync status."),
                                 ("OSB-295/offline", "Record the actual offline status and selected fallback.")):
-        cases.case(criterion, "Read the clock, the zone and the synchronization with timedatectl, date and hwclock, without a network.",
+        cases.case(criterion, "Read the clock, the zone and the synchronization with timedatectl and date, and the computer's clock from the kernel, without a network.",
                    expected=expected, require={**honest, "followsTheComputersClock": True},
                    observed={**seen, "followsTheComputersClock": distance <= 2, "secondsApart": distance})
     link = cases.ask(vm, "readlink /etc/localtime")
