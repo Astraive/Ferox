@@ -134,7 +134,7 @@ def run(args) -> bool:
         transcript = json.loads(line.split("TRANSCRIPT ", 1)[1]) if line else {}
 
     subject = {"kind": "source", "identity": f"Scud {revision}, {version}", "sha256": digest}
-    comparison = transcript.get("comparison", {})
+    comparison, doubtful = transcript.get("comparison", {}), transcript.get("doubtful", {})
     checks = {
         "the conversation": done.returncode == 0 and bool(line),
         "the version names the revision": revision.startswith(re.sub(r".*revision ([0-9a-f]+).*", r"\1", version)),
@@ -146,12 +146,15 @@ def run(args) -> bool:
     }
     result, reason = verdict(checks)
     good = receipt(args, "OSI-190/pinned-provider", result, subject,
-                   f"Ferox asked {version} through its client and compared the answers with the written conversation in "
+                   f"A test program of Ferox with the SHA-256 {sha256(args.tests)} asked {version} through its client and compared the answers with the written conversation in "
                    f"provider-transcript/expected.json. Observed: {json.dumps(transcript.get('conversation'))}. Paths of the root "
                    f"that are different afterwards: {written}. Checks: {json.dumps(checks)}", [ROOT_LIMIT, KEY_LIMIT], reason)
     checks = {
         "pacman's own word on who was asked for": comparison.get("keptExplicit") == sorted(native["explicit"]),
         "the needed ones": comparison.get("dependencies") == sorted(native["dependency"]),
+        "no removal is offered in doubt": (
+            [difference["package"] for difference in doubtful.get("differences", [])], doubtful.get("unknownReason"),
+            doubtful.get("mayOfferCleanup")) == (["ferox-asked-for", "ferox-needed"], ["ferox-needed"], False),
         "both made-up packages": "ferox-asked-for" in native["explicit"] and "ferox-needed" in native["dependency"],
         "no difference": comparison.get("differences") == [] and comparison.get("unknownReason") == [],
         "no write outside of Scud's state": not written,
@@ -162,8 +165,9 @@ def run(args) -> bool:
                    f"others need, with ferox-asked-for and ferox-needed among them, which were there before Scud. Ferox compared "
                    f"pacman's files with Scud's inventory: {len(comparison.get('keptExplicit', []))} and "
                    f"{len(comparison.get('dependencies', []))}, sources {comparison.get('native')} and {comparison.get('provider')}. "
-                   f"Checks: {json.dumps(checks)}",
-                   [ROOT_LIMIT, "No profile exists yet, so none could claim a package."], reason) and good
+                   f"Then the test left out one reason of Scud's answer and changed one architecture: "
+                   f"{json.dumps(doubtful.get('differences'))}. Checks: {json.dumps(checks)}",
+                   [ROOT_LIMIT, "The second answer was changed by the test. Scud never gave it.", "No profile exists yet, so none could claim a package."], reason) and good
 
 
 def main() -> int:

@@ -8,8 +8,8 @@ use std::{collections::BTreeSet, env, fs, os::unix::fs::PermissionsExt, path::Pa
 
 use ed25519_dalek::{Signer, SigningKey};
 use ferox_core::{
-    Comparison, CompatibilityManifest, Digest, ProviderPin, Role, SignedStatement, Statement,
-    Surface, Timestamp, compare_inventories,
+    Comparison, CompatibilityManifest, Digest, InstallReason, ProviderPin, Role, SignedStatement,
+    Statement, Surface, Timestamp, compare_inventories,
 };
 use ferox_scud::{
     Authority, Connection, Pinned, Program, TrustedTime,
@@ -236,11 +236,21 @@ fn the_real_scud_of_one_revision_answers_the_same() {
     let native = pacman_inventory(Path::new("/var/lib/pacman/local")).unwrap();
     let provider = connection.inventory(now()).unwrap();
     let comparison: Comparison = compare_inventories(&native, &provider);
+    // The same answer, as if Scud had left out one reason and named another architecture.
+    let mut other = provider.clone();
+    for (name, record) in &mut other.packages {
+        match name.as_str() {
+            "ferox-needed" => record.reason = InstallReason::Unknown,
+            "ferox-asked-for" => record.architecture = "i686".to_owned(),
+            _ => {}
+        }
+    }
+    let doubtful = compare_inventories(&native, &other);
     println!(
         "TRANSCRIPT {}",
         json!({
             "interface": Digest::of(INTERFACE), "program": connection.program_digest(), "conversation": transcript,
-            "executionHeldFor": connection.negotiation().holds(Surface::NativeExecution), "comparison": comparison,
+            "executionHeldFor": connection.negotiation().holds(Surface::NativeExecution), "comparison": comparison, "doubtful": doubtful,
             "receipts": connection.receipts(now()).unwrap(), "isolatedRoots": connection.isolated_roots(now()).unwrap(),
         })
     );
