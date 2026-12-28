@@ -20,17 +20,19 @@ sys.path[:0] = [str(HERE.parents[1] / "tests/boot"), str(HERE)]
 
 from disk_contents import copy, fingerprint  # noqa: E402
 from guest_cases import main  # noqa: E402
-from install_cases import (FINISHED, HEALTHY, STAGES, USER, USER_PROMPT, Installer, Machine, blank, copy_of, installed, kept_name, log_in,  # noqa: E402
+from install_cases import (FINISHED, HEALTHY, STAGES, USER, USER_PROMPT, Installer, Machine, blank, copy_of, installed, log_in,  # noqa: E402
                            start)
 from serial_vm import ROOT_PROMPT, SerialTimeout  # noqa: E402
 
 TEXT = "/usr/share/ferox/recovery.txt"
 # The commands of that text, in its order. test_recovery_text.py compares both, and the scenario `text` runs what the text says.
-LIST, SHOW, RESTORE, REBOOT, CHOOSE, TAKE, DELETE = COMMANDS = (
+LIST, SHOW, RESTORE, REBOOT, DISK_LIST, DISK_SHOW, CHOOSE, TAKE, DELETE = COMMANDS = (
     "sudo ferox-restore",
     "sudo ferox-restore --snapshot NAME",
     "sudo ferox-restore --snapshot NAME --restore",
     "sudo reboot",
+    "sudo ferox-restore --disk DISK",
+    "sudo ferox-restore --disk DISK --snapshot NAME",
     "sudo ferox-restore --disk DISK --snapshot NAME --restore",
     'sudo ferox-restore --take NAME --reason "REASON"',
     "sudo ferox-restore --delete NAME")
@@ -468,66 +470,211 @@ def plain_terminal(cases):
 # --- The text for the bad day -------------------------------------------------------------------------------------
 
 
+def checked_text_commands(text):
+    commands = commands_in(text)
+    if commands != COMMANDS:
+        raise SerialTimeout("the recovery guide's command sequence differs from the reviewed commands")
+    return dict(zip(COMMANDS, commands))
+
+
+def run_text_command(vm, line, slow, *, confirm=False, prompt_context=None, **words):
+    """Type a reviewed command; answer only an explicitly expected mutation prompt."""
+    confirmations = {
+        RESTORE: "To restore, type the name of the snapshot.",
+        CHOOSE: "To restore, type the name of the snapshot.",
+        DELETE: "Deleting cannot be undone. To delete, type the name.",
+    }
+    question = confirmations.get(line)
+    if line not in COMMANDS or confirm != (question is not None) or (confirm and not words.get("NAME")):
+        raise SerialTimeout("the recovery command and its confirmation mode do not match")
+    for word, value in words.items():
+        line = line.replace(word, value)
+    vm.settle()
+    vm.send(f"{line}; echo \"ended with $?.\"\r")
+    end = vm.expect(r"([\s\S]*?)(?:(Anything else cancels: )|^ended with (\d+)\.\n)", 300 * slow)
+    said = end[1]
+    if end[2]:
+        if not confirm or question not in (row.strip() for row in said.splitlines()):
+            raise SerialTimeout("unexpected recovery confirmation prompt; no answer sent")
+        if prompt_context is not None and not prompt_context(said):
+            raise SerialTimeout("recovery confirmation context differs from the fixture; no answer sent")
+        vm.settle()
+        vm.send(words["NAME"] + "\r")
+        end = vm.expect(r"([\s\S]*?)()^ended with (\d+)\.\n", 300 * slow)
+        said += end[1]
+    elif confirm and end[3] == "0":
+        raise SerialTimeout("recovery mutation reported success without a confirmation prompt")
+    vm.expect(ROOT_PROMPT, 60 * slow)
+    return int(end[3]), said
+
+
 def text(cases):
     """Work through the recovery text as it is on the medium and on the installed system. Only the words in capitals are filled in."""
     disk, other = copy_of(cases, "text"), cases.other
     other_before = fingerprint(other)
 
-    def do(vm, line, **words):
-        """Type a line of the text. When it asks for the name again, give it."""
-        for word, value in words.items():
-            line = line.replace(word, value)
+    def need(condition, reason):
+        if not condition:
+            raise SerialTimeout(f"recovery walkthrough stopped: {reason}")
+
+    def do(vm, line, *, expected=0, **words):
+        status, said = run_text_command(vm, line, cases.slow, **words)
+        need(status == expected, f"{line!r} ended with status {status}, expected {expected}")
+        return status, said
+
+    transitions = []
+
+    def stop_guest(vm, command, reason, timeout):
+        # SerialVM uses -no-reboot and reports the QMP SHUTDOWN reason with
+        # the QEMU process exit status. Neither alone proves a clean transition.
         vm.settle()
-        vm.send(f"{line}; echo \"ended with $?.\"\r")
-        end = vm.expect(r"([\s\S]*?)(?:(Anything else cancels: )|^ended with (\d+)\.\n)", 300 * cases.slow)
-        said = end[1]
-        if end[2]:
-            vm.settle()
-            vm.send(words["NAME"] + "\r")
-            end = vm.expect(r"([\s\S]*?)()^ended with (\d+)\.\n", 300 * cases.slow)
-            said += end[1]
-        vm.expect(ROOT_PROMPT, 60 * cases.slow)
-        return int(end[3]), said
+        vm.send(command + "\r")
+        status = vm.wait_exit(timeout * cases.slow)
+        observed = vm.exit_reason
+        need(type(status) is int and status == 0 and observed == reason,
+             f"{command!r} ended the guest with status {status}, reason {observed!r}; expected 0 and {reason!r}")
+        transitions.append({"command": command, "status": status, "reason": observed})
+        return status
+
+    def disk_context(here, *, medium=False):
+        # These serial numbers are assigned by SerialVM to the explicitly
+        # attached scratch images; do not rely on a device path alone.
+        paths = "/dev/vda /dev/vdb" if medium else "/dev/vda"
+        status, output = here.run(f"lsblk -dnro NAME,SERIAL {paths}")
+        expected = [("vda", "ferox-disk0")] + ([("vdb", "ferox-disk1")] if medium else [])
+        need(status == 0 and sorted(tuple(row.split()) for row in output.splitlines()) == expected,
+             "the guest disk serials do not match the attached fixture")
+
+    def installed_context(here):
+        need(here.health == HEALTHY, "the installed fixture did not reach the expected usable root")
+        disk_context(here)
+        status, output = here.run("findmnt -nro SOURCE,UUID,FSTYPE,FSROOT /")
+        match = re.fullmatch(r"(/dev/vda[1-9][0-9]*)(?:\[/@\])? "
+                             r"([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}) btrfs /@", output.strip())
+        need(status == 0 and match is not None, "the installed fixture root identity is missing or wrong")
+        return match.groups()
+
+    def listing_context(output, *, medium=False):
+        rows = [row.strip() for row in output.splitlines()]
+        need([row for row in rows if row.startswith("Ferox on ")] == [f"Ferox on {node}, file system {uuid}:"],
+             "the listed root partition or filesystem UUID differs from the fixture")
+        mode = "This computer runs from another medium." if medium else "In use now: the current system."
+        need(mode in rows, "the listed recovery root is not in the expected boot context")
+        good = [row for row in rows if re.match(r"good\s", row)]
+        match = re.fullmatch(r"good\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s+it works", good[0]) if len(good) == 1 else None
+        need(match is not None, "the recorded good snapshot is absent, ambiguous or incomplete")
+        return match[1] + " it works"
+
+    def preview_context(output):
+        rows = [row.strip() for row in output.splitlines()]
+        return [row for row in rows if row.startswith("Snapshot:")] == [f"Snapshot:  good, on {node}"]
+
+    def checked_preview(output):
+        need(preview_context(output), "the preview does not identify the intended snapshot and root")
+        rows = [row.strip() for row in output.splitlines()]
+        need("Preview only: nothing was changed. To restore: ferox-restore --snapshot good --restore" in rows,
+             "the read-only preview completion is missing")
+        taken = [row for row in rows if row.startswith("Taken:")]
+        match = re.fullmatch(r"Taken:\s+(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} it works)", taken[0]) if len(taken) == 1 else None
+        need(match is not None, "the preview does not identify the recorded snapshot time and reason")
+        return match[1]
+
+    def expected_restore_prompt(output):
+        return preview_context(output) and [" ".join(row.split()) for row in output.splitlines()
+                                            if row.strip().startswith("Taken:")] == [f"Taken: {taken}"]
+
+    def completed_restore(output):
+        rows = [row.strip() for row in output.splitlines()]
+        matches = [re.fullmatch(r"Restored: good\. The replaced system is (replaced-\d{8}-\d{6}(?:-\d+)?)\.", row)
+                   for row in rows]
+        names = [match[1] for match in matches if match]
+        need(len(names) == 1 and "Restart now: what is written to / before that goes to the replaced system." in rows,
+             "restore did not report a complete exchange with a named replaced system")
+        return names[0]
 
     ran = []
     with installed(cases, disk, "text-before") as vm:
         here = Machine(cases, vm, cases.password)
-        on_disk = here.ask(f"cat {TEXT}")
-        lines = dict(zip(COMMANDS, commands_in(on_disk)))
+        node, uuid = installed_context(here)
+        status, on_disk = here.run(f"cat {TEXT}")
+        need(status == 0, "the installed recovery text could not be read successfully")
+        lines = checked_text_commands(on_disk)
         ran += [do(vm, lines[TAKE], NAME="good", REASON="it works")[0]]
         status, said = do(vm, lines[LIST])
-        ran += [status, 0 if re.search(r"good .* it works", said) else 1, do(vm, lines[SHOW], NAME="good")[0]]
+        taken = listing_context(said)
+        ran += [status]
+        status, said = do(vm, lines[SHOW], NAME="good")
+        need(checked_preview(said) == taken, "the initial snapshot differs from its listing")
+        ran += [status]
         here.do("rm /boot/vmlinuz-linux && sync -f /")
-        here.power_off()
+        stop_guest(vm, "poweroff", "guest-shutdown", 180)
     with cases.boot("text-medium", disks=(disk, other)) as vm:
         here = Installer(cases, vm)
-        on_medium, greeting = here.ask(f"cat {TEXT}"), here.ask("cat /etc/motd.d/*")
-        lines = dict(zip(COMMANDS, commands_in(on_medium)))
-        several, said = do(vm, lines[LIST])
-        status, output = do(vm, lines[CHOOSE], DISK="/dev/vda", NAME="good")
+        status, on_medium = here.run(f"cat {TEXT}")
+        need(status == 0, "the live recovery text could not be read successfully")
+        status, greeting = here.run("cat /etc/motd.d/*")
+        need(status == 0, "the live greeting could not be read successfully")
+        lines = checked_text_commands(on_medium)
+        head = on_medium.partition("\n1. ")[0]
+        need(on_disk == on_medium and TEXT in greeting and max(map(len, on_medium.splitlines())) <= 80
+             and "does NOT bring back files in /home" in head and "NOT a backup" in head,
+             "the live recovery text differs from the reviewed installed text or lacks its scope")
+        disk_context(here, medium=True)
+        several, said = do(vm, lines[LIST], expected=1)
+        candidate_rows = [row.split() for row in said.splitlines() if row.strip().startswith("/dev/")]
+        need("There are several Ferox systems. Choose one with --disk:" in said.splitlines()
+             and "ferox-restore: no disk was chosen" in said.splitlines()
+             and sorted((row[0], row[-1]) for row in candidate_rows) == [("/dev/vda", "ferox-disk0"), ("/dev/vdb", "ferox-disk1")],
+             "the unselected recovery did not refuse with the two expected fixture disks")
+        listed, listing = do(vm, lines[DISK_LIST], DISK="/dev/vda")
+        need(listing_context(listing, medium=True) == taken, "the live listing identifies a different snapshot")
+        ran += [listed]
+        previewed, preview = do(vm, lines[DISK_SHOW], DISK="/dev/vda", NAME="good")
+        need(checked_preview(preview) == taken, "the selected snapshot differs from the installed preview")
+        ran += [previewed]
+        status, output = do(vm, lines[CHOOSE], confirm=True, prompt_context=expected_restore_prompt, DISK="/dev/vda", NAME="good")
         ran += [status]
-        here.power_off()
-    replaced_name = kept_name(output)
+        replaced_name = completed_restore(output)
+        stop_guest(vm, "poweroff", "guest-shutdown", 120)
+    need(fingerprint(other) == other_before, "the unrelated fixture disk changed during the live restore")
     with installed(cases, disk, "text-after") as vm:
         here = Machine(cases, vm, cases.password)
         healthy = here.health
-        ran += [do(vm, lines[DELETE], NAME=replaced_name)[0], do(vm, lines[RESTORE], NAME="good")[0]]
-        vm.settle()
-        vm.send(lines[REBOOT] + "\r")
-        vm.wait_exit(180 * cases.slow)
+        need(installed_context(here) == (node, uuid), "the restored fixture is not the recorded installed root")
+
+        def expected_delete_prompt(output):
+            rows = [row.strip() for row in output.splitlines()]
+            return any(re.fullmatch(rf"{re.escape(replaced_name)}\s+.*\bset aside by a restore(?:, NOT complete)?", row)
+                       for row in rows)
+
+        status, deleted = do(vm, lines[DELETE], confirm=True, prompt_context=expected_delete_prompt, NAME=replaced_name)
+        need(any(row.strip().startswith(f"Deleted: {replaced_name}. Free space: ") for row in deleted.splitlines()),
+             "deletion did not report the intended replaced system")
+        ran += [status]
+        status, restored = do(vm, lines[RESTORE], confirm=True, prompt_context=expected_restore_prompt, NAME="good")
+        completed_restore(restored)
+        ran += [status]
+        ran += [stop_guest(vm, lines[REBOOT], "guest-reset", 180)]
     with start(cases, disk, "text-last") as vm:
         last = log_in(cases, vm, cases.password)
     head = on_medium.partition("\n1. ")[0]
     cases.case("DOCX-002/commands", "Take a snapshot, delete the kernel, and get the system back from the live medium, with nothing but the commands of the recovery "
                "text, as they are on the medium and on the installed system.",
                expected="Each command works as the text has it. The text is the same in both places, and says first what does not come back and that a snapshot is no backup.",
-               require={"commands": list(COMMANDS), "sameText": True, "ran": [0] * 7, "several": [1, True], "healthy": HEALTHY, "last": HEALTHY, "otherDiskUnchanged": True,
-                        "first": [True, True], "greeting": True, "columns": True},
+               require={"commands": list(COMMANDS), "sameText": True, "ran": [0] * 9, "several": [1, True], "healthy": HEALTHY, "last": HEALTHY, "otherDiskUnchanged": True,
+                        "first": [True, True], "greeting": True, "columns": True,
+                        "transitions": [{"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                                        {"command": "poweroff", "status": 0, "reason": "guest-shutdown"},
+                                        {"command": REBOOT, "status": 0, "reason": "guest-reset"}]},
                observed={"commands": list(commands_in(on_medium)), "sameText": on_disk == on_medium, "ran": ran, "several": [several, "Choose one with --disk" in said],
                          "healthy": healthy, "last": last, "otherDiskUnchanged": fingerprint(other) == other_before,
                          "first": ["does NOT bring back files in /home" in head, "NOT a backup" in head], "greeting": TEXT in greeting,
-                         "columns": max(map(len, on_medium.splitlines())) <= 80},
-               limits=("A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try.",))
+                         "columns": max(map(len, on_medium.splitlines())) <= 80, "fixtureRoot": {"partition": node, "uuid": uuid},
+                         "transitions": transitions},
+               limits=("A program typed the commands. Whether a person finds the way with the text alone is for a reviewer to try.",
+                       "The reboot status in ran is the observed QEMU process exit status; transitions also record the QMP reason for each stop.",
+                       "This command-sequence case does not independently establish the approved target and recovered generation, "
+                       "or compare all the unrelated-data sentinel evidence required by the guide."))
     disk.unlink()
 
 
