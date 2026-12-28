@@ -38,15 +38,29 @@ struct Tagged {
 
 /// Fails only for a type that JSON cannot express, such as a map whose keys are no strings.
 pub fn to_json<T: Document>(document: &T) -> Result<Value, serde_json::Error> {
+    tagged::<T>(document)
+}
+
+/// The fields as a document of the type `T`. A document that holds a digest of itself needs the
+/// form without it.
+pub(crate) fn tagged<T: Document>(fields: &impl Serialize) -> Result<Value, serde_json::Error> {
     serde_json::to_value(Tagged {
         kind: T::KIND.to_owned(),
         schema_version: T::SCHEMA_VERSION,
-        fields: serde_json::from_value(serde_json::to_value(document)?)?,
+        fields: serde_json::from_value(serde_json::to_value(fields)?)?,
     })
 }
 
 pub fn from_json<T: Document>(contents: &[u8]) -> Result<T, DocumentError> {
-    let tagged: Tagged = serde_json::from_slice(contents)?;
+    read(serde_json::from_slice(contents)?)
+}
+
+/// The same for a document inside other JSON, such as an answer of the local protocol.
+pub fn from_value<T: Document>(value: Value) -> Result<T, DocumentError> {
+    read(serde_json::from_value(value)?)
+}
+
+fn read<T: Document>(tagged: Tagged) -> Result<T, DocumentError> {
     if tagged.kind != T::KIND {
         return Err(DocumentError::OtherKind {
             found: tagged.kind,

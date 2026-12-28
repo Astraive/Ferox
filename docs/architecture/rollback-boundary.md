@@ -12,7 +12,7 @@ A restore puts a writable copy of a snapshot in the place of `@`. So the answer 
 | Other service data in `/var/lib`, such as a database | **Returns** | What was stored after the snapshot is gone from the restored system. The replaced system still has it. |
 | `/etc/passwd` and `/etc/shadow`: accounts and passwords | **Return** | An older password is valid again. An account made after the snapshot is gone, but its files in `/home` stay, with a number instead of a name as their owner. |
 | `/home` (`@home`) | **Stays** | A program that went back can meet settings in `/home` that a newer version wrote. |
-| `/var/log` (`@log`) | **Stays** | None. |
+| `/var/log` (`@log`), with [the records of Ferox's operations](rust-workspace.md#records) | **Stays** | None. |
 | `/.snapshots` (`@snapshots`) | **Stays** | None. |
 | A subvolume inside `@`, such as `/var/lib/machines` | **Not covered** | A snapshot leaves it out, and the restored system has an empty directory there. The data stays in the replaced system. |
 | The EFI partition, `/efi` | **Stays** | A newer GRUB than the restored modules. See below. |

@@ -1,0 +1,187 @@
+{
+  "approval": {
+    "approvedAt": "2026-12-27T13:07:00.5Z",
+    "approver": {
+      "kind": "service",
+      "name": "feroxd"
+    },
+    "expiresAt": "2026-12-27T14:07:00.5Z",
+    "fingerprint": "sha256:c1690755f9c50415e4f252ccad11a03f9e9a9f9a546ee553cd343d9c8549623b",
+    "operation": "20261227T130700Z-9f86d081884c7d65",
+    "policy": "policy-1",
+    "scope": [
+      "activation",
+      "boot",
+      "checkpoint",
+      "download",
+      "file",
+      "network",
+      "package",
+      "packageIntent",
+      "reboot",
+      "service",
+      "storage"
+    ],
+    "target": {
+      "generation": "H0",
+      "root": "host"
+    }
+  },
+  "digest": "sha256:dabb66edb9c0b70237d61c1e50a054ae544b98603bfb254e91c3d5d6a5445f6a",
+  "history": [
+    {
+      "at": "2026-12-27T13:07:01Z",
+      "state": {
+        "name": "approved"
+      }
+    },
+    {
+      "at": "2026-12-27T13:07:02.25Z",
+      "state": {
+        "checkpoint": "before-1",
+        "name": "applying"
+      }
+    },
+    {
+      "at": "2026-12-27T13:08:00Z",
+      "state": {
+        "name": "finished",
+        "outcome": {
+          "completion": "partial",
+          "message": "it stopped",
+          "observed": [
+            {
+              "after": "1.8.1-1",
+              "before": null,
+              "kind": "package",
+              "subject": "jq"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "at": "2026-12-27T15:00:00Z",
+      "state": {
+        "by": {
+          "kind": "user",
+          "uid": 0
+        },
+        "name": "reconciled",
+        "note": "jq is there",
+        "observed": [
+          {
+            "after": "1.8.1-1",
+            "before": null,
+            "kind": "package",
+            "subject": "jq"
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "ferox-operation",
+  "plan": {
+    "fingerprint": "sha256:c1690755f9c50415e4f252ccad11a03f9e9a9f9a546ee553cd343d9c8549623b",
+    "proposal": {
+      "effects": [
+        {
+          "after": "enabled",
+          "before": null,
+          "kind": "activation",
+          "subject": "export:jq"
+        },
+        {
+          "after": "7.3.8-arch1-1",
+          "before": "7.3.7-arch1-1",
+          "kind": "boot",
+          "subject": "linux"
+        },
+        {
+          "after": "taken",
+          "before": null,
+          "kind": "checkpoint",
+          "subject": "before-1"
+        },
+        {
+          "after": "ready",
+          "before": null,
+          "kind": "download",
+          "subject": "jq-1.8.1-1-x86_64.pkg.tar.zst"
+        },
+        {
+          "after": "sha256:1",
+          "before": "sha256:0",
+          "kind": "file",
+          "subject": "/etc/jq/Grüße.conf"
+        },
+        {
+          "after": "up",
+          "before": "down",
+          "kind": "network",
+          "subject": "wlan0"
+        },
+        {
+          "after": "1.8.1-1",
+          "before": null,
+          "kind": "package",
+          "subject": "jq"
+        },
+        {
+          "after": null,
+          "before": "8.6-1",
+          "kind": "package",
+          "subject": "nano"
+        },
+        {
+          "after": "explicit",
+          "before": null,
+          "kind": "packageIntent",
+          "subject": "jq"
+        },
+        {
+          "after": "restarted",
+          "before": "running",
+          "kind": "reboot",
+          "subject": "host"
+        },
+        {
+          "after": "active",
+          "before": "inactive",
+          "kind": "service",
+          "subject": "jq.service"
+        },
+        {
+          "after": "2",
+          "before": "1",
+          "kind": "storage",
+          "subject": "/dev/vda3"
+        }
+      ],
+      "limitations": [
+        "No checkpoint covers /home."
+      ],
+      "policy": "policy-1",
+      "provider": {
+        "major": 1,
+        "minor": 2,
+        "name": "fixture"
+      },
+      "requester": {
+        "kind": "user",
+        "uid": 1000
+      },
+      "source": {
+        "name": "arch",
+        "snapshot": "2026-12-15"
+      },
+      "summary": "Install jq “now”",
+      "target": {
+        "generation": "H0",
+        "root": "host"
+      },
+      "unknownEffects": []
+    }
+  },
+  "schemaVersion": 1
+}
