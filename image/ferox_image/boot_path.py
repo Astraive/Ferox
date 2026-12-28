@@ -253,6 +253,7 @@ class Entry:
     options: str
     modules: tuple[str, ...] = ()  # what the loader itself loads
     architecture: str | None = None
+    others: tuple[str, ...] = ()  # lines of the entry that nothing here follows
 
     def values(self, name: str) -> list[str]:
         return re.findall(rf"(?:^|\s){name}=(\S+)", self.options)
@@ -276,18 +277,31 @@ def syslinux_entries(text: str) -> list[Entry]:
                   row.get("APPEND", ""), tuple(modules)) for row in rows]
 
 
+ENTRY_WORDS = {"MENU LABEL", "LINUX", "INITRD", "APPEND"}
+
+
 def syslinux_settings(text: str) -> dict[str, list[str]]:
-    """What a syslinux.cfg says before its first entry."""
+    """Every line of a syslinux.cfg that is no part of an entry, wherever it stands.
+
+    The loader obeys a setting also after the first LABEL. A line that says a second time what an entry already says counts
+    as a setting too, so that no line is passed over.
+    """
     found: dict[str, list[str]] = {}
+    entry: set[str] | None = None  # what the present entry has said
     for line in text.splitlines():
         word, _, rest = line.strip().partition(" ")
-        if word.upper() == "LABEL":
-            break
-        if word.upper() == "MENU":
+        word = word.upper()
+        if word == "LABEL":
+            entry = set()
+            continue
+        if word == "MENU":
             second, _, rest = rest.strip().partition(" ")
-            word = f"MENU {second}"
-        if word and not word.startswith("#"):
-            found.setdefault(word.upper(), []).append(rest.strip())
+            word = f"MENU {second.upper()}"
+        part = "LINUX" if word == "KERNEL" else word
+        if entry is not None and part in ENTRY_WORDS and part not in entry:
+            entry.add(part)
+        elif word and not word.startswith("#"):
+            found.setdefault(word, []).append(rest.strip())
     return found
 
 
@@ -302,8 +316,11 @@ def systemd_settings(text: str) -> dict[str, list[str]]:
 
 def systemd_entry(name: str, text: str) -> Entry:
     rows = systemd_settings(text)
+    once, often = ("title", "sort-key", "architecture", "linux"), ("initrd", "options")
+    others = [f"{word} {value}".strip() for word, values in rows.items() if word not in often
+              for value in values[word in once:]]
     return Entry(name, rows.get("linux", [""])[0], tuple(rows.get("initrd", [""])), " ".join(rows.get("options", [])),
-                 architecture=rows.get("architecture", [None])[0])
+                 architecture=rows.get("architecture", [None])[0], others=tuple(others))
 
 
 # From the firmware to the files.
@@ -563,6 +580,9 @@ def option_delta(routes: Mapping[str, tuple], policy: Mapping) -> tuple[dict, li
                                         f"{allowed.get(name, {}).get('values')}", subject=row,
                                         related=tuple(f"{name} {value}".strip() for value in values or ())))
         for entry in entries:
+            if entry.others:
+                found.append(Diagnostic("unapproved-option", f"/entries/{entry.label}", "has lines that nothing here follows",
+                                        subject=row, related=entry.others))
             given = parameters(entry.options)
             for name in sorted({*given, *policy["shared"]}):
                 values, wanted = given.get(name), policy["shared"].get(name, {}).get("values")
