@@ -189,7 +189,9 @@ def usage(cases, vm):
     for name in TERMINAL.commands:
         lines = cases.ask(vm, f"{name} --help 2>&1 </dev/null | head -n 400").splitlines()
         text = "\n".join(lines)
-        table[name] = {"lines": len(lines), "usage": bool(re.search(rf"\busage\b|^ *{name}( \[|$)|^ *Commands marked with", text, re.IGNORECASE | re.MULTILINE)),
+        # Most say "Usage:", systemd's tools show the command with its [OPTIONS...], and two have a form of their own.
+        said = re.search(rf"^.*(\busage:|\b{name}\b.*\[OPTION).*$|^ *{name}$|^ *Commands marked with .*$", text, re.IGNORECASE | re.MULTILINE)
+        table[name] = {"lines": len(lines), "usage": said is not None, "line": said and said[0].strip()[:80],
                        "topic": TOPICS.get(name) is None or TOPICS[name] in text}
     return table
 
