@@ -18,6 +18,22 @@ Essential commands are looked up inside the image, by the guest's search path. A
 | Clock | The computer's own | It is not set from the network. `timedatectl` says `System clock synchronized: no`, which is the truth and not a fault. Turn it on with `sudo timedatectl set-ntp true`. |
 | Terminal type | `linux` on the screen, `vt220` on the serial line | With an unknown type, the shell still reads and corrects lines. A full-screen program such as `nano` stops and names the type; choose a known one with `TERM=vt220`. |
 
+Without `/etc/localtime`, and without the time zone data, the zone is UTC and `timedatectl` still answers. An unknown zone name in `TZ` counts as UTC.
+
+## Tasks at the terminal
+
+All of these work without a network and change nothing:
+
+| Question | Command |
+| --- | --- |
+| Which kernel is running, and which package has it? | `uname -r`, `pacman -Qo /usr/lib/modules/$(uname -r)/pkgbase` |
+| Which image is it? | `ferox.image=` in `/proc/cmdline`. The build receipt beside the ISO, and the ISO's own boot entry, tell which one it should be. The name in `/etc/os-release` is the same for many images. |
+| Which package does a command come from? | `pacman -Qo /usr/bin/bash`. A file of no package gives `error: No package owns ...`. |
+| Is a service running, and who wants it? | `systemctl status UNIT`, `systemctl list-dependencies --reverse UNIT`. Asking never starts it. |
+| What can this command do? | `COMMAND --help`. Every essential command has it, also when the manual pages are absent. |
+
+Leaving the shell brings a new login. When the shell of the live user cannot run, systemd starts the login a few times and then gives up on that terminal. `systemctl status` says so on another one, and `sudo systemctl restart serial-getty@ttyS0` tries again.
+
 ## Consoles
 
 | | Declared console | Login |
@@ -46,7 +62,7 @@ python3 -B scripts/record-evidence.py --check OSB-178 OSB-179 OSB-180 OSB-182 OS
 python3 -B tests/boot/live_terminal_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel kvm --out results/terminal-uefi
 ```
 
-The virtual machine test puts a fresh question to each terminal. It types on the machine's keyboard for `tty1` and reads the answer from the memory of the screen. It also starts a machine without a serial port, and one with the capture on the wrong port, which must not count as a usable console.
+[live_use_test.py](../../tests/boot/live_use_test.py) does the tasks above in a running system. The other virtual machine test puts a fresh question to each terminal. It types on the machine's keyboard for `tty1` and reads the answer from the memory of the screen. It also starts a machine without a serial port, and one with the capture on the wrong port, which must not count as a usable console.
 
 ## Limits
 

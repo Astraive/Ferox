@@ -40,7 +40,9 @@ python3 -B scripts/record-evidence.py --check OSB-159 OSB-160
 python3 -B tests/boot/live_state_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware bios --accel kvm --out results/state-bios
 ```
 
-The virtual machine test starts the same ISO three times: it ends the first session in order and cuts the power of the second. It compares the IDs, looks for markers of the session before, and checks that the ISO and an attached `home` disk are byte-identical afterwards. The IDs themselves are not recorded.
+[live_layer_test.py](../../tests/boot/live_layer_test.py) runs two machines from one ISO at the same time, and starts it twice more. One session edits a file of its home, removes a file of the image, fills the memory layer and leaves markers. The others must see none of it. It also checks from the guest's own list of mounts that the root is one read-only SquashFS below one memory file system. A list that says anything else, or leaves it open, proves nothing and is refused.
+
+The first virtual machine test starts the same ISO three times: it ends the first session in order and cuts the power of the second. It compares the IDs, looks for markers of the session before, and checks that the ISO and an attached `home` disk are byte-identical afterwards. The IDs themselves are not recorded.
 
 ## Limits
 

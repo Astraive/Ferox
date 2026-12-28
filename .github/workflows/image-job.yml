@@ -166,6 +166,30 @@ jobs:
           python3 -B tests/boot/live_state_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/state-uefi"
 
+      - name: Operator tasks test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_use_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/use-bios"
+
+      - name: Operator tasks test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_use_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/use-uefi"
+
+      - name: Memory layer test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_layer_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/layer-bios"
+
+      - name: Memory layer test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/live_layer_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/layer-uefi"
+
       - name: Packed root test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -277,7 +301,7 @@ jobs:
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
           for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "session-bios", "session-uefi",
                        "baseline-bios", "baseline-uefi", "integration-bios", "integration-uefi",
-                       "state-bios", "state-uefi", "payload-bios", "payload-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
+                       "state-bios", "state-uefi", "payload-bios", "payload-uefi", "terminal-bios", "terminal-uefi", "use-bios", "use-uefi", "layer-bios", "layer-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
               if not found:
                   print(f"| {name} | no receipt | |")
