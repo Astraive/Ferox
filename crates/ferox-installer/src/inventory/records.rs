@@ -62,6 +62,9 @@ impl From<DeviceNumber> for String {
 pub struct Records {
     /// The kernel's ID of this start of the system.
     pub boot: Fact<String>,
+    /// Whether the processor says that a hypervisor is below the system. A virtual disk has the
+    /// serial number that somebody typed.
+    pub virtual_machine: Fact<bool>,
     /// All devices before the mounts were read, and all of them again after that.
     pub before: Vec<Block>,
     pub after: Vec<Block>,
@@ -75,7 +78,7 @@ pub struct Records {
 
 impl Document for Records {
     const KIND: &'static str = "ferox-disk-records";
-    const SCHEMA_VERSION: u32 = 1;
+    const SCHEMA_VERSION: u32 = 2;
 }
 
 /// One block device in one look at `/sys/class/block`.

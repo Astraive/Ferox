@@ -8,7 +8,7 @@ use std::{
 
 use clap::{Args, Parser, Subcommand};
 use ferox_core::{Document, from_json, to_json};
-use ferox_installer::{Inventory, Observation, Records, Seed};
+use ferox_installer::{DEFAULT_WIDTH, Inventory, Key, Observation, Records, Reviewed, Seed};
 
 mod human;
 
@@ -40,7 +40,45 @@ enum Command {
         /// Makes the same tokens again. Whoever knows the seed can test guesses against them
         #[arg(long, requires = "shareable")]
         seed: Option<String>,
+        #[command(flatten)]
+        width: Width,
+        /// Shows every name and the whole IDs below each disk
+        #[arg(long)]
+        details: bool,
     },
+    /// Prints the disks as a person chooses between them, as one JSON document
+    Choices {
+        #[command(flatten)]
+        from: From,
+        #[command(flatten)]
+        width: Width,
+    },
+    /// Prints a note of one disk or partition, to find the same one again
+    Choose {
+        /// A path in /dev, or an identity with its kind, such as serial:S4EVNF0M
+        key: Key,
+        #[command(flatten)]
+        from: From,
+        #[command(flatten)]
+        width: Width,
+        /// Says that the whole IDs were on the screen
+        #[arg(long)]
+        details_shown: bool,
+    },
+    /// Looks for the disk of such a note, and says whether nothing changed since
+    Check {
+        /// The output of `choose`
+        note: PathBuf,
+        #[command(flatten)]
+        from: From,
+    },
+}
+
+#[derive(Args)]
+struct Width {
+    /// How many characters a line of the screen has
+    #[arg(long, value_name = "COLUMNS", default_value_t = DEFAULT_WIDTH)]
+    width: usize,
 }
 
 #[derive(Args)]
@@ -68,7 +106,7 @@ impl From {
 
 fn main() -> ExitCode {
     // The output is made first, so that a failure never leaves half of an answer.
-    let (output, complete) = match run(&Cli::parse().command) {
+    let (output, outcome) = match run(&Cli::parse().command) {
         Ok(done) => done,
         Err(error) => return failed(&*error),
     };
@@ -76,8 +114,7 @@ fn main() -> ExitCode {
     match stdout.write_all(&output).and_then(|()| stdout.flush()) {
         // Whoever read the output has seen enough.
         Err(error) if error.kind() != ErrorKind::BrokenPipe => failed(&error),
-        _ if complete => ExitCode::SUCCESS,
-        _ => failed(&"the disks changed during the look, so none can be selected"),
+        _ => outcome.map_or_else(failed, |()| ExitCode::SUCCESS),
     }
 }
 
@@ -86,15 +123,28 @@ fn failed(error: &(impl ToString + ?Sized)) -> ExitCode {
     ExitCode::FAILURE
 }
 
-/// The output, and whether the observation that it is from is complete.
-fn run(command: &Command) -> Result<(Vec<u8>, bool), Box<dyn Error>> {
+/// What to say after the output, if it is no good news.
+type Outcome = Result<(), &'static str>;
+
+fn outcome(inventory: &Inventory) -> Outcome {
+    match inventory.observation {
+        Observation::Complete { .. } => Ok(()),
+        Observation::Discarded { .. } => {
+            Err("the disks changed during the look, so none can be selected")
+        }
+    }
+}
+
+fn run(command: &Command) -> Result<(Vec<u8>, Outcome), Box<dyn Error>> {
     match command {
-        Command::Records => Ok((document(&Records::read()?)?, true)),
+        Command::Records => Ok((document(&Records::read()?)?, Ok(()))),
         Command::Disks {
             from,
             json,
             shareable,
             seed,
+            width,
+            details,
         } => {
             let inventory = from.inventory()?;
             let output = if *shareable {
@@ -106,10 +156,30 @@ fn run(command: &Command) -> Result<(Vec<u8>, bool), Box<dyn Error>> {
             } else if *json {
                 document(&inventory)?
             } else {
-                human::disks(&inventory).into_bytes()
+                human::disks(&inventory, width.width, *details).into_bytes()
             };
-            let complete = matches!(inventory.observation, Observation::Complete { .. });
-            Ok((output, complete))
+            Ok((output, outcome(&inventory)))
+        }
+        Command::Choices { from, width } => {
+            let inventory = from.inventory()?;
+            let output = document(&inventory.choices(width.width))?;
+            Ok((output, outcome(&inventory)))
+        }
+        Command::Choose {
+            key,
+            from,
+            width,
+            details_shown,
+        } => {
+            let note = from.inventory()?.choose(key, width.width, *details_shown)?;
+            Ok((document(&note)?, Ok(())))
+        }
+        Command::Check { note, from } => {
+            let note = from_json::<Reviewed>(&fs::read(note)?)?;
+            let inventory = from.inventory()?;
+            let bound = inventory.bind(&note);
+            let outcome = bound.map_or(Err("this is not the reviewed disk any more"), |_| Ok(()));
+            Ok((document(&inventory.find(&note))?, outcome))
         }
     }
 }

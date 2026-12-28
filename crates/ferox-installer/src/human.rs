@@ -1,10 +1,9 @@
 use std::fmt::Write;
 
-use ferox_core::Fact;
-use ferox_installer::{Class, Device, Inventory, Observation, Reason};
+use ferox_installer::{Inventory, Observation, Reason};
 
-/// One line for each whole disk, and below it why it cannot be used.
-pub fn disks(inventory: &Inventory) -> String {
+/// One line for each disk that can be written as one, and below it why it cannot be used.
+pub fn disks(inventory: &Inventory, width: usize, details: bool) -> String {
     let mut text = String::new();
     if let Observation::Discarded { differences } = &inventory.observation {
         for difference in differences {
@@ -12,15 +11,21 @@ pub fn disks(inventory: &Inventory) -> String {
         }
         return text;
     }
-    let whole = |device: &&Device| matches!(device.class, Class::Disk | Class::Multipath);
-    for device in inventory.devices.iter().filter(whole) {
-        let size = match &device.capacity {
-            Fact::Known { value } => gib(value.bytes),
-            _ => "unknown size".to_owned(),
-        };
-        let model = device.model.as_ref().map_or("", |model| model.as_str());
-        let _ = writeln!(text, "/dev/{:<12} {size:<14} {model}", device.name);
-        for reason in &device.reasons {
+    for choice in inventory.choices(width).choices {
+        let _ = writeln!(text, "{}", choice.label);
+        if details {
+            for (kind, value) in &choice.identity {
+                let _ = writeln!(text, "    {kind}: {}", value.escape_debug());
+            }
+            for path in &choice.paths {
+                let _ = writeln!(text, "    {}", path.escape_debug());
+            }
+        } else if choice.details_required {
+            let _ = writeln!(text, "    looks like another disk: see --details");
+        }
+        let mut devices = inventory.devices.iter();
+        let device = devices.find(|device| device.number == choice.device);
+        for reason in device.iter().flat_map(|device| &device.reasons) {
             let _ = writeln!(text, "    cannot be used: {}", explain(reason));
         }
     }
@@ -32,10 +37,4 @@ pub fn disks(inventory: &Inventory) -> String {
 
 fn explain(reason: &Reason) -> String {
     format!("{} ({})", reason.code.meaning(), reason.subject)
-}
-
-/// With one decimal, and rounded down, so that a disk never looks larger than it is.
-fn gib(bytes: u64) -> String {
-    let tenths = (u128::from(bytes) * 10) >> 30;
-    format!("{}.{} GiB", tenths / 10, tenths % 10)
 }

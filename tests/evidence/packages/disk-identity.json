@@ -1,0 +1,1066 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-package",
+  "package": "disk-identity",
+  "tickets": [
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-011",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "two-kinds",
+          "role": "reference",
+          "situation": "A disk whose serial number has the same characters as the ID of a partition.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records-review.json": "e45899513d89d254085c9c5b1bd205eb4cb7de88f67815d131b8921969a587ec",
+            "review.json": "9cb1ad9581f00f7225598b3796d930edd7324e9c60aa91540812ea9f003d9a45"
+          },
+          "expected": "With its kind, each value leads to its own device.",
+          "required": {
+            "partition": [
+              "sdb1",
+              "SAME-CHARACTERS"
+            ],
+            "serial": [
+              "sdb",
+              null
+            ]
+          },
+          "observed": {
+            "partition": [
+              "sdb1",
+              "SAME-CHARACTERS"
+            ],
+            "serial": [
+              "sdb",
+              null
+            ],
+            "untouched": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "without-a-kind",
+          "role": "contrasting",
+          "situation": "The same value without its kind.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records-review.json": "e45899513d89d254085c9c5b1bd205eb4cb7de88f67815d131b8921969a587ec"
+          },
+          "expected": "It names nothing, and no choice is noted.",
+          "required": {
+            "note": "",
+            "saidWhy": true,
+            "status": 2
+          },
+          "observed": {
+            "note": "",
+            "refused": "error: invalid value 'SAME-CHARACTERS' for '<KEY>': `SAME-CHARACTERS` does not say what kind of identity it is: write a path in /dev, or one of wwid:, serial:, partitionTable:, partition:, fileSystem: and fileSystemMember: before it",
+            "saidWhy": true,
+            "status": 2
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-012",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "three-paths",
+          "role": "reference",
+          "situation": "The second disk, with its name and two aliases that lead to it.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "records.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "review.json": "8584f7d0cd1744d748803b38dc97b771ec00c078d6851b4cc984f9132a86f501"
+          },
+          "expected": "It is one choice with three paths, and each of them leads to the same note.",
+          "required": {
+            "choices": 1,
+            "differentNotes": 1,
+            "paths": [
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002",
+              "/dev/disk/by-id/wwn-0x5000000000000002",
+              "/dev/sdb"
+            ]
+          },
+          "observed": {
+            "choices": 1,
+            "differentNotes": 1,
+            "paths": [
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002",
+              "/dev/disk/by-id/wwn-0x5000000000000002",
+              "/dev/sdb"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "alias-moves",
+          "role": "contrasting",
+          "situation": "One of the aliases leads to the first disk at the second look.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "moved.json": "9e48eda64f17f2b372cd09361740c6d9e9e9c38a162e257626bc5eafd2aecce9",
+            "now-review.json": "9e48eda64f17f2b372cd09361740c6d9e9e9c38a162e257626bc5eafd2aecce9",
+            "records-again.json": "9e48eda64f17f2b372cd09361740c6d9e9e9c38a162e257626bc5eafd2aecce9",
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "review.json": "8584f7d0cd1744d748803b38dc97b771ec00c078d6851b4cc984f9132a86f501"
+          },
+          "expected": "The whole observation is discarded, so nothing can be chosen and the earlier choice is void.",
+          "required": {
+            "answer": {
+              "reason": "observationDiscarded",
+              "state": "cleared"
+            },
+            "observation": {
+              "differences": [
+                {
+                  "device": "8:16",
+                  "field": "aliases//dev/disk/by-id/wwn-0x5000000000000002"
+                }
+              ],
+              "state": "discarded"
+            },
+            "refused": "ferox-plan: the disks changed during the look",
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {},
+            "answer": {
+              "reason": "observationDiscarded",
+              "state": "cleared"
+            },
+            "observation": {
+              "differences": [
+                {
+                  "device": "8:16",
+                  "field": "aliases//dev/disk/by-id/wwn-0x5000000000000002"
+                }
+              ],
+              "state": "discarded"
+            },
+            "refused": "ferox-plan: the disks changed during the look",
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-013",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "exchanged-names",
+          "role": "reference",
+          "situation": "Choose the disk with serial number 2 while it is `sdb`. Then two disks exchange their names.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "8cee36042675e615233c6183b46c287d0b2b408a132b4d998a0a75876b864a81",
+            "now.json": "8cee36042675e615233c6183b46c287d0b2b408a132b4d998a0a75876b864a81",
+            "records-review.json": "efbba9e84f1bb74562a2907d5f11d66e5985357542871439c6376114c9544f59",
+            "review.json": "f7881685008a98034bf1b22e7a88053ddca4024b85ad3cd546d0dee43fee8c68"
+          },
+          "expected": "The disk is found as `sdc` by its IDs, and has to be looked at again before it may be written.",
+          "required": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:32 reviewed",
+              "/dev/sdb": "8:16 another device",
+              "/dev/sdc": "8:32 reviewed"
+            },
+            "answer": {
+              "changes": [
+                "observation",
+                "name",
+                "reconnected"
+              ],
+              "device": "8:32",
+              "state": "reviewAgain"
+            },
+            "nameNow": "sdc",
+            "serialNow": "Example_Disk_EXAMPLE-000002",
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:32 reviewed",
+              "/dev/sdb": "8:16 another device",
+              "/dev/sdc": "8:32 reviewed"
+            },
+            "answer": {
+              "changes": [
+                "observation",
+                "name",
+                "reconnected"
+              ],
+              "device": "8:32",
+              "state": "reviewAgain"
+            },
+            "chosen": "sdb",
+            "nameNow": "sdc",
+            "serialNow": "Example_Disk_EXAMPLE-000002",
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "only-the-name-is-left",
+          "role": "contrasting",
+          "situation": "The disk with serial number 2 is gone, and number 3 now has the name `sdb`.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "2a4069a8282e1f0e7107b68ea8211098ed8256556e68eadbec6e942db4d8f315",
+            "records-review.json": "efbba9e84f1bb74562a2907d5f11d66e5985357542871439c6376114c9544f59",
+            "review.json": "f7881685008a98034bf1b22e7a88053ddca4024b85ad3cd546d0dee43fee8c68"
+          },
+          "expected": "The choice is void. The name does not carry it over to the other disk.",
+          "required": {
+            "aliases": {
+              "/dev/sdb": "8:16 another device"
+            },
+            "answer": {
+              "reason": "nameOfAnother",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/sdb": "8:16 another device"
+            },
+            "answer": {
+              "reason": "nameOfAnother",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-014",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "own-serial-numbers",
+          "role": "reference",
+          "situation": "Two disks that were copied from one image, each with its own serial number. Choose the partition of each.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-sdb1.json": "110a9101e83b3376e2c3f58e913513dbf215bd39fd1ad4dea94f19266a5990d6",
+            "now-sdc1.json": "110a9101e83b3376e2c3f58e913513dbf215bd39fd1ad4dea94f19266a5990d6",
+            "records-both.json": "110a9101e83b3376e2c3f58e913513dbf215bd39fd1ad4dea94f19266a5990d6",
+            "records-sdb1.json": "110a9101e83b3376e2c3f58e913513dbf215bd39fd1ad4dea94f19266a5990d6",
+            "records-sdc1.json": "110a9101e83b3376e2c3f58e913513dbf215bd39fd1ad4dea94f19266a5990d6",
+            "sdb1.json": "18463cd1279254d7d11b36c4f0495ba6aaa9e5279c97cc5026b3273e52d06d81",
+            "sdc1.json": "05ef07284b2038294146c99187eb14681a335b17b457a9c5d6fc0ff70e86e8e6"
+          },
+          "expected": "Each note has the disk and the partition, and finds that one again. The ID of the partition alone names both.",
+          "required": {
+            "idAlone": "ferox-plan: several devices have this identity: /dev/sdb1 on disk Example_Disk_EXAMPLE-000002, /dev/sdc1 on disk Example_Disk_EXAMPLE-000003",
+            "sdb1": [
+              "8:17",
+              "Example_Disk_EXAMPLE-000002",
+              "00000000-0000-4000-8000-000000000021"
+            ],
+            "sdc1": [
+              "8:33",
+              "Example_Disk_EXAMPLE-000003",
+              "00000000-0000-4000-8000-000000000021"
+            ]
+          },
+          "observed": {
+            "idAlone": "ferox-plan: several devices have this identity: /dev/sdb1 on disk Example_Disk_EXAMPLE-000002, /dev/sdc1 on disk Example_Disk_EXAMPLE-000003",
+            "sdb1": [
+              "8:17",
+              "Example_Disk_EXAMPLE-000002",
+              "00000000-0000-4000-8000-000000000021"
+            ],
+            "sdc1": [
+              "8:33",
+              "Example_Disk_EXAMPLE-000003",
+              "00000000-0000-4000-8000-000000000021"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "same-serial-number",
+          "role": "contrasting",
+          "situation": "The copies also have the same serial number and world wide ID.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "eb6461f9e90a0bd1f505dd0ee10d860ea4f5987a27f5cfb394b2cd316d4c59dc",
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "records-twin.json": "eb6461f9e90a0bd1f505dd0ee10d860ea4f5987a27f5cfb394b2cd316d4c59dc",
+            "review.json": "d26d6a807442bc7655a0f9bb3775cae3b4c0ee8ce9b63715c34d334ec94a6810",
+            "twins.json": "eb6461f9e90a0bd1f505dd0ee10d860ea4f5987a27f5cfb394b2cd316d4c59dc"
+          },
+          "expected": "Neither can be chosen, by no name. A note from before the copy appeared leads to neither.",
+          "required": {
+            "answer": {
+              "reason": "ambiguous",
+              "state": "cleared"
+            },
+            "refused": [
+              "ferox-plan: /dev/sdb1 cannot be used: another disk has the same identity",
+              "ferox-plan: /dev/sdc1 cannot be used: another disk has the same identity"
+            ],
+            "selectable": [],
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/sdb1": "8:17 another device"
+            },
+            "answer": {
+              "reason": "ambiguous",
+              "state": "cleared"
+            },
+            "refused": [
+              "ferox-plan: /dev/sdb1 cannot be used: another disk has the same identity",
+              "ferox-plan: /dev/sdc1 cannot be used: another disk has the same identity"
+            ],
+            "selectable": [],
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-015",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "one-controller",
+          "role": "reference",
+          "situation": "Two NVMe disks behind one controller, both with its serial number. Choose the second.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "9c5041b9b3e9d53153192ee02cff2067109dcfa572436518b3395131bed05840",
+            "records-review.json": "9c5041b9b3e9d53153192ee02cff2067109dcfa572436518b3395131bed05840",
+            "review.json": "e6ee1e81c35ec0d33db4457e58bcc1c979de0a79c24521d031460aba72ceae31"
+          },
+          "expected": "Its own ID is in the note, and only the second is found.",
+          "required": {
+            "answer": {
+              "device": "259:2",
+              "state": "same"
+            },
+            "keys": {
+              "serial": "Example_NVMe_CONTROLLER-1",
+              "wwid": "eui.0000000000000002"
+            },
+            "writerMayHaveIt": true
+          },
+          "observed": {
+            "aliases": {
+              "/dev/nvme0n2": "259:2 reviewed"
+            },
+            "answer": {
+              "device": "259:2",
+              "state": "same"
+            },
+            "keys": {
+              "serial": "Example_NVMe_CONTROLLER-1",
+              "wwid": "eui.0000000000000002"
+            },
+            "writerMayHaveIt": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "reused-place",
+          "role": "contrasting",
+          "situation": "Another disk with an ID of its own has the place and name of the second.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "405f8da7c4ab728af4f322d24900bf4458c088e84642881893423cdcbc82edb4",
+            "records-review.json": "9c5041b9b3e9d53153192ee02cff2067109dcfa572436518b3395131bed05840",
+            "review.json": "e6ee1e81c35ec0d33db4457e58bcc1c979de0a79c24521d031460aba72ceae31"
+          },
+          "expected": "The note does not fit it, although controller, place and name are the same.",
+          "required": {
+            "aliases": {
+              "/dev/nvme0n2": "259:2 another device"
+            },
+            "answer": {
+              "reason": "otherIdentity",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/nvme0n2": "259:2 another device"
+            },
+            "answer": {
+              "reason": "otherIdentity",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-016",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "one-disk",
+          "role": "reference",
+          "situation": "Two ways to one disk, and a multipath device that has both. Both sides say so.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records-review.json": "34b3e432eb093e348f118466567675b64771bc17fe12995ee38e198c2d35e746",
+            "records.json": "34b3e432eb093e348f118466567675b64771bc17fe12995ee38e198c2d35e746",
+            "review.json": "fc2bab9e466c7cd00b731ab341522ba110fa8eb82dcda31fb82c6cb9b0f0fd5c"
+          },
+          "expected": "The multipath device is the one choice for the disk, and neither way can be chosen.",
+          "required": {
+            "choices": [
+              "8:0",
+              "253:0"
+            ],
+            "keys": {
+              "serial": "Example_Disk_EXAMPLE-000002",
+              "wwid": "naa.5000000000000002"
+            },
+            "reasons": {
+              "253:0": [],
+              "8:16": [
+                "inUse"
+              ],
+              "8:32": [
+                "inUse"
+              ]
+            },
+            "restsOn": [
+              "8:16",
+              "8:32"
+            ],
+            "selectable": [
+              "253:0"
+            ]
+          },
+          "observed": {
+            "choices": [
+              "8:0",
+              "253:0"
+            ],
+            "keys": {
+              "serial": "Example_Disk_EXAMPLE-000002",
+              "wwid": "naa.5000000000000002"
+            },
+            "reasons": {
+              "253:0": [],
+              "8:16": [
+                "inUse"
+              ],
+              "8:32": [
+                "inUse"
+              ]
+            },
+            "restsOn": [
+              "8:16",
+              "8:32"
+            ],
+            "selectable": [
+              "253:0"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "one-way-is-missing",
+          "role": "contrasting",
+          "situation": "The multipath device has only the first way, though the second leads to the same disk.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records.json": "e196503bc7ee081d3ed8d3e4a2c439fc2060293a03d7e24485c7ef77ec708d9f"
+          },
+          "expected": "Neither way nor the multipath device can be chosen.",
+          "required": {
+            "reasons": {
+              "253:0": [
+                "pathsNotReconciled"
+              ],
+              "8:16": [
+                "inUse",
+                "pathsNotReconciled"
+              ],
+              "8:32": [
+                "pathsNotReconciled"
+              ]
+            },
+            "selectable": []
+          },
+          "observed": {
+            "choices": [
+              "8:0",
+              "8:32",
+              "253:0"
+            ],
+            "reasons": {
+              "253:0": [
+                "pathsNotReconciled"
+              ],
+              "8:16": [
+                "inUse",
+                "pathsNotReconciled"
+              ],
+              "8:32": [
+                "pathsNotReconciled"
+              ]
+            },
+            "restsOn": [
+              "8:16"
+            ],
+            "selectable": []
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-017",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "stays-in",
+          "role": "reference",
+          "situation": "Choose a removable disk, and look again while it stays where it is.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "f1efe11be8ac984d9582b1210744c023dbd8fd1e926648c3efaead34ed743536",
+            "records-review.json": "f1efe11be8ac984d9582b1210744c023dbd8fd1e926648c3efaead34ed743536",
+            "review.json": "bc22318d7a7124a2e657c374baa8c8d4de7e1c6cf74f68ed54ac9e801daf5330"
+          },
+          "expected": "It is the same insertion, by the number that the kernel gave it.",
+          "required": {
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "scope": {
+              "reasons": [
+                "removable"
+              ],
+              "state": "thisStart"
+            },
+            "sequence": {
+              "state": "known",
+              "value": 2
+            },
+            "writerMayHaveIt": true
+          },
+          "observed": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16 reviewed",
+              "/dev/disk/by-id/wwn-0x5000000000000002": "8:16 reviewed",
+              "/dev/sdb": "8:16 reviewed"
+            },
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "scope": {
+              "reasons": [
+                "removable"
+              ],
+              "state": "thisStart"
+            },
+            "sequence": {
+              "state": "known",
+              "value": 2
+            },
+            "writerMayHaveIt": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "equal-spare",
+          "role": "contrasting",
+          "situation": "Another disk with the same IDs is in the same slot, with the next number of the kernel.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "6cde5ec5f08c53789e29ef0c1a047045707ed88fabeeef12d373e043baa4fa76",
+            "records-review.json": "f1efe11be8ac984d9582b1210744c023dbd8fd1e926648c3efaead34ed743536",
+            "review.json": "bc22318d7a7124a2e657c374baa8c8d4de7e1c6cf74f68ed54ac9e801daf5330"
+          },
+          "expected": "The choice is void, although everything on the disk reads the same.",
+          "required": {
+            "answer": {
+              "reason": "insertedAgain",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/sdb": "8:16 another device"
+            },
+            "answer": {
+              "reason": "insertedAgain",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-018",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "this-guest",
+          "role": "reference",
+          "situation": "Choose a disk in a virtual machine, where whoever made the machine typed its serial number.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "41bd9fec8290a5a51b746ded59afa7de88d29c7c368b9eddaf302fa3a9dd754e",
+            "records-review.json": "41bd9fec8290a5a51b746ded59afa7de88d29c7c368b9eddaf302fa3a9dd754e",
+            "review.json": "da8bc359be96b69a3502a32b34d9a8d5a9c6b9bf3dff6e016c856a9598bf5a25"
+          },
+          "expected": "The note says that it holds for this start only, and why. In this start the disk is found.",
+          "required": {
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "scope": {
+              "reasons": [
+                "virtualMachine"
+              ],
+              "state": "thisStart"
+            },
+            "writerMayHaveIt": true
+          },
+          "observed": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16 reviewed",
+              "/dev/disk/by-id/wwn-0x5000000000000002": "8:16 reviewed",
+              "/dev/sdb": "8:16 reviewed"
+            },
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "scope": {
+              "reasons": [
+                "virtualMachine"
+              ],
+              "state": "thisStart"
+            },
+            "writerMayHaveIt": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "second-guest",
+          "role": "contrasting",
+          "situation": "A second virtual machine has a disk with the same serial number.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "now-review.json": "7243e15431d78e5e816bba7cada961231732f100fefd3b9ea1932bc192ab822b",
+            "records-review.json": "41bd9fec8290a5a51b746ded59afa7de88d29c7c368b9eddaf302fa3a9dd754e",
+            "review.json": "da8bc359be96b69a3502a32b34d9a8d5a9c6b9bf3dff6e016c856a9598bf5a25"
+          },
+          "expected": "The note does not fit there.",
+          "required": {
+            "answer": {
+              "reason": "otherStart",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/sdb": "8:16 another device"
+            },
+            "answer": {
+              "reason": "otherStart",
+              "state": "cleared"
+            },
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-019",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "two-equal-models",
+          "role": "reference",
+          "situation": "Two disks of the same size and model with serial numbers of their own, on a screen of 80 columns.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "records.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "review.json": "8584f7d0cd1744d748803b38dc97b771ec00c078d6851b4cc984f9132a86f501"
+          },
+          "expected": "Each line ends with another end of the serial number, and the whole one is not needed.",
+          "required": {
+            "detailsRequired": [
+              false,
+              false
+            ],
+            "labels": [
+              "/dev/sda           64.0 GiB  Example Disk …0001",
+              "/dev/sdb           64.0 GiB  Example Disk …0002"
+            ],
+            "status": 0
+          },
+          "observed": {
+            "detailsRequired": [
+              false,
+              false
+            ],
+            "labels": [
+              "/dev/sda           64.0 GiB  Example Disk …0001",
+              "/dev/sdb           64.0 GiB  Example Disk …0002"
+            ],
+            "longest": 47,
+            "status": 0
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "too-narrow",
+          "role": "contrasting",
+          "situation": "The serial numbers differ only in the first of 41 characters, on a screen of 60 columns.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "b.json": "2bdd93f0bdae6e7e59b10650b1f93ab59614bb0fc68d43c4757342c08be91e9f",
+            "c.json": "2bdd93f0bdae6e7e59b10650b1f93ab59614bb0fc68d43c4757342c08be91e9f",
+            "records-a.json": "5b2fc0308dcf426a83df199d074c54b2eab1623bab1dfac258fe70fb05cd69fe",
+            "records-b.json": "5b2fc0308dcf426a83df199d074c54b2eab1623bab1dfac258fe70fb05cd69fe",
+            "records-c.json": "5b2fc0308dcf426a83df199d074c54b2eab1623bab1dfac258fe70fb05cd69fe",
+            "records.json": "5b2fc0308dcf426a83df199d074c54b2eab1623bab1dfac258fe70fb05cd69fe"
+          },
+          "expected": "The lines are marked, and a disk cannot be chosen by its name until the whole IDs were shown.",
+          "required": {
+            "afterDetails": "sdb",
+            "byId": "sdb",
+            "byName": "ferox-plan: /dev/sdb looks like another disk but for its name; show the whole IDs first, or name it by one",
+            "detailsRequired": [
+              true,
+              true
+            ],
+            "wholeIdsShown": true,
+            "wideScreen": [
+              false,
+              false
+            ]
+          },
+          "observed": {
+            "afterDetails": "sdb",
+            "byId": "sdb",
+            "byName": "ferox-plan: /dev/sdb looks like another disk but for its name; show the whole IDs first, or name it by one",
+            "detailsRequired": [
+              true,
+              true
+            ],
+            "labels": [
+              "/dev/sda           64.0 GiB  Example Disk …00000000000000000",
+              "/dev/sdb           64.0 GiB  Example Disk …00000000000000000"
+            ],
+            "longest": 60,
+            "wholeIdsShown": true,
+            "wideScreen": [
+              false,
+              false
+            ]
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "kind": "ferox-evidence-record",
+      "criterionId": "OSI-020",
+      "deliverable": "Alias table with the reason for retaining or rejecting the reviewed disk",
+      "target": {
+        "id": "repository-tools",
+        "modality": "synthetic",
+        "configuration": "ferox-plan, built from this checkout, on made-up records of disks; no image, virtual machine or hardware"
+      },
+      "procedure": {
+        "id": "tests/evidence/packages/disk_identity.py",
+        "revision": "952f0aebe10cb3aa7782ec6b7bf81adb01476d179f82bba8192f706057865043"
+      },
+      "cases": [
+        {
+          "id": "last-observation",
+          "role": "reference",
+          "situation": "Choose a disk, and look for it when nothing has changed.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "last.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "now-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "review.json": "8584f7d0cd1744d748803b38dc97b771ec00c078d6851b4cc984f9132a86f501"
+          },
+          "expected": "The note names the last observation, and a writer may have the disk.",
+          "required": {
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "sameGeneration": true,
+            "writerMayHaveIt": true
+          },
+          "observed": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16 reviewed",
+              "/dev/disk/by-id/wwn-0x5000000000000002": "8:16 reviewed",
+              "/dev/sdb": "8:16 reviewed"
+            },
+            "answer": {
+              "device": "8:16",
+              "state": "same"
+            },
+            "sameGeneration": true,
+            "writerMayHaveIt": true
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "renewed-inventory",
+          "role": "contrasting",
+          "situation": "Before the lookup, the inventory is renewed: a file system was mounted that has nothing to do with the disk.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690"
+          },
+          "outputs": {
+            "newer.json": "44e40b6d7a0eb8db19e2b419d939bd2ce972d2bd4f54811a50b753a62188fb07",
+            "now-review.json": "44e40b6d7a0eb8db19e2b419d939bd2ce972d2bd4f54811a50b753a62188fb07",
+            "records-review.json": "45fe92dd8a703eea2fa013b3e45f5d3924a5df28b381dcb624f43c653fb68690",
+            "review.json": "8584f7d0cd1744d748803b38dc97b771ec00c078d6851b4cc984f9132a86f501"
+          },
+          "expected": "The disk is found, but the note is about an older observation, so no writer may have it.",
+          "required": {
+            "answer": {
+              "changes": [
+                "observation"
+              ],
+              "device": "8:16",
+              "state": "reviewAgain"
+            },
+            "sameGeneration": false,
+            "writerMayHaveIt": false
+          },
+          "observed": {
+            "aliases": {
+              "/dev/disk/by-id/ata-Example_Disk_EXAMPLE-000002": "8:16 reviewed",
+              "/dev/disk/by-id/wwn-0x5000000000000002": "8:16 reviewed",
+              "/dev/sdb": "8:16 reviewed"
+            },
+            "answer": {
+              "changes": [
+                "observation"
+              ],
+              "device": "8:16",
+              "state": "reviewAgain"
+            },
+            "sameGeneration": false,
+            "writerMayHaveIt": false
+          },
+          "verdict": "Pass"
+        }
+      ],
+      "limitations": [
+        "The records are made up. No disk was renamed, copied or replaced for this.",
+        "Whether a disk is found again is shown, not whether something may write to it: nothing writes yet."
+      ]
+    }
+  ]
+}

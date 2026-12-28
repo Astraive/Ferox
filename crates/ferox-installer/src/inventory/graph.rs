@@ -19,6 +19,8 @@ const SECTOR_BYTES: u32 = 512;
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Inventory {
     pub observation: Observation,
+    pub boot: Fact<String>,
+    pub virtual_machine: Fact<bool>,
     /// The whole disks that nothing speaks against.
     pub selectable: Vec<DeviceNumber>,
     /// Why no disk at all can be selected.
@@ -35,7 +37,7 @@ pub struct Inventory {
 
 impl Document for Inventory {
     const KIND: &'static str = "ferox-disk-inventory";
-    const SCHEMA_VERSION: u32 = 1;
+    const SCHEMA_VERSION: u32 = 2;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +59,7 @@ pub struct Device {
     pub class: Class,
     pub capacity: Fact<Capacity>,
     pub read_only: Fact<bool>,
+    /// Whether the disk or its medium can be taken out while the system runs, as on USB.
     pub removable: Fact<bool>,
     pub disk_sequence: Fact<u64>,
     pub rests_on: BTreeSet<DeviceNumber>,
@@ -155,6 +158,10 @@ pub enum Code {
     SetIncomplete,
     /// It is part of a circle, or connected with one.
     Indeterminate,
+    /// It has several ways, and not all of them say that they belong to the same device.
+    PathsNotReconciled,
+    /// Another disk says that it is the same one, and nothing puts the two together.
+    SameIdentity,
     /// A relation that only one side knows, or that leads to a device nobody has seen.
     RelationUnknown,
     PartitionWithoutDisk,
@@ -179,6 +186,8 @@ impl Code {
             Self::SetMember => "it belongs together with other devices",
             Self::SetIncomplete => "it belongs to a set that is not complete",
             Self::Indeterminate => "its relations go in a circle",
+            Self::PathsNotReconciled => "the ways to it do not agree on what they lead to",
+            Self::SameIdentity => "another disk has the same identity",
             Self::RelationUnknown => "it is connected with something that was not seen",
             Self::PartitionWithoutDisk => "a partition whose disk was not seen",
             Self::MountWithoutDevice => "a mounted file system whose device was not seen",
@@ -230,6 +239,8 @@ impl Records {
             observation: Observation::Discarded {
                 differences: differences.clone(),
             },
+            boot: self.boot.clone(),
+            virtual_machine: self.virtual_machine.clone(),
             selectable: Vec::new(),
             held: Vec::new(),
             devices: Vec::new(),
@@ -252,6 +263,7 @@ impl Records {
         for &device in &inventory.indeterminate {
             reasons.add(device, Code::Indeterminate, device);
         }
+        reconcile(blocks, &mut reasons);
         inventory.file_systems = file_systems(blocks, &mut reasons);
         self.add_mounts(&mut inventory, &mut reasons);
         let swaps = self.add_swaps(&mut inventory, &mut reasons);
@@ -434,7 +446,11 @@ impl Block {
                 },
             },
             read_only: self.read_only.clone(),
-            removable: self.removable.clone(),
+            removable: if self.place.contains("/usb") {
+                Fact::Known { value: true }
+            } else {
+                self.removable.clone()
+            },
             disk_sequence: self.disk_sequence.clone(),
             rests_on: below.get(&self.number).cloned().unwrap_or_default(),
             partition: self.partition.clone(),
@@ -534,6 +550,64 @@ fn edges(blocks: &[Block], reasons: &mut Reasons) -> Edges {
         }
     }
     below
+}
+
+impl Block {
+    /// Whether two disks have the same identity. What the maker gave to one disk decides. A serial
+    /// number can be the one of a controller, which all disks behind it have.
+    fn is_same_as(&self, other: &Self) -> bool {
+        let serial = |block: &Self| {
+            let serial = block.property("ID_SERIAL").or(block.serial.as_ref());
+            serial.cloned()
+        };
+        match (&self.wwid, &other.wwid) {
+            (Some(one), Some(other)) => one == other,
+            _ => serial(self).is_some() && serial(self) == serial(other),
+        }
+    }
+}
+
+/// Looks at disks that say that they are the same one. They are several ways to it if one multipath
+/// device has all of them, both sides say so, and it has no other. Then only that device is written.
+fn reconcile(blocks: &[Block], reasons: &mut Reasons) {
+    let empty = BTreeSet::new();
+    let slaves = |block: &Block| block.slaves.known().unwrap_or(&empty).clone();
+    let holders = |block: &Block| block.holders.known().unwrap_or(&empty).clone();
+    let combined: Vec<_> = blocks
+        .iter()
+        .filter(|block| block.class == Class::Multipath)
+        .collect();
+    let disks = blocks.iter().filter(|block| block.class == Class::Disk);
+    for disk in disks.clone() {
+        let ways: BTreeSet<_> = disks
+            .clone()
+            .filter(|other| other.number == disk.number || other.is_same_as(disk))
+            .map(|other| other.number)
+            .collect();
+        let agree = |device: &Block| {
+            let mut on_the_way = blocks.iter().filter(|way| ways.contains(&way.number));
+            slaves(device) == ways && on_the_way.all(|way| holders(way).contains(&device.number))
+        };
+        let claims: Vec<_> = combined
+            .iter()
+            .filter(|device| {
+                let mut on_the_way = blocks.iter().filter(|way| ways.contains(&way.number));
+                !slaves(device).is_disjoint(&ways)
+                    || on_the_way.any(|way| holders(way).contains(&device.number))
+            })
+            .collect();
+        match claims[..] {
+            [] if ways.len() > 1 => reasons.add(disk.number, Code::SameIdentity, disk.number),
+            [] => {}
+            [device] if agree(device) => {}
+            _ => {
+                for device in claims {
+                    reasons.add(device.number, Code::PathsNotReconciled, disk.number);
+                }
+                reasons.add(disk.number, Code::PathsNotReconciled, disk.number);
+            }
+        }
+    }
 }
 
 /// Puts every device after those that it rests on. What is left goes in a circle or rests on one,
