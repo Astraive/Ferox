@@ -144,7 +144,7 @@ def inventory(cases):
         cases.case("OSI-GRAPH/mounts", "Mount that Btrfs at a place with a space in its name, and a directory of it at another.",
                    expected="Both mounts are on the device that was named, with their directories.",
                    require={"targets": [["/mnt/a b", "/", member], ["/mnt/c", "/d", member]],
-                            "findmnt": "/mnt/a b / \n/mnt/c /d"},
+                            "findmnt": "/mnt/a b /\n/mnt/c /d"},
                    observed={"targets": targets, "findmnt": cases.ask(
                        vm, "for m in '/mnt/a b' /mnt/c; do findmnt -no TARGET,FSROOT --raw \"$m\" | sed 's/\\\\x20/ /g'; done")},
                    limits=(NOT_IN_IMAGE, MADE_UP))
