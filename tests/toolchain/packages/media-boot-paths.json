@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "kind": "ferox-evidence-package",
   "package": "media-boot-paths",
-  "records": [
+  "tickets": [
     {
       "schemaVersion": 1,
       "kind": "ferox-evidence-record",
@@ -14,8 +14,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -175,8 +175,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -308,8 +308,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -418,8 +418,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -608,8 +608,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -752,8 +752,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -839,8 +839,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -938,8 +938,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1128,8 +1128,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1253,8 +1253,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1393,8 +1393,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1501,8 +1501,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1666,8 +1666,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -1825,8 +1825,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
@@ -2055,6 +2055,96 @@
             ]
           },
           "verdict": "Pass"
+        },
+        {
+          "id": "late-lines",
+          "role": "contrasting",
+          "situation": "Leave the approved lines as they are, and add others: a longer wait and more kernel parameters after the BIOS entry, an editor for the UEFI loader and a device tree for its entry.",
+          "inputs": {
+            "image/profile/efiboot/loader/entries/01-ferox.conf": "7fa746caa508413e267759ceb28221250905b263ed807911269db8ab914be02b",
+            "image/boot-routes.json": "f2261717e14281faa1dfff6985033be063bb0a222b8dbc955b36341096da8659",
+            "image/chroot-build.sh": "f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a",
+            "image/profile/efiboot/loader/loader.conf": "1630759c7884cabef123205872c44e1cc66bdeb223d348af5bfd82bc8f7f42cb",
+            "image/profile/syslinux/syslinux.cfg": "4deb0a453cafeacdd4a12f79043c84e8ab84b855b2f5e0c9d4b5e52a4184f2a4",
+            "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+          },
+          "outputs": {},
+          "expected": "Flag every line, also where the loader reads it after or inside an entry.",
+          "required": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "devicetree /other.dtb"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "SYSAPPEND 0x3ffff"
+                ],
+                "subject": "x86_64-bios"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "TIMEOUT 30",
+                  "TIMEOUT 9000"
+                ],
+                "subject": "x86_64-bios"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "editor yes"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "observed": {
+            "refused": [
+              {
+                "code": "unapproved-option",
+                "path": "/entries/01-ferox.conf",
+                "related": [
+                  "devicetree /other.dtb"
+                ],
+                "subject": "x86_64-uefi"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "SYSAPPEND 0x3ffff"
+                ],
+                "subject": "x86_64-bios"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "TIMEOUT 30",
+                  "TIMEOUT 9000"
+                ],
+                "subject": "x86_64-bios"
+              },
+              {
+                "code": "unapproved-option",
+                "path": "/loader",
+                "related": [
+                  "editor yes"
+                ],
+                "subject": "x86_64-uefi"
+              }
+            ]
+          },
+          "verdict": "Pass"
         }
       ],
       "limitations": [
@@ -2073,8 +2163,8 @@
         "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
       },
       "procedure": {
-        "id": "tests/toolchain/cases/media_boot_paths.py",
-        "revision": "20f62b629bd66e7c7bc611fea83affe66417d23b67028215ab3c0cd7e9e59b38"
+        "id": "tests/toolchain/packages/media_boot_paths.py",
+        "revision": "bbf0fa3b0fed08b57188b4c91d7941f7d69b3727b4401a9ae74139a2f364c197"
       },
       "cases": [
         {
