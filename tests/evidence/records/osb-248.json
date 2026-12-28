@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-248",
+  "deliverable": "Invalidation dependency table",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_248.py",
+    "revision": "f754eeadb904e3a7ef5714d22de44e40012041922f4175372bc38a9738910746"
+  },
+  "cases": [
+    {
+      "id": "corrected-text",
+      "role": "reference",
+      "situation": "Build the same image again from a commit that corrected only text.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc",
+        "tests/evidence/fixtures/image-receipt.json": "f6ca5a4bf81ec83a0dcc867a2cd7ee385bfd2b554578cfa37b900c4e888dbbc4"
+      },
+      "outputs": {},
+      "expected": "Preserve evidence whose inputs are demonstrably unchanged.",
+      "required": {
+        "changedParts": [],
+        "claims": {
+          "BOOT-KVM/serial": [
+            "kept",
+            []
+          ],
+          "IMG-003/reviewed-root": [
+            "kept",
+            []
+          ]
+        },
+        "repeat": []
+      },
+      "observed": {
+        "changedParts": [],
+        "claims": {
+          "BOOT-KVM/serial": [
+            "kept",
+            []
+          ],
+          "IMG-003/reviewed-root": [
+            "kept",
+            []
+          ]
+        },
+        "dependsOn": {
+          "BOOT-KVM/serial": {
+            "image": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1",
+            "procedure": "procedure 1"
+          },
+          "IMG-003/reviewed-root": {
+            "image": "8ba36465569874c489741edcbce1972a3e395d137f56f8d9d4c04cca84dd59c1",
+            "procedure": "procedure 0"
+          }
+        },
+        "repeat": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "kernel-or-procedure",
+      "role": "contrasting",
+      "situation": "Change the kernel of the second build. In another table change one procedure, and in a last one build the same bytes with another tool.",
+      "inputs": {
+        "tests/evidence/fixtures/build-pair.json": "58e0fa7d74443b7692be3bd4476482bf351cb74e5ce0579995d380a276952acc",
+        "tests/evidence/fixtures/image-receipt.json": "f6ca5a4bf81ec83a0dcc867a2cd7ee385bfd2b554578cfa37b900c4e888dbbc4"
+      },
+      "outputs": {},
+      "expected": "List each affected claim requiring a fresh result.",
+      "required": {
+        "kernel": {
+          "changedParts": [
+            "/ferox/boot/x86_64/vmlinuz-linux"
+          ],
+          "repeat": [
+            "IMG-003/reviewed-root",
+            "BOOT-KVM/serial"
+          ]
+        },
+        "procedure": {
+          "changedParts": [],
+          "repeat": [
+            "BOOT-KVM/serial"
+          ]
+        },
+        "tool": {
+          "changedParts": [],
+          "repeat": [
+            "IMG-003/reviewed-root",
+            "BOOT-KVM/serial"
+          ]
+        },
+        "why": [
+          [
+            "other-image",
+            "other-revision"
+          ],
+          [
+            "other-procedure"
+          ],
+          [
+            "other-revision"
+          ]
+        ]
+      },
+      "observed": {
+        "kernel": {
+          "changedParts": [
+            "/ferox/boot/x86_64/vmlinuz-linux"
+          ],
+          "repeat": [
+            "IMG-003/reviewed-root",
+            "BOOT-KVM/serial"
+          ]
+        },
+        "procedure": {
+          "changedParts": [],
+          "repeat": [
+            "BOOT-KVM/serial"
+          ]
+        },
+        "tool": {
+          "changedParts": [],
+          "repeat": [
+            "IMG-003/reviewed-root",
+            "BOOT-KVM/serial"
+          ]
+        },
+        "why": [
+          [
+            "other-image",
+            "other-revision"
+          ],
+          [
+            "other-procedure"
+          ],
+          [
+            "other-revision"
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up build receipts, and copies of one real test receipt with other names. scripts/check-evidence.py --earlier makes the same table for a real image.",
+    "Every claim about an image depends on all of its bytes. No claim is kept because only an unrelated part changed: which part a start reads is not proven by its name."
+  ]
+}

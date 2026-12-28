@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-246",
+  "deliverable": "Nested artifact identity map",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_246.py",
+    "revision": "e0535923e481c6d637f6eec004a7c6ccc155e7af59ffc05605dc6cb6ebeca627"
+  },
+  "cases": [
+    {
+      "id": "inspected-image",
+      "role": "reference",
+      "situation": "Read the root, the kernel, the initial archive and the loaders from the finished medium, and compare them with the two records of the build.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Internal file identities and the external digest agree with independent reads.",
+      "required": {
+        "bsdtar": {
+          "/boot/initramfs-small.img": true,
+          "/boot/vmlinuz-small": true,
+          "/small/x86_64/airootfs.sfs": true
+        },
+        "imageAgrees": true,
+        "problems": []
+      },
+      "observed": {
+        "bsdtar": {
+          "/boot/initramfs-small.img": true,
+          "/boot/vmlinuz-small": true,
+          "/small/x86_64/airootfs.sfs": true
+        },
+        "imageAgrees": true,
+        "map": {
+          "image": "sha256:1ca3a93332a85042956d6156e47db4dc88e3a320edca6ee864a6985245591c8d",
+          "parts": {
+            "/EFI/BOOT/BOOTx64.EFI": "sha256:65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+            "/boot/initramfs-small.img": "sha256:fa1a41925ad08123cf5eb4aff0a7e74c9fd2cf79b1d6e112bcaccdd7d2fdb440",
+            "/boot/syslinux/boot.cat": "sha256:8724da50c99ea9a18de918e967dcb8e3374963391d19a98896c91dbd7d91d033",
+            "/boot/syslinux/isolinux.bin": "sha256:5eb7ecbb2e8a165b466cb389d2eb301ad0a8fbe282593c82a10ab4fda24b247c",
+            "/boot/syslinux/syslinux.cfg": "sha256:d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+            "/boot/vmlinuz-small": "sha256:b33411d16049797e9ac64cf05ff8515a9b7ff59ac8909c936d39a629974d0f6c",
+            "/loader/entries/01-small.conf": "sha256:b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+            "/small/x86_64/airootfs.sfs": "sha256:4f773865a2d383e8ce91cc9c8a58587b35599cdb03126f82eeca550c3e06e35c"
+          }
+        },
+        "problems": []
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "earlier-inventory",
+      "role": "contrasting",
+      "situation": "Offer the contents of an earlier image, whose root had another file. Then give them the digest of the new image, too.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Reject the stale component receipt.",
+      "required": {
+        "relabelled": [
+          [
+            "stale-component",
+            "/small/x86_64/airootfs.sfs",
+            [
+              "contents"
+            ]
+          ]
+        ],
+        "stale": [
+          [
+            "stale-component",
+            "/small/x86_64/airootfs.sfs",
+            [
+              "contents"
+            ]
+          ],
+          [
+            "other-image",
+            "/contents",
+            [
+              "contents"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "relabelled": [
+          [
+            "stale-component",
+            "/small/x86_64/airootfs.sfs",
+            [
+              "contents"
+            ]
+          ]
+        ],
+        "sameDigest": false,
+        "stale": [
+          [
+            "stale-component",
+            "/small/x86_64/airootfs.sfs",
+            [
+              "contents"
+            ]
+          ],
+          [
+            "other-image",
+            "/contents",
+            [
+              "contents"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "bsdtar is the second reader. The image workflow runs scripts/image-contents.py review on each real image."
+  ]
+}

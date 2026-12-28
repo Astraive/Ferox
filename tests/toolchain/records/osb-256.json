@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-256",
+  "deliverable": "Before-and-after reproducibility dossier",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_256.py",
+    "revision": "0df490307799ce8d894d32b021b52b0eeb7eb49cba4d247164a627b6356cfd08"
+  },
+  "cases": [
+    {
+      "id": "corrected-hook",
+      "role": "reference",
+      "situation": "Compare two jobs with the faulty hook. Correct it, and compare two new jobs.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "receipt-four.json": "2145d705b05342d48d3db8d9f5486929ce628d0f3ca973a7e26bcbb463d4c30e",
+        "receipt-one.json": "c1789076d41f6f44ce4c8de062b47b25d6b13b49fe711999a864762a53be49cf",
+        "receipt-three.json": "51579a48c34628c27bdefefe65d5155e31c2439be84005aa8fe9a1fbad04e310",
+        "receipt-two.json": "af8f4ba44192aec538e5298bef0d8d24bb0a60a5064f0a9469da1a355cfabb12"
+      },
+      "expected": "Accept only byte-identical outputs with independent receipts.",
+      "required": {
+        "before": [
+          "nondeterministic",
+          "usr/lib/index"
+        ],
+        "correction": "The hook sorts the entries by name.",
+        "outcome": "reproduced",
+        "runs": 4
+      },
+      "observed": {
+        "before": [
+          "nondeterministic",
+          "usr/lib/index"
+        ],
+        "correction": "The hook sorts the entries by name.",
+        "dossier": {
+          "after": {
+            "builds": [
+              {
+                "finishedAt": "2026-01-02T00:00:00Z",
+                "id": "8b5b9db0c13db24256c829aa364aa90c",
+                "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
+                "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+                "revision": "0000000000000000000000000000000000000000",
+                "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+              },
+              {
+                "finishedAt": "2026-01-02T00:00:00Z",
+                "id": "04efaf080f5a3e74e1c29d1ca6a48569",
+                "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
+                "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+                "revision": "0000000000000000000000000000000000000000",
+                "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+              }
+            ],
+            "verdict": "reproduced"
+          },
+          "before": {
+            "builds": [
+              {
+                "finishedAt": "2026-01-02T00:00:00Z",
+                "id": "7692c3ad3540bb803c020b3aee66cd88",
+                "image": "d7c10424bce5109cfd7a076809282179da3c02624daf6aafa47874a50c80563c",
+                "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+                "revision": "0000000000000000000000000000000000000000",
+                "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+              },
+              {
+                "finishedAt": "2026-01-02T00:00:00Z",
+                "id": "3fc4ccfe745870e2c0d99f71f30ff065",
+                "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
+                "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
+                "revision": "0000000000000000000000000000000000000000",
+                "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
+              }
+            ],
+            "first": {
+              "change": "changed",
+              "fields": [
+                "digest"
+              ],
+              "path": "usr/lib/index",
+              "stage": "the fixture's hook"
+            },
+            "firstLayer": "root-entry",
+            "verdict": "nondeterministic"
+          },
+          "correction": "The hook sorts the entries by name.",
+          "kind": "ferox-reproducibility-dossier",
+          "outcome": "reproduced",
+          "schemaVersion": 1,
+          "why": ""
+        },
+        "outcome": "reproduced",
+        "runs": 4
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "explanation-only",
+      "role": "contrasting",
+      "situation": "Offer only the explanation; then a comparison that uses one build of the first; then two new builds that still differ.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "receipt-five.json": "5dceb81e916951485228005188760604a1eee2f8a41e434d397446bd3bed1245",
+        "receipt-one.json": "c1789076d41f6f44ce4c8de062b47b25d6b13b49fe711999a864762a53be49cf",
+        "receipt-six.json": "c88ebb66db21d9d3c9ccfe13d91dcecbcb5921371299172b9a6508ccd94cb918",
+        "receipt-two.json": "af8f4ba44192aec538e5298bef0d8d24bb0a60a5064f0a9469da1a355cfabb12"
+      },
+      "expected": "Keep the reproducibility outcome open.",
+      "required": {
+        "explanation": [
+          "open",
+          "nothing was built again after the correction"
+        ],
+        "reused": "open",
+        "stillDiffers": [
+          "open",
+          "the later comparison is nondeterministic"
+        ]
+      },
+      "observed": {
+        "explanation": [
+          "open",
+          "nothing was built again after the correction"
+        ],
+        "reused": "open",
+        "stillDiffers": [
+          "open",
+          "the later comparison is nondeterministic"
+        ],
+        "whyNotReused": "the later comparison uses a build of the earlier one: 7692c3ad3540bb803c020b3aee66cd88"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "The discrepancy was made for this case: a hook that writes the entries of a directory in the order in which it got them."
+  ]
+}

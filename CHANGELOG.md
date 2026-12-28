@@ -19,5 +19,6 @@
 - An installed system that does not start asks for the first user's password and opens a root shell. The steps to get a system back are in `/usr/share/ferox/recovery.txt`, on the live medium too.
 - Started the [Rust workspace](docs/architecture/rust-workspace.md) with `ferox-core` and `feroxctl`. `feroxctl status` says what a system is made of and changes nothing. It is not in the image yet.
 - `ferox-core` has the types for every later change of a system: plans with a fingerprint, approvals for one use, locks, and [records](docs/architecture/rust-workspace.md#changing-a-system) that survive a crash and a restore. `ferox-api` has the local protocol, and `feroxctl` speaks it. Nothing changes a system with them yet.
+- A finished image is reviewed against its recipe, targets and parts, its receipt names the tools of every stage, and a comparison of two builds says which member, part or region differs and who made it. See [clean builds](docs/architecture/clean-builds.md).
 
 No software releases have shipped.

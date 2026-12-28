@@ -64,10 +64,23 @@ The result holds `contents.json.gz` with every path of the root and its owner, t
 
 ```sh
 python3 scripts/image-contents.py verify build/image       # the files against the receipt, the receipt against the lock
+python3 scripts/image-contents.py review build/image       # the same, and the receipt against this checkout and the ISO's parts
 python3 scripts/check-evidence.py build/image RECEIPT...   # which test receipts are about exactly this image
+python3 scripts/check-evidence.py --earlier BUILD_RECEIPT build/image RECEIPT...
+                                                           # which receipts of an earlier build still hold, and which to repeat
 ```
 
-An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer. The check also stops when a virtual machine is not the one that the [evidence matrix](target-contract/boot-and-recovery-evidence-matrix.md#f1-targets) names.
+`review` is for the commit that the image was built from. It refuses a result when
+
+- its receipt names another lock, recipe, toolchain, profile or builder than the checkout, or does not agree with itself about them;
+- a row that [targets.json](../../image/targets.json) includes is not among its targets, its firmwares or the entries of its medium, or it claims a row that is excluded; or
+- the root or a boot file, read from the ISO again, is not the one of the receipt and of `contents.json.gz`.
+
+The receipt also names the tools of each stage with their versions, from [build-stages.json](../../image/build-stages.json). A build stops when a program of the recipe is not in that table, or when it did not measure one that is.
+
+A file that the build or the profile writes may not hold the path of the work directory or of the checkout. The refusal names the file and the kind of path, not the path. The path of the build root, `/srv/ferox`, is the same on every computer: the build only lists the files that hold it.
+
+An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer. `--earlier` keeps the receipts of an earlier build only when it made the same bytes from the same inputs, so a commit that changes only text voids nothing. Another image voids all of them; the parts that changed are named. The check also stops when a virtual machine is not the one that the [evidence matrix](target-contract/boot-and-recovery-evidence-matrix.md#f1-targets) names.
 
 ## Two builds
 
@@ -79,15 +92,22 @@ python3 scripts/image-contents.py compare FIRST SECOND
 
 First the two receipts have to be an eligible pair: two runs, each from nothing, with the same inputs, settings and tools. One run offered twice is a duplicate. A receipt that lacks one of these, or the digest of its image, blocks the pair: there is no answer yet. What may differ is listed and not judged: whether the inputs were there from an earlier download, and the tools of the two computers.
 
-Only equal digests of two independent clean builds are a match. Otherwise the report names every difference in its layer: the inputs, the entries of the root, the boot files, the data of the medium, and the blocks of the ISO. Naming the cause does not make it a match: the status stays `unresolved`, and the workflow fails.
+Only equal digests of two independent clean builds are a match. Otherwise the report names every difference in its layer: the inputs, the entries of the root, the boot files, the data of the medium, and the blocks of the ISO. It also says
 
-The workflow also builds a second time in one computer under other settings, language, time zone and umask, and stops builds that lack a package or a boot loader's entry, that hit a failing command, and that are killed while the image is assembled.
+- whether the inputs were other ones, or the build does not repeat with the same ones;
+- whether the packed roots are equal, or the first member that differs, its fields and the step that made it;
+- the same for the kernel and for the initial archive, each by itself, with the members of the archive that differ; and
+- which parts of the medium differ, with their place, their writer, and whether they are payload or the medium's own data.
+
+Naming the cause does not make it a match: the status stays `unresolved`, and the workflow fails. `image-contents.py dossier BEFORE AFTER --correction TEXT` puts a comparison that found a difference beside a later one. It stays open until two new builds have the same bytes.
+
+The workflow also builds a second time in one computer in another directory, under other settings, language, time zone and umask and with the clock nine days ahead, and stops builds that lack a package or a boot loader's entry, that hit a failing command, and that are killed while the image is assembled.
 
 ## Evidence
 
-Miniature builds with the same code: [BLD-006](../../tests/evidence/records/bld-006.json), [BLD-016](../../tests/evidence/records/bld-016.json), [BLD-018](../../tests/evidence/records/bld-018.json), [OSB-061](../../tests/evidence/records/osb-061.json), [OSB-062](../../tests/evidence/records/osb-062.json), [OSB-065](../../tests/evidence/records/osb-065.json), [OSB-066](../../tests/evidence/records/osb-066.json), [OSB-067](../../tests/evidence/records/osb-067.json), [OSB-069](../../tests/evidence/records/osb-069.json), [OSB-070](../../tests/evidence/records/osb-070.json), [OSB-207](../../tests/evidence/records/osb-207.json), [IMG-005](../../tests/evidence/records/img-005.json), [VER-005](../../tests/evidence/records/ver-005.json) and [BLD-014](../../tests/evidence/records/bld-014.json).
+Miniature builds with the same code: [BLD-006](../../tests/evidence/records/bld-006.json), [BLD-016](../../tests/evidence/records/bld-016.json), [BLD-018](../../tests/evidence/records/bld-018.json), [OSB-061](../../tests/evidence/records/osb-061.json), [OSB-062](../../tests/evidence/records/osb-062.json), [OSB-065](../../tests/evidence/records/osb-065.json), [OSB-066](../../tests/evidence/records/osb-066.json), [OSB-067](../../tests/evidence/records/osb-067.json), [OSB-069](../../tests/evidence/records/osb-069.json), [OSB-070](../../tests/evidence/records/osb-070.json), [OSB-207](../../tests/evidence/records/osb-207.json), [IMG-005](../../tests/evidence/records/img-005.json), [VER-005](../../tests/evidence/records/ver-005.json), [BLD-014](../../tests/evidence/records/bld-014.json), [OSB-068](../../tests/evidence/records/osb-068.json), [OSB-243](../../tests/evidence/records/osb-243.json), [OSB-244](../../tests/evidence/records/osb-244.json), [OSB-245](../../tests/evidence/records/osb-245.json), [OSB-247](../../tests/evidence/records/osb-247.json), [OSB-248](../../tests/evidence/records/osb-248.json) and [OSB-249](../../tests/evidence/records/osb-249.json).
 
-With the pinned build tools, on small files: [BLD-008](../../tests/toolchain/records/bld-008.json), [BLD-009](../../tests/toolchain/records/bld-009.json), [BLD-010](../../tests/toolchain/records/bld-010.json), [BLD-015](../../tests/toolchain/records/bld-015.json), [IMG-004](../../tests/toolchain/records/img-004.json), [OSB-063](../../tests/toolchain/records/osb-063.json), [OSB-064](../../tests/toolchain/records/osb-064.json), [OSB-203](../../tests/toolchain/records/osb-203.json), [OSB-205](../../tests/toolchain/records/osb-205.json) and [OSB-206](../../tests/toolchain/records/osb-206.json).
+With the pinned build tools, on small files: [BLD-008](../../tests/toolchain/records/bld-008.json), [BLD-009](../../tests/toolchain/records/bld-009.json), [BLD-010](../../tests/toolchain/records/bld-010.json), [BLD-015](../../tests/toolchain/records/bld-015.json), [IMG-004](../../tests/toolchain/records/img-004.json), [OSB-063](../../tests/toolchain/records/osb-063.json), [OSB-064](../../tests/toolchain/records/osb-064.json), [OSB-203](../../tests/toolchain/records/osb-203.json), [OSB-205](../../tests/toolchain/records/osb-205.json), [OSB-206](../../tests/toolchain/records/osb-206.json), [OSB-246](../../tests/toolchain/records/osb-246.json), [OSB-250](../../tests/toolchain/records/osb-250.json), [OSB-251](../../tests/toolchain/records/osb-251.json), [OSB-252](../../tests/toolchain/records/osb-252.json), [OSB-253](../../tests/toolchain/records/osb-253.json), [OSB-254](../../tests/toolchain/records/osb-254.json), [OSB-255](../../tests/toolchain/records/osb-255.json) and [OSB-256](../../tests/toolchain/records/osb-256.json).
 
 Of whole images: [the receipt of two builds on separate computers](../../tests/boot/observed/two-builds-receipts.json).
 

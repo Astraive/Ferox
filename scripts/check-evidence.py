@@ -2,6 +2,7 @@
 """Sort the test receipts of one built image: which may be reviewed as evidence about it, and why the others may not.
 
     check-evidence.py IMAGE RECEIPT...    IMAGE: the directory with the result of scripts/build-iso.sh
+    check-evidence.py --earlier BUILD_RECEIPT IMAGE RECEIPT...    which receipts of an earlier build still hold for this image
     check-evidence.py --f1-coverage IMAGE [RECEIPT...]    explicit declared F1 serial boot coverage, with the receipt validator dependency
 
 The result has to agree with its build receipt, and that with the input lock and with one commit. A receipt has to name the image's digest, the commit it was built from, a complete target, and a test procedure as it
@@ -29,7 +30,7 @@ import early_boot_test  # noqa: E402
 import guest_cases  # noqa: E402
 import vm_install_test  # noqa: E402
 from ferox_image import candidate, fixtures  # noqa: E402
-from ferox_image.documents import Refusal  # noqa: E402
+from ferox_image.documents import Refusal, parse_json  # noqa: E402
 from ferox_image.lock import decode  # noqa: E402
 
 
@@ -244,18 +245,20 @@ def main(argv=None) -> int:
     parser.add_argument("image", type=Path)
     parser.add_argument("receipts", type=Path, nargs="*", metavar="RECEIPT")
     parser.add_argument("--f1-coverage", action="store_true", help="report the two explicit F1 serial boot observations only; not an acceptance decision")
+    parser.add_argument("--earlier", type=Path, metavar="BUILD_RECEIPT",
+                        help="the receipt of the build that the test receipts are about; print which claims need a fresh result")
     args = parser.parse_args(argv)
     if not args.receipts and not args.f1_coverage:
         parser.error("the following arguments are required: RECEIPT")
     try:
         built = candidate.verify(args.image, decode((ROOT / "image/inputs.lock.json").read_bytes()))
-        wanted = candidate.candidate_of(built, procedures())
+        earlier = [parse_json(args.earlier.read_bytes())] if args.earlier else []
+        wanted = candidate.candidate_of(built, procedures(), earlier)
     except (Refusal, OSError) as error:
         print("\n".join(f"ERROR: {line}" for line in str(error).splitlines()), file=sys.stderr)
         return 1
     if args.f1_coverage:
         try:
-            from ferox_image.documents import parse_json
             receipts = [(str(path), parse_json(path.read_bytes())) for path in args.receipts]
             register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
             matrix = MATRIX.read_text(encoding="utf-8")
@@ -266,6 +269,10 @@ def main(argv=None) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report["complete"] else 1
     receipts = [(str(path), json.loads(path.read_bytes())) for path in args.receipts]
+    if earlier:
+        table = candidate.invalidated(wanted, receipts, earlier[0], built)
+        print(json.dumps(table, indent=2))
+        return 1 if table["repeat"] else 0
     good, found = candidate.eligible(wanted, receipts)
     register = fixtures.decode((ROOT / "tests/boot/fixtures.json").read_bytes())
     found += [f"{name}: {problem}" for name, receipt in receipts for problem in fixtures.misused(register, receipt)]

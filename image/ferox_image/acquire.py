@@ -116,6 +116,13 @@ class Acquisition:
         }
 
 
+def origins(report: Mapping) -> dict:
+    """How many objects of an acquisition were whole in the store from an earlier run, and how many had to be fetched."""
+    found = [row["attempts"][0]["source"] == "store" and row["attempts"][0]["outcome"] == "complete" for row in report["observations"]]
+    return {"fromStore": sum(found), "fetched": len(found) - sum(found),
+            "start": "cold" if not any(found) else "warm" if all(found) else "partly warm"}
+
+
 def file_digest(path: Path) -> str:
     with path.open("rb") as stream:
         return "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
