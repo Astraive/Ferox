@@ -7,10 +7,14 @@ use std::{
 
 use rustix::fs::{CWD, RenameFlags, renameat_with};
 
-use crate::{DocumentError, OperationId, Record, from_json, record::RecordFile, to_json};
+use crate::{DocumentError, OperationId, Record, from_json, to_json};
 
 /// Where a Ferox system keeps the records of its operations.
-pub const OPERATIONS_DIRECTORY: &str = "/var/lib/ferox/operations";
+///
+/// `ferox-restore` puts an older `/` in the place of the current one, with its `/var/lib`, and
+/// keeps `/var/log`. The records have to stay with the time that has passed: an older history would
+/// let an approval count twice, and forget what an operation left uncertain.
+pub const OPERATIONS_DIRECTORY: &str = "/var/log/ferox/operations";
 
 /// The records of all approved operations of one system, each in a JSON file of its own.
 ///
@@ -28,8 +32,8 @@ pub enum JournalError {
     Io { path: PathBuf, error: io::Error },
     #[error("{}: {error}", path.display())]
     Document { path: PathBuf, error: DocumentError },
-    #[error("{} is damaged: {reason}", path.display())]
-    Damaged { path: PathBuf, reason: &'static str },
+    #[error("{} is the record of another operation", path.display())]
+    OtherOperation { path: PathBuf },
 }
 
 /// The moments of a write that a crash can come after.
@@ -95,12 +99,10 @@ impl Journal {
         after: &mut dyn FnMut(Step),
     ) -> Result<(), JournalError> {
         let path = self.path(record.operation());
-        let contents = RecordFile::new(record.clone())
-            .and_then(|file| to_json(&file))
-            .map_err(|error| JournalError::Document {
-                path: path.clone(),
-                error: error.into(),
-            })?;
+        let contents = to_json(record).map_err(|error| JournalError::Document {
+            path: path.clone(),
+            error: error.into(),
+        })?;
         self.put(&path, format!("{contents:#}\n").as_bytes(), flags, after)
             .map_err(|error| self.at(&path, error))
     }
@@ -134,17 +136,14 @@ impl Journal {
 
     fn read(&self, path: &Path) -> Result<Record, JournalError> {
         let contents = fs::read(path).map_err(|error| self.at(path, error))?;
-        let file: RecordFile = from_json(&contents).map_err(|error| JournalError::Document {
+        let record: Record = from_json(&contents).map_err(|error| JournalError::Document {
             path: path.to_owned(),
             error,
         })?;
-        let damaged = |reason| JournalError::Damaged {
-            path: path.to_owned(),
-            reason,
-        };
-        let record = file.open().map_err(damaged)?;
         if self.path(record.operation()) != path {
-            return Err(damaged("it is the record of another operation"));
+            return Err(JournalError::OtherOperation {
+                path: path.to_owned(),
+            });
         }
         Ok(record)
     }

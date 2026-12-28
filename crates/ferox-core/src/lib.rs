@@ -6,8 +6,9 @@
 //! A change takes a longer way. A [`Proposal`] is frozen into a [`Plan`], which has a fingerprint
 //! and is only in memory. A person's yes makes an [`Approval`] of it, for one use and a limited
 //! time. [`Operations::begin`] takes the locks, looks at the system again and writes the
-//! [`Record`]; before that, nothing is written. The [`Operation`] ends with what was observed, and
-//! one without such an end freezes its root.
+//! [`Record`]; before that, nothing is written. [`Operation::start`] looks once more. The operation
+//! ends with what was observed, and one without such an end freezes its root until somebody has
+//! looked at it ([`Operations::reconcile`]).
 //!
 //! What leaves the process as JSON is a [`Document`] with a kind and a schema version, and free
 //! text from other programs passes through [`Redacted`] first.
@@ -25,8 +26,8 @@ mod redact;
 mod status;
 
 pub use approval::{Approval, ApprovalError, Facts, MAX_VALIDITY, NotAuthorized};
-pub use digest::{Digest, DigestError};
-pub use document::{Document, DocumentError, from_json, to_json};
+pub use digest::{Digest, DigestError, canonical_json};
+pub use document::{Document, DocumentError, from_json, from_value, to_json};
 pub use identifier::{
     CheckpointId, Generation, IdentifierError, OperationId, PolicyRevision, ProviderName, RootId,
     ServiceName, SnapshotId, SourceName,

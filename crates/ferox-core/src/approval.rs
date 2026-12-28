@@ -34,7 +34,7 @@ pub struct Approval {
 pub enum ApprovalError {
     #[error("the plan has effects that nobody can say exactly")]
     UnknownEffects,
-    #[error("the plan has effects of the kind {0:?}, which were not agreed to")]
+    #[error("the plan has effects of the kind {0}, which were not agreed to")]
     OutsideScope(EffectKind),
     #[error("an approval is valid for more than nothing and at most 24 hours")]
     Validity,

@@ -29,7 +29,7 @@ Cargo package names can contain hyphens; Rust imports use the underscore form wh
 ## Project-specific names
 
 - Use lowercase for `ferox`, `feroxctl`, and `feroxd`; use descriptive systemd units such as `ferox-update.service`.
-- Follow Linux path conventions: `/etc/ferox/system.toml`, `/usr/share/ferox/`, `/var/lib/ferox/`, `/var/cache/ferox/`, and `/run/ferox/`.
+- Follow Linux path conventions: `/etc/ferox/system.toml`, `/usr/share/ferox/`, `/var/lib/ferox/`, `/var/log/ferox/`, `/var/cache/ferox/`, and `/run/ferox/`.
 - Use kebab-case for all 67 optional profile identifiers, such as `gaming-performance`, `software-development`, and `minimal-desktop`. Use `FEROX_PROFILE` for an environment variable and `default_profile` for a TOML key.
 - ISO filename example: `ferox-1.0.0-x86_64.iso`; use the canonical architecture token as supplied.
 - The Rust crates and their paths are in [the workspace](../architecture/rust-workspace.md). Other proposed layout examples: `profiles/`, `systemd/`, `scripts/build-iso.sh`, and `configs/system-defaults.toml`.

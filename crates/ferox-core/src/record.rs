@@ -1,28 +1,61 @@
 use std::collections::BTreeSet;
 
 use jiff::Timestamp;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer, ser::Error as _};
 
 use crate::{
-    Approval, CheckpointId, Digest, Document, Effect, OperationId, Plan, Redacted, RootId,
+    Actor, Approval, CheckpointId, Digest, Document, Effect, OperationId, Plan, Redacted, RootId,
+    document::tagged,
 };
 
-/// One approved operation: what was agreed to, and what became of it. The history only grows. One
-/// whose parts do not belong together cannot be read.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(try_from = "Stored", rename_all = "camelCase")]
+/// One approved operation: what was agreed to, and what became of it. The history only grows.
+///
+/// Its document has the same form in its file and in the local protocol, with the digest of
+/// everything else in it. That finds what damage could hide: a text that still reads as a record,
+/// and says something else. One whose parts do not belong together cannot be read.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "Stored")]
 pub struct Record {
     plan: Plan,
     approval: Approval,
     history: Vec<Event>,
 }
 
+impl Document for Record {
+    const KIND: &'static str = "ferox-operation";
+    const SCHEMA_VERSION: u32 = 1;
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Stored {
+    digest: Digest,
     plan: Plan,
     approval: Approval,
     history: Vec<Event>,
+}
+
+/// What the digest is over, as a document with the kind and the version.
+#[derive(Serialize)]
+struct Content<'r> {
+    plan: &'r Plan,
+    approval: &'r Approval,
+    history: &'r [Event],
+}
+
+#[derive(Serialize)]
+struct Sealed<'r> {
+    digest: Digest,
+    #[serde(flatten)]
+    content: Content<'r>,
+}
+
+impl Serialize for Record {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let digest = self.digest().map_err(S::Error::custom)?;
+        let content = self.content();
+        Sealed { digest, content }.serialize(serializer)
+    }
 }
 
 impl TryFrom<Stored> for Record {
@@ -34,6 +67,9 @@ impl TryFrom<Stored> for Record {
             approval: stored.approval,
             history: stored.history,
         };
+        if record.digest().ok() != Some(stored.digest) {
+            return Err("the record does not match its digest");
+        }
         record.problem().map_or(Ok(record), Err)
     }
 }
@@ -56,6 +92,14 @@ pub enum State {
     },
     Finished {
         outcome: Outcome,
+    },
+    /// Somebody looked at the root of an operation that was lost or partial, and gave it back.
+    /// This says nothing about the operation itself, and only follows one that froze its root.
+    Reconciled {
+        by: Actor,
+        /// What a fresh look found of the operation's effects.
+        observed: BTreeSet<Effect>,
+        note: Redacted,
     },
 }
 
@@ -108,20 +152,45 @@ impl Record {
         &self.approval
     }
 
+    fn content(&self) -> Content<'_> {
+        Content {
+            plan: &self.plan,
+            approval: &self.approval,
+            history: &self.history,
+        }
+    }
+
+    fn digest(&self) -> Result<Digest, serde_json::Error> {
+        Digest::of_json(&tagged::<Self>(&self.content())?)
+    }
+
     /// Oldest first, and never empty.
     pub fn history(&self) -> &[Event] {
         &self.history
     }
 
+    /// What became of it, or `None` while it runs or if it was lost.
     pub fn outcome(&self) -> Option<&Outcome> {
-        match &self.history.last()?.state {
+        self.history.iter().find_map(|event| match &event.state {
             State::Finished { outcome } => Some(outcome),
-            State::Approved | State::Applying { .. } => None,
-        }
+            State::Approved | State::Applying { .. } | State::Reconciled { .. } => None,
+        })
     }
 
-    /// Whether the state of the root is certain. An operation that was interrupted has no outcome.
+    /// Whether the state of the root is certain, or somebody has looked at it since. An operation
+    /// that was interrupted has no outcome.
     pub fn is_settled(&self) -> bool {
+        self.is_reconciled() || self.is_certain()
+    }
+
+    fn is_reconciled(&self) -> bool {
+        matches!(
+            self.history.last().map(|event| &event.state),
+            Some(State::Reconciled { .. })
+        )
+    }
+
+    fn is_certain(&self) -> bool {
         self.outcome()
             .is_some_and(|outcome| outcome.completion != Completion::Partial)
     }
@@ -149,7 +218,10 @@ impl Record {
 
     /// Whether the parts belong together and the history is a possible one.
     fn problem(&self) -> Option<&'static str> {
-        let states: Vec<_> = self.history.iter().map(|event| &event.state).collect();
+        let mut states: Vec<_> = self.history.iter().map(|event| &event.state).collect();
+        if self.is_reconciled() {
+            states.pop();
+        }
         let is_possible = matches!(
             states[..],
             [State::Approved]
@@ -162,7 +234,7 @@ impl Record {
                     State::Applying { .. },
                     State::Finished { .. }
                 ]
-        );
+        ) && !(self.is_reconciled() && self.is_certain());
         let is_judged = self.outcome().is_none_or(|outcome| {
             *outcome == self.judge(outcome.observed.clone(), outcome.message.clone())
         });
@@ -174,37 +246,6 @@ impl Record {
             Some("the outcome does not follow from what was observed")
         } else {
             None
-        }
-    }
-}
-
-/// The form of a record in its file. The digest finds what a damaged file could hide: a text that
-/// still reads as a record, and says something else.
-#[derive(Debug, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub(crate) struct RecordFile {
-    digest: Digest,
-    record: Record,
-}
-
-impl Document for RecordFile {
-    const KIND: &'static str = "ferox-operation";
-    const SCHEMA_VERSION: u32 = 1;
-}
-
-impl RecordFile {
-    pub fn new(record: Record) -> Result<Self, serde_json::Error> {
-        Ok(Self {
-            digest: Digest::of_value(&record)?,
-            record,
-        })
-    }
-
-    pub fn open(self) -> Result<Record, &'static str> {
-        if Digest::of_value(&self.record).ok() == Some(self.digest) {
-            Ok(self.record)
-        } else {
-            Err("its content does not match its digest")
         }
     }
 }
@@ -256,10 +297,8 @@ pub(crate) mod tests {
     }
 
     fn reopen(record: &Record) -> Result<Record, String> {
-        let json = to_json(&RecordFile::new(record.clone()).unwrap()).unwrap();
-        from_json::<RecordFile>(json.to_string().as_bytes())
-            .map_err(|error| error.to_string())
-            .and_then(|file| Ok(file.open()?))
+        let json = to_json(record).unwrap().to_string();
+        from_json(json.as_bytes()).map_err(|error| error.to_string())
     }
 
     fn is_refused(record: &Record, problem: &str) -> bool {
@@ -286,6 +325,24 @@ pub(crate) mod tests {
             now,
         );
         assert_eq!(reopen(&finished).as_ref(), Ok(&finished));
+
+        // Somebody looked at the one that was lost. A certain one needs nobody, and nothing follows.
+        let reconciled = State::Reconciled {
+            by: Actor::User { uid: 0 },
+            observed: BTreeSet::new(),
+            note: "looked at it".into(),
+        };
+        let mut lost = record.clone();
+        lost.add(reconciled.clone(), now);
+        assert_eq!(reopen(&lost).as_ref(), Ok(&lost));
+        assert!(lost.is_settled() && lost.outcome().is_none());
+        for state in [reconciled.clone(), applying.clone()] {
+            let mut more = lost.clone();
+            more.add(state, now);
+            assert!(is_refused(&more, "the history is not a possible one"));
+        }
+        finished.add(reconciled, now);
+        assert!(is_refused(&finished, "the history is not a possible one"));
 
         record.add(applying, now);
         assert!(is_refused(&record, "the history is not a possible one"));

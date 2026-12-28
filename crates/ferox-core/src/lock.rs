@@ -14,13 +14,15 @@ pub const LOCKS_DIRECTORY: &str = "/run/ferox/locks";
 const PAUSE: Duration = Duration::from_millis(50);
 
 /// A lock that belongs to someone else: a package manager or a provider. Ferox waits for it, and
-/// never takes, breaks or removes it. The provider takes it by itself when it begins.
+/// never takes, breaks or removes it. The provider takes it by itself when it begins, after
+/// [`Operation::start`](crate::Operation::start).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum NativeLock {
     /// Held while the file exists, as `/var/lib/pacman/db.lck`. A crash can leave it behind, and
     /// then only its owner's own repair may remove it.
     Presence(PathBuf),
-    /// Held while someone has locked the file with flock(2).
+    /// Held while someone has locked the file with flock(2). A look at it shares the lock for a
+    /// moment, so its owner has to try more than once, or wait.
     Flock(PathBuf),
 }
 
@@ -47,16 +49,32 @@ impl NativeLock {
         }
     }
 
-    pub(crate) fn path(&self) -> &Path {
+    fn path(&self) -> &Path {
         match self {
             Self::Presence(path) | Self::Flock(path) => path,
         }
     }
+}
 
-    /// Whether the lock was free before the deadline.
-    pub(crate) fn wait(&self, deadline: Instant) -> io::Result<bool> {
-        until(deadline, || Ok((!self.is_held()?).then_some(()))).map(|free| free.is_some())
+/// The first of these locks that someone holds now.
+pub(crate) fn first_held(locks: &[NativeLock]) -> io::Result<Option<PathBuf>> {
+    for lock in locks {
+        if lock.is_held()? {
+            return Ok(Some(lock.path().to_owned()));
+        }
     }
+    Ok(None)
+}
+
+/// Waits until one look finds all of these locks free: one that was free before can be taken while
+/// another is waited for. Returns the one that was held at the deadline.
+pub(crate) fn wait_for(locks: &[NativeLock], deadline: Instant) -> io::Result<Option<PathBuf>> {
+    let mut held = None;
+    until(deadline, || {
+        held = first_held(locks)?;
+        Ok(held.is_none().then_some(()))
+    })?;
+    Ok(held)
 }
 
 /// The right to change one root through Ferox. The kernel takes it back when the process ends,

@@ -12,8 +12,9 @@ use std::{
 
 use ferox_core::{
     Actor, Approval, ApprovalError, BeginError, Completion, Digest, Effect, EffectKind, Facts,
-    Journal, JournalError, MAX_VALIDITY, NativeLock, NotAuthorized, Operation, Operations, Plan,
-    PlanError, Proposal, Provider, Redacted, Source, State, Target, Timestamp, from_json, to_json,
+    Journal, JournalError, MAX_VALIDITY, NativeLock, NotAuthorized, OPERATIONS_DIRECTORY,
+    Operation, Operations, Plan, PlanError, Proposal, Provider, Redacted, Source, State, Target,
+    Timestamp, from_json, to_json,
 };
 use tempfile::TempDir;
 
@@ -160,10 +161,10 @@ fn approve_at(plan: &Plan, now: Timestamp) -> Approval {
 fn a_fingerprint_covers_everything_in_a_plan() {
     let host = Host::new();
     let plan = host.proposal().freeze().unwrap();
-    // A change of this value is a change of the format, and needs a new schema version.
+    // A change of this value is a change of the form, and needs a new schema version.
     assert_eq!(
         plan.fingerprint().as_str(),
-        "sha256:9a12f22d54925bfa7653170f4bc95080043cdb9c37728fb1d5bff66725434f9c"
+        "sha256:b3aa520fc4931570c73ae8ac2cd374e96d1cb98fa31faba6a035358e00780de2"
     );
     assert_eq!(&host.proposal().freeze().unwrap(), &plan);
     let changes: [fn(&mut Proposal); 11] = [
@@ -188,6 +189,25 @@ fn a_fingerprint_covers_everything_in_a_plan() {
             "change {index} is not covered"
         );
     }
+}
+
+/// A whole file with every kind of effect and every state. Python made it, with both digests, from
+/// the rules on the architecture page. If this fails, stored records can no longer be read.
+#[test]
+fn a_record_that_another_tool_wrote_is_read_and_written_the_same() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let id = "20261227T130700Z-9f86d081884c7d65".parse().unwrap();
+    let file = fs::read_to_string(fixtures.join(format!("{id}.json"))).unwrap();
+    let record = Journal::new(fixtures).record(&id).unwrap().unwrap();
+    assert_eq!(format!("{:#}\n", to_json(&record).unwrap()), file);
+    assert_eq!(record.plan().proposal().effects.len(), 12);
+    assert_eq!(record.history().len(), 4);
+    assert!(record.is_settled());
+
+    // The digest is that of the document without its field `digest`.
+    let mut document = to_json(&record).unwrap();
+    let digest = document.as_object_mut().unwrap().remove("digest").unwrap();
+    assert_eq!(digest, Digest::of_json(&document).unwrap().as_str());
 }
 
 #[test]
@@ -222,7 +242,26 @@ fn a_plan_without_a_clear_effect_is_refused() {
         ..add("jq")
     };
     assert!(matches!(freeze(vec![same]), Err(PlanError::NoChange(_))));
-    for package in ["", "jq\u{1b}[8m and more"] {
+    let other = Effect {
+        after: Some("2".to_owned()),
+        ..add("jq")
+    };
+    let both = freeze(vec![add("jq"), other]);
+    assert!(
+        matches!(both, Err(PlanError::Contradiction(EffectKind::Package, name)) if name == "jq")
+    );
+    let intent = Effect {
+        kind: EffectKind::PackageIntent,
+        ..add("jq")
+    };
+    assert!(freeze(vec![add("jq"), intent]).is_ok());
+    // The third one is shown as `jq-exe.txt` in many programs.
+    for package in [
+        "",
+        "jq\u{1b}[8m and more",
+        "jq-\u{202e}txt.exe",
+        "j\u{200b}q",
+    ] {
         assert!(matches!(
             freeze(vec![add(package)]),
             Err(PlanError::Unreadable)
@@ -279,7 +318,9 @@ fn an_approval_works_once_and_is_recorded_from_yes_to_outcome() {
     assert_eq!(&stored(), operation.record());
     assert_eq!(stored().plan().fingerprint(), plan.fingerprint());
     assert_eq!(stored().approval(), &approval);
-    let operation = operation.start(Some("before-1".parse().unwrap())).unwrap();
+    let operation = operation
+        .start(Some("before-1".parse().unwrap()), || Ok(host.facts()))
+        .unwrap();
     assert_eq!(&stored(), operation.record());
     host.install("jq");
     host.install("oniguruma");
@@ -431,7 +472,7 @@ fn an_uncertain_root_is_frozen_and_only_that_one() {
         let id = operation.record().operation().clone();
         match end {
             "lost before the start" => drop(operation),
-            "lost" => drop(operation.start(None).unwrap()),
+            "lost" => drop(operation.start(None, || Ok(host.facts())).unwrap()),
             observed => {
                 let mut effects = plan.proposal().effects.clone();
                 if observed == "partial" {
@@ -440,7 +481,7 @@ fn an_uncertain_root_is_frozen_and_only_that_one() {
                     effects.insert(add("surprise"));
                 }
                 let outcome = operation
-                    .start(None)
+                    .start(None, || Ok(host.facts()))
                     .unwrap()
                     .finish(effects, None)
                     .unwrap();
@@ -456,8 +497,144 @@ fn an_uncertain_root_is_frozen_and_only_that_one() {
         assert_eq!(host.operations().journal().records().unwrap().len(), 1);
         host.root = "ubuntu";
         let other = host.proposal().freeze().unwrap();
-        host.begin(&other, &approve(&other)).unwrap();
+        drop(host.begin(&other, &approve(&other)).unwrap());
+
+        // Somebody looks at the first one. Its record says so, and keeps what was there.
+        let id = operation;
+        let operations = host.operations();
+        let reconcile = |observed: &[Effect]| {
+            let observed = observed.iter().cloned().collect();
+            let person = Actor::User { uid: 0 };
+            operations.reconcile(&id, person, "jq is there".into(), &[], NOW, |_| {
+                Ok(observed)
+            })
+        };
+        let before = operations.journal().record(&id).unwrap().unwrap();
+        let after = reconcile(&[add("jq")]).unwrap();
+        assert_eq!(operations.journal().record(&id).unwrap().unwrap(), after);
+        assert_eq!(after.outcome(), before.outcome());
+        let (last, earlier) = after.history().split_last().unwrap();
+        assert_eq!(earlier, before.history());
+        assert!(matches!(&last.state, State::Reconciled { observed, .. } if observed.len() == 1));
+        assert!(matches!(
+            reconcile(&[]),
+            Err(BeginError::NotFrozen(again)) if again == id
+        ));
+        // Another try needs a yes of its own.
+        host.root = "host";
+        assert!(matches!(
+            host.begin(&plan, after.approval()),
+            Err(BeginError::NotAuthorized(NotAuthorized::Used(_)))
+        ));
+        drop(host.begin(&next, &approve(&next)).unwrap());
     }
+}
+
+#[test]
+fn a_running_operation_cannot_be_reconciled() {
+    let host = Host::new();
+    let plan = host.proposal().freeze().unwrap();
+    let operation = host.begin(&plan, &approve(&plan)).unwrap();
+    let id = operation.record().operation().clone();
+    let lock = host.path("db.lck");
+    let reconcile = |during: &dyn Fn()| {
+        host.operations().reconcile(
+            &id,
+            Actor::User { uid: 0 },
+            "looked at it".into(),
+            &[NativeLock::Presence(lock.clone())],
+            NOW,
+            |_| {
+                during();
+                Ok(BTreeSet::new())
+            },
+        )
+    };
+    assert!(matches!(reconcile(&|| {}), Err(BeginError::Busy(_))));
+    drop(operation);
+    let begin = || fs::write(&lock, "").unwrap();
+    assert!(matches!(reconcile(&begin), Err(BeginError::NativeBusy(path)) if path == lock));
+    fs::remove_file(&lock).unwrap();
+    assert!(reconcile(&|| {}).unwrap().is_settled());
+    let nobody = "20260101T000000Z-0".parse().unwrap();
+    assert!(matches!(
+        host.operations().reconcile(
+            &nobody,
+            Actor::User { uid: 0 },
+            "".into(),
+            &[],
+            NOW,
+            |_| Ok(BTreeSet::new())
+        ),
+        Err(BeginError::NotFrozen(_))
+    ));
+}
+
+/// Between the first look and the start a checkpoint is made, which takes time.
+#[test]
+fn a_change_during_the_checkpoint_ends_the_operation_without_a_start() {
+    for change in ["another package", "a lock"] {
+        let host = Host::new();
+        let plan = host.proposal().freeze().unwrap();
+        let approval = approve(&plan);
+        let lock = host.path("db.lck");
+        let operation = host
+            .operations()
+            .begin(
+                &plan,
+                &approval,
+                &[NativeLock::Presence(lock.clone())],
+                NOW,
+                || Ok(host.facts()),
+            )
+            .unwrap();
+        if change == "a lock" {
+            fs::write(&lock, "").unwrap();
+        } else {
+            host.install("nano");
+        }
+        let error = operation.start(None, || Ok(host.facts())).unwrap_err();
+        assert!(
+            matches!(
+                error,
+                BeginError::NotAuthorized(NotAuthorized::StaleInventory { .. })
+                    | BeginError::NativeBusy(_)
+            ),
+            "{error}"
+        );
+        // It never began, so its root is free, and its approval is used.
+        let journal = host.operations().journal().clone();
+        let record = journal.record(approval.operation()).unwrap().unwrap();
+        assert!(matches!(
+            record.history(),
+            [first, last] if first.state == State::Approved
+                && matches!(&last.state, State::Finished { outcome }
+                    if outcome.completion == Completion::Unchanged
+                        && outcome.message.as_ref().unwrap().as_str() == error.to_string())
+        ));
+        let next = host.proposal().freeze().unwrap();
+        drop(host.begin(&next, &approve(&next)).unwrap());
+    }
+}
+
+/// A restore puts an older `/` in the place of the current one, and keeps the other subvolumes that
+/// the installer makes.
+#[test]
+fn the_records_are_not_in_what_a_restore_takes_back() {
+    let installer = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../image/profile/airootfs/usr/local/bin/ferox-install");
+    let installer = fs::read_to_string(installer).unwrap();
+    let layout = installer
+        .split_once("layout.3.subvolumes=")
+        .and_then(|(_, rest)| rest.split('"').next())
+        .unwrap();
+    let (name, _) = layout
+        .split(' ')
+        .filter_map(|part| part.split_once(':'))
+        .filter(|(_, place)| Path::new(OPERATIONS_DIRECTORY).starts_with(place))
+        .max_by_key(|(_, place)| place.len())
+        .unwrap();
+    assert_eq!(name, "@log");
 }
 
 #[test]
@@ -508,10 +685,10 @@ fn a_damaged_or_newer_record_stops_every_change_and_stays_as_it_is() {
     fs::rename(&path, host.path("operations/20260101T000000Z-0.json")).unwrap();
     assert!(matches!(
         host.begin(&next, &approve(&next)),
-        Err(BeginError::Journal(JournalError::Damaged { .. }))
+        Err(BeginError::Journal(JournalError::OtherOperation { .. }))
     ));
     fs::rename(host.path("operations/20260101T000000Z-0.json"), &path).unwrap();
-    host.begin(&next, &approve(&next)).unwrap();
+    drop(host.begin(&next, &approve(&next)).unwrap());
 }
 
 #[test]
@@ -548,8 +725,50 @@ fn the_lock_of_a_package_manager_is_waited_for_and_never_broken() {
             std::thread::sleep(short);
             drop(holder);
         });
-        begin(Duration::from_secs(10)).unwrap();
+        drop(begin(Duration::from_secs(10)).unwrap());
     });
+}
+
+/// As pacman and Scud: the first lock is free at the first look, and taken while Ferox waits for the
+/// second.
+#[test]
+fn a_lock_that_is_taken_while_another_is_waited_for_is_seen() {
+    let host = Host::new();
+    let plan = host.proposal().freeze().unwrap();
+    let approval = approve(&plan);
+    let (first, second) = (host.path("db.lck"), host.path("scud.lock"));
+    let native = [
+        NativeLock::Presence(first.clone()),
+        NativeLock::Presence(second.clone()),
+    ];
+    let begin = |patience, during: &dyn Fn()| {
+        host.operations()
+            .begin(&plan, &approval, &native, patience, || {
+                assert!(!first.exists() && !second.exists());
+                during();
+                Ok(host.facts())
+            })
+    };
+    fs::write(&second, "").unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(Duration::from_millis(200));
+            fs::write(&first, "").unwrap();
+            fs::remove_file(&second).unwrap();
+        });
+        assert!(
+            matches!(begin(Duration::from_secs(1), &|| {}), Err(BeginError::NativeBusy(path)) if path == first)
+        );
+    });
+    fs::remove_file(&first).unwrap();
+
+    // Taken during the look, so what was seen can be half of a change.
+    let taken = || fs::write(&first, "").unwrap();
+    assert!(matches!(begin(NOW, &taken), Err(BeginError::NativeBusy(path)) if path == first));
+    assert!(!host.path("operations").exists());
+    fs::remove_file(&first).unwrap();
+    // The longest patience there is.
+    drop(begin(Duration::MAX, &|| {}).unwrap());
 }
 
 /// Installs both packages of the plan, and says so after each step. The test below starts two.
@@ -563,7 +782,9 @@ fn install_in_a_process_of_its_own() {
         Ok(facts(&directory, "host"))
     });
     let operation = match begun {
-        Ok(operation) => operation.start(None).unwrap(),
+        Ok(operation) => operation
+            .start(None, || Ok(facts(&directory, "host")))
+            .unwrap(),
         Err(error) => return println!("\nrefused: {error}"),
     };
     fs::write(directory.join("host/jq"), "1").unwrap();

@@ -1,10 +1,10 @@
-use std::collections::BTreeSet;
+use std::{cmp::Ordering, collections::BTreeSet, fmt};
 
 use serde::{Deserialize, Serialize};
 
 use crate::{
     Digest, Document, Generation, PolicyRevision, ProviderName, Redacted, RootId, ServiceName,
-    SnapshotId, SourceName,
+    SnapshotId, SourceName, document::tagged, redact::is_format,
 };
 
 /// Who asked for or approved something. Whoever takes the request finds this out, for example from
@@ -50,8 +50,10 @@ pub struct Source {
 
 /// What an effect is about. An approval names the kinds that it allows, so that a yes to a package
 /// is no yes to a restart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+///
+/// Kinds are ordered by their text, so that a new one changes no fingerprint of a plan without it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(into = "&'static str", rename_all = "camelCase")]
 pub enum EffectKind {
     Download,
     Checkpoint,
@@ -66,6 +68,48 @@ pub enum EffectKind {
     Activation,
     Service,
     Reboot,
+}
+
+impl EffectKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Download => "download",
+            Self::Checkpoint => "checkpoint",
+            Self::Package => "package",
+            Self::PackageIntent => "packageIntent",
+            Self::File => "file",
+            Self::Storage => "storage",
+            Self::Boot => "boot",
+            Self::Network => "network",
+            Self::Activation => "activation",
+            Self::Service => "service",
+            Self::Reboot => "reboot",
+        }
+    }
+}
+
+impl From<EffectKind> for &'static str {
+    fn from(kind: EffectKind) -> Self {
+        kind.as_str()
+    }
+}
+
+impl fmt::Display for EffectKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl Ord for EffectKind {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.as_str().cmp(other.as_str())
+    }
+}
+
+impl PartialOrd for EffectKind {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 /// One exact change of one thing: from a state to a state. `None` means that it is not there, so
@@ -88,10 +132,9 @@ impl Effect {
             self.before.as_ref(),
             self.after.as_ref(),
         ];
-        let is_readable = texts
-            .into_iter()
-            .flatten()
-            .all(|text| !text.is_empty() && !text.contains(char::is_control));
+        let is_readable = texts.into_iter().flatten().all(|text| {
+            !text.is_empty() && !text.contains(|c| char::is_control(c) || is_format(c))
+        });
         // What a person approves has to be what is shown.
         if !is_readable {
             Err(PlanError::Unreadable)
@@ -125,7 +168,8 @@ pub struct Proposal {
 
 /// A proposal that can no longer change, with the fingerprint of everything in it.
 ///
-/// It is only in memory. Making, showing and dropping one writes nothing.
+/// It is only in memory. Making, showing and dropping one writes nothing. The fingerprint is the
+/// digest of the document without its field `fingerprint`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(try_from = "Stored", rename_all = "camelCase")]
 pub struct Plan {
@@ -143,6 +187,13 @@ impl Document for Plan {
 struct Stored {
     fingerprint: Digest,
     proposal: Proposal,
+}
+
+/// What the fingerprint is over, as a document with the kind and the version: the same fields can
+/// mean something else in another one.
+#[derive(Serialize)]
+struct Content<'p> {
+    proposal: &'p Proposal,
 }
 
 impl TryFrom<Stored> for Plan {
@@ -164,7 +215,9 @@ pub enum PlanError {
     NoEffects,
     #[error("the state of `{0}` before and after is the same")]
     NoChange(String),
-    #[error("an effect has an empty text or one with control characters")]
+    #[error("the plan has two different effects on the {0} `{1}`")]
+    Contradiction(EffectKind, String),
+    #[error("an effect has an empty text, or one with characters that do not show")]
     Unreadable,
     #[error("the plan does not match its fingerprint")]
     OtherFingerprint,
@@ -178,8 +231,17 @@ impl Proposal {
             return Err(PlanError::NoEffects);
         }
         self.effects.iter().try_for_each(Effect::check)?;
-        // The version is part of it: the same fields can mean something else in another one.
-        let fingerprint = Digest::of_value(&(Plan::KIND, Plan::SCHEMA_VERSION, &self))?;
+        // Those on the same thing are next to each other.
+        let mut pairs = self.effects.iter().zip(self.effects.iter().skip(1));
+        if let Some((effect, _)) =
+            pairs.find(|(one, next)| (one.kind, &one.subject) == (next.kind, &next.subject))
+        {
+            return Err(PlanError::Contradiction(
+                effect.kind,
+                effect.subject.clone(),
+            ));
+        }
+        let fingerprint = Digest::of_json(&tagged::<Plan>(&Content { proposal: &self })?)?;
         Ok(Plan {
             fingerprint,
             proposal: self,
