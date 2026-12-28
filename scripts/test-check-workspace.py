@@ -133,7 +133,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_a_library_before_its_program(self):
         source = "pub fn one() -> u8 { 1 }\n#[cfg(test)]\nmod tests { #[test]\nfn t() {} }\n"
-        self.member("ferox-installer", source)
+        self.member("ferox-recovery", source)
         self.assertEqual(self.check()[0], 0)
 
     def test_another_kind_of_build_target(self):

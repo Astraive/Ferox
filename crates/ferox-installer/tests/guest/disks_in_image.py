@@ -7,6 +7,8 @@ The environment variable FEROX_PLAN names the built program. It is not part of t
 Every disk is an empty file of this test. Needs QEMU, its firmware and mkfs.ext4.
 """
 
+import base64
+import gzip
 import json
 import os
 from pathlib import Path
@@ -60,10 +62,11 @@ def do(cases, vm, *commands):
 
 
 def answer(cases, vm, arguments="disks --json", sudo=True):
-    status, said = cases.run(vm, f"{PLAN if sudo else PLAN.removeprefix('sudo -n ')} {arguments}")
+    status, said = cases.run(vm, f"{PLAN if sudo else PLAN.removeprefix('sudo -n ')} {arguments} >/tmp/answer.json")
     if status:
         raise OSError(f"ferox-plan {arguments} ended with {status}: {said}")
-    return json.loads(said)
+    # The serial console is too slow for the text itself.
+    return json.loads(gzip.decompress(base64.b64decode(cases.ask(vm, "gzip -c /tmp/answer.json | base64"))))
 
 
 def by_lsblk(cases, vm):
