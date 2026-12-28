@@ -82,6 +82,10 @@ identifier!(
     ProviderName, "provider name"
 );
 identifier!(
+    /// A package, in the words of the package manager of its root.
+    PackageName, "package name"
+);
+identifier!(
     /// Where something new comes from, such as a repository.
     SourceName, "source name"
 );
