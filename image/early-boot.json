@@ -8,7 +8,7 @@
      "needs": ["processor", "boot-image", "uefi-start"]},
     {"id": "console", "does": "The kernel shows its first messages.", "needs": ["serial-console"]},
     {"id": "archive", "does": "The kernel unpacks the initramfs and starts /init.", "needs": ["initramfs"], "opens": "initramfs"},
-    {"id": "init", "does": "/init mounts /dev, /proc and /sys and starts udev.", "needs": ["systemd-base"]},
+    {"id": "init", "does": "/init mounts /proc, /sys, /dev and /run, the hook ferox-live checks them, and udev starts.", "needs": ["systemd-base"]},
     {"id": "drivers", "does": "/init and udev load modules.", "needs": ["module-loading"]},
     {"id": "medium", "does": "The controller and the drive of the boot medium appear.", "needs": ["optical-drive-pc", "optical-drive-q35"]},
     {"id": "medium-file-system", "does": "The ferox-live hook finds the ISO by its UUID, as the only one, and mounts it.", "needs": ["CONFIG_ISO9660_FS"]},
@@ -76,7 +76,7 @@
     ]
   },
   "entry": "init",
-  "commands": ["hooks/ferox-live", "hooks/udev", "sbin/modprobe", "usr/bin/ash", "usr/bin/awk", "usr/bin/blkid", "usr/bin/cat", "usr/bin/cp", "usr/bin/cut", "usr/bin/dd", "usr/bin/env", "usr/bin/grep", "usr/bin/head", "usr/bin/hexdump", "usr/bin/kmod", "usr/bin/ln", "usr/bin/losetup", "usr/bin/mkdir", "usr/bin/modprobe", "usr/bin/mount", "usr/bin/paste", "usr/bin/readlink", "usr/bin/rm", "usr/bin/sed", "usr/bin/sh", "usr/bin/sha512sum", "usr/bin/sleep", "usr/bin/sort", "usr/bin/stat", "usr/bin/switch_root", "usr/bin/systemd-tmpfiles", "usr/bin/tail", "usr/bin/tee", "usr/bin/udevadm", "usr/bin/umount", "usr/bin/uname", "usr/lib/systemd/systemd-udevd", "usr/lib/udev/ata_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/scsi_id"],
+  "commands": ["hooks/ferox-live", "hooks/udev", "sbin/modprobe", "usr/bin/ash", "usr/bin/awk", "usr/bin/blkid", "usr/bin/cat", "usr/bin/cp", "usr/bin/cut", "usr/bin/dd", "usr/bin/env", "usr/bin/grep", "usr/bin/head", "usr/bin/hexdump", "usr/bin/kmod", "usr/bin/ln", "usr/bin/losetup", "usr/bin/mkdir", "usr/bin/mknod", "usr/bin/modprobe", "usr/bin/mount", "usr/bin/paste", "usr/bin/readlink", "usr/bin/rm", "usr/bin/sed", "usr/bin/sh", "usr/bin/sha512sum", "usr/bin/sleep", "usr/bin/sort", "usr/bin/stat", "usr/bin/switch_root", "usr/bin/systemd-tmpfiles", "usr/bin/tail", "usr/bin/tee", "usr/bin/udevadm", "usr/bin/umount", "usr/bin/uname", "usr/lib/systemd/systemd-udevd", "usr/lib/udev/ata_id", "usr/lib/udev/cdrom_id", "usr/lib/udev/scsi_id"],
   "directories": ["dev", "etc", "hooks", "proc", "run", "sys", "sysroot", "tmp", "usr", "usr/bin", "usr/lib", "usr/local", "usr/local/bin", "usr/local/lib", "usr/local/sbin", "var"],
   "contents": [
     {"paths": ["init", "init_functions"], "source": "usr/lib/initcpio/", "consumer": "The first program and its functions."},

@@ -5,6 +5,8 @@
 #
 # At the first thing that does not fit, the start stops and names the stage and the reason. Nothing else is tried in its
 # place, and no disk is written. The search begins again only when somebody leaves the shell.
+#
+# Before all other hooks it checks the file systems that /init has mounted: docs/architecture/early-mounts.md.
 
 record=/run/initramfs/live-root  # what this hook found and decided; the live session can read it
 devices=/run/initramfs/live-devices
@@ -12,6 +14,84 @@ settings=/tmp/cmdline  # where /init keeps the kernel's command line, one option
 medium=/run/archiso/bootmnt
 memory=/run/archiso/cowspace
 base=/run/archiso/airootfs
+kernel_mounts="/proc:proc /sys:sysfs /dev:devtmpfs /run:tmpfs"  # in the order in which something needs them first
+
+# This runs before udev starts, so nothing but /init has used the four file systems yet.
+run_earlyhook() {
+    until check_mounts; do
+        echo "The start has stopped before it looked for a medium. Nothing was written to a disk. Type 'exit' to mount what"
+        echo "is missing and to check again, or 'reboot -f' to restart. $record has the lines above."
+        [ -c /dev/console ] || mknod -m 600 /dev/console c 5 1  # the shell answers there
+        launch_interactive_shell
+        mount_missing
+    done
+}
+
+mounted_at() {
+    awk -v place="$1" '$2 == place { print $3 }' /proc/mounts 2>/dev/null | paste -s -d ' '
+}
+
+check_mounts() {
+    local row place kind there seen="" old="" name
+    for row in $kernel_mounts; do
+        place="${row%%:*}" kind="${row#*:}"
+        there="$(mounted_at "$place")"
+        case "$there" in
+            "$kind") seen="$seen${seen:+, }$place $kind" ;;
+            '') refuse mounts missing-mount "nothing is mounted at $place, and $(first_use "$place")"; return 1 ;;
+            *) refuse mounts conflicting-mount "$place has to have $kind once, and has: $there. It was left as it is"
+                return 1 ;;
+        esac
+    done
+    # Of this start there is only what this hook, the program mount and the log of /init have written.
+    for name in /run/* /run/initramfs/*; do
+        case "$name" in
+            /run/initramfs | /run/mount | /run/initramfs/live-root | /run/initramfs/rdlogger.* | */\*) ;;
+            *) old="${old:-$name}" ;;
+        esac
+    done
+    [ -n "$old" ] || ! grep -Eqsv "^live-root ($(start_id)|0{8})\." "$record" || old="$record of another start"
+    [ -z "$old" ] || refuse mounts earlier-state "/run has to be empty at a start, and it has $old" || return 1
+    for name in console $(cat /sys/class/tty/console/active); do
+        [ -c "/dev/$name" ] \
+            || refuse mounts missing-console "the kernel's console is $name, and /dev has no such device" || return 1
+    done
+    note "mounts: $seen, process 1 is $(cat /proc/1/comm), the console is $name"
+}
+
+first_use() {
+    case "$1" in
+        /proc) echo "/init reads the kernel's command line there" ;;
+        /sys) echo "udev and the search for the medium find the devices there" ;;
+        /dev) echo "the console and every drive are there" ;;
+        /run) echo "udev and this hook keep there what they found" ;;
+    esac
+}
+
+# Mounts what check_mounts found missing, and nothing over something. A second call changes nothing.
+mount_missing() {
+    local row place kind mode
+    for row in $kernel_mounts; do
+        place="${row%%:*}" kind="${row#*:}"
+        [ -z "$(mounted_at "$place")" ] || continue
+        case "$place" in
+            /dev) mode=nosuid,mode=0755 ;;
+            /run) mode=nosuid,nodev,mode=0755 ;;
+            *) mode=nosuid,noexec,nodev ;;
+        esac
+        mount -t "$kind" -o "$mode" "$kind" "$place"
+    done
+    mkdir -p /run/initramfs
+    [ -s "$settings" ] || parse_cmdline </proc/cmdline  # /init could not do it without /proc
+}
+
+# The number of each mount. It stays the same when the switch moves the mount to the new root.
+mount_numbers() {
+    local row
+    for row in $kernel_mounts; do
+        awk -v place="${row%%:*}" '$5 == place { print place "=" $1 }' /proc/self/mountinfo
+    done | paste -s -d ' '
+}
 
 run_hook() {
     # shellcheck disable=SC2034  # /init calls it with the place of the new root.
@@ -23,7 +103,11 @@ run_hook() {
 
 # Each line names the start and the attempt that it belongs to, for example "live-root 3a4c8b5f.1 medium: ...".
 note() {
-    echo "live-root $(cut -c 1-8 /proc/sys/kernel/random/boot_id).$attempt $*" | tee -a "$record"
+    echo "live-root $(start_id).${attempt:-1} $*" | tee -a "$record"
+}
+
+start_id() {
+    cut -c 1-8 /proc/sys/kernel/random/boot_id 2>/dev/null || echo 00000000
 }
 
 # args: stage, code, sentence
@@ -34,17 +118,30 @@ refuse() {
 
 mount_live_root() {
     until live_root "$1"; do
-        # The loop device holds the file system that the packed root is on, so it goes between the two.
-        umount "$1" 2>/dev/null
-        umount "$base" 2>/dev/null
-        losetup --detach-all
-        for place in "$memory" /run/archiso/copytoram "$medium"; do
-            umount "$place" 2>/dev/null
-        done
+        release "$1"
         echo "The start has stopped. Nothing was written to a disk. Type 'exit' to search again from the beginning, or"
         echo "'reboot -f' to restart. $record has the lines above."
         launch_interactive_shell
     done
+}
+
+# Gives back what the search took. Whatever is still there afterwards is named, beside the reason for the stop.
+release() {
+    local place left
+    # The loop device holds the file system that the packed root is on, so it goes between the two.
+    umount "$1" 2>/dev/null
+    umount "$base" 2>/dev/null
+    losetup --detach-all
+    for place in "$memory" /run/archiso/copytoram "$medium"; do
+        umount "$place" 2>/dev/null
+    done
+    left="$({ awk -v root="$1" '$2 == root || $2 ~ "^/run/archiso/" { print $2 }' /proc/mounts
+        losetup --list --noheadings --output NAME; } | paste -s -d ' ')"
+    if [ -z "$left" ]; then
+        note "cleanup: complete, no mount and no loop device of the search is left"
+    else
+        note "cleanup: incomplete, these are left: $left"
+    fi
 }
 
 live_root() {
@@ -370,5 +467,6 @@ check_init() {
 }
 
 run_latehook() {
+    note "mounts: at the switch: $(mount_numbers)"
     note "handover: to $init of the root $loop"
 }

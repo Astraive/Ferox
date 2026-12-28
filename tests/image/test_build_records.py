@@ -161,7 +161,10 @@ class ReceiptTest(ScratchTest):
                           "identity": {}, "transports": [], "payload": {}, "volume": {}}
         self.record("job/inputs/admission.json", {"lock": "fixture-lock", "policy": "fixture-policy", "inputs": []})
         self.record("job/plan.json", {"rows": [{"row": "x86_64-bios"}]})
-        self.record("job/tools.json", {})
+        table = json.loads((build_records.HERE / "build-stages.json").read_text())["stages"]
+        self.tools = {use: {name: f"{name} 1" for row in table.values() for name in row[use] if name != "grep"}
+                      for use in ("host", "buildRoot")}
+        self.record("job/tools.json", self.tools)
         self.record("job/acquisition.json", {"observations": []})
         self.record("job/build/payload.json",
                     {key: {} for key in ("frozen", "paths", "objects", "packed", "readBack", "settings")})
@@ -172,7 +175,8 @@ class ReceiptTest(ScratchTest):
         self.args = SimpleNamespace(
             iso=self.iso, job=self.complete.directory, label="FIXTURE", epoch=1,
             lock=self.record("packages.lock.json", {"packages": [{"name": "linux", "version": "1"},
-                                                                 {"name": "intel-ucode", "version": "1"}]}),
+                                                                 {"name": "intel-ucode", "version": "1"}],
+                                                    "buildEnvironment": [{"name": "grep", "version": "3"}]}),
             contents=self.scratch / "contents.json.gz", revision="fixture-revision", modified="no",
             output=self.scratch / "build-receipt.json")
         self.inputs = json.loads(build_records.INPUTS.read_text())
@@ -199,6 +203,20 @@ class ReceiptTest(ScratchTest):
         readback = self.iso.read_bytes()
         self.assertEqual(image, {"filename": self.iso.name, "sha256": hashlib.sha256(readback).hexdigest(),
                                  "sizeBytes": len(readback), "volumeLabel": "FIXTURE"})
+
+    def test_each_stage_names_its_tools_and_a_missing_helper_stops_the_receipt(self):
+        self.receipt()
+        stages = json.loads(self.args.output.read_text())["stages"]
+        self.assertEqual(stages["medium"]["buildRoot"]["xorriso"], "xorriso 1")
+        self.assertEqual(stages["root"]["buildRoot"]["grep"], "grep 3")
+        self.args.output.unlink()
+        del self.tools["buildRoot"]["mtools"]
+        self.record("job/tools.json", self.tools)
+        with self.assertRaises(build_records.Refusal) as refusal:
+            self.receipt()
+        self.assertEqual([(item.code, item.path, item.subject) for item in refusal.exception.diagnostics],
+                         [("incomplete-context", "/stages/root", "mtools"), ("incomplete-context", "/stages/payload", "mtools")])
+        self.assertFalse(self.args.output.exists())
 
     def test_prepared_but_not_completed_job_cannot_issue_a_final_receipt(self):
         self.prepared.save()

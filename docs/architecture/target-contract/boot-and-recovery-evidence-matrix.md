@@ -128,7 +128,8 @@ write mount or physical passthrough device to a VM. Install and restore each
 use a fresh disposable target; only that run's target can be written. Keep
 before/after observations and the preservation record outside that writable
 target. A physical test requires a separately approved lab target and
-disposable medium. This plan grants no permission to run one.
+disposable medium; [test targets](../hardware-targets.md) lists what a request
+for one has to say. This plan grants no permission to run one.
 
 ## Required record and verdict rules
 

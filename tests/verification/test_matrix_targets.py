@@ -362,6 +362,26 @@ class F1CoverageTest(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(output.getvalue(), f"2 of 2 receipts are eligible for a review of image {self.wanted.digest}\n")
 
+    def test_receipts_of_an_earlier_build_still_need_a_machine_of_the_matrix(self):
+        import contextlib
+        import io
+        import tempfile
+        from unittest.mock import patch
+        built = {"image": {"filename": self.identity}, "medium": {"payload": {}}}
+        for machine, status in (("machine pc-i440fx-8.2", 0), ("machine pc-i440fx-9.0", 1)):
+            with self.subTest(machine=machine), tempfile.TemporaryDirectory() as directory:
+                receipt = json.loads(json.dumps(self.receipts[0][1]).replace("machine pc-i440fx-8.2", machine))
+                paths = Path(directory, "earlier.json"), Path(directory, "bios.json")
+                for path, value in zip(paths, (built, receipt)):
+                    path.write_text(json.dumps(value))
+                output, errors = io.StringIO(), io.StringIO()
+                with patch.object(CHECK.candidate, "verify", return_value=built), \
+                        patch.object(CHECK.candidate, "candidate_of", return_value=self.wanted), \
+                        contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+                    self.assertEqual(CHECK.main(["--earlier", str(paths[0]), "fixture-only", str(paths[1])]), status)
+                self.assertEqual(json.loads(output.getvalue())["claims"][0]["status"], "kept")
+                self.assertEqual("the matrix has another machine" in errors.getvalue(), status == 1)
+
     def test_opt_in_cli_refuses_duplicate_json_keys_without_editing_receipt(self):
         import contextlib
         import io
