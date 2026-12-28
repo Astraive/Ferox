@@ -43,13 +43,15 @@ def describe(args) -> int:
     texts = [(name, contents.read_extent(args.iso, place)) for name, place in result["media"]["files"].items()
              if place["role"] != "root" and name not in result["bundles"]]
     texts += contents.written_here(result["ledger"]["paths"], args.unpacked)
-    if problems := contents.leaked_paths(texts, {
-            # The unpacked root is WORK/job-.../build/unpacked.
-            "work directory": f"{args.unpacked.resolve().parents[2]}/", "checkout": f"{ROOT}/", "build root": "/srv/ferox/"}):
+    # The unpacked root is WORK/job-.../build/unpacked.
+    if problems := contents.leaked_paths(texts, {"work directory": f"{args.unpacked.resolve().parents[2]}/", "checkout": f"{ROOT}/"}):
         raise Refusal(problems)
+    # That of the build root is the same on every computer, so it is told and does no harm.
+    fixed = [item.path for item in contents.leaked_paths(texts, {"build root": "/srv/ferox/"})]
     contents.write(result, args.output)
     media = result["media"]
-    print(f"{len(texts)} files that this build wrote hold no path of it")
+    print(f"{len(texts)} files that this build wrote hold no path of this computer; the fixed one of the build root is in "
+          f"{', '.join(fixed) or 'none'}")
     print(f"one packed root with {len(result['root']['paths'])} paths, {len(result['loader'])} boot files, "
           f"medium {media['identity']}")
     return 0

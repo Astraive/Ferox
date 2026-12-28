@@ -244,7 +244,7 @@ def boot_bundle(iso: Path, files: Mapping[str, Mapping[str, int]], layout: Mappi
 
 def leaked_paths(texts: Iterable[tuple[str, bytes]], classes: Mapping[str, str]) -> list[Diagnostic]:
     """Files that hold a path of the build. Only the class of the path is told, so that a log has nothing of the computer."""
-    return [Diagnostic("leaked-path", f"/{name}", f"holds a path of the {label}", subject=name, related=(label,))
+    return [Diagnostic("leaked-path", f"/{name.lstrip('/')}", f"holds a path of the {label}", subject=name, related=(label,))
             for name, data in texts for label, path in classes.items() if path.encode() in data]
 
 

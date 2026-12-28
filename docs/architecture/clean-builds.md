@@ -78,7 +78,7 @@ python3 scripts/check-evidence.py --earlier BUILD_RECEIPT build/image RECEIPT...
 
 The receipt also names the tools of each stage with their versions, from [build-stages.json](../../image/build-stages.json). A build stops when a program of the recipe is not in that table, or when it did not measure one that is.
 
-A file that the build or the profile writes may not hold a path of the build. The refusal names the file and the kind of path, not the path.
+A file that the build or the profile writes may not hold the path of the work directory or of the checkout. The refusal names the file and the kind of path, not the path. The path of the build root, `/srv/ferox`, is the same on every computer: the build only lists the files that hold it.
 
 An image that was built from a changed checkout, or without a commit, has no eligible receipts. A test receipt with the right name but another digest, commit, target or test procedure is not eligible. An eligible one still needs a reviewer. `--earlier` keeps the receipts of an earlier build only when it made the same bytes from the same inputs, so a commit that changes only text voids nothing. Another image voids all of them; the parts that changed are named. The check also stops when a virtual machine is not the one that the [evidence matrix](target-contract/boot-and-recovery-evidence-matrix.md#f1-targets) names.
 
