@@ -272,9 +272,10 @@ fn what_an_optional_part_leaves_behind_is_stopped() {
     let child = system.0.path().join("child");
     let is_running = || {
         let id = fs::read_to_string(&child).unwrap();
-        // The third field after the name is the state. A zombie waits only for its new parent.
+        // The field after the name is the state. A zombie waits only for its new parent, and is
+        // seen as dead (X) for a moment when that one takes it.
         fs::read_to_string(format!("/proc/{}/stat", id.trim()))
-            .is_ok_and(|stat| !stat.contains(") Z "))
+            .is_ok_and(|stat| ![") Z ", ") X "].iter().any(|state| stat.contains(state)))
     };
     let behind = format!("sleep 30 & echo $! > {}", child.display());
 
