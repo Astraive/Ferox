@@ -70,10 +70,10 @@ def answer(cases, vm, arguments="disks --json", sudo=True):
 
 
 def by_lsblk(cases, vm):
-    """Every device with its size, and every edge, from lsblk. It has one row for each pair of a device and what is below."""
-    numbers = dict(line.split() for line in cases.ask(vm, "lsblk --all --noheadings --raw --output NAME,MAJ:MIN").splitlines())
+    """Every device with its size, and every edge, from lsblk. It has one row for each pair of a device and what is below, with the kernel's names."""
+    numbers = dict(line.split() for line in cases.ask(vm, "lsblk --all --noheadings --raw --output KNAME,MAJ:MIN").splitlines())
     rows = [line.split(" ") for line in cases.ask(
-        vm, "lsblk --all --bytes --noheadings --raw --output NAME,PKNAME,SIZE,RO").splitlines()]
+        vm, "lsblk --all --bytes --noheadings --raw --output KNAME,PKNAME,SIZE,RO").splitlines()]
     return {"sizes": {numbers[name]: int(size) for name, _, size, _ in rows},
             "readOnly": sorted({numbers[name] for name, _, _, read_only in rows if read_only == "1"}),
             "edges": sorted({f"{numbers[name]} on {numbers[below]}" for name, below, _, _ in rows if below})}
