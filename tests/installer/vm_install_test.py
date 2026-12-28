@@ -206,6 +206,8 @@ class InstallTest:
 
     def inspect_health(self, vm):
         status, state = vm.run("timeout 600 systemctl is-system-running --wait", timeout=300 * self.slow)
+        if type(status) is not int or status != 0:
+            self.check("no failed units", False, f"timeout/systemctl is-system-running ended with status {status}: {state}")
         failed = self.ask(vm, "SYSTEMD_COLORS=0 systemctl list-units --failed --plain --no-legend --no-pager")
         self.check("no failed units", not failed and state.splitlines()[-1:] == ["running"], failed or state)
         root = self.ask(vm, "findmnt -no FSTYPE,UUID,FSROOT /").split()
