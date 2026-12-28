@@ -66,6 +66,7 @@ python3 -B "$repo/scripts/image-contents.py" review "$work/again-output"
 finished() { date --date "$(jq -r .finishedAt "$1/build-receipt.json")" +%s; }
 (($(finished "$work/again-output") - $(finished "$image") > ahead)) || { echo "the clock was not ahead" >&2; exit 1; }
 python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output" --receipt "$work/ambient.json" \
+    --clock-ahead "$ahead" \
     --criterion OSB-251/whole-image --situation "two job directories of one computer, the second with a clock nine days ahead, \
 the time zone Asia/Tokyo, the language tr_TR, the umask 077 and other options for tar"
 echo "two fresh directories, two users and two clocks: the same image"
