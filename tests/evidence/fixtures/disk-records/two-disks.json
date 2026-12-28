@@ -1,9 +1,13 @@
 {
   "kind": "ferox-disk-records",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "boot": {
     "state": "known",
     "value": "00000000-0000-4000-8000-00000000b001"
+  },
+  "virtualMachine": {
+    "state": "known",
+    "value": false
   },
   "before": [
     {

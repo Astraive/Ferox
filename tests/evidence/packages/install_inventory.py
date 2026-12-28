@@ -113,7 +113,7 @@ FREE_FS = "ext4 00000000-0000-4000-8000-000000000022 on 8:17, needs 1, complete"
 def empty_drive(work):
     """The free disk with 64 GiB, beside a drive without a medium."""
     records = Records(work)
-    records.add("sdb", "sdc", "8:32", sectors=known(0), content=known({}), aliases={},
+    records.add("sdb", "sdc", "8:32", sectors=known(0), content=known({}), aliases={}, wwid=None,
                 place="/devices/pci0000:00/0000:00:14.0/usb1/block/sdc")
     return records
 
@@ -171,7 +171,7 @@ BTRFS = {"ID_FS_TYPE": "btrfs", "ID_FS_UUID": "example-btrfs"}
 
 def two_members(work, count):
     records = Records(work)
-    records.add("sdb", "sdc", "8:32", content=known({**BTRFS, "ID_FS_UUID_SUB": "member-2"}), aliases={},
+    records.add("sdb", "sdc", "8:32", content=known({**BTRFS, "ID_FS_UUID_SUB": "member-2"}), aliases={}, wwid=None,
                 btrfsDevices=known(count), place="/devices/pci0000:00/block/sdc")
     records.change("sdb1", content=known({**BTRFS, "ID_FS_UUID_SUB": "member-1"}), btrfsDevices=known(count))
     return records

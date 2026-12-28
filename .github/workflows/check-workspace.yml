@@ -100,17 +100,21 @@ jobs:
               --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/status-$firmware"
           done
 
-      - name: Compare the inventory of disks with the live system on BIOS and UEFI
+      - name: Look at disks, and find a chosen one again, in the live system on BIOS and UEFI
         if: ${{ !cancelled() }}
         env:
           FEROX_PLAN: target/release/ferox-plan
         run: |
           accel=tcg
           if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; accel=kvm; fi
+          failed=0
           for firmware in bios uefi; do
-            python3 -B crates/ferox-installer/tests/guest/disks_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
-              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/disks-$firmware"
+            for test in disks identity; do
+              python3 -B "crates/ferox-installer/tests/guest/${test}_in_image.py" --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
+                --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$test-$firmware" || failed=1
+            done
           done
+          exit "$failed"
 
       - name: Validate the receipts
         run: |

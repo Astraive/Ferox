@@ -51,12 +51,26 @@ impl Records {
             ["proc/self/mountinfo", "proc/swaps", "proc/filesystems"].map(|path| fact(root, path));
         Ok(Self {
             boot: fact(root, "proc/sys/kernel/random/boot_id"),
+            virtual_machine: virtual_machine(root),
             before,
             mounts,
             swaps,
             file_systems,
             after: blocks(root)?,
         })
+    }
+}
+
+fn virtual_machine(root: &Path) -> Fact<bool> {
+    let Fact::Known { value: text } = fact(root, "proc/cpuinfo") else {
+        return Fact::unknown("the processor cannot be asked");
+    };
+    let flags = text.lines().find(|line| line.starts_with("flags"));
+    match flags {
+        Some(flags) => Fact::Known {
+            value: flags.split_whitespace().any(|flag| flag == "hypervisor"),
+        },
+        None => Fact::unknown("the processor names no flags"),
     }
 }
 

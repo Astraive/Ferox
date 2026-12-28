@@ -15,7 +15,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -23,10 +23,10 @@
           "role": "reference",
           "situation": "Two equal looks at the devices with the mounts in between.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "records.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "One generation for all of it, the drawn graph, and the free disk can be selected.",
           "required": {
@@ -83,10 +83,10 @@
           "role": "contrasting",
           "situation": "Another disk takes the place and name of the free one between the two looks.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "changed.json": "634a64c7a130361a198aafb77c94ac85f699e9aa76e0357f8af596436b9b410d"
+            "changed.json": "278e4a2f4ebe23c04dc2e735537918e51581516ffe4aa8a780f8b9cec31c33eb"
           },
           "expected": "The observation is discarded with the first difference, and nothing can be selected.",
           "required": {
@@ -133,11 +133,11 @@
           "role": "contrasting",
           "situation": "A disk appears between the two looks, and in another run one goes away.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "appeared.json": "0407ed0832c25f0b728c22e1f3c6bce093055d5ea77f943beed821c9abb19891",
-            "gone.json": "9ac5a9d41430d603dce50e7c89ae9ad9081225385f55285da4ec0141eb5211ef"
+            "appeared.json": "7cf7601633743af46af5e1fd4b6b7ddfa1a342cf10effd0d4a8d45d6f56dde11",
+            "gone.json": "0696e86020536bc1d3e79556a9a0d2531f42895b7e2c3f47ccc1d8624566ba50"
           },
           "expected": "Both are discarded.",
           "required": {
@@ -194,7 +194,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -202,10 +202,10 @@
           "role": "reference",
           "situation": "One drive without a medium, and one disk of 64 GiB.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "5f0e0ffba601e4940243fe31698f9585814c1321fecd277e050aa9635e78f986"
+            "records.json": "d84688cd1684ede6ecdeae13cd3de15f8a20cf88158c7bdb8e5987a062bde284"
           },
           "expected": "0 and 68719476736 bytes, each with its unit and the file it is from.",
           "required": {
@@ -261,11 +261,11 @@
           "role": "contrasting",
           "situation": "The size of the 64 GiB disk cannot be read.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "a6bfd2cd78355c16c08becb68e8f30d8d6793f8bda9f5342baf42639d6eccbbd",
-            "reference.json": "5f0e0ffba601e4940243fe31698f9585814c1321fecd277e050aa9635e78f986"
+            "control.json": "8fd90bc235b2e54da38e5fefeb442766b4e95262401ae1ceffe9191d4ae2317a",
+            "reference.json": "d84688cd1684ede6ecdeae13cd3de15f8a20cf88158c7bdb8e5987a062bde284"
           },
           "expected": "Its size is unknown with the reason, not 0 and not endless, and it cannot be selected.",
           "required": {
@@ -314,7 +314,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -322,10 +322,10 @@
           "role": "reference",
           "situation": "Two disks, each with a partition number 1.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "records.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "Each partition rests on its own disk.",
           "required": {
@@ -394,11 +394,11 @@
           "role": "contrasting",
           "situation": "The record of the disk of `sdb1` is missing, while `sdb` is the name of another disk.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "56ad395231e74a832e1f6f772db115181840412078f687b8e977b93034360e15",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "bc3deb60affff095185811bdc333594dd30879be27eb2235abffcc1ebd9be79e",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "The partition is not put on the disk that has the fitting name, and no disk can be selected.",
           "required": {
@@ -449,7 +449,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -457,10 +457,10 @@
           "role": "reference",
           "situation": "One Btrfs on a partition and on a whole disk, and it says that it has two devices.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "b97f6360d0c44a24777fffc68c10e6bff25efa01bb3d372e7d04cc24c6809e1b"
+            "records.json": "b85566ffc5a7a67f1501bc72aebbda91deaa47fdf5d5fdbe758cef14c6d04ffe"
           },
           "expected": "One file system with both members. Neither disk can be selected without the other.",
           "required": {
@@ -514,11 +514,11 @@
           "role": "contrasting",
           "situation": "The same, but both say that there are three devices.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "86f09bfdadfc076571ef4dd6f0c58beb54fd31c664f50b82d91c08fa4c4e532a",
-            "reference.json": "b97f6360d0c44a24777fffc68c10e6bff25efa01bb3d372e7d04cc24c6809e1b"
+            "control.json": "ccf600df53338d52e4b41bba191f82d46ebf10d421c3f6f9089852ead0f0475e",
+            "reference.json": "b85566ffc5a7a67f1501bc72aebbda91deaa47fdf5d5fdbe758cef14c6d04ffe"
           },
           "expected": "The file system is incomplete, and both disks are left out for that reason.",
           "required": {
@@ -560,11 +560,11 @@
           "role": "contrasting",
           "situation": "The partition is a member of another kind of set, or the journal of a file system elsewhere.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "80e3294db5b6f6350d4082660c8361441638ad055a31158395bf2727956ffe77",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "9667c5f9b79d9f19e6c0c28a9c97c436c1772b8666f1b88681a22a21aaadc250",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "Nothing on it says how many devices there are, so it is incomplete, whatever the kind.",
           "required": {
@@ -633,7 +633,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -641,10 +641,10 @@
           "role": "reference",
           "situation": "One partition, mounted at two places, each time another directory of it.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "21770bdd15ce3b6de609cd0397858184285a0809e48e71bea2b12fb05ed2e9b0"
+            "records.json": "cf87519092e399dd2523152ffb95416dfd90bd05d33647fd8dc84343326a9330"
           },
           "expected": "Both mounts are on the same partition and keep their directory.",
           "required": {
@@ -700,11 +700,11 @@
           "role": "contrasting",
           "situation": "The number of the device of the second mount is of no device that was seen.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "b0c138e4a30e6fdaf22e2da0bd9af3addde6b0133f208a62e456e65922b320bf",
-            "reference.json": "21770bdd15ce3b6de609cd0397858184285a0809e48e71bea2b12fb05ed2e9b0"
+            "control.json": "474b95d8244d9fa9bb9612de9a94a402412bc006c00b2c1bba6a980ef0cf4089",
+            "reference.json": "cf87519092e399dd2523152ffb95416dfd90bd05d33647fd8dc84343326a9330"
           },
           "expected": "The mount stays, without a device. As it could be on any disk, it keeps all of them from being used.",
           "required": {
@@ -755,7 +755,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -763,10 +763,10 @@
           "role": "reference",
           "situation": "A mount point with a space, a backslash and a `#` in its name.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "ebbfa77da3f943d823b8149c7ce18a317853855f56340aad756a1d8497f24111"
+            "records.json": "b9e012ffe2a4c759dcb62068a40b678036c09c3585c94d773270a1ac1f251e59"
           },
           "expected": "The name as a person sees it, with the ID of its own line.",
           "required": {
@@ -825,11 +825,11 @@
           "role": "contrasting",
           "situation": "The same line with `\\04` and nothing after it in the source.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "d8887e98c758da410fdd54a8872d50218013d2e046dec595925d381ad78cee62",
-            "reference.json": "ebbfa77da3f943d823b8149c7ce18a317853855f56340aad756a1d8497f24111"
+            "control.json": "cda459de1e871a62fa7bf8421130ed7c0aa7de1609c97a8d0edd87ad2a3baace",
+            "reference.json": "b9e012ffe2a4c759dcb62068a40b678036c09c3585c94d773270a1ac1f251e59"
           },
           "expected": "The line is reported as unreadable and keeps every disk from being used.",
           "required": {
@@ -880,7 +880,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -888,10 +888,10 @@
           "role": "reference",
           "situation": "A mapped device on a partition, and another one on the first.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "e08c4d2df34c6c0c1ce1aded9f8bc06eaefc24bef883882f89d47b7cb2795574"
+            "records.json": "1d5fbb7ad1052071a2881771760c37e7ca63c73fcff919880ee36b6295b8c564"
           },
           "expected": "Each device comes after the one it rests on: disk, partition, first, second.",
           "required": {
@@ -965,11 +965,11 @@
           "role": "contrasting",
           "situation": "The first mapped device also says that it rests on the second.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "f3b24885d807385284e61e07b8eac4ac6a011313df4cc4a0f0d6a74b5ee6ab34",
-            "reference.json": "e08c4d2df34c6c0c1ce1aded9f8bc06eaefc24bef883882f89d47b7cb2795574"
+            "control.json": "996cff661c35166dd7d36e26c313202749970bf3b71a800423c5a2d9b756ee97",
+            "reference.json": "1d5fbb7ad1052071a2881771760c37e7ca63c73fcff919880ee36b6295b8c564"
           },
           "expected": "It ends, and everything that is connected with the circle is indeterminate. The other disk is not.",
           "required": {
@@ -1019,11 +1019,11 @@
           "role": "contrasting",
           "situation": "A loop device shows the second partition. As on a real kernel, neither of the two lists the other.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "bb5e993bb3ed33b968dd700317a71ab0b227262e06c5538b1e36cef5701f1c2e",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "53914ae4f43a30735533dd5bfcaf54eb5603ce8f1f62a163f1e88c08cb2e782c",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "The loop device rests on the partition, so the disk is in use.",
           "required": {
@@ -1057,11 +1057,11 @@
           "role": "contrasting",
           "situation": "It is unknown what a loop device shows, or it is a device that was not seen. In a third run it is an ordinary file.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "285ed9b279f2876bdf98be2a3511c624d813de27635fd15c242c280ca7ad8182",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "c582de17038f4351cb0f9b4e4e1904707a74e48c8f3b0bcd2400ea2e0ddf887a",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "In the first two runs it could be any disk, so none can be used. The file is on a mounted file system.",
           "required": {
@@ -1119,11 +1119,11 @@
           "role": "contrasting",
           "situation": "The holders of the second partition cannot be read, and in another run what the mapped device rests on.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "fe83628ade9ad402a259e727317c6f051859a58036c46a364a69191286e0eb2b",
-            "reference.json": "3af7cdc358bd0ffff640a195a18388950acb9db71a2d051950aefd0a3ca7fd4d"
+            "control.json": "7ac025b970b287e919a7d7607b75beb479bde3e53fb4efd0c03b511f0bd5b574",
+            "reference.json": "aa8ccea9b6e7d231fe9a0e225bc304b37c0986be9369e4a60c14e997da2418ee"
           },
           "expected": "Nobody can say what rests on the partition. A device that could rest on any disk holds back all.",
           "required": {
@@ -1174,7 +1174,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -1182,10 +1182,10 @@
           "role": "reference",
           "situation": "One disk that is read-only, and one that can be written and has a mounted file system.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "5b112d19cffc7978edfbefa28758149829a79acc527c0bcfd85765e3855b5c0f"
+            "records.json": "a1012d9319e4c3743b093cf4a1ae6c0bbd7c6f6e9d86b642b9bbf74e897393bf"
           },
           "expected": "Two reasons with codes of their own.",
           "required": {
@@ -1255,11 +1255,11 @@
           "role": "contrasting",
           "situation": "Nobody can say any more whether the read-only disk can be written.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "55f746056d3f8139fafb350324d0e8e0dc9ad63161546610aedfb6d9b8328197",
-            "reference.json": "5b112d19cffc7978edfbefa28758149829a79acc527c0bcfd85765e3855b5c0f"
+            "control.json": "9a40a3d34914e1c90938bf1160faaec025560c7e2406c921cc22f47f843813e2",
+            "reference.json": "a1012d9319e4c3743b093cf4a1ae6c0bbd7c6f6e9d86b642b9bbf74e897393bf"
           },
           "expected": "It is unknown, which is no permission. The disk still cannot be selected.",
           "required": {
@@ -1297,11 +1297,11 @@
           "role": "contrasting",
           "situation": "The kernel refuses to give the second partition to one program alone, and nothing says why. In another run, it cannot be asked.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "05c6547cac5798c82e95ce6516e6c0a87480bc5ae871378f761e5c923c2320ba",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "e80d22aa72f61ec184f54bf97d4329812e23cdf11c0e5425c606b3825807e6a0",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "The disk is taken in the first run. In the second one that is unknown, which is no permission.",
           "required": {
@@ -1341,11 +1341,11 @@
           "role": "contrasting",
           "situation": "The second partition is used as swap. In other runs, the list of swap or of mounts cannot be read.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "76f1276c6934ba5bef512493a7d2218c642e10cc8b0952be5397292031b62660",
-            "reference.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "control.json": "f2ba41d7873a6f8368da8440d97aeb5c1f80446e3f1ac22121d6eeabae38a23d",
+            "reference.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "The disk is in use for swap. Without one of the lists any disk could be in use, so none can be used.",
           "required": {
@@ -1392,7 +1392,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -1400,10 +1400,10 @@
           "role": "reference",
           "situation": "The two copies of the GPT say the same.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "records.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "One scheme that both agree on.",
           "required": {
@@ -1468,10 +1468,10 @@
           "role": "contrasting",
           "situation": "The backup says that the partition ends 2048 blocks earlier.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "control.json": "af148bb40bbc2543a1a2e4f32d926942da40df2f2ed3297e633b9d77553321b0"
+            "control.json": "0a51d1b3f0c747223c04ea1e100b2c67169fe352e3638de0fbf63a83d080eb41"
           },
           "expected": "Both copies are kept, with the place where they differ. Nothing is repaired, so a second look says the same.",
           "required": {
@@ -1518,7 +1518,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/install_inventory.py",
-        "revision": "c524b8ac366bc620dd7b1c2d371ede3be1a5099256bc461086d62c911288bcda"
+        "revision": "59a858745c21cbba7ec1d57ccf2f1029a34fb590fe34abcfeb144990b94b6a1c"
       },
       "cases": [
         {
@@ -1526,10 +1526,10 @@
           "role": "reference",
           "situation": "The first disk with two other names, and a second disk.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "records.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "expected": "Two tokens stay together with the first disk, the second has others, and no serial number is left.",
           "required": {
@@ -1575,10 +1575,10 @@
           "role": "contrasting",
           "situation": "The tokens of two serial numbers are equal in their first eight digits.",
           "inputs": {
-            "tests/evidence/fixtures/disk-records/two-disks.json": "335dd759821f656f74bfbeabb25d4824aad9599185c22a9b77a78b9f9f7947e3"
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
           },
           "outputs": {
-            "records.json": "70c55019d8756ac188ff7a067b870083245d016112de66e07fef03c287dc5753"
+            "records.json": "fb7d4daf647fc0ef922365da916a7f79b00a8ed24852f3bcce666bc1a95d919f"
           },
           "expected": "Every token gets longer until these two differ.",
           "required": {

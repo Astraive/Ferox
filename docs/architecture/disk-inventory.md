@@ -1,13 +1,13 @@
 # The inventory of the disks
 
-`ferox-plan disks` says which disks a computer has, what rests on them, and why some of them cannot be used. It only reads. It is the first part of `ferox-installer`, for the tickets OSI-001 to OSI-010 ([#629](https://github.com/Astraive/Ferox/issues/629) to [#638](https://github.com/Astraive/Ferox/issues/638)).
+`ferox-plan disks` says which disks a computer has, what rests on them, and why some of them cannot be used. It only reads. `ferox-plan choose` notes one of them, and `ferox-plan check` finds the same one again. It is the first part of `ferox-installer`, for the tickets OSI-001 to OSI-020 ([#629](https://github.com/Astraive/Ferox/issues/629) to [#648](https://github.com/Astraive/Ferox/issues/648)).
 
 `ferox-install` does not use it yet, and keeps its own checks. The [layout of an installation](installed-system.md), one whole disk, is not changed by it. The choices on this page are technical ones of its pull request, not decisions of the project owner.
 
 ```text
-/dev/sda          64.0 GiB       Example Disk
+/dev/sda           64.0 GiB  Example Disk …0001
     cannot be used: a file system on it is mounted (mount 20)
-/dev/sdb          64.0 GiB       Example Disk
+/dev/sdb           64.0 GiB  Example Disk …0002
 ```
 
 ## From the computer to an answer
@@ -54,6 +54,29 @@ What cannot be seen:
 - A loop device that another program made in a file tree of its own, if its path leads to another device here.
 - Anything that starts after the look. A writer has to open the disk alone itself, and keep it open.
 
+## The same disk again
+
+A name such as `sdb` can pass to another disk between the choice and the first write. So `ferox-plan choose KEY` notes what the maker gave to the disk, its serial number and its world wide ID, together with the generation of the observation. The key is a path in `/dev`, or a value with its kind, such as `serial:…`, `wwid:…` or `partition:…`. A value without its kind names nothing: a disk and a partition can have the same characters.
+
+`ferox-plan check NOTE` looks again and prints one of three answers, with every name of the disk and what the old name leads to now:
+
+| Answer | When | Exit status |
+| --- | --- | --- |
+| `same` | The disk is there and the generation is still the one of the note. Only now a writer may have it. | 0 |
+| `reviewAgain` | The same disk is there, but something changed: its name, its size, or anything else on the computer. A person has to look and choose again. | 1 |
+| `cleared` | The choice is void, with the reason. | 1 |
+
+In the code, a writer gets a `Binding`, and only `Inventory::bind` makes one. It borrows the inventory that it was checked against, so the compiler refuses one that is kept after a newer look.
+
+- **All of the identity has to fit.** NVMe disks behind one controller share its serial number, and only their own IDs differ. An ID that the kernel made from the controller and the place of the disk is not one, because another disk can have the place. A disk with only such an ID has nothing of its own, not even the serial number, so it counts as one without any ID.
+- **What is written on a disk does not identify it.** A copy has the same IDs of partitions and file systems. A partition is noted together with its disk. If two disks have the same serial number as well, none of them can be chosen.
+- **Several ways to one disk** count as one disk if a multipath device has all of them and both sides say so. Then that device is the choice. Otherwise neither the ways nor the device can be chosen.
+- **A removable disk** is noted for one insertion, by the number that the kernel gives to every disk that appears. An equal one in the same slot is another insertion. Everything on USB counts as removable.
+- **In a virtual machine** the serial number is what somebody typed, so a note holds until the system stops and says why. The same holds for a disk without any ID. That one is found only while the kernel still has its number for this disk, so not after it was away. If a controller replaces a disk without an ID by another one at the same place before the kernel looks, nothing shows it but another size or partition table.
+- **Two disks that look alike** get the last characters of their serial numbers in the list, as many as it takes to tell them apart. If the screen is too narrow for that, they can only be chosen by their whole ID, or after `--details` was on the screen.
+
+A note has the real serial number of the disk.
+
 ## To give away
 
 `--shareable` prints the graph without serial numbers, IDs, aliases and mount points. In their place are tokens, and the same value has the same token everywhere, so it still shows which names belong to one disk. A token is the start of a SHA-256 over a random seed and the value. If two are equal, all of them get longer. If a serial number is still in the output, for example inside another name, there is no output.
@@ -62,8 +85,9 @@ What cannot be seen:
 
 ## How it is checked
 
-- [The evidence of the ten tickets](../../tests/evidence/packages/install_inventory.py) runs the program on made-up records, one of them as it should be and one with the fault of the ticket. It compares each graph with one drawn by hand, and [the record](../../tests/evidence/packages/install-inventory.json) has both and their difference.
+- The evidence of the tickets, for [the graph](../../tests/evidence/packages/install_inventory.py) and for [finding a disk again](../../tests/evidence/packages/disk_identity.py), runs the program on made-up records, one of them as it should be and one with the fault of the ticket. It compares each graph with one drawn by hand. The records beside them have both and their difference.
 - [`read.rs`](../../crates/ferox-installer/tests/read.rs) reads made-up `sys` and `dev` directories, with disk images that `sfdisk` partitioned.
 - [`disks_in_image.py`](../../crates/ferox-installer/tests/guest/disks_in_image.py) runs it in the live image on BIOS and UEFI, with disks on virtio, NVMe, SATA and USB, and compares it with `lsblk`, `findmnt` and `sfdisk`. A second run there uses disks in the ways that mounts and holders do not show: through a loop device, as the journal of another file system, and by a mount for one program only. It checks that they are free before and after that.
+- [`identity_in_image.py`](../../crates/ferox-installer/tests/guest/identity_in_image.py) lets the kernel of the live image find two disks in another order, replaces a USB disk by an equal one, takes an NVMe disk without an ID of its own away and brings it back, and takes a note to a second virtual machine.
 
-No physical computer was used. No RAID, LVM or ZFS was made in these tests; the live image only had a disk with the label of LVM.
+No physical computer was used. No RAID, LVM, ZFS or multipath was made in these tests; the live image only had a disk with the label of LVM. Several ways to one disk and two disks behind one NVMe controller are only in made-up records.

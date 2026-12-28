@@ -46,7 +46,7 @@ class Records:
     def looks(self, *names):
         return [self.data[name] for name in names or ("before", "after")]
 
-    def change(self, name, *looks, **fields):
+    def change(self, name, /, *looks, **fields):
         for blocks in self.looks(*looks):
             next(block for block in blocks if block["name"] == name).update(deepcopy(fields))
 
@@ -58,15 +58,15 @@ class Records:
         for blocks in self.looks(*looks):
             blocks[:] = [block for block in blocks if block["name"] != name]
 
-    def add(self, like, name, number, *looks, **fields):
+    def add(self, like, name, number, /, *looks, **fields):
         """Another device, like one that is there."""
         for blocks in self.looks(*looks):
             block = deepcopy(next(block for block in blocks if block["name"] == like))
             blocks.append(block | {"name": name, "number": number} | deepcopy(fields))
 
-    def mapped(self, name, number, *lower, **fields):
+    def mapped(self, name, number, /, *lower, **fields):
         """A device of the device mapper on others, as both sides say it."""
-        self.add("sdb1", name, number, **{
+        self.add("sda1", name, number, **{
             "place": f"/devices/virtual/block/{name}", "class": "virtual", "partition": None, "slaves": known(list(lower)),
             "holders": known([]), "claimed": None, "aliases": {}, "content": known({}), "serial": None} | fields)
         for blocks in self.looks():
