@@ -411,8 +411,9 @@ impl Block {
             partition: self.partition.clone(),
             paths: self.paths().collect(),
             model: self
-                .property("ID_MODEL")
-                .or(self.model.as_ref())
+                .model
+                .as_ref()
+                .or(self.property("ID_MODEL"))
                 .map(|model| Redacted::new(model)),
             identity: identity
                 .into_iter()
