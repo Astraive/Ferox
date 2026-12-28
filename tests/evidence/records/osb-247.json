@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-247",
+  "deliverable": "Candidate row coverage report",
+  "target": {
+    "id": "repository-tools",
+    "modality": "synthetic",
+    "configuration": "Ferox repository tools on local fixtures; no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/evidence/cases/osb_247.py",
+    "revision": "c56c88b1d2a1ceed6227779bbf69e2e62ab40311cef7059879773936bbc23044"
+  },
+  "cases": [
+    {
+      "id": "all-rows",
+      "role": "reference",
+      "situation": "Read all rows of the policy from the receipt of a candidate.",
+      "inputs": {
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Required and excluded tuples stay distinct.",
+      "required": {
+        "complete": true,
+        "excluded": {
+          "x86_64-uefi-secure-boot": "not claimed"
+        },
+        "required": {
+          "x86_64-bios": "covered",
+          "x86_64-uefi": "covered"
+        }
+      },
+      "observed": {
+        "complete": true,
+        "excluded": {
+          "x86_64-uefi-secure-boot": "not claimed"
+        },
+        "report": {
+          "complete": true,
+          "rows": {
+            "x86_64-bios": {
+              "absent": [],
+              "decision": "included",
+              "status": "covered"
+            },
+            "x86_64-uefi": {
+              "absent": [],
+              "decision": "included",
+              "status": "covered"
+            },
+            "x86_64-uefi-secure-boot": {
+              "decision": "excluded",
+              "reason": "The first image has no signed loader or kernel, so Secure Boot must be off.",
+              "status": "not claimed"
+            }
+          }
+        },
+        "required": {
+          "x86_64-bios": "covered",
+          "x86_64-uefi": "covered"
+        }
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "absent-row",
+      "role": "contrasting",
+      "situation": "Leave the UEFI row out. Then name it, and leave only its entry on the medium out. In a last receipt claim the excluded row.",
+      "inputs": {
+        "image/targets.json": "204ba1092e0d6795c84e1539bb2ec186a1723634f146c8494a38ded17098bda1"
+      },
+      "outputs": {},
+      "expected": "Keep the candidate incomplete even if another path passed.",
+      "required": {
+        "excluded": [
+          [
+            "excluded-row",
+            "x86_64-uefi-secure-boot",
+            []
+          ]
+        ],
+        "noEntry": [
+          [
+            "incomplete-candidate",
+            "x86_64-uefi",
+            [
+              "entry"
+            ]
+          ]
+        ],
+        "noRow": [
+          [
+            "incomplete-candidate",
+            "x86_64-uefi",
+            [
+              "targets",
+              "firmware",
+              "entry"
+            ]
+          ]
+        ]
+      },
+      "observed": {
+        "excluded": [
+          [
+            "excluded-row",
+            "x86_64-uefi-secure-boot",
+            []
+          ]
+        ],
+        "noEntry": [
+          [
+            "incomplete-candidate",
+            "x86_64-uefi",
+            [
+              "entry"
+            ]
+          ]
+        ],
+        "noRow": [
+          [
+            "incomplete-candidate",
+            "x86_64-uefi",
+            [
+              "targets",
+              "firmware",
+              "entry"
+            ]
+          ]
+        ]
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Made-up receipts and the real policy. It says what a candidate was built for, not that a row was seen to start: that is the matter of the test receipts, and of scripts/check-evidence.py --f1-coverage."
+  ]
+}
