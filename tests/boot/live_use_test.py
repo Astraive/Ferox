@@ -246,14 +246,14 @@ def shell_that_fails(cases, vm):
                observed={"who": cases.ask(vm, WHO), "newSession": cases.ask(vm, "echo $XDG_SESSION_ID $$") != first,
                          "service": cases.ask(vm, f"systemctl is-active {SERIAL}")})
     cases.ask(vm, "export SYSTEMD_COLORS=0 SYSTEMD_PAGER=")
-    script = f"#!/usr/bin/bash\necho start >>{STARTS}\nexit 1\n"
-    cases.ask(vm, f"printf %s {shlex.quote(script)} | sudo tee {FAILING} >/dev/null; sudo chmod 755 {FAILING}; "
+    script = " ".join(map(shlex.quote, ("#!/usr/bin/bash", f"echo start >>{STARTS}", "exit 1")))
+    cases.ask(vm, f"printf '%s\\n' {script} | sudo tee {FAILING} >/dev/null; sudo chmod 755 {FAILING}; "
                   f"sudo install -m 666 /dev/null {STARTS}; sudo usermod -s {FAILING} live")
-    state = (f"echo \"<watch $(wc -l <{STARTS}) $(systemctl show {SERIAL} -P ActiveState) $(systemctl show {SERIAL} -P Result) "
+    state = (f"echo -e \"\\\\n<watch $(wc -l <{STARTS}) $(systemctl show {SERIAL} -P ActiveState) $(systemctl show {SERIAL} -P Result) "
              "$(systemctl is-active getty@tty1.service)>\" >/dev/ttyS0")
     # It has to outlive the shell. At last it gives the live user the old shell back, and starts the login again.
     watch = (f"sleep 45; {state}; sleep 20; {state}; usermod -s /usr/bin/bash live; systemctl reset-failed {SERIAL}; "
-             f"echo \"<log $(journalctl -b -q -u {SERIAL} -o cat | grep -F 'repeated too quickly' | tail -n 1)>\" >/dev/ttyS0; "
+             f"echo -e \"\\\\n<log $(journalctl -b -q -u {SERIAL} -o cat | grep -F 'repeated too quickly' | tail -n 1)>\" >/dev/ttyS0; "
              f"systemctl start {SERIAL}")
     cases.ask(vm, f"sudo systemd-run --quiet --expand-environment=no --unit=ferox-watch bash -c {shlex.quote(watch)}")
     vm.settle()
