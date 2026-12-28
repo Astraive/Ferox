@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True  # keep the checkout clean
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RECORDS = HERE / "records"
+PACKAGES = HERE / "packages"
 sys.path.insert(0, str(ROOT / "image"))
 
 from ferox_image.documents import Refusal, canonical_bytes, parse_json  # noqa: E402
@@ -62,15 +63,37 @@ def load(directory: Path = HERE / "cases") -> list[tuple[Path, Ticket]]:
     """Import every case file. Each defines one ticket, and is named after it."""
     found = []
     for path in sorted(directory.glob("*.py")):
-        spec = importlib.util.spec_from_file_location(f"evidence_case_{path.stem}", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        if module.ticket.id.lower().replace("-", "_") != path.stem:
-            raise ValueError(f"{path.name} holds {module.ticket.id}")
-        if {case.role for case in module.ticket.cases} != {"reference", "contrasting"}:
-            raise ValueError(f"{module.ticket.id} needs a reference and a contrasting case")
-        found.append((path, module.ticket))
+        ticket = import_file(path).ticket
+        if ticket.id.lower().replace("-", "_") != path.stem:
+            raise ValueError(f"{path.name} holds {ticket.id}")
+        check_roles(ticket)
+        found.append((path, ticket))
     return found
+
+
+def load_packages(directory: Path = PACKAGES) -> list[tuple[Path, tuple[Ticket, ...]]]:
+    """Import every package file: the tickets of one work package, which share one record beside the file."""
+    found = []
+    for path in sorted(directory.glob("*.py")):
+        tickets = import_file(path).tickets
+        if len({ticket.id for ticket in tickets}) < len(tickets):
+            raise ValueError(f"{path.name} has one ticket twice")
+        for ticket in tickets:
+            check_roles(ticket)
+        found.append((path, tickets))
+    return found
+
+
+def import_file(path: Path):
+    spec = importlib.util.spec_from_file_location(f"evidence_case_{path.stem}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def check_roles(ticket: Ticket) -> None:
+    if {case.role for case in ticket.cases} != {"reference", "contrasting"}:
+        raise ValueError(f"{ticket.id} needs a reference and a contrasting case")
 
 
 def digests(directory: Path) -> dict[str, str]:
@@ -124,13 +147,24 @@ def record_path(ticket: Ticket) -> Path:
     return RECORDS / f"{ticket.id.lower()}.json"
 
 
+def package_record(path: Path, tickets: tuple[Ticket, ...]) -> dict:
+    return {"schemaVersion": 1, "kind": "ferox-evidence-package", "package": package_path(path).stem,
+            "tickets": [record(path, ticket) for ticket in tickets]}
+
+
+def package_path(path: Path) -> Path:
+    return path.with_name(f"{path.stem.replace('_', '-')}.json")
+
+
 def spell(value: dict) -> str:
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
-def receipts(result: Mapping, revision: str, captured_at: str) -> list[dict]:
-    """One verification receipt v1.0 for each case of a fresh record, tied to a commit and a time."""
-    pointer = f"{RECORDS.relative_to(ROOT).as_posix()}/{result['criterionId'].lower()}.json#/cases"
+def receipts(result: Mapping, revision: str, captured_at: str, pointer: str) -> list[dict]:
+    """One verification receipt v1.0 for each case of a fresh record, tied to a commit and a time.
+
+    The pointer names the cases in the committed record.
+    """
     return [{
         "schemaVersion": "1.0",
         "criterionId": f"{result['criterionId']}/{case['id']}",
