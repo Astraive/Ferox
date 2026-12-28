@@ -13,6 +13,7 @@ name: Build and test the Ferox image
       - scripts/check-live-root.py
       - scripts/draft-release.sh
       - scripts/image-contents.py
+      - schemas/**
       - tests/**
       - .github/workflows/build-image.yml
       - .github/workflows/image-job.yml

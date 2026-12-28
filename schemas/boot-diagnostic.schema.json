@@ -1,0 +1,258 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ferox boot diagnostic",
+  "description": "How far one start came and why it went no further. tests/boot/boot_diagnostic.py says what each word means. A record is no verdict about a product.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "artifact",
+    "target",
+    "source",
+    "classification",
+    "cause",
+    "lastVerifiedStage",
+    "nextStage",
+    "failure",
+    "excerpt",
+    "redactions",
+    "capture"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "source": {
+      "description": "The commit of the procedure.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"
+    },
+    "classification": {
+      "enum": [
+        "usable-shell",
+        "not-started",
+        "firmware-failed",
+        "loader-failed",
+        "kernel-failed",
+        "early-mount-failed",
+        "root-selection-failed",
+        "target-init-failed",
+        "console-timeout",
+        "stage-timeout",
+        "observation-lost"
+      ]
+    },
+    "cause": {
+      "description": "Who ended the start; null for a usable shell.",
+      "enum": [
+        "guest",
+        "harness",
+        "capture",
+        "infrastructure",
+        "observation",
+        "plan",
+        "medium",
+        null
+      ]
+    },
+    "lastVerifiedStage": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stage"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nextStage": {
+      "description": "The first stage that was not verified. It is not claimed.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stage"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stage",
+            "text"
+          ],
+          "properties": {
+            "stage": {
+              "$ref": "#/$defs/stage"
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        }
+      ]
+    },
+    "excerpt": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seconds",
+          "text"
+        ],
+        "properties": {
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "redactions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "capture": {
+      "description": "The digest of the whole transcript, which stays with the test.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "pattern": "-failed$"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "failure": {
+            "type": "object"
+          },
+          "cause": {
+            "const": "guest"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "failure": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "usable-shell"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lastVerifiedStage": {
+            "const": "answer"
+          },
+          "nextStage": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "nextStage": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "not-started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "capture": {
+            "type": "null"
+          },
+          "excerpt": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stage": {
+      "enum": [
+        "launch",
+        "firmware-route",
+        "loader",
+        "kernel",
+        "early-userspace",
+        "live-medium",
+        "live-root",
+        "root-transfer",
+        "target-init",
+        "shell-prompt",
+        "answer"
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}
