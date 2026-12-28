@@ -76,6 +76,8 @@ The build receipt has the fingerprint of the settings and the digests before and
 
 `compare-packing.py` packs a root with each eligible SquashFS format and with one and four processors. The number of processors does not change a byte, so the build does not fix it. Runs with another root, computer or setting are refused as a comparison.
 
+[One run on a hosted computer](../../tests/toolchain/observed/packing-comparison.json) packed the programs of the build root, 274 MB. zstd made 99 MB of it, and unpacking took 0.6 seconds of processor time. xz made 84 MB, and that took 3.8 seconds. Another root or computer gives other numbers.
+
 ## Evidence
 
 On small roots, with the same code: [OSB-190](../../tests/evidence/records/osb-190.json), [OSB-192](../../tests/evidence/records/osb-192.json), [OSB-193](../../tests/evidence/records/osb-193.json), [OSB-194](../../tests/evidence/records/osb-194.json), [OSB-195](../../tests/evidence/records/osb-195.json), [OSB-196](../../tests/evidence/records/osb-196.json), [OSB-197](../../tests/evidence/records/osb-197.json), [OSB-198](../../tests/evidence/records/osb-198.json), [OSB-199](../../tests/evidence/records/osb-199.json), [OSB-202](../../tests/evidence/records/osb-202.json), [OSB-204](../../tests/evidence/records/osb-204.json), [OSB-210](../../tests/evidence/records/osb-210.json), [OSB-169](../../tests/evidence/records/osb-169.json), [SYS-012](../../tests/evidence/records/sys-012.json), [OSB-211](../../tests/evidence/records/osb-211.json), [OSB-218](../../tests/evidence/records/osb-218.json).
