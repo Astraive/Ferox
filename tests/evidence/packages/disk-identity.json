@@ -15,7 +15,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -95,7 +95,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -201,7 +201,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -312,7 +312,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -422,7 +422,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -499,6 +499,148 @@
             "writerMayHaveIt": false
           },
           "verdict": "Pass"
+        },
+        {
+          "id": "no-ids-of-their-own",
+          "role": "contrasting",
+          "situation": "Neither disk behind the controller has an ID of its own. Choose the first. Later it is gone, or its place, its name or both are used again.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
+          },
+          "outputs": {
+            "now-review.json": "5e3d8bf324522febfff6e3b912a9a9f388064c540ad75d18e4666e72e8e50deb",
+            "records-review.json": "f7bbaca52368ba900de8fd66c12ac85282b5dbc8274d3b2db18bdabe56a82ad0",
+            "review.json": "1aa2547d47ffbd6951e404c54ecacb1f0dbfc922db512ab7212db8fe582720aa"
+          },
+          "expected": "The serial number is the one of the controller, so it is not noted. The first disk is found only as long as it stays, and no other one is taken for it.",
+          "required": {
+            "answers": {
+              "gone": {
+                "reason": "gone",
+                "state": "cleared"
+              },
+              "nameAgain": {
+                "reason": "nameOfAnother",
+                "state": "cleared"
+              },
+              "placeAgain": {
+                "reason": "nameOfAnother",
+                "state": "cleared"
+              },
+              "placeAgainElsewhere": {
+                "reason": "gone",
+                "state": "cleared"
+              },
+              "stays": {
+                "device": "259:1",
+                "state": "same"
+              }
+            },
+            "keys": {},
+            "scope": {
+              "reasons": [
+                "noIdentity"
+              ],
+              "state": "thisStart"
+            },
+            "writerMayHaveIt": [
+              "stays"
+            ]
+          },
+          "observed": {
+            "answers": {
+              "gone": {
+                "reason": "gone",
+                "state": "cleared"
+              },
+              "nameAgain": {
+                "reason": "nameOfAnother",
+                "state": "cleared"
+              },
+              "placeAgain": {
+                "reason": "nameOfAnother",
+                "state": "cleared"
+              },
+              "placeAgainElsewhere": {
+                "reason": "gone",
+                "state": "cleared"
+              },
+              "stays": {
+                "device": "259:1",
+                "state": "same"
+              }
+            },
+            "keys": {},
+            "scope": {
+              "reasons": [
+                "noIdentity"
+              ],
+              "state": "thisStart"
+            },
+            "writerMayHaveIt": [
+              "stays"
+            ]
+          },
+          "verdict": "Pass"
+        },
+        {
+          "id": "no-id-seen",
+          "role": "contrasting",
+          "situation": "The kernel says nothing at all about the ID of the first disk. In another run there are two ways to it, put together by the kernel.",
+          "inputs": {
+            "tests/evidence/fixtures/disk-records/two-disks.json": "0b9907c1f3038bcd76e57faea77065c573a7605fd7c39bea9a77a2cbc2bb10f1"
+          },
+          "outputs": {
+            "now-review.json": "29de1016855f7fefab7beafdc8747a5b1e8459d7dac71ae7b22e7232aecd2fcc",
+            "records-review.json": "a04d432060bad6690864821723f841d255a4d1e4a919d732df94aee1c6f4460f",
+            "review.json": "5e5acac959d89058eceae7851d1bf71ce2dc21ed061fd5c1259321c268ab34f8"
+          },
+          "expected": "It is the same: nothing is noted that another disk could have.",
+          "required": {
+            "twoWays": [
+              {},
+              [
+                "noIdentity"
+              ],
+              {
+                "reason": "gone",
+                "state": "cleared"
+              }
+            ],
+            "unread": [
+              {},
+              [
+                "noIdentity"
+              ],
+              {
+                "reason": "gone",
+                "state": "cleared"
+              }
+            ]
+          },
+          "observed": {
+            "twoWays": [
+              {},
+              [
+                "noIdentity"
+              ],
+              {
+                "reason": "gone",
+                "state": "cleared"
+              }
+            ],
+            "unread": [
+              {},
+              [
+                "noIdentity"
+              ],
+              {
+                "reason": "gone",
+                "state": "cleared"
+              }
+            ]
+          },
+          "verdict": "Pass"
         }
       ],
       "limitations": [
@@ -518,7 +660,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -657,7 +799,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -764,7 +906,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -863,7 +1005,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {
@@ -973,7 +1115,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "d879d12a0182474652fad60e93c78cf265c10b9210ed69ccb32e229b34f639ad"
+        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
       },
       "cases": [
         {

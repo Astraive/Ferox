@@ -39,19 +39,19 @@ pub struct Choice {
 
 impl Inventory {
     pub fn choices(&self, width: usize) -> Choices {
-        let disks: Vec<_> = self.disks().map(|disk| (disk, self.keys(disk))).collect();
+        let disks: Vec<_> = self.disks().map(|disk| (disk, self.ids(disk))).collect();
         let rows: Vec<_> = disks
             .iter()
-            .map(|(disk, keys)| {
+            .map(|(disk, ids)| {
                 // Disks behind one controller can all have its serial number.
-                let serial = keys.get("serial").filter(|&serial| {
+                let serial = ids.get("serial").filter(|&serial| {
                     let with_it = disks.iter();
-                    let mut others = with_it.filter(|(_, keys)| keys.get("serial") == Some(serial));
+                    let mut others = with_it.filter(|(_, ids)| ids.get("serial") == Some(serial));
                     others.nth(1).is_none()
                 });
-                let id = serial.or(keys.get("wwid")).or(keys.get("serial"));
+                let id = serial.or(ids.get("wwid")).or(ids.get("serial"));
                 let id = id.map(|id| Redacted::new(id).as_str().chars().collect::<Vec<_>>());
-                (disk, start_of(disk), id.unwrap_or_default(), keys)
+                (disk, start_of(disk), id.unwrap_or_default(), ids)
             })
             .collect();
         // The ID gets what the longest line leaves, and all of them the same.
@@ -71,7 +71,7 @@ impl Inventory {
             .find(|&length| (0..rows.len()).all(|row| is_alone(row, length)))
             .unwrap_or(room);
         let choices = rows.iter().enumerate();
-        let choices = choices.map(|(number, (disk, start, id, keys))| Choice {
+        let choices = choices.map(|(number, (disk, start, id, ids))| Choice {
             device: disk.number,
             label: match id.is_empty() {
                 true => format!("{start} no serial number"),
@@ -82,7 +82,7 @@ impl Inventory {
             .collect(),
             details_required: !is_alone(number, length),
             paths: disk.paths.iter().cloned().collect(),
-            identity: (*keys).clone(),
+            identity: (*ids).clone(),
             selectable: self.selectable.contains(&disk.number),
         });
         Choices {

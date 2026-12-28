@@ -118,6 +118,33 @@ def inserted(cases):
                    observed={"gone": gone["why"], "sameName": f"/dev/{name}" == f"/dev/{note['name']}", **check(cases, vm)}, limits=LIMITS)
 
 
+def without_an_id(cases):
+    """QEMU gives an NVMe disk no ID of its own, so the kernel names it by the controller and its place."""
+    program, disk = files(cases, "without-an-id", 1)
+    with cases.boot("without-an-id", disks=(program, Disk(disk, "nvme"))) as vm:
+        prepare(cases, vm)
+        name = names(cases, vm)[1]
+        wwid = f"cat /sys/block/{name}/wwid"
+        before = cases.ask(vm, wwid)
+        note = choose(cases, vm, f"/dev/{name}")
+        cases.case("OSI-015/live-stays-in", "Choose an NVMe disk that has no ID of its own, and look for it again.",
+                   expected="Neither the serial number of its controller nor its place is noted. It is found while it stays.",
+                   require={"wwidIsAPlace": True, "keys": {}, "reasons": ["virtualMachine", "noIdentity"], "status": 0, "state": "same"},
+                   observed={"wwidIsAPlace": before.startswith("nvme."), "keys": note["keys"], "reasons": note["scope"]["reasons"],
+                             **check(cases, vm)}, limits=LIMITS)
+        do(cases, vm, f"echo 1 | sudo -n tee /sys/class/nvme/{name.removesuffix('n1')}/device/remove >/dev/null",
+           "sudo -n udevadm settle")
+        gone = check(cases, vm)
+        do(cases, vm, "echo 1 | sudo -n tee /sys/bus/pci/rescan >/dev/null")
+        now = appears(cases, vm, "ferox-disk1")
+        cases.case("OSI-015/live-place-again", "The kernel lets go of the controller and finds it again, with a disk at the same place.",
+                   expected="Name, serial number and place are the same, but nobody can say that the disk is. The choice is void.",
+                   require={"gone": "gone", "sameName": True, "samePlace": True, "status": 1, "state": "cleared",
+                            "why": "nameOfAnother", "names": []},
+                   observed={"gone": gone["why"], "sameName": now == name, "samePlace": cases.ask(vm, wwid) == before,
+                             **check(cases, vm)}, limits=LIMITS)
+
+
 def two_guests(cases):
     """A note from one virtual machine, read in another one whose disk has the same serial number."""
     program, disk = files(cases, "two-guests", 1)
@@ -141,4 +168,4 @@ def two_guests(cases):
 
 
 if __name__ == "__main__":
-    sys.exit(main(__doc__, __file__, [renamed, inserted, two_guests]))
+    sys.exit(main(__doc__, __file__, [renamed, inserted, without_an_id, two_guests]))

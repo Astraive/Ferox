@@ -16,7 +16,8 @@ pub struct Reviewed {
     pub boot: Fact<String>,
     pub disk_sequence: Fact<u64>,
     pub name: String,
-    /// What the maker gave to the disk. All of it has to be there again.
+    /// What the maker gave to this disk and no other. All of it has to be there again. Without any,
+    /// only the kernel's number for the disk counts.
     pub keys: BTreeMap<String, String>,
     pub bytes: u64,
     pub scope: Scope,
@@ -47,7 +48,8 @@ pub enum ScopeReason {
     VirtualMachine,
     /// Nobody can say whether this is a virtual machine.
     MachineUnknown,
-    /// The disk has no ID of its own.
+    /// The disk has no ID of its own, such as an NVMe disk that only has the serial number of its
+    /// controller.
     NoIdentity,
     /// Another medium can be in the same place later.
     Removable,
@@ -229,7 +231,7 @@ impl Inventory {
             Key::Identity { kind, value } if super::OF_THE_DISK.contains(&kind.as_str()) => {
                 let disks = self.disks();
                 disks
-                    .filter(|disk| self.keys(disk).get(kind) == Some(value))
+                    .filter(|disk| self.ids(disk).get(kind) == Some(value))
                     .collect()
             }
             Key::Identity { kind, value } => {
@@ -242,7 +244,7 @@ impl Inventory {
     }
 
     fn with_disk(&self, device: &Device) -> String {
-        let serial = |disk: &Device| self.keys(disk).into_values().next().unwrap_or_default();
+        let serial = |disk: &Device| self.ids(disk).into_values().next().unwrap_or_default();
         match self.disk_of(device) {
             Some(disk) => format!("/dev/{} on disk {}", device.name, serial(disk)),
             None => format!("/dev/{}", device.name),
@@ -363,9 +365,9 @@ impl Inventory {
 
     fn why_not_found(&self, reviewed: &Reviewed) -> Cleared {
         let shares = |disk: &Device| {
-            let keys = self.keys(disk);
+            let ids = self.ids(disk);
             let mut shared = reviewed.keys.iter();
-            shared.any(|(kind, value)| keys.get(kind) == Some(value))
+            shared.any(|(kind, value)| ids.get(kind) == Some(value))
         };
         if self.disks().any(shares) {
             Cleared::OtherIdentity

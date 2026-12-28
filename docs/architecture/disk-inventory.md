@@ -68,11 +68,11 @@ A name such as `sdb` can pass to another disk between the choice and the first w
 
 In the code, a writer gets a `Binding`, and only `Inventory::bind` makes one. It borrows the inventory that it was checked against, so the compiler refuses one that is kept after a newer look.
 
-- **All of the identity has to fit.** NVMe disks behind one controller share its serial number, and only their own IDs differ. An ID that the kernel made from the controller and the place of the disk is not one, because another disk can have the place.
+- **All of the identity has to fit.** NVMe disks behind one controller share its serial number, and only their own IDs differ. An ID that the kernel made from the controller and the place of the disk is not one, because another disk can have the place. A disk with only such an ID has nothing of its own, not even the serial number, so it counts as one without any ID.
 - **What is written on a disk does not identify it.** A copy has the same IDs of partitions and file systems. A partition is noted together with its disk. If two disks have the same serial number as well, none of them can be chosen.
 - **Several ways to one disk** count as one disk if a multipath device has all of them and both sides say so. Then that device is the choice. Otherwise neither the ways nor the device can be chosen.
 - **A removable disk** is noted for one insertion, by the number that the kernel gives to every disk that appears. An equal one in the same slot is another insertion. Everything on USB counts as removable.
-- **In a virtual machine** the serial number is what somebody typed, so a note holds until the system stops and says why. The same holds for a disk without any ID.
+- **In a virtual machine** the serial number is what somebody typed, so a note holds until the system stops and says why. The same holds for a disk without any ID. That one is found only while the kernel still has its number for this disk, so not after it was away. If a controller replaces a disk without an ID by another one at the same place before the kernel looks, nothing shows it but another size or partition table.
 - **Two disks that look alike** get the last characters of their serial numbers in the list, as many as it takes to tell them apart. If the screen is too narrow for that, they can only be chosen by their whole ID, or after `--details` was on the screen.
 
 A note has the real serial number of the disk.
@@ -88,6 +88,6 @@ A note has the real serial number of the disk.
 - The evidence of the tickets, for [the graph](../../tests/evidence/packages/install_inventory.py) and for [finding a disk again](../../tests/evidence/packages/disk_identity.py), runs the program on made-up records, one of them as it should be and one with the fault of the ticket. It compares each graph with one drawn by hand. The records beside them have both and their difference.
 - [`read.rs`](../../crates/ferox-installer/tests/read.rs) reads made-up `sys` and `dev` directories, with disk images that `sfdisk` partitioned.
 - [`disks_in_image.py`](../../crates/ferox-installer/tests/guest/disks_in_image.py) runs it in the live image on BIOS and UEFI, with disks on virtio, NVMe, SATA and USB, and compares it with `lsblk`, `findmnt` and `sfdisk`. A second run there uses disks in the ways that mounts and holders do not show: through a loop device, as the journal of another file system, and by a mount for one program only. It checks that they are free before and after that.
-- [`identity_in_image.py`](../../crates/ferox-installer/tests/guest/identity_in_image.py) lets the kernel of the live image find two disks in another order, replaces a USB disk by an equal one, and takes a note to a second virtual machine.
+- [`identity_in_image.py`](../../crates/ferox-installer/tests/guest/identity_in_image.py) lets the kernel of the live image find two disks in another order, replaces a USB disk by an equal one, takes an NVMe disk without an ID of its own away and brings it back, and takes a note to a second virtual machine.
 
 No physical computer was used. No RAID, LVM, ZFS or multipath was made in these tests; the live image only had a disk with the label of LVM. Several ways to one disk and two disks behind one NVMe controller are only in made-up records.

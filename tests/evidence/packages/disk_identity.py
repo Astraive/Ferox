@@ -233,6 +233,54 @@ def reused_place(work):
     return check(work, two_namespaces(work, "eui.0000000000000009"))
 
 
+PLACE = "nvme.1234-4558414d504c45-4558414d504c45-0000000{}"
+
+
+def without_ids(work, *namespaces):
+    """Disks behind one controller that has given them no IDs. The kernel names each by its place."""
+    records = Records(work)
+    for name, place, sequence in namespaces:
+        third_disk(records, f"nvme0n{name}", f"259:{name}", wwid=place and PLACE.format(place), sequence=sequence, aliases={},
+                   place=f"/devices/virtual/nvme-subsystem/nvme-subsys0/nvme0n{name}",
+                   content=known({"ID_SERIAL": "Example_NVMe_CONTROLLER-1"}))
+    return records
+
+
+@controller.contrasting("Neither disk behind the controller has an ID of its own. Choose the first. Later it is gone, or its place, its "
+                        "name or both are used again.",
+                        expected="The serial number is the one of the controller, so it is not noted. The first disk is found only as long "
+                                 "as it stays, and no other one is taken for it.",
+                        require={"keys": {}, "scope": {"state": "thisStart", "reasons": ["noIdentity"]}, "answers": {
+                            "stays": {"state": "same", "device": "259:1"}, "gone": cleared("gone"),
+                            "placeAgain": cleared("nameOfAnother"), "nameAgain": cleared("nameOfAnother"),
+                            "placeAgainElsewhere": cleared("gone")}, "writerMayHaveIt": ["stays"]}, inputs=INPUTS)
+def no_ids_of_their_own(work):
+    first, second = (1, 1, 5), (2, 2, 6)
+    note = choose(work, without_ids(work, first, second), "/dev/nvme0n1", "review.json", "--details-shown")["note"]
+    found = {name: check(work, without_ids(work, *now)) for name, now in {
+        "stays": (first, second), "gone": (second,), "placeAgain": ((1, 1, 9), second), "nameAgain": ((1, 2, 6),),
+        "placeAgainElsewhere": (second, (3, 1, 9))}.items()}
+    return {"keys": note["keys"], "scope": note["scope"], "answers": {name: one["answer"] for name, one in found.items()},
+            "writerMayHaveIt": [name for name, one in found.items() if one["writerMayHaveIt"]]}
+
+
+@controller.contrasting("The kernel says nothing at all about the ID of the first disk. In another run there are two ways to it, put "
+                        "together by the kernel.", expected="It is the same: nothing is noted that another disk could have.",
+                        require={"unread": [{}, ["noIdentity"], cleared("gone")], "twoWays": [{}, ["noIdentity"], cleared("gone")]},
+                        inputs=INPUTS)
+def no_id_seen(work):
+    def two_ways_to_it():
+        records = without_ids(work, (1, 1, 5), (3, 1, 7))
+        records.mapped("dm-0", "253:0", "259:1", "259:3", **{"class": "multipath", "claimed": known(False),
+                                                             "removable": known(False), "diskSequence": known(8)})
+        return records
+
+    def seen(records, path):
+        note = choose(work, records, path)["note"]
+        return [note["keys"], note["scope"]["reasons"], check(work, without_ids(work, (2, 2, 6)))["answer"]]
+    return {"unread": seen(without_ids(work, (1, None, 5)), "/dev/nvme0n1"), "twoWays": seen(two_ways_to_it(), "/dev/dm-0")}
+
+
 # --- OSI-016
 
 ways = ticket("OSI-016")
