@@ -12,12 +12,13 @@ use std::{
 };
 
 use ferox_api::{
-    Client, ClientError, ErrorCode, FrameError, Local, MAX_MESSAGE_BYTES, PROTOCOL, Protocol,
-    Refusal, Service, Stream, Transport, answer, read_frame, serve, write_frame,
+    Client, ClientError, Consent, Diagnosis, ErrorCode, FrameError, History, Local,
+    MAX_MESSAGE_BYTES, PROTOCOL, PackageChange, Protocol, Reconciliation, Refusal, Service, Stream,
+    Transport, answer, read_frame, refuse, serve, write_frame,
 };
 use ferox_core::{
-    Actor, Effect, EffectKind, Facts, Journal, OperationId, Operations, Proposal, Provider, Record,
-    Status, Target, Timestamp,
+    Actor, Digest, Effect, EffectKind, Facts, Journal, OperationId, Operations, Plan, Proposal,
+    Provider, Record, Status, Target, Timestamp,
 };
 use serde_json::{Value, json};
 use tempfile::TempDir;
@@ -113,6 +114,40 @@ impl Service for System {
             .record(id)
             .map_err(|error| Refusal::new(ErrorCode::Failed, error.to_string()))
     }
+
+    fn history(&self, _: Option<&OperationId>) -> Result<History, Refusal> {
+        not_here()
+    }
+
+    fn diagnosis(&self, _: &OperationId) -> Result<Option<Diagnosis>, Refusal> {
+        not_here()
+    }
+
+    fn preview_packages(&self, change: PackageChange) -> Result<Plan, Refusal> {
+        // Says what arrived.
+        let names: Vec<_> = change.install.iter().map(ToString::to_string).collect();
+        Err(Refusal::new(
+            ErrorCode::Stale,
+            format!("{} {}", change.root, names.join(" ")),
+        ))
+    }
+
+    fn waiting_plan(&self, _: &Digest) -> Result<Option<Plan>, Refusal> {
+        not_here()
+    }
+
+    fn approve(&self, _: Consent) -> Result<Diagnosis, Refusal> {
+        not_here()
+    }
+
+    fn reconcile(&self, _: Reconciliation) -> Result<Diagnosis, Refusal> {
+        not_here()
+    }
+}
+
+/// The daemon answers these, and its tests send them.
+fn not_here<T>() -> Result<T, Refusal> {
+    Err(Refusal::new(ErrorCode::Failed, "not here"))
 }
 
 /// Runs `client` against a server on the other end of a socket pair, and returns both results.
@@ -168,7 +203,7 @@ fn the_same_client_works_without_a_socket() {
     assert_eq!(refusal.code, ErrorCode::Failed);
 }
 
-/// The table of docs/architecture/rust-workspace.md, seen from a server of version 1.0.
+/// The table of docs/architecture/rust-workspace.md, seen from a server of version 1.1.
 #[test]
 fn a_server_refuses_what_it_does_not_know() {
     let system = System::new();
@@ -190,7 +225,7 @@ fn a_server_refuses_what_it_does_not_know() {
 
     let other = reply_to("protocol", json!({"major": 2, "minor": 0}));
     assert_eq!(other["error"]["code"], "unsupportedProtocol");
-    assert_eq!(other["protocol"], json!({"major": 1, "minor": 0}));
+    assert_eq!(other["protocol"], json!({"major": 1, "minor": 1}));
     assert_eq!(other["id"], 7);
     // Another major version may look different in everything else.
     let other = reply(
@@ -384,4 +419,64 @@ fn an_unfinished_reply_is_an_error() {
     // And a message that is too long is never sent.
     let mut sent = Vec::new();
     assert!(write_frame(&mut sent, &vec![b' '; MAX_MESSAGE_BYTES + 1]).is_err());
+}
+
+/// A name is all that a message can say about a package, and nobody can say who asks.
+#[test]
+fn a_request_for_a_change_holds_no_command_no_path_and_no_identity() {
+    let system = System::new();
+    let ask = |operation: &str, parameters: Value| {
+        let protocol = json!({"major": 1, "minor": 1});
+        let message = json!({"protocol": protocol, "id": 1, "operation": operation, "parameters": parameters});
+        reply(&system, &message)["error"].clone()
+    };
+    let good = json!({"root": "host", "install": ["jq"], "remove": []});
+    assert_eq!(
+        ask("previewPackages", good.clone()),
+        json!({"code": "stale", "message": "host jq"})
+    );
+    for (field, value) in [
+        ("install", json!(["../../etc/shadow"])),
+        ("install", json!(["/bin/sh"])),
+        ("install", json!(["--overwrite=*"])),
+        ("install", json!(["jq; reboot"])),
+        ("root", json!("/mnt")),
+        ("requester", json!({"kind": "user", "uid": 0})),
+        ("command", json!("reboot")),
+    ] {
+        let mut parameters = good.clone();
+        parameters[field] = value;
+        assert_eq!(
+            ask("previewPackages", parameters)["code"],
+            "malformed",
+            "{field}"
+        );
+    }
+    let yes = json!({"fingerprint": Digest::of("").as_str(), "scope": ["package"]});
+    assert_eq!(ask("approve", yes.clone())["code"], "failed");
+    for (field, value) in [
+        ("scope", json!(["everything"])),
+        ("fingerprint", json!("sha256:0")),
+        ("approver", json!({"kind": "user", "uid": 0})),
+        ("plan", json!({})),
+    ] {
+        let mut parameters = yes.clone();
+        parameters[field] = value;
+        assert_eq!(ask("approve", parameters)["code"], "malformed", "{field}");
+    }
+    assert_eq!(
+        ask("run", json!({"command": "id"}))["code"],
+        "unknownOperation"
+    );
+}
+
+#[test]
+fn a_server_that_takes_no_more_connections_is_understood() {
+    let (here, mut there) = UnixStream::pair().unwrap();
+    refuse(&mut there, Refusal::new(ErrorCode::Busy, "full")).unwrap();
+    drop(there);
+    let Err(ClientError::Refused(refusal)) = Client::connect(Stream(here)) else {
+        panic!("not refused");
+    };
+    assert_eq!(refusal, Refusal::new(ErrorCode::Busy, "full"));
 }

@@ -29,8 +29,8 @@ pub use approval::{Approval, ApprovalError, Facts, MAX_VALIDITY, NotAuthorized};
 pub use digest::{Digest, DigestError, canonical_json};
 pub use document::{Document, DocumentError, from_json, from_value, to_json};
 pub use identifier::{
-    CheckpointId, Generation, IdentifierError, OperationId, PolicyRevision, ProviderName, RootId,
-    ServiceName, SnapshotId, SourceName,
+    CheckpointId, Generation, IdentifierError, OperationId, PackageName, PolicyRevision,
+    ProviderName, RootId, ServiceName, SnapshotId, SourceName,
 };
 pub use jiff::Timestamp;
 pub use journal::{Journal, JournalError, OPERATIONS_DIRECTORY};
