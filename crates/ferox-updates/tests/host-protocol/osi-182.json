@@ -1,0 +1,81 @@
+{
+  "ticket": "OSI-182",
+  "title": "Distinguish required from optional package capabilities",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider has no foreign roots, and the plan does not need any.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A",
+          "needs": [
+            "preview-writes-nothing",
+            "stable-plan-id"
+          ]
+        }
+      ],
+      "expected": {
+        "/1/meaning/agreed/capabilities": [
+          "approval-by-plan-id",
+          "preview-writes-nothing",
+          "stable-plan-id"
+        ],
+        "/2/sent/message": "preview"
+      }
+    },
+    {
+      "role": "control",
+      "situation": "The plan rests on a way back that the provider does not have. It has something like it.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "checkpoint-of-foreign-roots",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A",
+          "needs": [
+            "checkpoint-of-host",
+            "stable-plan-id"
+          ]
+        }
+      ],
+      "expected": {
+        "/2/held/missingCapabilities": [
+          "checkpoint-of-host"
+        ],
+        "/2/says": "the provider does not have: {\"checkpoint-of-host\"}",
+        "/2/sent": null
+      }
+    }
+  ]
+}

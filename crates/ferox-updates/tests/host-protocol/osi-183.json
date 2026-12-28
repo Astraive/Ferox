@@ -1,0 +1,128 @@
+{
+  "ticket": "OSI-183",
+  "title": "Join each package request to its originating host plan",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "Two questions are answered in the reverse order.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "host": "preview",
+          "request": "question-2",
+          "plan": "plan B"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-2",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 2"
+          }
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        }
+      ],
+      "expected": {
+        "/4/meaning/previewed/request": "question-2",
+        "/4/meaning/previewed/plan": "sha256:7ef4a8705d97a2cd535e3dd37a992063f33b04e8f1eafa8bbd8bbaea43ddc06e",
+        "/4/meaning/previewed/providerPlan": "provider plan 2",
+        "/5/meaning/previewed/plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+        "/5/meaning/previewed/providerPlan": "provider plan 1",
+        "/6/sent/providerPlan": "provider plan 1",
+        "/6/sent/plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56"
+      }
+    },
+    {
+      "role": "control",
+      "situation": "An answer names a question that nobody asked.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "host": "preview",
+          "request": "question-2",
+          "plan": "plan B"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-3",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 3"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "host": "apply",
+          "request": "question-2"
+        }
+      ],
+      "expected": {
+        "/4/meaning/orphan/request": "question-3",
+        "/5/held/notWaiting": "question-1",
+        "/6/held/notWaiting": "question-2",
+        "/6/record": []
+      }
+    }
+  ]
+}

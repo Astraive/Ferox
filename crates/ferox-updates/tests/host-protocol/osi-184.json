@@ -1,0 +1,118 @@
+{
+  "ticket": "OSI-184",
+  "title": "Validate the machine and root scope of package responses",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The answer is about this machine and the root that was asked for.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        }
+      ],
+      "expected": {
+        "/3/meaning/previewed/scope": {
+          "installation": "this-machine",
+          "root": "host"
+        }
+      }
+    },
+    {
+      "role": "control",
+      "situation": "The answer is as it should be, and about another machine.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "another-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        }
+      ],
+      "expected": {
+        "/3/meaning/quarantined": {
+          "request": "question-1",
+          "expected": {
+            "installation": "this-machine",
+            "root": "host"
+          },
+          "found": {
+            "installation": "another-machine",
+            "root": "host"
+          }
+        },
+        "/3/meaning/previewed": null,
+        "/4/held/notWaiting": "question-1",
+        "/5/meaning/orphan/request": "question-1",
+        "/5/record": []
+      }
+    }
+  ]
+}

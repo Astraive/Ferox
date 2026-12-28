@@ -1,0 +1,156 @@
+{
+  "ticket": "OSI-185",
+  "title": "Report unavailable package coordination without blocking inspection",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "An update was made, and then the provider is gone.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "result": "committed"
+          },
+          "root": [
+            "jq"
+          ]
+        },
+        {
+          "host": "closed"
+        },
+        {
+          "host": "inspect"
+        }
+      ],
+      "expected": {
+        "/6/open": [],
+        "/7/inspected/generation": "generation-7",
+        "/7/inspected/completion": "committed",
+        "/7/inspected/checkpoint": "before-update"
+      }
+    },
+    {
+      "role": "control",
+      "situation": "Somebody wants another update from there.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "result": "committed"
+          },
+          "root": [
+            "jq"
+          ]
+        },
+        {
+          "host": "closed"
+        },
+        {
+          "host": "preview",
+          "request": "question-2",
+          "plan": "plan B"
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "host": "inspect"
+        }
+      ],
+      "expected": {
+        "/7/held": "noProvider",
+        "/7/says": "there is no provider to ask; what the host has recorded can still be read",
+        "/8/held": "noProvider",
+        "/8/record": [
+          "approved",
+          "applying",
+          {
+            "finished": "committed"
+          }
+        ],
+        "/9/inspected/checkpoint": "before-update"
+      }
+    }
+  ]
+}

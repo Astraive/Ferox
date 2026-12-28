@@ -206,6 +206,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ferox-updates"
+version = "0.0.0"
+dependencies = [
+ "ed25519-dalek",
+ "ferox-core",
+ "ferox-scud",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "fiat-crypto"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

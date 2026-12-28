@@ -1,0 +1,103 @@
+{
+  "ticket": "OSI-181",
+  "title": "Negotiate a shared host coordination protocol",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider speaks the versions 1 to 3, and the host only 1.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 3
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        }
+      ],
+      "expected": {
+        "/0/sent": {
+          "message": "hello",
+          "versions": {
+            "from": 1,
+            "to": 1
+          }
+        },
+        "/1/meaning/agreed/version": 1,
+        "/2/sent/message": "preview",
+        "/2/sent/version": 1
+      }
+    },
+    {
+      "role": "control",
+      "situation": "The provider speaks only the versions 2 and 3.",
+      "steps": [
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 2,
+              "to": 3
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        }
+      ],
+      "expected": {
+        "/1/held": "noProvider",
+        "/2/meaning/noSharedVersion": {
+          "ours": {
+            "from": 1,
+            "to": 1
+          },
+          "theirs": {
+            "from": 2,
+            "to": 3
+          }
+        },
+        "/3/held/noSharedVersion/theirs": {
+          "from": 2,
+          "to": 3
+        },
+        "/3/sent": null,
+        "/4/held/noSharedVersion/ours": {
+          "from": 1,
+          "to": 1
+        },
+        "/4/sent": null,
+        "/4/record": []
+      }
+    }
+  ]
+}

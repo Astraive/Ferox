@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider has no foreign roots, and the plan does not need any.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        }
+      ]
+    },
+    {
+      "role": "control",
+      "situation": "The plan rests on a way back that the provider does not have. It has something like it.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "checkpoint-of-foreign-roots",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "checkpoint-of-foreign-roots",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "held": {
+            "missingCapabilities": [
+              "checkpoint-of-host"
+            ]
+          },
+          "record": [],
+          "says": "the provider does not have: {\"checkpoint-of-host\"}"
+        }
+      ]
+    }
+  ],
+  "contractVersion": 1,
+  "conversation": "sha256:3d37b2096631313559fcf0e0cada8e50995b8fe73542e846a1ddd84149d8f92f",
+  "owners": "Ferox owns the request, the plan and the record of the operation. The provider owns what it sent: its plan, its progress and its claim.",
+  "provider": "a recording; no package was changed",
+  "ticket": "OSI-182",
+  "title": "Distinguish required from optional package capabilities"
+}
