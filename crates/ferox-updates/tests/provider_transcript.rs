@@ -4,7 +4,9 @@
 //! `crates/ferox-updates/tests/arch-root/pinned_scud.py` starts it. Both have one conversation, and
 //! compare it with the same written one.
 
-use std::{collections::BTreeSet, env, fs, os::unix::fs::PermissionsExt, path::Path};
+use std::{
+    collections::BTreeSet, env, fs, os::unix::fs::PermissionsExt, path::Path, time::Duration,
+};
 
 use ed25519_dalek::{Signer, SigningKey};
 use ferox_core::{
@@ -19,6 +21,7 @@ use ferox_scud::{
 use ferox_updates::{Meaning, Session};
 use serde_json::{Value, json};
 
+const PATIENCE: Duration = Duration::from_secs(120);
 const INTERFACE: &[u8] = include_bytes!("../../ferox-scud/interfaces/scud.json");
 /// Everything that this case may use. Execution is not in it.
 const SURFACES: [Surface; 5] = [
@@ -177,9 +180,12 @@ fn the_adapter_says_what_was_written_with_a_stand_in() {
     fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
     let answers = directory.path().join("answers");
     fs::create_dir(&answers).unwrap();
-    let plan: Value =
+    let mut plan: Value =
         serde_json::from_slice(&fs::read(scud.join("corpus/dry-run.wire.json")).unwrap()).unwrap();
+    plan["payload"]["plan"]["package"] = "tree".into();
     let mut blocked = plan.clone();
+    blocked["payload"]["plan"]["change"] = "remove".into();
+    blocked["payload"]["plan"]["package"] = "glibc".into();
     blocked["operation"] = "remove".into();
     blocked["payload"]["plan"]["blockers"] =
         json!([{"code": "required-by", "message": "bash needs it"}]);
@@ -197,9 +203,12 @@ fn the_adapter_says_what_was_written_with_a_stand_in() {
     ] {
         fs::write(answers.join(name), answer.to_string()).unwrap();
     }
+    let unknown = "--json-install---dry-run-no-such-package-anywhere.exit";
+    fs::write(answers.join(unknown), "2").unwrap();
     let connection = connect(Program {
         path: program,
         state: directory.path().to_owned(),
+        patience: PATIENCE,
     });
     assert_eq!(without_plan_ids(&converse(&connection)), expected());
     let calls = fs::read_to_string(directory.path().join("calls")).unwrap();
@@ -227,6 +236,7 @@ fn the_real_scud_of_one_revision_answers_the_same() {
     let connection = connect(Program {
         path: told("SCUD").into(),
         state: told("SCUD_STATE").into(),
+        patience: PATIENCE,
     });
     assert_eq!(connection.program_digest().as_str(), told("SCUD_DIGEST"));
     assert!(!connection.negotiation().admits(Surface::NativeExecution));

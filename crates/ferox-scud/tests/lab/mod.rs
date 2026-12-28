@@ -4,8 +4,9 @@
 use std::{
     collections::BTreeSet,
     env, fs,
-    os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
+    process::Command,
+    time::Duration,
 };
 
 use ed25519_dalek::{Signer, SigningKey};
@@ -100,21 +101,37 @@ pub fn manifest(
     }
 }
 
+/// Makes a program. Another process writes it: while one of this process has it open for writing, a
+/// test beside this one can start something that has it open too, and then nobody can start it.
+pub fn install(script: &[u8], path: &Path) {
+    let source = path.with_extension("source");
+    fs::write(&source, script).unwrap();
+    let mut command = Command::new("install");
+    let status = command.args(["-m", "755"]).args([&source, path]).status();
+    assert!(status.unwrap().success());
+}
+
 /// A program that answers for Scud, in a directory of its own.
 pub struct StandIn {
     directory: TempDir,
+    pub patience: Duration,
     pub descriptor: Vec<u8>,
 }
 
 impl StandIn {
     pub fn new(descriptor: &str) -> Self {
+        Self::that_also(descriptor, "")
+    }
+
+    /// One that does more after its answer, in the words of a shell.
+    pub fn that_also(descriptor: &str, more: &str) -> Self {
         let directory = tempfile::tempdir().unwrap();
         fs::create_dir(directory.path().join("answers")).unwrap();
-        let program = directory.path().join("scud");
-        fs::write(&program, bytes("fixtures/scud-stand-in.sh")).unwrap();
-        fs::set_permissions(&program, fs::Permissions::from_mode(0o755)).unwrap();
+        let script = [&bytes("fixtures/scud-stand-in.sh"), more.as_bytes()].concat();
+        install(&script, &directory.path().join("scud"));
         Self {
             directory,
+            patience: Duration::from_secs(60),
             descriptor: bytes(descriptor),
         }
     }
@@ -123,6 +140,7 @@ impl StandIn {
         Program {
             path: self.directory.path().join("scud"),
             state: self.directory.path().to_owned(),
+            patience: self.patience,
         }
     }
 
@@ -131,8 +149,18 @@ impl StandIn {
     }
 
     pub fn answers(&self, command: &[&str], answer: &[u8]) {
-        let name = format!("--json-{}.json", command.join("-"));
-        fs::write(self.directory.path().join("answers").join(name), answer).unwrap();
+        self.answers_with(command, answer, 0);
+    }
+
+    pub fn answers_with(&self, command: &[&str], answer: &[u8], exit_status: u8) {
+        let name = format!("--json-{}", command.join("-"));
+        let place = self.directory.path().join("answers").join(name);
+        fs::write(place.with_extension("json"), answer).unwrap();
+        let exit = place.with_extension("exit");
+        match exit_status {
+            0 => drop(fs::remove_file(exit)),
+            _ => fs::write(exit, exit_status.to_string()).unwrap(),
+        }
     }
 
     /// Every command that it was started with.

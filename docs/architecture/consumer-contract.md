@@ -32,13 +32,20 @@ A version in a program's name and the name of a release say nothing about an int
 | `isolatedRoots` | `scud --json env list` | Used for looking, through `Connection::isolated_roots`. |
 | `recoveryReceipts` | `scud --json history` | Used, through `Connection::receipts`. |
 
+An answer is only used if it belongs to its question and to the end of the program:
+
+- It names the command and the root that were asked for. The plan of a preview has to name the same change, package and root for itself.
+- An inventory that has a package twice is refused as a whole, Scud's as well as pacman's, because nobody can say which record is the right one.
+- The exit status is the one that Scud's reference has for its result. A program that a signal ended gave no answer, whatever it printed.
+- One answer may take two minutes, with everything that Scud starts for it. What still runs in its process group is stopped with it.
+
 ## A tested build, not a range
 
 The versions above say what Ferox could read. They do not say that somebody tried it. For that there are three documents, and Ferox uses a surface only when all three agree with what is installed:
 
 1. **The manifest** (`ferox-compatibility-manifest`) pins one host image, one build of the provider, the description of its interface and the examples that both were compared with, each by its SHA-256, and names the surfaces that were looked at. A host without a provider has `"provider": null`, and that is a whole record. A pin that is missing is named, and the record then admits nothing.
 2. **The statement** (`ferox-compatibility-statement`) says that somebody found this manifest good, for these surfaces, this architecture and a limited time. It is signed with Ed25519 over its canonical JSON.
-3. **What is installed.** `Connection::open` takes the digest of the program and of the description, and compares them. Before each use it takes the digest of the program again and looks at the time.
+3. **What is installed.** `Connection::open` takes the digest of the program and of the description, and compares them. Before each use it takes the digest of the program again and looks at the time, and it starts exactly the file that it has just read.
 
 An admission ends at its last moment. It also ends when another authority or other rules take over, even if it had time left. When nobody can trust the clock, nothing is used, and that is a reason of its own. In every one of these cases the packages of the host can still be managed with pacman.
 

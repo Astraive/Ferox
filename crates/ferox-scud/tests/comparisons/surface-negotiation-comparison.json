@@ -15,7 +15,7 @@
     },
     "operation": "every surface",
     "provider": {
-      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
       "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
     }
   },
@@ -56,7 +56,7 @@
     },
     "operation": "every surface",
     "provider": {
-      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
       "descriptor": "sha256:be27d2b751d6d9a139a2b49a67fb443964a8b3ea55839d8ba95de88ece4f92d5"
     }
   },

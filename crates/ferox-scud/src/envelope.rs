@@ -61,6 +61,20 @@ impl Envelope {
         matches!(self.status.as_str(), "success" | "unchanged")
     }
 
+    /// The exit status that belongs to this result, as `scud --help` lists them.
+    pub fn exit_status(&self) -> i32 {
+        match self.status.as_str() {
+            "success" => 0,
+            "rejected" => 2,
+            "unchanged" => 3,
+            "unauthorized" => 4,
+            "verification-failed" => 5,
+            "partial" => 6,
+            "failed" => 7,
+            _ => 1,
+        }
+    }
+
     /// The first reason why the command did not do what was asked.
     pub fn error(&self) -> Option<&Diagnostic> {
         if self.is_done() {

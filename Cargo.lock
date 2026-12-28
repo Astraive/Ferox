@@ -199,6 +199,7 @@ version = "0.0.0"
 dependencies = [
  "ed25519-dalek",
  "ferox-core",
+ "rustix",
  "serde",
  "serde_json",
  "tempfile",

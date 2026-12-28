@@ -1,11 +1,9 @@
 use std::{
     collections::BTreeMap,
-    fs, io,
-    io::Read,
+    fs::File,
+    io::{self, Read},
     path::PathBuf,
-    process::{Command, Stdio},
-    thread,
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use ferox_core::{
@@ -18,14 +16,12 @@ use serde_json::Value;
 use crate::{
     Admissions, Authority, Envelope, EnvelopeError, REQUIREMENTS, Stop, Target, TrustedTime,
     contract::{Change, FromProvider, Scope, ToProvider, VERSIONS},
+    process::{Ended, run},
 };
 
 /// Scud's name for the packages of the host, and Ferox's.
 const NATIVE: &str = "native";
 const HOST: &str = "host";
-/// The most that an answer of Scud can have. An inventory of 5000 packages is about 1 MiB.
-const MAX_ANSWER_BYTES: u64 = 64 << 20;
-const PATIENCE: Duration = Duration::from_secs(120);
 
 /// The installed Scud.
 #[derive(Debug, Clone)]
@@ -34,6 +30,8 @@ pub struct Program {
     /// Where it keeps what it saw. Ferox gives it a directory of its own, so that a look changes
     /// nothing of a user's.
     pub state: PathBuf,
+    /// How long one answer may take, with all that Scud starts for it.
+    pub patience: Duration,
 }
 
 /// Everything that somebody looked at before this build of Scud may be used.
@@ -62,10 +60,12 @@ pub enum UseError {
     Held { surface: Surface, holds: Vec<Hold> },
     #[error("the program at {0} is not the one that was looked at any more")]
     Replaced(PathBuf),
-    #[error("Scud could not be started or did not end: {0}")]
+    #[error("Scud could not be started, or did not come to an end of its own: {0}")]
     Run(#[source] io::Error),
     #[error(transparent)]
     Answer(#[from] EnvelopeError),
+    #[error("Scud says `{status}`, and ended with the exit status {code}")]
+    OtherEnd { status: String, code: i32 },
     #[error("Scud refused: {code}: {message}")]
     Refused { code: String, message: Redacted },
     #[error("the answer is about something else: {0}")]
@@ -131,7 +131,7 @@ impl Connection {
         pinned: Pinned<'_>,
         authority: Authority,
     ) -> Result<Self, UseError> {
-        let digest = digest_of(&program)?;
+        let (_, digest) = read_program(&program)?;
         let mut admissions = Admissions::new(authority);
         let installed = Installed {
             host_image: pinned.host_image.clone(),
@@ -159,8 +159,8 @@ impl Connection {
 
     /// The installed packages of the host. Changes nothing.
     pub fn inventory(&self, now: TrustedTime) -> Result<Inventory, UseError> {
-        let text = self.ask(Surface::Inventory, now, &["list"])?;
-        let envelope = answer(&text, "inventory", Some(NATIVE))?;
+        let ended = self.ask(Surface::Inventory, now, &["list"])?;
+        let envelope = answer(&ended, "inventory", Some(NATIVE))?;
         #[derive(Deserialize)]
         struct Payload {
             current: bool,
@@ -178,7 +178,8 @@ impl Connection {
         if !payload.current {
             return Err(UseError::OtherAnswer("it is an old inventory"));
         }
-        let record = |package: Package| {
+        let mut packages = BTreeMap::new();
+        for package in payload.packages {
             let record = PackageRecord {
                 architecture: package.arch,
                 version: package.version_raw,
@@ -188,15 +189,13 @@ impl Connection {
                     _ => InstallReason::Unknown,
                 },
             };
-            (package.name, record)
-        };
+            if packages.insert(package.name, record).is_some() {
+                return Err(UseError::OtherAnswer("it has a package twice"));
+            }
+        }
         Ok(Inventory {
-            source: Digest::of(&text),
-            packages: payload
-                .packages
-                .into_iter()
-                .map(record)
-                .collect::<BTreeMap<_, _>>(),
+            source: Digest::of(&ended.text),
+            packages,
         })
     }
 
@@ -230,9 +229,22 @@ impl Connection {
         #[derive(Deserialize)]
         struct Plan {
             id: String,
+            change: String,
+            package: Option<String>,
+            target: Target,
             blockers: Vec<Value>,
         }
         let Payload { plan } = read(envelope.payload)?;
+        // The plan has these for itself, and only the plan is carried out later.
+        if plan.change != operation {
+            return Err(UseError::OtherAnswer("its plan is for another change"));
+        }
+        if plan.package.as_ref() != package {
+            return Err(UseError::OtherAnswer("its plan is for another package"));
+        }
+        if Some(plan.target) != envelope.target {
+            return Err(UseError::OtherAnswer("its plan is for another root"));
+        }
         Ok(Preview {
             plan: plan.id,
             is_blocked: !plan.blockers.is_empty(),
@@ -241,23 +253,23 @@ impl Connection {
 
     /// The roots that Scud made beside the host. Ferox looks at them and owns none of them.
     pub fn isolated_roots(&self, now: TrustedTime) -> Result<Vec<IsolatedRoot>, UseError> {
-        let text = self.ask(Surface::IsolatedRoots, now, &["env", "list"])?;
+        let ended = self.ask(Surface::IsolatedRoots, now, &["env", "list"])?;
         #[derive(Deserialize)]
         struct Payload {
             environments: Vec<IsolatedRoot>,
         }
-        let payload: Payload = read(answer(&text, "environment-list", None)?.payload)?;
+        let payload: Payload = read(answer(&ended, "environment-list", None)?.payload)?;
         Ok(payload.environments)
     }
 
     /// What Scud has recorded of its own changes, the newest first.
     pub fn receipts(&self, now: TrustedTime) -> Result<Vec<Receipt>, UseError> {
-        let text = self.ask(Surface::RecoveryReceipts, now, &["history"])?;
+        let ended = self.ask(Surface::RecoveryReceipts, now, &["history"])?;
         #[derive(Deserialize)]
         struct Payload {
             operations: Vec<Receipt>,
         }
-        let payload: Payload = read(answer(&text, "history", None)?.payload)?;
+        let payload: Payload = read(answer(&ended, "history", None)?.payload)?;
         Ok(payload.operations)
     }
 
@@ -335,16 +347,18 @@ impl Connection {
         surface: Surface,
         now: TrustedTime,
         arguments: &[&str],
-    ) -> Result<Vec<u8>, UseError> {
+    ) -> Result<Ended, UseError> {
         let holds = self.negotiation.holds(surface);
         if !holds.is_empty() {
             return Err(UseError::Held { surface, holds });
         }
         self.admissions.at(surface, now)?;
-        if digest_of(&self.program)? != self.digest {
+        let (file, digest) = read_program(&self.program)?;
+        if digest != self.digest {
             return Err(UseError::Replaced(self.program.path.clone()));
         }
-        run(&self.program, arguments).map_err(UseError::Run)
+        // The file that was read, and not what its path names by now.
+        run(&self.program, &file, arguments).map_err(UseError::Run)
     }
 }
 
@@ -362,15 +376,25 @@ fn failed(
     }
 }
 
-fn digest_of(program: &Program) -> Result<Digest, UseError> {
-    fs::read(&program.path)
-        .map(Digest::of)
-        .map_err(|error| UseError::Program(program.path.clone(), error))
+fn read_program(program: &Program) -> Result<(File, Digest), UseError> {
+    let read = || {
+        let mut file = File::open(&program.path)?;
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+        Ok((file, Digest::of(bytes)))
+    };
+    read().map_err(|error| UseError::Program(program.path.clone(), error))
 }
 
 /// The result of the command that was run, about the environment that it was run for.
-fn answer(text: &[u8], operation: &str, environment: Option<&str>) -> Result<Envelope, UseError> {
-    let envelope = Envelope::read(text)?;
+fn answer(ended: &Ended, operation: &str, environment: Option<&str>) -> Result<Envelope, UseError> {
+    let envelope = Envelope::read(&ended.text)?;
+    if envelope.exit_status() != ended.code {
+        return Err(UseError::OtherEnd {
+            status: envelope.status,
+            code: ended.code,
+        });
+    }
     if let Some(error) = envelope.error() {
         return Err(UseError::Refused {
             code: error.code.clone(),
@@ -389,47 +413,4 @@ fn answer(text: &[u8], operation: &str, environment: Option<&str>) -> Result<Env
 
 fn read<T: serde::de::DeserializeOwned>(payload: Value) -> Result<T, UseError> {
     serde_json::from_value(payload).map_err(|error| EnvelopeError::from(error).into())
-}
-
-/// Starts the program with a fixed environment and no input, and returns what it printed. It is
-/// stopped when it takes too long or says too much.
-fn run(program: &Program, arguments: &[&str]) -> io::Result<Vec<u8>> {
-    let mut child = Command::new(&program.path)
-        .arg("--json")
-        .args(arguments)
-        .env_clear()
-        .env("LC_ALL", "C.UTF-8")
-        .env("PATH", "/usr/bin")
-        .env("HOME", &program.state)
-        .env("XDG_STATE_HOME", program.state.join("state"))
-        .env("XDG_DATA_HOME", program.state.join("data"))
-        .env("XDG_CONFIG_HOME", program.state.join("config"))
-        .env("XDG_CACHE_HOME", program.state.join("cache"))
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()?;
-    let stdout = child.stdout.take().expect("its output is a pipe");
-    let reader = thread::spawn(move || {
-        let mut text = Vec::new();
-        let read = stdout.take(MAX_ANSWER_BYTES + 1).read_to_end(&mut text);
-        read.map(|_| text)
-    });
-    let deadline = Instant::now() + PATIENCE;
-    while child.try_wait()?.is_none() {
-        if Instant::now() >= deadline {
-            child.kill()?;
-            child.wait()?;
-            return Err(io::Error::new(io::ErrorKind::TimedOut, "it was stopped"));
-        }
-        thread::sleep(Duration::from_millis(10));
-    }
-    let text = reader.join().map_err(|_| io::ErrorKind::Other)??;
-    match u64::try_from(text.len()).is_ok_and(|length| length <= MAX_ANSWER_BYTES) {
-        true => Ok(text),
-        false => Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "it printed too much",
-        )),
-    }
 }

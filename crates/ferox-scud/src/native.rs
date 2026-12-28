@@ -23,7 +23,14 @@ pub fn pacman_inventory(local: &Path) -> io::Result<Inventory> {
             io::Error::new(io::ErrorKind::InvalidData, message)
         })?;
         everything.push_str(&text);
-        packages.insert(name, record);
+        if let Some(other) = packages.insert(name, record) {
+            let message = format!(
+                "{}: another entry has this package too, in version {}",
+                file.display(),
+                other.version
+            );
+            return Err(io::Error::new(io::ErrorKind::InvalidData, message));
+        }
     }
     Ok(Inventory {
         source: Digest::of(everything),

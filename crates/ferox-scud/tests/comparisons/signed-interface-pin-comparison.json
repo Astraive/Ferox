@@ -5,7 +5,7 @@
     "decision": {
       "compatible": {
         "architecture": "x86_64",
-        "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
+        "declaration": "sha256:96325e964bc481fea6e2d1b1eb381f4a2ca8d1a25d75094c263939f6bb835393",
         "policy": "test-1",
         "surface": "inventory",
         "validFrom": "2026-12-28T00:00:00Z",
@@ -14,11 +14,11 @@
       "grantsExecution": false,
       "preview": "nobody looked at the surface preview of this pair"
     },
-    "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
-    "manifest": "sha256:85f6114c33467c8815531b3260302fc028ad51e4f36b0d3ef80a851a6ae156ee",
+    "declaration": "sha256:96325e964bc481fea6e2d1b1eb381f4a2ca8d1a25d75094c263939f6bb835393",
+    "manifest": "sha256:a4387b714815844c396b7933eecacb6c2ef1f08a0b5baf033f7fed225192ebe9",
     "operation": "inventory",
     "provider": {
-      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
       "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
     }
   },
@@ -27,11 +27,11 @@
     "decision": {
       "refusal": "the description of the interface is another one than the pinned"
     },
-    "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
-    "manifest": "sha256:85f6114c33467c8815531b3260302fc028ad51e4f36b0d3ef80a851a6ae156ee",
+    "declaration": "sha256:96325e964bc481fea6e2d1b1eb381f4a2ca8d1a25d75094c263939f6bb835393",
+    "manifest": "sha256:a4387b714815844c396b7933eecacb6c2ef1f08a0b5baf033f7fed225192ebe9",
     "operation": "inventory",
     "provider": {
-      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
       "descriptor": "sha256:3632371b87b4b7c638720108b60822f0c8fa645c2482fb44baffe78012e85768"
     }
   },

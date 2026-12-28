@@ -1,7 +1,14 @@
 //! BRG-007 to BRG-013: which provider a host may use, and for what. The provider is a stand-in that
 //! repeats made-up answers, so nothing here says anything about a real Scud.
 
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::Path,
+    sync::atomic::{AtomicBool, Ordering},
+    thread,
+    time::{Duration, Instant},
+};
 
 use ferox_core::{
     CompatibilityManifest, Digest, Hold, InstallReason, Installed, Inventory, Negotiation,
@@ -17,8 +24,8 @@ use serde_json::{Value, json};
 mod lab;
 
 use lab::{
-    ARCHITECTURE, StandIn, authority, bytes, compare, file, host_image, key, now, read, sign,
-    statement, time,
+    ARCHITECTURE, StandIn, authority, bytes, compare, file, host_image, install, key, now, read,
+    sign, statement, time,
 };
 
 const NO_CALLS: &str = "none: this only reads the documents";
@@ -661,4 +668,192 @@ fn an_answer_that_does_not_fit_and_a_replaced_program_are_refused() {
         Err(UseError::Replaced(_))
     ));
     assert_eq!(scud.calls().len(), calls);
+}
+
+#[test]
+fn a_preview_of_something_else_is_refused() {
+    let scud = StandIn::new("fixtures/interface-every-surface.json");
+    let connection = scud.connect().unwrap();
+    let whole = read("corpus/dry-run.wire.json");
+    let preview = |change: &[(&str, Value)]| {
+        let mut wire = whole.clone();
+        for (field, value) in change {
+            *wire.pointer_mut(field).unwrap() = value.clone();
+        }
+        scud.answers(&["install", "--dry-run", "jq"], wire.to_string().as_bytes());
+        connection.preview(now(), &jq())
+    };
+    assert!(preview(&[]).is_ok());
+    let root = json!({"environmentId": "env-other", "backend": "apt", "scope": "user"});
+    for (field, value, expected) in [
+        ("change", json!("remove"), "its plan is for another change"),
+        ("package", json!("linux"), "its plan is for another package"),
+        ("package", json!(null), "its plan is for another package"),
+        ("target", root, "its plan is for another root"),
+    ] {
+        let refusal = preview(&[(&format!("/payload/plan/{field}"), value)]).unwrap_err();
+        assert!(
+            matches!(refusal, UseError::OtherAnswer(what) if what == expected),
+            "{refusal}"
+        );
+    }
+
+    // An update is about no single package.
+    let mut wire = whole.clone();
+    wire["operation"] = "update".into();
+    wire["payload"]["plan"]["change"] = "update".into();
+    scud.answers(&["update", "--dry-run"], wire.to_string().as_bytes());
+    let refusal = connection.preview(now(), &Change::Update).unwrap_err();
+    assert!(matches!(refusal, UseError::OtherAnswer(_)), "{refusal}");
+    wire["payload"]["plan"]["package"] = Value::Null;
+    scud.answers(&["update", "--dry-run"], wire.to_string().as_bytes());
+    assert!(connection.preview(now(), &Change::Update).is_ok());
+}
+
+#[test]
+fn an_inventory_that_has_a_package_twice_is_refused() {
+    let scud = StandIn::new("fixtures/interface-every-surface.json");
+    let connection = scud.connect().unwrap();
+    let whole = read("corpus/inventory.wire.json");
+    // A false record before the right one, or after it, and the same one twice.
+    for (place, is_false) in [(0, true), (2, true), (1, false)] {
+        let mut wire = whole.clone();
+        let packages = wire["payload"]["packages"].as_array_mut().unwrap();
+        let mut other = packages[0].clone();
+        if is_false {
+            other["arch"] = "i686".into();
+            other["versionRaw"] = "0-1".into();
+        }
+        packages.insert(place, other);
+        scud.answers(&["list"], wire.to_string().as_bytes());
+        let refusal = connection.inventory(now()).unwrap_err();
+        assert!(
+            matches!(refusal, UseError::OtherAnswer("it has a package twice")),
+            "{refusal}"
+        );
+    }
+
+    let directory = tempfile::tempdir().unwrap();
+    for version in ["0-1", "8.7-1"] {
+        let entry = directory.path().join(format!("nano-{version}"));
+        fs::create_dir(&entry).unwrap();
+        let text = format!("%NAME%\nnano\n\n%VERSION%\n{version}\n\n%ARCH%\nx86_64\n");
+        fs::write(entry.join("desc"), text).unwrap();
+    }
+    let refusal = pacman_inventory(directory.path()).unwrap_err().to_string();
+    assert!(
+        refusal.ends_with("another entry has this package too, in version 0-1"),
+        "{refusal}"
+    );
+}
+
+/// Asks a stand-in that does this after its answer for its inventory, and says how long it took.
+fn inventory_of_one_that(does: &str) -> (Result<Inventory, UseError>, Duration) {
+    let mut scud = StandIn::that_also("fixtures/interface-every-surface.json", does);
+    scud.patience = Duration::from_secs(3);
+    scud.answers(&["list"], &bytes("corpus/inventory.wire.json"));
+    let connection = scud.connect().unwrap();
+    let start = Instant::now();
+    (connection.inventory(now()), start.elapsed())
+}
+
+#[test]
+fn nothing_that_scud_starts_makes_an_answer_take_longer() {
+    // What it leaves behind is stopped with it, so the answer is whole.
+    let (answer, time) = inventory_of_one_that("sleep 30 &\n");
+    assert_eq!(answer.unwrap().packages.len(), 2);
+    assert!(time < Duration::from_secs(10), "{time:?}");
+    // It cannot be stopped when it has left the group, and it may print more.
+    for does in ["setsid sleep 30 &\nsleep 1\n", "sleep 30\n"] {
+        let (answer, time) = inventory_of_one_that(does);
+        assert!(
+            matches!(&answer, Err(UseError::Run(error)) if error.kind() == std::io::ErrorKind::TimedOut),
+            "{answer:?}"
+        );
+        assert!(time < Duration::from_secs(10), "{time:?}");
+    }
+}
+
+#[test]
+fn an_answer_counts_only_with_the_end_that_belongs_to_it() {
+    let (answer, _) = inventory_of_one_that("kill -9 $$\n");
+    let refusal = answer.unwrap_err();
+    assert!(matches!(refusal, UseError::Run(_)), "{refusal}");
+    assert!(refusal.to_string().contains("signal 9"), "{refusal}");
+
+    let scud = StandIn::new("fixtures/interface-every-surface.json");
+    let connection = scud.connect().unwrap();
+    let mut wire = read("corpus/inventory.wire.json");
+    let mut end = |status: &str, code: u8| {
+        wire["status"] = status.into();
+        wire["diagnostics"] = match status {
+            "success" | "unchanged" => json!([]),
+            _ => json!([{"severity": "error", "code": "made-up", "message": "no"}]),
+        };
+        scud.answers_with(&["list"], wire.to_string().as_bytes(), code);
+        connection.inventory(now())
+    };
+    for (status, code) in [
+        ("success", 0),
+        ("rejected", 2),
+        ("unchanged", 3),
+        ("unauthorized", 4),
+        ("verification-failed", 5),
+        ("partial", 6),
+        ("failed", 7),
+        ("of a later version", 1),
+    ] {
+        let is_done = matches!(status, "success" | "unchanged");
+        match end(status, code) {
+            Ok(_) => assert!(is_done),
+            Err(refusal) => assert!(
+                !is_done && matches!(refusal, UseError::Refused { .. }),
+                "{status}: {refusal}"
+            ),
+        }
+        for other in (0..8).filter(|other| *other != code) {
+            let refusal = end(status, other).unwrap_err();
+            assert!(
+                matches!(refusal, UseError::OtherEnd { .. }),
+                "{status}, {other}: {refusal}"
+            );
+        }
+    }
+}
+
+#[test]
+fn a_program_that_takes_the_place_of_the_one_that_was_read_is_never_started() {
+    let scud = StandIn::new("fixtures/interface-every-surface.json");
+    scud.answers(&["list"], &bytes("corpus/inventory.wire.json"));
+    let connection = scud.connect().unwrap();
+    let program = scud.program().path;
+    let (good, other, next) = (
+        program.with_file_name("good"),
+        program.with_file_name("other"),
+        program.with_file_name("next"),
+    );
+    fs::hard_link(&program, &good).unwrap();
+    install(b"#!/bin/sh\n: >\"$HOME/was-started\"\n", &other);
+    let is_over = AtomicBool::new(false);
+    let answers: Vec<_> = thread::scope(|scope| {
+        scope.spawn(|| {
+            while !is_over.load(Ordering::Relaxed) {
+                for file in [&other, &good] {
+                    fs::hard_link(file, &next).unwrap();
+                    fs::rename(&next, &program).unwrap();
+                }
+            }
+        });
+        let answers = (0..300).map(|_| connection.inventory(now())).collect();
+        is_over.store(true, Ordering::Relaxed);
+        answers
+    });
+    assert!(!program.with_file_name("was-started").exists());
+    assert!(answers.iter().any(Result::is_ok));
+    for answer in answers {
+        assert!(
+            matches!(&answer, Ok(_) | Err(UseError::Replaced(_))),
+            "{answer:?}"
+        );
+    }
 }

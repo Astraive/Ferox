@@ -14,6 +14,7 @@ pub mod contract;
 mod envelope;
 mod native;
 mod pin_validity;
+mod process;
 
 pub use connection::{
     Connection, IsolatedRoot, Pinned, Preview, Program, Receipt, ReceiptOutcome, ReceiptPlan,
