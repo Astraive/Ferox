@@ -69,6 +69,15 @@ identifier!(
     RootId, "root ID"
 );
 identifier!(
+    /// One installed Ferox system. It is made at random when the system is installed, so it says
+    /// nothing about the computer.
+    InstallationId, "installation ID"
+);
+identifier!(
+    /// One question of the host to a provider. It is new for each question.
+    RequestId, "request ID"
+);
+identifier!(
     /// The state of a root's inventory at one moment, as the provider names it. Two of them are
     /// equal or different, and nothing else follows from them.
     Generation, "inventory generation"
