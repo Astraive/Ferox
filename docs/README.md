@@ -26,7 +26,8 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Kernel baseline](architecture/kernel-baseline.md): which kernel the first image uses, where it comes from and what it is for.
 - [Kernel patch series](architecture/kernel-patches.md): when Ferox may change the kernel. It does not today.
 - [Early boot](architecture/early-boot.md): what has to work before the live root is mounted, and what the initramfs holds.
-- [Installed system](architecture/installed-system.md): where an installation writes, and what it leaves out. Proposed.
-- [Rollback boundary](architecture/rollback-boundary.md): what a restore takes back, and what stays. Proposed.
+- [Installed system](architecture/installed-system.md): where an installation writes, what it leaves out, and who decided what.
+- [Rollback boundary](architecture/rollback-boundary.md): what a restore takes back, and what stays.
+- [Installation and recovery ledger](project/evidence/f2-ledger.md): which run answers which ticket, and what the older ticket drafts are called now.
 - [Live root](architecture/live-root.md): how the initramfs finds, checks and mounts the root, and where a start stops.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
