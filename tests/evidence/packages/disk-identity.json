@@ -15,7 +15,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -95,7 +95,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -201,7 +201,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -312,7 +312,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -422,7 +422,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -597,48 +597,60 @@
           },
           "expected": "It is the same: nothing is noted that another disk could have.",
           "required": {
-            "twoWays": [
-              {},
-              [
-                "noIdentity"
-              ],
-              {
+            "twoWays": {
+              "answer": {
                 "reason": "gone",
                 "state": "cleared"
+              },
+              "keys": {},
+              "scope": {
+                "reasons": [
+                  "noIdentity"
+                ],
+                "state": "thisStart"
               }
-            ],
-            "unread": [
-              {},
-              [
-                "noIdentity"
-              ],
-              {
+            },
+            "unread": {
+              "answer": {
                 "reason": "gone",
                 "state": "cleared"
+              },
+              "keys": {},
+              "scope": {
+                "reasons": [
+                  "noIdentity"
+                ],
+                "state": "thisStart"
               }
-            ]
+            }
           },
           "observed": {
-            "twoWays": [
-              {},
-              [
-                "noIdentity"
-              ],
-              {
+            "twoWays": {
+              "answer": {
                 "reason": "gone",
                 "state": "cleared"
+              },
+              "keys": {},
+              "scope": {
+                "reasons": [
+                  "noIdentity"
+                ],
+                "state": "thisStart"
               }
-            ],
-            "unread": [
-              {},
-              [
-                "noIdentity"
-              ],
-              {
+            },
+            "unread": {
+              "answer": {
                 "reason": "gone",
                 "state": "cleared"
+              },
+              "keys": {},
+              "scope": {
+                "reasons": [
+                  "noIdentity"
+                ],
+                "state": "thisStart"
               }
-            ]
+            }
           },
           "verdict": "Pass"
         }
@@ -660,7 +672,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -799,7 +811,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -906,7 +918,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -1005,7 +1017,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {
@@ -1115,7 +1127,7 @@
       },
       "procedure": {
         "id": "tests/evidence/packages/disk_identity.py",
-        "revision": "20684bc3e99f40fa6d494e6b066f13a65ca812160c3e449cf3e9af2b6b61ef1d"
+        "revision": "ddad08a1eaad72d243b02d642567d5fe108fdd253e2550c458e6bdabbdb40f9b"
       },
       "cases": [
         {

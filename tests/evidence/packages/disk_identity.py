@@ -266,8 +266,8 @@ def no_ids_of_their_own(work):
 
 @controller.contrasting("The kernel says nothing at all about the ID of the first disk. In another run there are two ways to it, put "
                         "together by the kernel.", expected="It is the same: nothing is noted that another disk could have.",
-                        require={"unread": [{}, ["noIdentity"], cleared("gone")], "twoWays": [{}, ["noIdentity"], cleared("gone")]},
-                        inputs=INPUTS)
+                        require={run: {"keys": {}, "scope": {"state": "thisStart", "reasons": ["noIdentity"]},
+                                       "answer": cleared("gone")} for run in ("unread", "twoWays")}, inputs=INPUTS)
 def no_id_seen(work):
     def two_ways_to_it():
         records = without_ids(work, (1, 1, 5), (3, 1, 7))
@@ -277,7 +277,7 @@ def no_id_seen(work):
 
     def seen(records, path):
         note = choose(work, records, path)["note"]
-        return [note["keys"], note["scope"]["reasons"], check(work, without_ids(work, (2, 2, 6)))["answer"]]
+        return {"keys": note["keys"], "scope": note["scope"], "answer": check(work, without_ids(work, (2, 2, 6)))["answer"]}
     return {"unread": seen(without_ids(work, (1, None, 5)), "/dev/nvme0n1"), "twoWays": seen(two_ways_to_it(), "/dev/dm-0")}
 
 
