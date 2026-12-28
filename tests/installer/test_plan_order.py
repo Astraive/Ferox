@@ -278,6 +278,25 @@ class PlanOrderTest(unittest.TestCase):
             return next(line for line in text.splitlines() if line.startswith("now.table-sha256="))
         self.assertNotEqual(digest(result.stdout), digest(original.stdout))
 
+    def test_partition_numbers_fit_native_kernel_format(self):
+        # Complete lsblk rows must obey the same number bound as the kernel
+        # fallback, even when blkid cannot report a direct number.
+        for number in ("2147483648", "4294967295", "9" * 40):
+            rows = ROWS[:3] + (f"/dev/fixture-system part 8:3 {number} {DISK}",)
+            for direct in ("", f"PART_ENTRY_NUMBER={number}"):
+                with self.subTest(number=number, direct=direct):
+                    result, paths = self.survey(rows, root_number=direct)
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertEqual(paths, [], "must not query signatures for invalid partition numbers")
+
+        # Synthetic format-boundary control, not a real kernel/device claim.
+        rows = ROWS[:3] + (f"/dev/fixture-system part 8:3 2147483647 {DISK}",)
+        result, paths = self.survey((rows[3], rows[2], rows[0], rows[1]),
+                                    root_number="PART_ENTRY_NUMBER=2147483647")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(paths, [row.split()[0] for row in ROWS])
+        self.assertIn("now.4.name=ferox-root\n", result.stdout)
+
     def test_device_numbers_fit_native_unsigned_format(self):
         for rows in (
                 (f"{DISK} disk 4294967296:0",) + ROWS[1:],
