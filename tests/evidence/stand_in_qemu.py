@@ -4,7 +4,7 @@
 The harness starts it like QEMU, so its own steps are real and only the guest is not. FEROX_STAND_IN names a JSON file:
 "firmwareLog" (what SeaBIOS writes to its debug port), "console" (the lines before the prompt), "shell" (whether the prompt answers),
 "facts" (the output of each command), "cards" (network cards to report), "loseConsole" (close it before the prompt, and go on),
-"end" (stop by itself after the console, with this reason) and "accelerator".
+"end" (stop by itself after the console, or after a lost one, with this reason), "die" (QEMU ends without a word) and "accelerator".
 """
 import json
 import os
@@ -14,6 +14,7 @@ import signal
 import socket
 import sys
 import threading
+import time
 
 PROMPT = "[live@ferox ~]$ "
 QUESTION = re.compile(r"printf 'FEROX-%s:%s\\n' '([0-9a-f]{16})' \"\$\(\((\d+) \* (\d+)\)\)\"")
@@ -70,12 +71,19 @@ class Machine:
     def guest(self) -> None:
         self.debug.write_text(self.scene.get("firmwareLog", ""))
         self.say("".join(line + "\n" for line in self.scene.get("console", ())))
-        if reason := self.scene.get("end"):
-            self.tell({"event": "SHUTDOWN", "data": {"guest": True, "reason": reason}})
-            os._exit(0)
         if self.scene.get("loseConsole"):
             self.console.shutdown(socket.SHUT_RDWR)
-        elif self.scene.get("shell"):
+            time.sleep(0.1)  # a guest that ends does so later
+        if self.scene.get("die"):
+            os._exit(134)
+        if reason := self.scene.get("end"):
+            now = time.time()
+            self.tell({"event": "SHUTDOWN", "data": {"guest": True, "reason": reason},
+                       "timestamp": {"seconds": int(now), "microseconds": int(now % 1 * 1e6)}})
+            os._exit(0)
+        if self.scene.get("loseConsole"):
+            return
+        if self.scene.get("shell"):
             self.say(PROMPT)
             for line in self.typed():
                 self.say(line + "\n")

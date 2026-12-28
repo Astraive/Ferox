@@ -141,14 +141,18 @@ def declared_devices(work):
             "written": [row["id"] for row in found["storage"] if row["writes"] == "kept"]}
 
 
-@devices.contrasting("Add a second writable disk without a role, name a device of this computer as the test's disk, and use an option without a name.",
+@devices.contrasting("Add a second writable disk without a role, name a device of this computer as the test's disk, use an option without a name, "
+                     "let the guest write to the candidate, and add devices that no test has.",
                      expected="Each is refused, and nothing is attached.",
-                     require={"noRole": ["unknown-device"], "device": ["unfit-target"], "option": ["unknown-device"]}, inputs=(ISO,))
+                     require={"noRole": ["unknown-device"], "device": ["unfit-target"], "option": ["unknown-device"],
+                              "candidate": ["writable-original"], "hostDevices": ["unknown-device"] * 3}, inputs=(ISO,))
 def undeclared_devices(work):
     def codes(*command, disks=()):
         return [row["code"] for row in evidence.refusals(lambda: launch_plan.inspect(["qemu", *command, "-nic", "none"], disks))]
     return {"noRole": codes("-drive", "if=none,id=extra,format=raw,file=extra.img"),
-            "device": codes("-drive", "if=none,id=disk0,format=raw,file=/dev/null", disks=["disk0"]), "option": codes("-hda", "extra.img")}
+            "device": codes("-drive", "if=none,id=disk0,format=raw,file=/dev/null", disks=["disk0"]), "option": codes("-hda", "extra.img"),
+            "candidate": codes("-drive", "if=none,id=cd0,format=raw,file=small.iso"),
+            "hostDevices": codes("-device", "igb", "-device", "vfio-pci,host=01:00.0", "-device", "usb-host,vendorid=1")}
 
 
 mode = ticket(260, "Execution mode observation")
@@ -166,13 +170,13 @@ def reported_mode(work):
 
 @mode.contrasting("Let QEMU report another mode than the one that was asked for, and take acceleration away.",
                   expected="No accelerated result: the first machine never runs a guest, and the second is not started.",
-                  require={"other": ["Fail", "asked for tcg, QEMU reports {'enabled': True, 'present': True}"], "guestRan": False,
+                  require={"other": ["Not run", "not-started", "asked for tcg, QEMU reports {'enabled': True, 'present': True}"], "guestRan": False,
                            "without": ["Not run", 0, "infrastructure"]}, inputs=(ISO,))
 def no_acceleration(work):
     other = run(work, {**HEALTHY, "accelerator": "kvm"})
     with mock.patch.object(serial_vm.os, "access", return_value=False):
         without = run(work, accel="kvm")
-    return {"other": [other.verdict, other.receipt["observation"]["rationale"]], "guestRan": "challenge" in other.facts,
+    return {"other": [other.verdict, other.classification["outcome"], other.receipt["observation"]["rationale"]], "guestRan": "challenge" in other.facts,
             "without": [without.verdict, without.started, without.classification["cause"]]}
 
 
@@ -525,14 +529,18 @@ def whole_capture(work):
     return {"answer": states(result.classification)["answer"], "end": result.lifecycle[-2]["by"], "guest": result.lifecycle[-2]["guest"], **result.short()}
 
 
-@console.contrasting("Close only the console connection, and in another start let the guest end itself.",
-                     expected="The loss leaves the guest unverified. Only the guest that ended is called a failure.",
-                     require={"lost": ["Not run", "unverified", "capture", "running", None], "ended": ["Fail", "guest-failed", "guest", None, "ended"]}, inputs=(ISO,))
+@console.contrasting("Close only the console connection, once while the guest goes on and once before it shuts itself down. In other starts, let QEMU "
+                     "die, and let the guest end itself.",
+                     expected="The losses leave the guest unverified. Only the guest that ended while it was watched is called a failure.",
+                     require={"lost": ["Not run", "unverified", "capture", "running", None], "lostThenEnded": ["Not run", "unverified", "capture", None, None],
+                              "died": ["Not run", "unverified", "infrastructure", None, None], "ended": ["Fail", "guest-failed", "guest", None, "ended"]}, inputs=(ISO,))
 def lost_capture(work):
     def row(result):
         found = result.classification
         return [result.verdict, found["outcome"], found["cause"], result.lifecycle[-2]["guest"], found["failure"] and found["failure"]["what"]]
-    return {"lost": row(run(work, {**HEALTHY, "loseConsole": True})), "ended": row(run(work, {**HEALTHY, "console": CONSOLE[:6], "end": "guest-reset"}))}
+    return {"lost": row(run(work, {**HEALTHY, "loseConsole": True})),
+            "lostThenEnded": row(run(work, {**HEALTHY, "console": CONSOLE[:6], "loseConsole": True, "end": "guest-shutdown"})),
+            "died": row(run(work, {**HEALTHY, "console": CONSOLE[:6], "die": True})), "ended": row(run(work, {**HEALTHY, "console": CONSOLE[:6], "end": "guest-reset"}))}
 
 
 paired = ticket(290, "Paired fault and recovery ledger", MEDIUM, GUEST)
@@ -561,12 +569,13 @@ def each_with_a_control(work):
             "copies": len({row["changed"] for row in found["pairs"]} - {found["original"]})}
 
 
-@paired.contrasting("Let the control after a fault stay without a shell, and leave another fault without any control.",
-                    expected="The cause of both faults is inconclusive.",
-                    require={"conclusive": False, "attributions": ["inconclusive", "inconclusive"]}, inputs=(ISO, POLICY))
+@paired.contrasting("Let the control after a fault stay without a shell, leave another fault without any control, and start another ISO as the control "
+                    "of a third.",
+                    expected="The cause of each fault is inconclusive.",
+                    require={"conclusive": False, "attributions": ["inconclusive"] * 3}, inputs=(ISO, POLICY))
 def no_healthy_control(work):
     fault, control, original = fault_and_control(work, "changed-root", {**HEALTHY, "console": CONSOLE[:4], "shell": False})
-    found = attempts.ledger(original, [(fault, control), (fault, None)])
+    found = attempts.ledger(original, [(fault, control), (fault, None), (fault, {"sha256": fault["sha256"], "outcome": "usable-shell"})])
     return {**found, "attributions": [row["attribution"] for row in found["pairs"]]}
 
 

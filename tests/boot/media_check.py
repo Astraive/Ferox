@@ -67,7 +67,7 @@ def route(iso: Path, row: targets.Row) -> dict:
     medium = boot_path.Medium.open(iso)
     if not medium.catalog:
         raise refuse("missing-catalog", "/catalog", "the medium has no boot catalog", row.id)
-    loader, entries, _, _ = boot_path.ROUTES[row.firmware](medium, row)
+    loader, entries, *_ = boot_path.ROUTES[row.firmware](medium, row)
     if not entries:
         raise refuse("broken-reference", "/entries", "the loader has no entry", row.id)
     return {"loader": loader["asset"], "digest": loader["digest"], "entries": [entry.label for entry in entries]}
@@ -86,7 +86,7 @@ def archives(iso: Path) -> dict[str, bytes]:
     medium, name, _ = payload(iso)
     found = {} if name is None else {f"iso:{name}": medium.content(name)}
     try:
-        _, entries, content, _ = boot_path.uefi_route(boot_path.Medium.open(iso), planned()["uefi"])
+        _, entries, content, *_ = boot_path.uefi_route(boot_path.Medium.open(iso), planned()["uefi"])
         found |= {f"efi:{path}": data for entry in entries for path in entry.initramfs if (data := content(path)) is not None}
     except (Refusal, ValueError, IndexError, struct.error):
         pass  # that is the finding of the EFI image

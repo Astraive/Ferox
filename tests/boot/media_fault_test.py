@@ -209,6 +209,7 @@ def capture(cases):
     """Lose the console of a healthy guest, and ask the guest itself through its keyboard."""
     with cases.boot("capture-lost") as vm:
         cases.log_in(vm)
+        note_route(vm)
         vm.lose_capture()
         try:
             vm.expect("this never comes", 5)
@@ -222,7 +223,8 @@ def capture(cases):
     found = trace_of(cases, "capture-lost")
     cases.case("OSB-289/capture-lost", "Interrupt only the console connection of a running system, and then shut it down from its keyboard.",
                expected="The guest goes on, and the record does not call the loss a crash.",
-               require={"lost": "the capture was lost while the guest was running", "status": "running", "ended": "guest-shutdown", "failure": None},
+               require={"lost": "the capture was lost while the guest was running", "status": "running", "ended": "guest-shutdown", "failure": None,
+                        "outcome": "unverified", "cause": "capture"},
                observed={"lost": lost, "status": status, "ended": ended, **found})
 
 

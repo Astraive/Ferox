@@ -8,7 +8,8 @@ still run when the capture ended? It gives one outcome:
 
     usable-shell   every stage was confirmed, up to the fresh answer of a shell
     guest-failed   the guest said that it failed, or it ended by itself before it answered
-    unverified     nothing failed, and a stage was not confirmed: the time was over, the harness stopped, or the capture was lost
+    unverified     nothing failed, and a stage was not confirmed or the end was not seen: the time was over, the harness stopped,
+                   or the capture or the machine itself was lost
     not-started    no guest ran, so there is no verdict about one
 
 The last confirmed stage is the last one without a gap before it. The stage after it is unknown, also when a later one was seen.
@@ -24,6 +25,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
+from serial_vm import CAPTURE_LOST, MACHINE_LOST
 import trace_view
 
 NOTE, FIRMWARE = "checkpoint: ", "firmware says: "  # what a test notes in a trace
@@ -50,13 +52,8 @@ STOP = re.compile(r".*live-root \S+ STOP at ([\w-]+): .*")
 STOPS = {"options": "live-medium", "medium": "live-medium", "payload": "live-root", "contents": "live-root", "format": "live-root",
          "root": "live-root", "init": "root-transfer", "handover": "root-transfer"}
 SELF_ENDED = ("guest-reset", "guest-panic", "guest-shutdown")
-CAPTURE_LOST = "capture lost"
 BUDGET = {"first": 40, "last": 40, "bytes": 16384}  # what a sample keeps: lines of each end, and characters of all of them
 STAMP = re.compile(r"^\[ *\d+\.\d+\](?:\[ *\w+\])? ")
-
-
-class Refused(Exception):
-    """An export that would change what is said about the start, or still has a value that has to go."""
 
 
 def classify(data: bytes | None, stages: str = "image", *, prelaunch: Mapping | None = None, interrupted: str | None = None) -> dict:
@@ -108,6 +105,8 @@ def classify(data: bytes | None, stages: str = "image", *, prelaunch: Mapping | 
         outcome, cause, reason = "guest-failed", "guest", failure["text"]
     elif lost:
         outcome, cause, reason = "unverified", "capture", end or "the trace has no end, so the capture was cut off"
+    elif end.startswith(MACHINE_LOST):
+        outcome, cause, reason = "unverified", "infrastructure", end
     elif interrupted:
         outcome, cause, reason = "unverified", "harness", interrupted
     elif gap == len(names):
@@ -168,8 +167,13 @@ PLACES = (  # directories that have a person's or a builder's name in them
 )
 
 
+# Fields that hold only words of this file, so a computer or a person called "guest" takes nothing out of them.
+OWN_WORDS = {"outcome", "cause", "lastConfirmed", "nextUnknown", "stage", "state", "by", "what", "kind"}
+
+
 def redacted(value, private: Iterable[str] = ()):
-    """A copy without the given values and without places that name a person. Digests stay, because no rule touches one."""
+    """A copy without the given values and without places that name a person. Digests stay, because no rule touches one, and so
+    do the words that decide."""
     names = sorted({name for name in private if name and name not in ("/", ".")}, key=len, reverse=True)
     counted = 0
 
@@ -189,25 +193,15 @@ def redacted(value, private: Iterable[str] = ()):
         if isinstance(item, str):
             return clean(item)
         if isinstance(item, Mapping):
-            return {key: walk(part) for key, part in item.items()}
+            return {key: part if key in OWN_WORDS else walk(part) for key, part in item.items()}
         return [walk(part) for part in item] if isinstance(item, list | tuple) else item
 
     return walk(value), counted
 
 
 def export(data: bytes, stages: str = "image", private: Iterable[str] = (), budget: Mapping[str, int] = BUDGET, **known) -> dict:
-    """What a log may show of a start: its classification and a sample, without private values.
-
-    The words that decide have to be the same afterwards, or nothing is exported.
-    """
-    whole = {"classification": classify(data, stages, **known), "sample": sample(data, stages, budget)}
-    result, count = redacted(whole, private)
-    for name in ("outcome", "cause", "lastConfirmed", "nextUnknown"):
-        if result["classification"][name] != whole["classification"][name]:
-            raise Refused(f"a private value is part of {name}")
-    if (failure := whole["classification"]["failure"]) and [
-            result["classification"]["failure"][name] for name in ("stage", "what")] != [failure[name] for name in ("stage", "what")]:
-        raise Refused("a private value is part of the failure's name")
+    """What a log may show of a start: its classification and a sample, without private values."""
+    result, count = redacted({"classification": classify(data, stages, **known), "sample": sample(data, stages, budget)}, private)
     return result | {"redactions": count}
 
 
