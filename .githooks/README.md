@@ -3,7 +3,7 @@
 Ferox's hooks are based on [AsciiWall's local hook design](https://github.com/Astraive/asciiwall/tree/bc538e093e8dd6e885ab07a170ef99b5d92ca1f0/.githooks), with Ferox's optional ticket suffix and this repository's staged-only checks.
 
 - **Pre-commit** checks staged changes for whitespace errors and accidentally staged local backlog artifacts. It checks UTF-8 JSON, Markdown fences, and relative targets in ordinary inline Markdown links against Git's index. It doesn't resolve remote URLs, check anchor fragments, consult the local backlog, or read unstaged changes.
-- **Commit message** requires a Conventional Commit type, a lowercase kebab-case scope, and a message. Use a trailing stable **[TICKET-ID]** when working on an issue. Standalone changes may omit the ticket. Co-authored-by trailers are rejected regardless of case. The hook neither injects nor updates author identity.
+- **Commit message** requires a Conventional Commit type, a lowercase kebab-case scope, and a message. Use a trailing stable **[TICKET-ID]** when working on an issue. Standalone changes may omit the ticket. The only co-author line permitted is `Co-authored-by: Claude <noreply@anthropic.com>`, written exactly so and as the last line. Any other is rejected regardless of case. The hook neither injects nor updates author identity.
 
 Examples:
 
