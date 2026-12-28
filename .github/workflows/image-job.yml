@@ -98,6 +98,9 @@ jobs:
           path: ${{ runner.temp }}/work/cache
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
+      - name: Review the candidate against its records and this checkout
+        run: python3 -B scripts/image-contents.py review "$RUNNER_TEMP/image"
+
       # Each test runs even when another one failed, as long as there is an image.
       - name: Build again from a second fresh directory, and stop two builds
         if: ${{ github.event_name == 'pull_request' && steps.build.outcome == 'success' }}
@@ -475,7 +478,7 @@ jobs:
       - name: Build the ISO
         run: |
           sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
-          python3 -B scripts/image-contents.py verify "$RUNNER_TEMP/image"
+          python3 -B scripts/image-contents.py review "$RUNNER_TEMP/image"
 
       - name: Upload its receipt and contents
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -504,4 +507,5 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name image-evidence --dir "$RUNNER_TEMP/first"
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name second-build --dir "$RUNNER_TEMP/second"
           python3 -B scripts/image-contents.py compare "$RUNNER_TEMP/first/image" "$RUNNER_TEMP/second" \
-            --receipt "$RUNNER_TEMP/receipt.json" --output "$RUNNER_TEMP/comparison.json"
+            --receipt "$RUNNER_TEMP/receipt.json" --output "$RUNNER_TEMP/comparison.json" \
+            --situation "separate job directories on two computers"

@@ -40,15 +40,35 @@ stopped() {
 before="$(host_packages)"
 
 # Another user's preferences must not reach the image. SOURCE_DATE_EPOCH would change every time in it.
+# The clock is nine days ahead for the length of this build, so a date that is read from it shows, too. This computer is
+# thrown away after the job; its services for the time would set the clock back too early.
+readonly ahead=$((9 * 24 * 3600))
+services=()
+for name in chrony systemd-timesyncd; do
+    if systemctl is-active --quiet "$name"; then sudo systemctl stop "$name"; services+=("$name"); fi
+done
+move_clock() { sudo date --set "@$(($(date +%s) + $1))" >/dev/null; }
+clock_back() {
+    move_clock "-$ahead"
+    ((!${#services[@]})) || sudo systemctl start "${services[@]}"
+}
+trap clock_back EXIT
+move_clock "$ahead"
 settings=(HOME=/nonexistent LANG=tr_TR.UTF-8 LC_ALL=tr_TR.UTF-8 TZ=Asia/Tokyo TAR_OPTIONS=--mode=0777 SOURCE_DATE_EPOCH=1)
 umask 077
 build again "$repo" || { tail -n 30 "$work/again/log"; exit 1; }
 umask 022
 settings=()
+trap - EXIT
+clock_back
 sudo chmod -R a+rX "$work/again-output"
-python3 -B "$repo/scripts/image-contents.py" verify "$work/again-output"
-python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output"
-echo "two fresh directories and two users: the same image"
+python3 -B "$repo/scripts/image-contents.py" review "$work/again-output"
+finished() { date --date "$(jq -r .finishedAt "$1/build-receipt.json")" +%s; }
+(($(finished "$work/again-output") - $(finished "$image") > ahead)) || { echo "the clock was not ahead" >&2; exit 1; }
+python3 -B "$repo/scripts/image-contents.py" compare "$image" "$work/again-output" --receipt "$work/ambient.json" \
+    --criterion OSB-251/whole-image --situation "two job directories of one computer, the second with a clock nine days ahead, \
+the time zone Asia/Tokyo, the language tr_TR, the umask 077 and other options for tar"
+echo "two fresh directories, two users and two clocks: the same image"
 sudo rm -r -- "$work/again" "$work/again-output"
 
 without="$(jq -r '.packages[] | select(.target == "image" and .name == "zlib").digest | sub("^sha256:"; "")' \

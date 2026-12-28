@@ -16,5 +16,6 @@
 - `ferox-restore` takes, lists, restores and deletes snapshots, shows the effect first, and can undo a restore. It works in the installed system and from the live medium, and the boot menu can start a snapshot without changing it. See [what a restore takes back](docs/architecture/rollback-boundary.md).
 - The installer asks for the keyboard, the language and the time zone, can add a boot entry with `--boot-entry`, and takes an old part of a storage set with `--erase-set-member`. Long steps say that they go on.
 - An installed system that does not start asks for the first user's password and opens a root shell. The steps to get a system back are in `/usr/share/ferox/recovery.txt`, on the live medium too.
+- A finished image is reviewed against its recipe, targets and parts, its receipt names the tools of every stage, and a comparison of two builds says which member, part or region differs and who made it. See [clean builds](docs/architecture/clean-builds.md).
 
 No software releases have shipped.
