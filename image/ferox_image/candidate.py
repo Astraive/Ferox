@@ -200,3 +200,10 @@ def eligible(candidate: Candidate, receipts: Iterable[tuple[str, Mapping]]) -> t
         if len(found) == before:
             good.append(name)
     return good, found
+
+
+def check_running(candidate: Mapping[str, str], running: Mapping[str, str]) -> list[Diagnostic]:
+    """Whether a running live system is this candidate: its kernel package, its image and its packed root, and no name or release text."""
+    return [Diagnostic("other-candidate", f"/{part}", f"is {running.get(part)!r} in the running system, and {candidate[part]!r} in the "
+                       "candidate", subject=part)
+            for part in ("kernel", "image", "root") if running.get(part) != candidate[part]]
