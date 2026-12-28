@@ -5,8 +5,8 @@ use std::{
     collections::BTreeMap,
     ffi::OsString,
     fs,
-    os::unix::fs::PermissionsExt,
     path::Path,
+    process::Command,
     time::{Duration, Instant},
 };
 
@@ -57,9 +57,15 @@ impl System {
     }
 
     fn program(&self, name: &str, script: &str) {
-        let path = format!("bin/{name}");
-        self.write(&path, &format!("#!/bin/sh\n{script}\n"));
-        fs::set_permissions(self.0.path().join(path), fs::Permissions::from_mode(0o755)).unwrap();
+        // Another program writes the file: while this process has it open to write, a child of
+        // another test can have it too, and then the kernel does not start it ("text file busy").
+        self.write("script", &format!("#!/bin/sh\n{script}\n"));
+        fs::create_dir_all(self.0.path().join("bin")).unwrap();
+        let installed = Command::new("install")
+            .arg(self.0.path().join("script"))
+            .arg(self.0.path().join("bin").join(name))
+            .status();
+        assert!(installed.unwrap().success());
     }
 
     fn status(&self) -> Status {
