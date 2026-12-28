@@ -39,8 +39,8 @@ pub use compatibility_manifest::{CompatibilityManifest, Pin, ProviderPin, Surfac
 pub use digest::{Digest, DigestError, canonical_json};
 pub use document::{Document, DocumentError, from_json, from_value, to_json};
 pub use identifier::{
-    CheckpointId, Generation, IdentifierError, InstallationId, OperationId, PolicyRevision,
-    ProviderName, RequestId, RootId, ServiceName, SnapshotId, SourceName,
+    CheckpointId, Generation, IdentifierError, InstallationId, OperationId, PackageName,
+    PolicyRevision, ProviderName, RequestId, RootId, ServiceName, SnapshotId, SourceName,
 };
 pub use inventory_rejoin::{
     Comparison, Difference, InstallReason, Inventory, PackageRecord, compare_inventories,

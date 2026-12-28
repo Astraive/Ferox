@@ -20,6 +20,7 @@
 - Started the [Rust workspace](docs/architecture/rust-workspace.md) with `ferox-core` and `feroxctl`. `feroxctl status` says what a system is made of and changes nothing. It is not in the image yet.
 - `ferox-core` has the types for every later change of a system: plans with a fingerprint, approvals for one use, locks, and [records](docs/architecture/rust-workspace.md#changing-a-system) that survive a crash and a restore. `ferox-api` has the local protocol, and `feroxctl` speaks it. Nothing changes a system with them yet.
 - `ferox-scud` asks a pinned build of Scud for the installed packages and for what a change would do, and `ferox-updates` holds the conversation about one update. See [what Ferox uses of Scud](docs/architecture/consumer-contract.md). Scud changes nothing for Ferox, and no real build is approved yet.
+- `feroxd` carries out approved changes for local callers that the kernel names, and `feroxctl` shows a plan, says yes to it, and explains what became of an operation without its secrets. See [the daemon and its callers](docs/architecture/rust-workspace.md#feroxd-and-its-callers). It has no provider for a real root yet, and is not in the image.
 - A finished image is reviewed against its recipe, targets and parts, its receipt names the tools of every stage, and a comparison of two builds says which member, part or region differs and who made it. See [clean builds](docs/architecture/clean-builds.md).
 
 No software releases have shipped.

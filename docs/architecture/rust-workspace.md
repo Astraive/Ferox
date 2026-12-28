@@ -27,7 +27,7 @@ New management code of Ferox is written in Rust, in one Cargo workspace of at mo
 
 Each is at `crates/` and its name. The names in the last column are without `ferox-`. The first phase is the earliest [milestone](../project/management/planning/milestones.md) of the tickets that name the crate. `ferox-services` has F3 because the gate of F3 asks for its service lifecycle, and `ferox-portability` has F4 because that gate asks for its archives. [Every ticket has one accountable crate or component](../project/management/planning/ticket-owners.md).
 
-`ferox-core`, `ferox-api`, `ferox-cli`, `ferox-scud` and `ferox-updates` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
+`ferox-core`, `ferox-api`, `ferox-security`, `ferox-daemon`, `ferox-cli`, `ferox-scud` and `ferox-updates` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
 
 `ferox-plan` shows and checks the plan of an installation, and `ferox-rescue` finds and shows installed systems. Both work without the daemon, because the live medium and a damaged system have none. A library may join before its program.
 
@@ -57,6 +57,22 @@ Each part is a `Fact` with one of three states. **Known** has a value. **Unavail
 
 The exit status is 0 when a status was printed, whatever it says, 1 when it could not be written, and 2 for a wrong command line.
 
+Where `feroxd` runs, the same question goes to it. Everything else needs it:
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `feroxctl status` | everybody | The status. Works without the daemon too. |
+| `feroxctl preview --root ROOT --install NAME… --remove NAME…` | everybody | Shows the plan of a change of packages, with its fingerprint. Changes nothing. |
+| `feroxctl plan FINGERPRINT` | who asked for it, and root | Shows a plan that waits for a yes. |
+| `feroxctl approve FINGERPRINT --allow KIND…` | root | Says yes to exactly this plan and to these kinds of effects, and carries it out. Exit status 0 only if exactly the approved effects were found afterwards. |
+| `feroxctl history` | everybody for the own operations, root for all | Lists operations, the newest first. |
+| `feroxctl history OPERATION` | the same | Explains one: what was approved, what was found, why it failed, and what to do now. |
+| `feroxctl reconcile OPERATION --note TEXT` | root | Says that a person has looked at the root of a lost or partial operation. Repairs nothing. |
+
+Each takes `--json`.
+
+**No provider for a real root exists yet.** So `preview` for `host` is refused today, and the only root that `feroxd` can change is a directory for tests, if whoever starts it names one with `--fixture`. Through `ferox-scud`, Ferox can [only ask Scud](consumer-contract.md) so far.
+
 ## Documents and their versions
 
 What leaves a process as JSON is a `Document` of `ferox-core`: an object with `kind`, such as `ferox-status`, and `schemaVersion`, a whole number. Fields are in camelCase, as the [naming conventions](../standards/naming-conventions.md) say. A reader takes exactly the version that it knows and refuses every other, so each change of fields or meaning raises the number.
@@ -74,16 +90,28 @@ Text that another program wrote, such as an error message, goes through `Redacte
 
 ## The local protocol
 
-`ferox-api` has the messages, the typed `Client`, and the `Service` that whoever answers implements. It opens no socket and decides nothing about who may ask: that is for the daemon ([CORE-014](https://github.com/Astraive/Ferox/issues/390)) and `ferox-security`.
+`ferox-api` has the messages, the typed `Client`, and the `Service` that whoever answers implements. It opens no socket and decides nothing about who may ask: that is for [the daemon and `ferox-security`](#feroxd-and-its-callers).
 
-- **Local only.** One connection is a Unix socket below `/run/ferox/`. There is no network listener, and no part of Ferox needs one.
+- **Local only.** The daemon listens on the Unix socket `/run/ferox/feroxd.sock`. There is no network listener, and no part of Ferox needs one.
 - **Typed.** A request names one operation of a closed list, with parameters of its own type. There is no operation that runs a command line, and none that takes a path to act on. Who the caller is comes from the socket, never from the message.
 - **Framed and limited.** A message is its length in four bytes, most significant first, and then that much JSON. More than 1 MiB is refused before it is read, and ends the connection.
 - **Versioned.** Each message has the protocol's `major` and `minor`. A different major version is refused with an error that names the supported one. Within a major version a server may add operations and fields of `hello`. A client ignores an unknown field of a reply, but a server refuses one of a request, because it could be a limit that it does not know.
 - **Documents keep their own version.** The status and the record are sent as documents, with `kind` and `schemaVersion`. A client that does not know the version says which one it got, and that is no damaged reply. Its other operations go on.
-- **Without the daemon.** Whatever only reads, `feroxctl` answers in its own process, through the same client and the same messages.
+- **Without the daemon.** `feroxctl` answers a status in its own process, through the same client and the same messages.
 
-Version 1.0 has three operations, and all of them only read: `hello` names the version and the operations of the server, `status` is the status, and `operationRecord` is the record of one operation by its ID.
+| Operation | Since | Parameters | Answer |
+| --- | --- | --- | --- |
+| `hello` | 1.0 | | The version and the operations of the server. |
+| `status` | 1.0 | | `ferox-status` |
+| `operationRecord` | 1.0 | `id` | The whole `ferox-operation`, or nothing. |
+| `history` | 1.1 | `before`: an operation, or null | `ferox-history` with at most 100 entries. |
+| `diagnosis` | 1.1 | `id` | `ferox-diagnosis`, or nothing. |
+| `previewPackages` | 1.1 | `root`, `install`, `remove`: names | The `ferox-plan`, which then waits in the memory of the server. |
+| `waitingPlan` | 1.1 | `fingerprint` | The `ferox-plan`, or nothing. |
+| `approve` | 1.1 | `fingerprint`, `scope`: kinds of effects | `ferox-diagnosis`, when the operation has ended. |
+| `reconcile` | 1.1 | `operation`, `note` | `ferox-diagnosis` |
+
+An approval itself is never in a message. `approve` only names a plan that the server made, and the server writes the approval, with the user of the connection as the one who gave it. 1.1 also has two new error codes: `busy` for "ask again later", and `stale` for a plan that no longer waits or no longer fits the system.
 
 ```json
 {"protocol": {"major": 1, "minor": 0}, "id": 7, "operation": "status", "parameters": {}}
@@ -93,12 +121,28 @@ Version 1.0 has three operations, and all of them only read: `hello` names the v
 
 | The client speaks | The server speaks | Result |
 | --- | --- | --- |
-| 1.0 | 1.0 | Works. |
+| 1.1 | 1.1 | Works. |
 | 1.0 | 1.3 | Works. The client ignores fields of `hello` that came later. A status or a record with a later `schemaVersion` is refused by the client with both numbers, and everything else works. |
 | 1.3 | 1.0 | Works for what 1.0 has. The client knows from `hello` what that is, and a later operation gets `unknownOperation`. |
 | 2.0 | 1.0 | Refused with `unsupportedProtocol`, and the reply says `1.0`. Nothing else of the message is looked at. |
 
 `protocol` and `id` are in every message of every major version, and `error` in every refusal. [The tests](../../crates/ferox-api/tests/protocol.rs) send each row over a socket or through the same function.
+
+## feroxd and its callers
+
+`feroxd` is the one privileged program. It joins the other crates and answers the local protocol. [Its unit](../../crates/ferox-daemon/systemd/feroxd.service) is not in the image yet ([CORE-008](https://github.com/Astraive/Ferox/issues/384)), and nothing in Ferox needs it to start, to be repaired or to be managed by hand: root can use pacman and every other tool as before.
+
+**Who asks.** Everybody can connect. The kernel says which user made the connection (`SO_PEERCRED`), and nothing in a message can. A program that hands its connection to another one speaks for its own user. One user has at most 8 connections, all ordinary users together 64, and root is always let in. A connection that is silent for 30 seconds ends.
+
+**What each may do.** The rules are in [`Policy`](../../crates/ferox-security/src/policy.rs), and no file and no message can change them. Everybody may read the status, ask for a plan, and see the operations that they asked for or approved. Only an administrator may say yes to a plan, read a whole record, and give a root back. Administrators are root, and the user that `feroxd` itself runs as, who has its rights already. Being in the group `wheel` is not enough: `sudo feroxctl approve` is the explicit step.
+
+**How that is kept.** For each connection there is a `Guard`, which is the only `Service` that the daemon offers, and the only code that calls the daemon's `Host`. A new operation of the protocol does not compile until the guard has a rule for it. The guard also compares what a provider proposes with what was asked for: the same root, the same requester, the same rules, and only kinds of effects that a change of packages can have. A provider that also wants a restart is refused.
+
+**From a request to a change.** A plan waits in memory for 15 minutes, at most 16 for one user and 256 for all, and is forgotten when the daemon ends. When all places are taken, an ordinary user is told to come back, and an administrator gets the place of the oldest plan of an ordinary user, so nobody keeps root out. A yes takes it out, so it counts once, also when two arrive together. Then everything goes the way of [the next section](#changing-a-system): locks, a fresh look, the record, a second look, the provider, and a look at the end that decides what is written. If the locks are taken, nothing has begun, and the plan waits again.
+
+**A stop and a crash.** On `SIGTERM` the daemon lets an operation that has begun come to its end, and begins no other. If it is killed, the operation has no end in its record, and its root is frozen. The next daemon says so in its log, continues nothing, and waits for `reconcile`. The provider's own lock can be left too, as pacman's can, and only a person removes it.
+
+**What a person reads.** `history` and `diagnosis` are made by [`diagnose`](../../crates/ferox-security/src/diagnosis.rs) from the record, which stays as it is. Besides what `Redacted` hides, it leaves out every path below a home directory or a mounted medium as a whole, and tokens of well-known services. A path can have spaces, so in doubt more is hidden: everything up to its closing quote, the next `: ` or the end. The kinds of states and next steps are a closed list, so another program can read them too.
 
 ## Changing a system
 
@@ -131,7 +175,7 @@ Then the checkpoint is made, which takes time. `start` does step 5 again after i
 
 An operation that is lost, with its process or by a forgotten end, leaves its lock free and its record open. **Its root is then frozen:** the next operation is refused and names the lost one. A partial result freezes it too. Nothing is continued or repeated by itself. Other roots and everything that only reads go on.
 
-A person looks at the frozen root and says so with `reconcile`, which adds the state `reconciled` to the record and leaves the rest of it as it was. It takes the same locks, so it cannot meet an operation that still runs. It repairs nothing: a repair or another try is a new plan with a new approval. How a system finds lost operations at its start, and how a person is led through this, comes with [CORE-007](https://github.com/Astraive/Ferox/issues/383).
+A person looks at the frozen root and says so with `reconcile`, which adds the state `reconciled` to the record and leaves the rest of it as it was. It takes the same locks, so it cannot meet an operation that still runs. It repairs nothing: a repair or another try is a new plan with a new approval. `feroxd` names lost operations at its start, and `feroxctl history` leads a person through this.
 
 ## Records
 
@@ -155,7 +199,9 @@ The digest finds accidents, not an attacker: whoever can write as root can also 
 
 The tests of operations use a made-up root and a made-up provider, in directories that they delete. One reads a [whole record](../../crates/ferox-core/tests/fixtures/20261227T130700Z-9f86d081884c7d65.json) that Python made from the rules on this page, with every kind of effect and every state, and has to write the same bytes. They kill a real process at each step of a write, and race three processes for one root and kill the one that holds it. A killed process is not a power cut: that the disk keeps what was flushed is not tested. No package manager and no restore was run. That the records are in `@log` is compared with the layout in `ferox-install`.
 
-[The workflow](../../.github/workflows/check-workspace.yml) runs that, formatting, Clippy and the tests. It also builds the image, starts it on BIOS and UEFI, and compares `feroxctl status` with what `uname`, `findmnt`, `stat` and the firmware's variables say there. The program is on a second disk in that test, because the image does not have it yet ([CORE-008](https://github.com/Astraive/Ferox/issues/384)). No physical computer was used.
+[The tests of the daemon](../../crates/ferox-daemon/tests/feroxd.rs) start the real `feroxd` and ask it over its socket: a change from the plan to the record, a yes that comes twice, messages that are cut, too long, of another version or with a made-up identity, a daemon that is killed or stopped in the middle, and a second daemon. As root they also ask as another user, and as many who take every place for a plan and every connection. [Those of `feroxctl`](../../crates/ferox-cli/tests/with_daemon.rs) do the same by the command line, and look for made-up secrets in everything that it prints about a lost operation.
+
+[The workflow](../../.github/workflows/check-workspace.yml) runs that, formatting, Clippy and the tests. It also builds the image, starts it on BIOS and UEFI, and compares `feroxctl status` with what `uname`, `findmnt`, `stat` and the firmware's variables say there. Then it installs the unit of `feroxd`, uses it as the user `live` and as root, and kills it in the middle of a change. The programs are on a second disk in these tests, because the image does not have them yet ([CORE-008](https://github.com/Astraive/Ferox/issues/384)). No physical computer was used.
 
 [Another workflow](../../.github/workflows/check-scud-adapter.yml) builds Scud at the revision that [the description of its interface](../../crates/ferox-scud/interfaces/scud.json) names, and lets Ferox ask it in the disposable Arch root of Scud's own tests. It compares the conversation with a written one, pacman's records with Scud's, and every file of the root before and after.
 

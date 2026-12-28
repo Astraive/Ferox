@@ -1,11 +1,12 @@
 use std::io::{ErrorKind, Read, Write};
 
-use ferox_core::{DocumentError, OperationId, Record, Status, from_value};
+use ferox_core::{Digest, Document, DocumentError, OperationId, Plan, Record, Status, from_value};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use crate::{
-    FrameError, Hello, PROTOCOL, Protocol, Refusal, Service, answer,
+    Consent, Diagnosis, FrameError, Hello, History, PROTOCOL, PackageChange, Protocol,
+    Reconciliation, Refusal, Service, answer,
     message::{Reply, ReplyMessage, Request, Version},
     read_frame, write_frame,
 };
@@ -15,12 +16,23 @@ pub trait Transport {
     fn exchange(&mut self, message: &[u8]) -> Result<Vec<u8>, FrameError>;
 }
 
+/// So that a program can choose the way at run time.
+impl Transport for Box<dyn Transport> {
+    fn exchange(&mut self, message: &[u8]) -> Result<Vec<u8>, FrameError> {
+        (**self).exchange(message)
+    }
+}
+
 /// A connection, such as a Unix socket. Its timeouts are the client's.
 pub struct Stream<S>(pub S);
 
 impl<S: Read + Write> Transport for Stream<S> {
     fn exchange(&mut self, message: &[u8]) -> Result<Vec<u8>, FrameError> {
-        write_frame(&mut self.0, message)?;
+        match write_frame(&mut self.0, message) {
+            // A server that takes no more connections says so without reading.
+            Err(FrameError::Io(error)) if error.kind() == ErrorKind::BrokenPipe => {}
+            written => written?,
+        }
         read_frame(&mut self.0)?
             .ok_or_else(|| std::io::Error::from(ErrorKind::UnexpectedEof).into())
     }
@@ -86,13 +98,54 @@ impl<T: Transport> Client<T> {
     }
 
     pub fn status(&mut self) -> Result<Status, ClientError> {
-        let answer = self.request(&Request::Status)?;
-        Ok(from_value(answer)?)
+        self.document(&Request::Status)
     }
 
     /// The record of an operation, or `None` if there is none with this ID.
     pub fn operation_record(&mut self, id: &OperationId) -> Result<Option<Record>, ClientError> {
-        let answer: Option<Value> = self.request(&Request::OperationRecord { id: id.clone() })?;
+        self.optional(&Request::OperationRecord { id: id.clone() })
+    }
+
+    /// The newest operations, or the newest of those before one.
+    pub fn history(&mut self, before: Option<&OperationId>) -> Result<History, ClientError> {
+        self.document(&Request::History {
+            before: before.cloned(),
+        })
+    }
+
+    /// What became of an operation, or `None` if the caller can see none with this ID.
+    pub fn diagnosis(&mut self, id: &OperationId) -> Result<Option<Diagnosis>, ClientError> {
+        self.optional(&Request::Diagnosis { id: id.clone() })
+    }
+
+    /// Asks for the plan of a change. It waits at the service for a yes, and changes nothing.
+    pub fn preview_packages(&mut self, change: PackageChange) -> Result<Plan, ClientError> {
+        self.document(&Request::PreviewPackages(change))
+    }
+
+    pub fn waiting_plan(&mut self, fingerprint: &Digest) -> Result<Option<Plan>, ClientError> {
+        self.optional(&Request::WaitingPlan {
+            fingerprint: fingerprint.clone(),
+        })
+    }
+
+    /// Says yes to a waiting plan, and waits for its end. If the connection is lost, the operation
+    /// goes on, and [`Client::history`] has it.
+    pub fn approve(&mut self, consent: Consent) -> Result<Diagnosis, ClientError> {
+        self.document(&Request::Approve(consent))
+    }
+
+    pub fn reconcile(&mut self, looked: Reconciliation) -> Result<Diagnosis, ClientError> {
+        self.document(&Request::Reconcile(looked))
+    }
+
+    fn document<A: Document>(&mut self, request: &Request) -> Result<A, ClientError> {
+        let answer = self.request(request)?;
+        Ok(from_value(answer)?)
+    }
+
+    fn optional<A: Document>(&mut self, request: &Request) -> Result<Option<A>, ClientError> {
+        let answer: Option<Value> = self.request(request)?;
         Ok(answer.map(from_value).transpose()?)
     }
 
