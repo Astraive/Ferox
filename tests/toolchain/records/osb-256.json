@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/toolchain/cases/osb_256.py",
-    "revision": "0df490307799ce8d894d32b021b52b0eeb7eb49cba4d247164a627b6356cfd08"
+    "revision": "3c630c26395a9c219e680f1b24657fb4508bad57c39699e773ce50afb2e42aa5"
   },
   "cases": [
     {
@@ -28,10 +28,10 @@
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {
-        "receipt-four.json": "2145d705b05342d48d3db8d9f5486929ce628d0f3ca973a7e26bcbb463d4c30e",
+        "receipt-four.json": "edd0b853fa093a39720a6a8e5e479952bbf5abbd368aeca4a67d51ec331aaa41",
         "receipt-one.json": "c1789076d41f6f44ce4c8de062b47b25d6b13b49fe711999a864762a53be49cf",
-        "receipt-three.json": "51579a48c34628c27bdefefe65d5155e31c2439be84005aa8fe9a1fbad04e310",
-        "receipt-two.json": "af8f4ba44192aec538e5298bef0d8d24bb0a60a5064f0a9469da1a355cfabb12"
+        "receipt-three.json": "e59b298ff5cdec531235616d13f415fcccae4e019766f3a53a67c5fe73a2cfdc",
+        "receipt-two.json": "04c22be30d73b12fb0076871f78ab7204100686e8c40fd7542e66b5a1b8a94e4"
       },
       "expected": "Accept only byte-identical outputs with independent receipts.",
       "required": {
@@ -53,7 +53,7 @@
           "after": {
             "builds": [
               {
-                "finishedAt": "2026-01-02T00:00:00Z",
+                "finishedAt": "2026-01-03T00:00:00Z",
                 "id": "8b5b9db0c13db24256c829aa364aa90c",
                 "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
                 "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
@@ -61,7 +61,7 @@
                 "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
               },
               {
-                "finishedAt": "2026-01-02T00:00:00Z",
+                "finishedAt": "2026-01-03T01:00:00Z",
                 "id": "04efaf080f5a3e74e1c29d1ca6a48569",
                 "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
                 "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
@@ -82,7 +82,7 @@
                 "root": "sha256:fdcfb5eb7ff804a700fd06493d75b119c8484432a7c49598a360ef8de0ce71b2"
               },
               {
-                "finishedAt": "2026-01-02T00:00:00Z",
+                "finishedAt": "2026-01-02T01:00:00Z",
                 "id": "3fc4ccfe745870e2c0d99f71f30ff065",
                 "image": "48ce76c38b63ed8ef94e2a605e00293464e6cbfe3a38717107a7e9c495a68daf",
                 "inputs": "sha256:cc0fccf5b8c3cd10700e98644b9ff4e30bb88ce2aabb7c4e2e361069272b64b4",
@@ -115,7 +115,7 @@
     {
       "id": "explanation-only",
       "role": "contrasting",
-      "situation": "Offer only the explanation; then a comparison that uses one build of the first; then two new builds that still differ.",
+      "situation": "Offer only the explanation; then a comparison that uses one build of the first; then two new builds that still differ; then two equal builds that are older than the discrepancy, and two of which one is older.",
       "inputs": {
         "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
         "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
@@ -127,16 +127,28 @@
         "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
       },
       "outputs": {
-        "receipt-five.json": "5dceb81e916951485228005188760604a1eee2f8a41e434d397446bd3bed1245",
+        "receipt-eight.json": "14c043fb6ee7421f802528873bdf7c94bea984447415a1644a3e3f989d36ad3d",
+        "receipt-five.json": "5a3f432417df152ccbe73837c88fc92248a4d73a6461bc4360064fd52539b0ef",
+        "receipt-nine.json": "37204ed20b8c59ea01ce5c4b8849623fb4327048c122c1940639f9d925575297",
         "receipt-one.json": "c1789076d41f6f44ce4c8de062b47b25d6b13b49fe711999a864762a53be49cf",
-        "receipt-six.json": "c88ebb66db21d9d3c9ccfe13d91dcecbcb5921371299172b9a6508ccd94cb918",
-        "receipt-two.json": "af8f4ba44192aec538e5298bef0d8d24bb0a60a5064f0a9469da1a355cfabb12"
+        "receipt-seven.json": "b5bebb8756ffa4297c1bec57b0e80753794707181f630dfdd43ca220c58d427e",
+        "receipt-six.json": "ca97c11992c968f95f3d13807e9f8e7bf16932c7a3cb49570e0375b1cf214175",
+        "receipt-ten.json": "f34f1be1279260260e263823dd8e071d3d93fc15b9a465b8643316c01031b992",
+        "receipt-two.json": "04c22be30d73b12fb0076871f78ab7204100686e8c40fd7542e66b5a1b8a94e4"
       },
       "expected": "Keep the reproducibility outcome open.",
       "required": {
         "explanation": [
           "open",
           "nothing was built again after the correction"
+        ],
+        "older": [
+          "open",
+          "the later comparison has a build that is not newer than the discrepancy"
+        ],
+        "oneOlder": [
+          "open",
+          "the later comparison has a build that is not newer than the discrepancy"
         ],
         "reused": "open",
         "stillDiffers": [
@@ -148,6 +160,14 @@
         "explanation": [
           "open",
           "nothing was built again after the correction"
+        ],
+        "older": [
+          "open",
+          "the later comparison has a build that is not newer than the discrepancy"
+        ],
+        "oneOlder": [
+          "open",
+          "the later comparison has a build that is not newer than the discrepancy"
         ],
         "reused": "open",
         "stillDiffers": [
