@@ -114,8 +114,59 @@ class HookTest(unittest.TestCase):
                     self.assertIn(says, self.hook([], f"medium={directory} wanted_root=/airootfs.sfs device=/dev/sr0 image={IMAGE}\n"
                                                   "find_payload && check_payload", ("copytoram=n",)))
 
+    def test_a_cleanup_says_what_is_left(self):
+        """The mounts and the loop devices are made up, and nothing is unmounted."""
+        ordinary = "proc /proc proc rw 0 0\n"
+        for name, mounts, loops, says in (
+                ("nothing", ordinary, "", "cleanup: complete, no mount and no loop device of the search is left\n"),
+                ("the medium", ordinary + "/dev/sr0 /run/archiso/bootmnt iso9660 ro 0 0\n", "",
+                 "cleanup: incomplete, these are left: /run/archiso/bootmnt\n"),
+                ("the root", ordinary + "overlay /new_root overlay rw 0 0\n", "", "cleanup: incomplete, these are left: /new_root\n"),
+                ("a loop device", ordinary, "/dev/loop0", "cleanup: incomplete, these are left: /dev/loop0\n")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                hook, table = Path(directory) / "hook", Path(directory) / "mounts"
+                table.write_text(mounts)
+                hook.write_text(HOOK.read_text().replace("/proc/mounts", str(table)))
+                out = self.hook([], f"""
+                    . {hook}
+                    record={directory}/record
+                    umount() {{ :; }}
+                    losetup() {{ [ "$1" != --list ] || printf "%s" "{loops}"; }}
+                    release /new_root""")
+                self.assertTrue(out.endswith(says), out)
+
     def test_init_waits_for_no_device_of_the_command_line(self):
         self.assertEqual(self.hook([], 'root=/dev/sda1; run_hook; echo "<$root> $mount_handler"'), "<> mount_live_root\n")
+
+
+class LiveStartedTest(unittest.TestCase):
+    """The first service of the live root, with made-up tables of mounts."""
+
+    def test_a_number_that_was_used_again_is_another_mount(self):
+        early = "21 1 0:19 / /proc rw - proc proc rw\n22 1 0:20 / /sys rw - sysfs sys rw\n"
+        root, again = "30 1 0:27 / / rw - overlay airootfs rw\n", "21 30 0:31 / /proc rw - proc proc rw\n"
+        for name, table, says in (
+                ("the same", early + root, "mounts: the same after the switch"),
+                ("used again", early.splitlines(keepends=True)[1] + root + again,
+                 "mounts: lost at the switch: systemd mounted /proc again, before any service"),
+                ("gone", early.splitlines(keepends=True)[1] + root, "mounts: lost at the switch: /proc is not there")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as directory:
+                work = Path(directory)
+                (work / "record").write_text("live-root 12345678.1 mounts: at the switch: /proc=21 /sys=22\n"
+                                             "live-root 12345678.1 handover: to /sbin/init of the root /dev/loop0\n")
+                (work / "mountinfo").write_text(table)
+                (work / "boot_id").write_text("12345678-1234-1234-1234-123456789abc\n")
+                (work / "comm").write_text("systemd\n")
+                (work / "console").touch()
+                text = (ROOT / "image/profile/airootfs/usr/lib/ferox/live-started").read_text()
+                for place, copy in (("/run/initramfs/live-root", "record"), ("/proc/self/mountinfo", "mountinfo"),
+                                    ("/proc/sys/kernel/random/boot_id", "boot_id"), ("/proc/1/comm", "comm"), ("/dev/console", "console")):
+                    self.assertIn(place, text)
+                    text = text.replace(place, str(work / copy))
+                script = "findmnt() { echo lowerdir=/run/archiso/airootfs; }\n" + text
+                run = subprocess.run(["bash", "-c", script], capture_output=True, text=True, check=False)
+                self.assertEqual(run.stderr, "")
+                self.assertEqual((work / "record").read_text().splitlines()[2], f"live-root 12345678.1 {says}")
 
 
 class TopologyTest(unittest.TestCase):
