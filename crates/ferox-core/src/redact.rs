@@ -19,7 +19,8 @@ const SECRET_ENDINGS: [&str; 9] = [
 /// One line of free text, for example from another program, that may be shown, sent and stored.
 ///
 /// It hides what follows the name of a secret (`token=…`, `--password …`, `Authorization: …`), the
-/// credentials in a web address, private keys, and whose home directory a path is in. This is a
+/// credentials in a web address, private keys, and whose home directory a path is in. Characters
+/// that show nothing, such as those that turn the direction of the text, are taken out. This is a
 /// net under the text of others, not a licence: never put a secret into a message on purpose.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(from = "String")]
@@ -45,11 +46,28 @@ impl Redacted {
     }
 }
 
+/// Whether a character shows nothing and can change how the text around it is shown, such as the
+/// one that turns the rest of a line around. These are the format characters (Cf) and the line and
+/// paragraph separators of Unicode 15.1. The list is fixed: a stored text may not turn invalid with
+/// a new toolchain.
+pub(crate) const fn is_format(c: char) -> bool {
+    matches!(c,
+        '\u{ad}' | '\u{600}'..='\u{605}' | '\u{61c}' | '\u{6dd}' | '\u{70f}'
+        | '\u{890}'..='\u{891}' | '\u{8e2}' | '\u{180e}' | '\u{200b}'..='\u{200f}'
+        | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{206f}'
+        | '\u{feff}' | '\u{fff9}'..='\u{fffb}' | '\u{110bd}' | '\u{110cd}'
+        | '\u{13430}'..='\u{1343f}' | '\u{1bca0}'..='\u{1bca3}' | '\u{1d173}'..='\u{1d17a}'
+        | '\u{e0001}' | '\u{e0020}'..='\u{e007f}'
+    )
+}
+
 fn hide(text: &str) -> String {
+    // They could also stand in the middle of the name of a secret.
+    let text = text.replace(|c| is_format(c) && !c.is_whitespace(), "");
     // A private key has lines of its own, so it has to go before the lines are joined.
     let text = match text.find("-----BEGIN ") {
         Some(start) => format!("{}{HIDDEN}", &text[..start]),
-        None => text.to_owned(),
+        None => text,
     };
     let mut words: Vec<String> = Vec::new();
     let mut hide_next = false;
@@ -171,6 +189,7 @@ mod tests {
                 "bad key [hidden]",
             ),
             ("two\nlines\u{1b}[31m", "two lines [31m"),
+            ("a\u{202e}b\u{2028}to\u{200b}ken=abc", "ab token=[hidden]"),
         ] {
             let hidden = Redacted::new(text);
             assert_eq!(hidden.as_str(), expected);

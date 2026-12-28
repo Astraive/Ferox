@@ -60,7 +60,7 @@
       "name": "ferox-recovery",
       "path": "crates/ferox-recovery",
       "library": true,
-      "programs": [],
+      "programs": ["ferox-rescue"],
       "firstPhase": "F3",
       "owns": "Checkpoints of the host, and going back to them.",
       "mayUse": ["ferox-core"]
@@ -87,7 +87,7 @@
       "name": "ferox-installer",
       "path": "crates/ferox-installer",
       "library": true,
-      "programs": [],
+      "programs": ["ferox-plan"],
       "firstPhase": "F3",
       "owns": "The typed plan and progress around the existing installer.",
       "mayUse": ["ferox-config", "ferox-core", "ferox-hardware", "ferox-profiles", "ferox-recovery", "ferox-scud"]
@@ -144,7 +144,7 @@
       "programs": [],
       "firstPhase": "F5",
       "owns": "Unattended setup of computers, and their reports and diagnostics.",
-      "mayUse": ["ferox-api", "ferox-config", "ferox-core", "ferox-security"]
+      "mayUse": ["ferox-api", "ferox-config", "ferox-core", "ferox-installer", "ferox-network", "ferox-security", "ferox-updates"]
     }
   ]
 }

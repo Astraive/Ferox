@@ -105,7 +105,7 @@ fn an_installed_system_is_described_and_left_as_it_was() {
     );
     let image = status.image.known().unwrap();
     assert_eq!(
-        (image.name.as_str(), image.version.as_str()),
+        (image.name.as_str(), image.version.known().unwrap().as_str()),
         ("Ferox Linux (prototype)", "0.1.0-alpha.1")
     );
     let build = image.build.known().unwrap();
@@ -225,6 +225,79 @@ fn an_optional_part_answers_fails_or_is_left_alone() {
             .ends_with("scud ended with exit status: 3: no config, token=[hidden]")
     );
     assert!(matches!(status.components[1].version, Fact::Unknown { .. }));
+}
+
+#[test]
+fn an_empty_answer_is_unknown_and_never_a_value() {
+    let system = System::installed();
+    for release in ["ID=ferox\n", "ID=ferox\nVERSION_ID=\"\"\n"] {
+        system.write("etc/os-release", release);
+        let status = system.status();
+        let image = status.image.known().unwrap();
+        assert_eq!(reason(&image.version), "os-release has no VERSION_ID");
+        assert_eq!(image.name, "Ferox");
+    }
+    system.write("etc/os-release", "ID=\n");
+    assert!(matches!(system.status().image, Fact::Unknown { .. }));
+    system.write("proc/sys/kernel/osrelease", "\n");
+    assert_eq!(
+        reason(&system.status().kernel),
+        "/proc/sys/kernel/osrelease is empty"
+    );
+
+    for script in ["exit 0", "echo", "printf ' \\t\\033\\n0.3.0\\n'"] {
+        system.program("scud", script);
+        let status = system.status();
+        assert!(
+            reason(&status.components[0].version)
+                .ends_with("scud ended without naming its version"),
+            "{script}: {status:?}"
+        );
+    }
+    system.program("scud", "exit 3");
+    assert!(
+        reason(&system.status().components[0].version).ends_with("scud ended with exit status: 3")
+    );
+}
+
+#[test]
+fn what_an_optional_part_leaves_behind_is_stopped() {
+    let system = System::installed();
+    let child = system.0.path().join("child");
+    let is_running = || {
+        let id = fs::read_to_string(&child).unwrap();
+        // The third field after the name is the state. A zombie waits only for its new parent.
+        fs::read_to_string(format!("/proc/{}/stat", id.trim()))
+            .is_ok_and(|stat| !stat.contains(") Z "))
+    };
+    let behind = format!("sleep 30 & echo $! > {}", child.display());
+
+    // One that answered, one that said nothing, and one that failed.
+    for (end, answer) in [
+        ("echo 'scud 0.3.0'", Ok("scud 0.3.0")),
+        ("exit 0", Err("scud ended without naming its version")),
+        ("exit 3", Err("scud ended with exit status: 3")),
+    ] {
+        system.program("scud", &format!("{behind}\n{end}"));
+        let version = &system.status().components[0].version;
+        match answer {
+            Ok(line) => assert_eq!(version.known().unwrap().as_str(), line),
+            Err(problem) => assert!(reason(version).ends_with(problem), "{version:?}"),
+        }
+        let start = Instant::now();
+        while is_running() && start.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!is_running(), "{end}");
+    }
+
+    // One that left the group cannot be stopped with it. The answer does not wait for it.
+    system.program("scud", "printf 0.3; setsid sleep 2 & exit 0");
+    let version = &system.status().components[0].version;
+    assert!(
+        reason(version).ends_with("scud ended, and its output did not"),
+        "{version:?}"
+    );
 }
 
 #[test]

@@ -66,7 +66,7 @@ def reported_status(status: dict) -> dict:
     image, firmware, storage = (known(status[name]) for name in ("image", "firmware", "storage"))
     secure_boot = firmware.get("secureBoot")
     return {
-        "kernel": known(status["kernel"]), "version": image["version"], "build": known(image["build"]),
+        "kernel": known(status["kernel"]), "version": known(image["version"]), "build": known(image["build"]),
         "firmware": firmware["interface"],
         "secureBoot": secure_boot.get("value", secure_boot["state"]) if secure_boot else None,
         "storage": {name: storage[name] for name in ("fileSystem", "source", "readOnly", "sizeBytes")},

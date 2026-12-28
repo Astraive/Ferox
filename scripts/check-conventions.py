@@ -11,6 +11,8 @@ TICKET = re.compile(r"\[[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\]")
 TRAILING_BRACKET = re.compile(r"(?:^| )(?P<suffix>\[[^\[\]]*\]?)$")
 TICKET_LIKE = re.compile(r"([A-Za-z][A-Za-z0-9]*)[-_]")
 COAUTHOR = re.compile(r"^\s*co-authored-by\s*:", re.IGNORECASE)
+CLAUDE = "Co-authored-by: Claude <noreply@anthropic.com>"  # The one co-author line that may end a message.
+SCISSORS = "# ------------------------ >8 ------------------------"
 FORMAT = "type(scope): message [TICKET-ID] (the ticket suffix is optional)"
 
 
@@ -32,10 +34,13 @@ def validate(text: str, *, title_only: bool) -> list[str]:
             )
             if is_ticket and (not TICKET.fullmatch(suffix) or suffix == message):
                 errors.append(f"invalid ticket suffix or missing message; expected {FORMAT}")
+    # Git's own comments below the message do not count as its last line.
+    body = text.partition("\n" + SCISSORS)[0].splitlines()
+    kept = [number for number, line in enumerate(body, 1) if line.strip() and not line.startswith("#")]
     errors.extend(
-        f"line {number}: Co-authored-by trailers are not permitted"
-        for number, line in enumerate(lines, 1)
-        if COAUTHOR.match(line)
+        f"line {number}: Co-authored-by is only permitted as this last line: {CLAUDE}"
+        for number, line in enumerate(body, 1)
+        if COAUTHOR.match(line) and (line != CLAUDE or number != kept[-1])
     )
     return errors
 

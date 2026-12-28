@@ -19,7 +19,8 @@ pub const OPTIONAL_COMPONENTS: [&str; 2] = ["scud", "glint"];
 /// How long an optional part may take to name its version. `ferox-status` waits as long.
 const ANSWER_TIME: Duration = Duration::from_secs(5);
 
-/// What a look at the system found out about one thing.
+/// What a look at the system found out about one thing. An empty text is never a value: it is
+/// `Unknown`, with the reason.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "state", rename_all = "camelCase")]
 pub enum Fact<T> {
@@ -85,7 +86,7 @@ pub struct Kernel {
 #[serde(rename_all = "camelCase")]
 pub struct Image {
     pub name: String,
-    pub version: String,
+    pub version: Fact<String>,
     /// Which build this system runs or was installed from. Packages can have changed since.
     pub build: Fact<ImageBuild>,
 }

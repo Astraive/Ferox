@@ -14,20 +14,22 @@ New management code of Ferox is written in Rust, in one Cargo workspace of at mo
 | `ferox-security` | library | F3 | Which local caller may do which operation, and what a diagnosis may show. | `api`, `core` |
 | `ferox-daemon` | program `feroxd` | F3 | The privileged service: authenticates callers and composes the other crates. | every crate but `cli` |
 | `ferox-config` | library | F3 | Declared host configuration: its schema, layers, preview and history. | `core` |
-| `ferox-recovery` | library | F3 | Checkpoints of the host, and going back to them. | `core` |
+| `ferox-recovery` | library, program `ferox-rescue` | F3 | Checkpoints of the host, and going back to them. | `core` |
 | `ferox-scud` | library | F3 | The typed connection to Scud. Scud keeps its solver, adapters and receipts. | `core` |
 | `ferox-updates` | library | F3 | Staging, trial, confirmation and withdrawal of a host update. | `config`, `core`, `recovery`, `scud`, `services` |
-| `ferox-installer` | library | F3 | The typed plan and progress around the existing installer. | `config`, `core`, `hardware`, `profiles`, `recovery`, `scud` |
+| `ferox-installer` | library, program `ferox-plan` | F3 | The typed plan and progress around the existing installer. | `config`, `core`, `hardware`, `profiles`, `recovery`, `scud` |
 | `ferox-network` | library | F3 | Network settings through NetworkManager, with a way back when the connection is lost. | `config`, `core`, `recovery` |
 | `ferox-profiles` | library | F4 | The one engine for all optional profiles. | `config`, `core`, `hardware`, `scud`, `services` |
 | `ferox-portability` | library | F4 | Local archives of profiles: export, preview and import. | `config`, `core`, `profiles` |
 | `ferox-services` | library | F3 | System services and the optional desktop session, through systemd. | `config`, `core` |
 | `ferox-hardware` | library | F5 | What the computer has, and what Ferox can say about it. | `core` |
-| `ferox-fleet` | library | F5 | Unattended setup of computers, and their reports and diagnostics. | `api`, `config`, `core`, `security` |
+| `ferox-fleet` | library | F5 | Unattended setup of computers, and their reports and diagnostics. | `api`, `config`, `core`, `installer`, `network`, `security`, `updates` |
 
 Each is at `crates/` and its name. The names in the last column are without `ferox-`. The first phase is the earliest [milestone](../project/management/planning/milestones.md) of the tickets that name the crate. `ferox-services` has F3 because the gate of F3 asks for its service lifecycle, and `ferox-portability` has F4 because that gate asks for its archives. [Every ticket has one accountable crate or component](../project/management/planning/ticket-owners.md).
 
 `ferox-core`, `ferox-api` and `ferox-cli` exist today. A crate joins the workspace with its first working code and its tests, and until then it is absent. That all 16 are there is a separate question for F6 ([CORE-015](https://github.com/Astraive/Ferox/issues/391)).
+
+`ferox-plan` shows and checks the plan of an installation, and `ferox-rescue` finds and shows installed systems. Both work without the daemon, because the live medium and a damaged system have none. A library may join before its program.
 
 An edge in the table may be used and need not be. A new edge or crate changes the inventory and this page in a pull request of its own, with the reason.
 
@@ -51,7 +53,7 @@ scud      unavailable: the command `scud` is not on this system
 glint     unavailable: the command `glint` is not on this system
 ```
 
-Each part is a `Fact` with one of three states. **Known** has a value. **Unavailable** means that the system certainly does not have it. **Unknown** has a reason, and is never to be read as "no": in a container, for example, nobody can say which firmware started the computer. An optional part gets five seconds to answer, as with `ferox-status`, and is stopped after that. With `--json` the answer is one document.
+Each part is a `Fact` with one of three states. **Known** has a value. **Unavailable** means that the system certainly does not have it. **Unknown** has a reason, and is never to be read as "no": in a container, for example, nobody can say which firmware started the computer. An empty text is unknown too, never a value. An optional part gets five seconds to answer, as with `ferox-status`, and is stopped after that. What it started and left running is stopped with it. With `--json` the answer is one document.
 
 The exit status is 0 when a status was printed, whatever it says, 1 when it could not be written, and 2 for a wrong command line.
 
@@ -59,7 +61,7 @@ The exit status is 0 when a status was printed, whatever it says, 1 when it coul
 
 What leaves a process as JSON is a `Document` of `ferox-core`: an object with `kind`, such as `ferox-status`, and `schemaVersion`, a whole number. Fields are in camelCase, as the [naming conventions](../standards/naming-conventions.md) say. A reader takes exactly the version that it knows and refuses every other, so each change of fields or meaning raises the number.
 
-Text that another program wrote, such as an error message, goes through `Redacted` before it is shown, sent or stored. That hides values after names like `token=`, credentials in web addresses, private keys, and the owner of a home directory. It is a net, and no reason to pass on a secret.
+Text that another program wrote, such as an error message, goes through `Redacted` before it is shown, sent or stored. That hides values after names like `token=`, credentials in web addresses, private keys, and the owner of a home directory. It also takes out characters that show nothing, such as those that turn the direction of the text. It is a net, and no reason to pass on a secret.
 
 ## The local protocol
 
@@ -129,7 +131,7 @@ The digest finds accidents, not an attacker: whoever can write as root can also 
 
 ## How it is checked
 
-[scripts/check-workspace.py](../../scripts/check-workspace.py) asks `cargo metadata --no-deps` for the members and compares them with the inventory: name, path, build targets and use of each other, also for tests and build scripts. It refuses a member without code or without a test, a directory without a member, a circle, a crate that is neither from this workspace nor from the registry, a toolchain without an exact version, and a missing `Cargo.lock`. [Its tests](../../scripts/test-check-workspace.py) change copies of the real workspace in each of these ways.
+[scripts/check-workspace.py](../../scripts/check-workspace.py) asks `cargo metadata --no-deps` for the members and compares them with the inventory: name, path, build targets and use of each other, also for tests and build scripts. It refuses a member without code or without a test, a directory without a member, a circle, a crate that is neither from this workspace nor from crates.io (also in `Cargo.lock`, so also one that another crate uses), a `[patch]` or `[replace]` table, a toolchain without an exact version, and a missing `Cargo.lock`. [Its tests](../../scripts/test-check-workspace.py) change copies of the real workspace in each of these ways.
 
 The tests of operations use a made-up root and a made-up provider, in directories that they delete. They kill a real process at each step of a write, and race three processes for one root and kill the one that holds it. A killed process is not a power cut: that the disk keeps what was flushed is not tested. No package manager was run.
 
