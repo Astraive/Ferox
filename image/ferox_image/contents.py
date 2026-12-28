@@ -1,16 +1,17 @@
 """What is in a finished ISO: one packed root, the boot files, and the medium's own data. And how two ISOs differ."""
-from collections.abc import Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from fnmatch import fnmatchcase
 from pathlib import Path
 import gzip
 import hashlib
 import json
+import posixpath
 import re
 import struct
 
-from . import inventory, iso_layout
+from . import initramfs, inventory, iso_layout
 from .acquire import file_digest
-from .documents import Diagnostic, Refusal, parse_json, refuse
+from .documents import Diagnostic, Refusal, canonical_bytes, parse_json, refuse, sha256
 from .lock import Fields
 from .root_ledger import PROFILE_STATE
 
@@ -18,6 +19,8 @@ BLOCK = 1 << 20
 SQUASHFS = b"hsqs"
 COMPRESSION = {1: "gzip", 2: "lzma", 3: "lzo", 4: "xz", 5: "lz4", 6: "zstd"}
 ROLES = ("root", "boot", "record")
+DESCRIPTORS = {0: "boot record descriptor", 1: "primary volume descriptor", 2: "Joliet volume descriptor", 255: "end of the descriptors"}
+ARCHIVER = "mkinitcpio"  # what image/media-layout.json calls the maker of the initial archive
 # The layers of a comparison, from the cause to the result.
 LAYERS = ("input-set", "root-entry", "loader-asset", "media-metadata", "output-bytes")
 
@@ -194,6 +197,64 @@ def without_attributes(rows: Mapping[str, dict], names: Mapping[str, str]) -> tu
     return kept, lost
 
 
+def regions(iso: Path, files: Mapping[str, Mapping[str, int]], partitions: Iterable[Mapping], owners: Mapping[str, str]) -> list[dict]:
+    """The whole medium in its order, each part with its digest and with who writes it. Nothing is left out.
+
+    Payload is what an earlier step made and xorriso only copies. Metadata is what the medium has for itself: the partition
+    tables, the volume descriptors, the boot catalog, and between the files the directories and path tables.
+    """
+    size = iso.stat().st_size
+    fixed = [("boot code and partition table", 0, 16 * iso_layout.SECTOR)]
+    with iso.open("rb") as stream:
+        for number in range(16, 32):
+            stream.seek(number * iso_layout.SECTOR)
+            kind = DESCRIPTORS.get(stream.read(1)[0], "another volume descriptor")
+            fixed.append((kind, number * iso_layout.SECTOR, iso_layout.SECTOR))
+            if kind == DESCRIPTORS[255]:
+                break
+    places = [(name, start, length, "xorriso", "metadata") for name, start, length in fixed]
+    places += [(name, place["start"], place["bytes"], owners.get(name, "nobody"),
+                "metadata" if owners.get(name) == "xorriso" else "payload") for name, place in files.items() if place["bytes"]]
+    places += [("EFI system partition", part["start"], part["bytes"], "mkfs.fat and mtools", "payload") for part in partitions
+               if part["efiSystem"]]
+    result, end = [], 0
+
+    def add(name: str, start: int, length: int, writer: str, kind: str) -> None:
+        result.append({"name": name, "kind": kind, "writer": writer, "start": start, "bytes": length,
+                       "digest": digest_of(iso, {"start": start, "bytes": length})})
+    for name, start, length, writer, kind in sorted(places, key=lambda place: (place[1], place[0])):
+        if start < end:
+            continue  # another name of the same file, or a second table that names the same partition
+        if start > end:
+            add("directories, path tables and padding", end, start - end, "xorriso", "metadata")
+        add(name, start, length, writer, kind)
+        end = start + length
+    if end < size:
+        add("second partition table and padding", end, size - end, "xorriso", "metadata")
+    return result
+
+
+def boot_bundle(iso: Path, files: Mapping[str, Mapping[str, int]], layout: Mapping) -> dict[str, dict]:
+    """Every entry of the initial archive on the medium, so that a difference inside of it has a name."""
+    return {name: {f"{number}/{member.name}": member.describe()
+                   for number, (_, members) in enumerate(initramfs.read_archive(read_extent(iso, files[name])).segments)
+                   for member in members}
+            for name, row in layout["boot"].items() if row["owner"] == ARCHIVER and name in files}
+
+
+def leaked_paths(texts: Iterable[tuple[str, bytes]], classes: Mapping[str, str]) -> list[Diagnostic]:
+    """Files that hold a path of the build. Only the class of the path is told, so that a log has nothing of the computer."""
+    return [Diagnostic("leaked-path", f"/{name}", f"holds a path of the {label}", subject=name, related=(label,))
+            for name, data in texts for label, path in classes.items() if path.encode() in data]
+
+
+def written_here(ledger: Mapping[str, Mapping], root: Path) -> Iterator[tuple[str, bytes]]:
+    """The files of an unpacked root that the build or the profile wrote. Those of packages came as they are."""
+    for path, row in ledger.items():
+        if row["by"] in ("build", "profile") and (root / path).is_file() and not (root / path).is_symlink():
+            yield path, (root / path).read_bytes()
+
+
 def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapping[str, dict], epoch: int) -> dict:
     """Everything that a comparison or a reviewer needs to know about a finished ISO, after checking it against its plan."""
     files, times = iso_layout.files(iso)
@@ -209,6 +270,8 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
     if problems := reconcile(planned, packed):
         raise Refusal(problems)
     structure = iso_layout.inspect(iso)
+    owners = {name: next((row["owner"] for part in ("boot", "records") for pattern, row in layout[part].items()
+                          if fnmatchcase(name, pattern)), policy["owner"]) for name in files}
     loader = {name: digest_of(iso, files[name]) for name, role in roles.items() if role == "boot"}
     for part in structure["partitions"]:
         if part["efiSystem"]:
@@ -230,6 +293,7 @@ def describe(iso: Path, layout: Mapping, built: Mapping[str, dict], packed: Mapp
                   "files": {name: {**files[name], "role": roles[name]} for name in files}, "times": times,
                   "records": {name: digest_of(iso, files[name]) for name, role in roles.items() if role == "record"}},
         "blocks": {"bytes": BLOCK, "digests": blocks},
+        "regions": regions(iso, files, structure["partitions"], owners), "bundles": boot_bundle(iso, files, layout),
     }
 
 
@@ -309,6 +373,85 @@ def pairing(first: Mapping, second: Mapping) -> dict:
     }
 
 
+def maker(described: Mapping, path: str) -> str:
+    """The step of the build that made a path of the root, from the ledger of that build."""
+    row = described.get("ledger", {}).get("paths", {}).get(path)
+    if row is None:
+        return "no step is known"
+    return {"packages": f"pacman, from {', '.join(row.get('names', ()))}", "build": row.get("producer"), "profile": "the profile"
+            }.get(row["by"], "the directory of what it holds")
+
+
+def witness(first: Mapping, second: Mapping) -> dict:
+    """The two roots as a whole, and the first member that differs, with its fields and the step that made it."""
+    rows = inventory.differences(first["root"]["paths"], second["root"]["paths"])
+    side = second if rows and rows[0]["change"] == "added" else first
+    return {
+        "equal": not rows, "identities": [side["root"]["identity"] for side in (first, second)], "first": {
+            "path": rows[0]["path"], "change": rows[0]["change"], "fields": sorted(rows[0].get("fields", ())),
+            "stage": maker(side, rows[0]["path"])} if rows else None
+    }
+
+
+def boot_components(first: Mapping, second: Mapping) -> dict[str, dict]:
+    """The kernel and the initial archive, each by itself. A difference in the archive is named by its entries."""
+    result = {}
+    for name in sorted(first["loader"].keys() | second["loader"].keys()):
+        archive = name in first["bundles"] or name in second["bundles"]
+        if not archive and not posixpath.basename(name).startswith("vmlinuz"):
+            continue
+        digests = [side["loader"].get(name) for side in (first, second)]
+        result[name] = {"part": "initial archive" if archive else "kernel", "equal": digests[0] == digests[1], "digests": digests}
+        if archive:
+            result[name]["members"] = [
+                {"path": row["path"], "fields": sorted(key for key in {**(row["values"][0] or {}), **(row["values"][1] or {})}
+                                                       if (row["values"][0] or {}).get(key) != (row["values"][1] or {}).get(key))}
+                for row in plain(*(side["bundles"].get(name, {}) for side in (first, second)))]
+    return result
+
+
+def region_differences(first: Mapping, second: Mapping) -> list[dict]:
+    """The parts of the two media whose bytes or places differ, in the order of the first medium, each with its writer."""
+    def named(side: Mapping) -> dict[tuple[str, int], dict]:
+        seen: dict[str, int] = {}
+        result = {}
+        for row in side["regions"]:
+            seen[row["name"]] = seen.get(row["name"], 0) + 1
+            result[row["name"], seen[row["name"]]] = row
+        return result
+    one, other = named(first), named(second)
+    found = []
+    for key in (*one, *(key for key in other if key not in one)):
+        pair = one.get(key), other.get(key)
+        if pair[0] == pair[1]:
+            continue
+        row = pair[0] or pair[1]
+        same = all(pair) and pair[0]["digest"] == pair[1]["digest"]
+        found.append({"name": key[0], "kind": row["kind"], "writer": row["writer"], "change": "place" if same else "bytes",
+                      "places": [side and [side["start"], side["start"] + side["bytes"]] for side in pair],
+                      "digests": [side and side["digest"] for side in pair]})
+    return found
+
+
+def dossier(before: Mapping, correction: str, after: Mapping | None) -> dict:
+    """What a discrepancy came to. Only two new builds with the same bytes close it; an explanation alone never does."""
+    earlier = {build["id"] for build in before["builds"]}
+    if after is None:
+        why = "nothing was built again after the correction"
+    elif reused := sorted(earlier & {build["id"] for build in after["builds"]}):
+        why = f"the later comparison uses a build of the earlier one: {', '.join(reused)}"
+    elif after["verdict"] != "reproduced":
+        why = f"the later comparison is {after['verdict']}"
+    else:
+        why = ""
+    return {
+        "kind": "ferox-reproducibility-dossier", "schemaVersion": 1, "outcome": "open" if why else "reproduced", "why": why,
+        "correction": correction, "before": {"verdict": before["verdict"], "firstLayer": before["firstLayer"], "first": before["root"]["first"],
+                                             "builds": before["builds"]},
+        "after": after and {"verdict": after["verdict"], "builds": after["builds"]}
+    }
+
+
 def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) -> dict:
     """Compare two builds, the digests first. Only equal bytes of independent builds are a match.
 
@@ -321,6 +464,8 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
     problems += [Diagnostic("other-image", f"/{number}/image", "the receipt is not of this image")
                  for number, (receipt, side) in enumerate(zip(receipts, (first, second)))
                  if f"sha256:{receipt['image']['sha256']}" != side["image"]["digest"]]
+    problems += [Diagnostic("incomplete-contents", f"/{number}/{part}", "the contents were written by an older build and lack it")
+                 for number, side in enumerate((first, second)) for part in ("regions", "bundles") if part not in side]
     if problems:
         raise Refusal(problems)
     inputs = [input_tuple(receipt) for receipt in receipts]
@@ -347,13 +492,18 @@ def compare(first: Mapping, second: Mapping, receipts: tuple[Mapping, Mapping]) 
     return {
         "kind": "ferox-build-comparison", "schemaVersion": 1,
         "builds": [{"id": receipt["build"]["id"], "root": receipt["build"]["root"], "revision": receipt["source"]["revision"],
-                    "image": receipt["image"]["sha256"]} for receipt in receipts],
+                    "image": receipt["image"]["sha256"],
+                    "inputs": sha256(canonical_bytes(tuple_)), "finishedAt": receipt.get("finishedAt")}
+                   for receipt, tuple_ in zip(receipts, inputs)],
         "pair": pair,
         "identicalBytes": same,
         "status": "reproduced" if matched else "unresolved",
+        # Two builds of other inputs say nothing about whether a build repeats.
+        "verdict": "reproduced" if matched else "different-inputs" if layers["input-set"] else "nondeterministic",
         "gate": "none" if matched else "the two builds are no evidence for reproducibility until the bytes are equal",
         "firstLayer": next((name for name in LAYERS if layers[name]), None),
-        "layers": layers,
+        "layers": layers, "root": witness(first, second), "components": boot_components(first, second),
+        "regions": region_differences(first, second),
     }
 
 
