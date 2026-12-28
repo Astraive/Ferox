@@ -123,6 +123,14 @@ class SafeDefaultsTest(unittest.TestCase):
         self.assertCountEqual(found, [f"etc/systemd/system/{unit}@.service.d/ferox-live-autologin.conf"
                                       for unit in ("getty", "serial-getty")])
 
+    def test_a_shell_that_cannot_run_is_not_started_for_ever(self):
+        """The guest test breaks the shell on the serial line only, so the screen's file is read here."""
+        for unit in ("getty", "serial-getty"):
+            with self.subTest(unit):
+                text = (OVERLAY / f"etc/systemd/system/{unit}@.service.d/ferox-live-autologin.conf").read_text()
+                section = text.partition("[Unit]\n")[2].partition("\n[")[0].split()
+                self.assertEqual(section, ["StartLimitIntervalSec=120", "StartLimitBurst=10"])
+
     def test_connectivity_check_is_off(self):
         config = configparser.ConfigParser()
         config.read(OVERLAY / "etc/NetworkManager/conf.d/20-connectivity.conf")
