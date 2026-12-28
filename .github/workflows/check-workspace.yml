@@ -107,12 +107,14 @@ jobs:
         run: |
           accel=tcg
           if [[ -e /dev/kvm ]]; then sudo chmod 666 /dev/kvm; accel=kvm; fi
+          failed=0
           for firmware in bios uefi; do
             for test in disks identity; do
               python3 -B "crates/ferox-installer/tests/guest/${test}_in_image.py" --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
-                --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$test-$firmware"
+                --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$test-$firmware" || failed=1
             done
           done
+          exit "$failed"
 
       - name: Validate the receipts
         run: |
