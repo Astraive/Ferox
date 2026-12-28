@@ -2,13 +2,13 @@ use std::{
     io::{self, BufRead, BufReader, Read},
     os::unix::{fs::PermissionsExt, process::CommandExt},
     path::{Path, PathBuf},
-    process::{Child, Command, ExitStatus, Stdio},
-    sync::mpsc::{Receiver, channel},
+    process::{Command, Stdio},
+    sync::mpsc::{Receiver, RecvTimeoutError, channel},
     thread,
     time::{Duration, Instant},
 };
 
-use rustix::process::{Pid, Signal, kill_process_group};
+use rustix::process::{Pid, Signal, WaitId, WaitIdOptions, kill_process_group, waitid};
 
 use super::Fact;
 use crate::Redacted;
@@ -21,15 +21,8 @@ pub fn version(name: &str, directories: &[PathBuf], answer_time: Duration) -> Fa
         return Fact::unavailable(format!("the command `{name}` is not on this system"));
     };
     match ask(&program, answer_time) {
-        Ok(Answer::Version(line)) => Fact::Known { value: line },
-        Ok(Answer::Failed(status, line)) => {
-            Fact::unknown(format!("{} ended with {status}: {line}", program.display()))
-        }
-        Ok(Answer::TooLate) => Fact::unknown(format!(
-            "{} did not answer within {} seconds",
-            program.display(),
-            answer_time.as_secs_f32()
-        )),
+        Ok(Ok(line)) => Fact::Known { value: line },
+        Ok(Err(problem)) => Fact::unknown(format!("{} {problem}", program.display())),
         Err(error) => Fact::unknown(format!("{}: {error}", program.display())),
     }
 }
@@ -44,13 +37,8 @@ fn find(name: &str, directories: &[PathBuf]) -> Option<PathBuf> {
         })
 }
 
-enum Answer {
-    Version(Redacted),
-    Failed(ExitStatus, Redacted),
-    TooLate,
-}
-
-fn ask(program: &Path, answer_time: Duration) -> io::Result<Answer> {
+/// The first line that the program prints, or why there is none.
+fn ask(program: &Path, answer_time: Duration) -> io::Result<Result<Redacted, String>> {
     let deadline = Instant::now() + answer_time;
     let mut child = Command::new(program)
         .arg("--version")
@@ -62,25 +50,36 @@ fn ask(program: &Path, answer_time: Duration) -> io::Result<Answer> {
         .spawn()?;
     let output = child.stdout.take().map(first_line);
     let errors = child.stderr.take().map(first_line);
-    let Some(status) = wait_until(&mut child, deadline)? else {
-        // Not waited for yet, so the number still belongs to this child.
-        let stopped = kill_process_group(Pid::from_child(&child), Signal::KILL);
-        child.wait()?;
-        stopped?;
-        return Ok(Answer::TooLate);
-    };
-    let line = |from: Option<Receiver<String>>| {
-        let left = deadline.saturating_duration_since(Instant::now());
-        from.and_then(|lines| lines.recv_timeout(left).ok())
-            .unwrap_or_default()
-    };
-    let output = line(output);
-    if status.success() {
-        return Ok(Answer::Version(Redacted::new(&output)));
+    let group = Pid::from_child(&child);
+    let has_ended = has_ended_before(group, deadline);
+    // Whatever it started goes with it. It was not waited for yet, so the number is still its own.
+    kill_process_group(group, Signal::KILL)?;
+    let status = child.wait()?;
+    if !has_ended? {
+        let seconds = answer_time.as_secs_f32();
+        return Ok(Err(format!("did not answer within {seconds} seconds")));
     }
-    let errors = line(errors);
-    let said = if errors.is_empty() { output } else { errors };
-    Ok(Answer::Failed(status, Redacted::new(&said)))
+    let output = line(output, deadline);
+    if status.success() {
+        return Ok(output.map_err(str::to_owned));
+    }
+    Ok(Err(match line(errors, deadline).or(output) {
+        Ok(line) => format!("ended with {status}: {line}"),
+        Err(_) => format!("ended with {status}"),
+    }))
+}
+
+/// The line, if there is anything in it. An empty text is no version.
+fn line(from: Option<Receiver<String>>, deadline: Instant) -> Result<Redacted, &'static str> {
+    let left = deadline.saturating_duration_since(Instant::now());
+    match from.map(|lines| lines.recv_timeout(left)) {
+        Some(Ok(line)) => Some(Redacted::new(&line))
+            .filter(|line| !line.as_str().is_empty())
+            .ok_or("ended without naming its version"),
+        // Something that it started has left its group and keeps the output open.
+        Some(Err(RecvTimeoutError::Timeout)) => Err("ended, and its output did not"),
+        Some(Err(RecvTimeoutError::Disconnected)) | None => Err("ended, and its output is lost"),
+    }
 }
 
 /// Reads all, so that the program never waits for a reader, and hands out the first line.
@@ -97,13 +96,15 @@ fn first_line(stream: impl Read + Send + 'static) -> Receiver<String> {
     receiver
 }
 
-fn wait_until(child: &mut Child, deadline: Instant) -> io::Result<Option<ExitStatus>> {
+/// Looks at the end of a child and leaves it to be waited for.
+fn has_ended_before(child: Pid, deadline: Instant) -> io::Result<bool> {
+    let look = WaitIdOptions::EXITED | WaitIdOptions::NOWAIT | WaitIdOptions::NOHANG;
     loop {
-        if let Some(status) = child.try_wait()? {
-            return Ok(Some(status));
+        if waitid(WaitId::Pid(child), look)?.is_some() {
+            return Ok(true);
         }
         if Instant::now() >= deadline {
-            return Ok(None);
+            return Ok(false);
         }
         thread::sleep(Duration::from_millis(10));
     }

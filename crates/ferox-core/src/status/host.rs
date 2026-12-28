@@ -15,7 +15,13 @@ const EFI_VARIABLES: &str = "/sys/firmware/efi/efivars";
 const SECURE_BOOT: &str = "SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
 
 pub fn kernel(root: &Path) -> Fact<Kernel> {
-    let line = |path| read(root, path).map(|text| text.trim_end().to_owned());
+    let line = |path| {
+        let text = read(root, path).map_err(|problem| problem.to_string())?;
+        match text.trim_end() {
+            "" => Err(format!("{path} is empty")),
+            line => Ok(line.to_owned()),
+        }
+    };
     match (
         line("/proc/sys/kernel/osrelease"),
         line("/proc/sys/kernel/arch"),
@@ -26,7 +32,7 @@ pub fn kernel(root: &Path) -> Fact<Kernel> {
                 architecture,
             },
         },
-        (Err(problem), _) | (_, Err(problem)) => Fact::unknown(problem.to_string()),
+        (Err(problem), _) | (_, Err(problem)) => Fact::unknown(problem),
     }
 }
 
@@ -39,12 +45,18 @@ pub fn image(root: &Path) -> Fact<Image> {
         Ok(release) => release,
         Err(problem) => return Fact::unknown(problem.to_string()),
     };
-    let field = |name| setting(&release, name).map(|value| value.trim_matches(['"', '\'']));
-    match field("ID") {
+    let field = |name| {
+        let value = setting(&release, name)?.trim_matches(['"', '\'']);
+        (!value.is_empty()).then(|| value.to_owned())
+    };
+    match field("ID").as_deref() {
         Some("ferox") => Fact::Known {
             value: Image {
-                name: field("PRETTY_NAME").unwrap_or("Ferox").to_owned(),
-                version: field("VERSION_ID").unwrap_or_default().to_owned(),
+                name: field("PRETTY_NAME").unwrap_or_else(|| "Ferox".to_owned()),
+                version: field("VERSION_ID").map_or_else(
+                    || Fact::unknown("os-release has no VERSION_ID"),
+                    |value| Fact::Known { value },
+                ),
                 build: image_build(root),
             },
         },

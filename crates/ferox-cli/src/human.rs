@@ -39,7 +39,11 @@ fn image(image: &Image) -> String {
         };
         format!("{origin} build {}", build.identity)
     });
-    format!("{} {}, {build}", image.name, image.version)
+    let version = match &image.version {
+        Fact::Known { value } => value.clone(),
+        version => format!("version {}", describe(version, String::clone)),
+    };
+    format!("{} {version}, {build}", image.name)
 }
 
 fn firmware(firmware: &Firmware) -> String {
