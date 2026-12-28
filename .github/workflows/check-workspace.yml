@@ -49,12 +49,21 @@ jobs:
       - name: Run the tests
         run: cargo test --workspace --locked
 
+      # The runner is thrown away after the job. Only these tests run as root.
+      - name: Ask the daemon as root and as another user
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: sudo
+        run: |
+          cargo build --workspace --locked
+          cargo test --package ferox-daemon --locked -- --ignored --exact another_user_can_ask_and_change_nothing
+          cargo test --package ferox-cli --test with_daemon --locked -- --ignored
+
       - name: Watch the calls of a status
         run: |
           sudo apt-get install -y -q --no-install-recommends strace
           cargo test --package ferox-cli --test read_only --locked -- --ignored
 
-  # feroxctl in the pinned Arch system of the image, which does not have it yet.
+  # feroxctl and feroxd in the pinned Arch system of the image, which does not have them yet.
   image:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -74,8 +83,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
 
-      - name: Build feroxctl
-        run: rustup toolchain install && cargo build --release --locked --package ferox-cli
+      - name: Build feroxctl and feroxd
+        run: rustup toolchain install && cargo build --release --locked --package ferox-cli --package ferox-daemon
 
       # The image workflow saves this cache. The build verifies every file in it again.
       - name: Restore downloaded inputs
@@ -88,9 +97,10 @@ jobs:
       - name: Build the ISO
         run: sudo scripts/build-iso.sh --output "$RUNNER_TEMP/image" --work "$RUNNER_TEMP/work"
 
-      - name: Compare the status with the live system on BIOS and UEFI
+      - name: Compare the status with the live system, and use the daemon in it, on BIOS and UEFI
         env:
           FEROXCTL: target/release/feroxctl
+          PROGRAMS: target/release
         run: |
           # The runner user may not open /dev/kvm by default. This machine is thrown away after the job.
           accel=tcg
@@ -98,6 +108,8 @@ jobs:
           for firmware in bios uefi; do
             python3 -B crates/ferox-cli/tests/guest/status_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
               --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/$firmware"
+            python3 -B crates/ferox-daemon/tests/guest/daemon_in_image.py --iso "$RUNNER_TEMP"/image/ferox-*-x86_64.iso \
+              --firmware "$firmware" --accel "$accel" --out "$RUNNER_TEMP/results/daemon-$firmware"
           done
           for receipt in "$RUNNER_TEMP"/results/*/*-receipt.json; do
             "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
