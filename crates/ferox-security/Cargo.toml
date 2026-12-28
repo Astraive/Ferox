@@ -1,0 +1,19 @@
+[package]
+name = "ferox-security"
+description = "Which local caller may do what on a Ferox system, and what it may see."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+ferox-api.workspace = true
+ferox-core.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

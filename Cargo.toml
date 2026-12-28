@@ -14,6 +14,7 @@ publish = false
 clap = { version = "4.6", default-features = false, features = ["derive", "error-context", "help", "std", "usage"] }
 ferox-api = { path = "crates/ferox-api" }
 ferox-core = { path = "crates/ferox-core" }
+ferox-security = { path = "crates/ferox-security" }
 jiff = { version = "0.2", default-features = false, features = ["serde", "std"] }
 rustix = { version = "1.1", default-features = false, features = ["std"] }
 serde = { version = "1.0", features = ["derive"] }
