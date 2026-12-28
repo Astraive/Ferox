@@ -241,7 +241,7 @@
       "role": "contrasting",
       "situation": "Put a package into the root that the lock does not have, and start a service of a profile.",
       "inputs": {
-        "image/inputs.lock.json": "12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d",
+        "image/inputs.lock.json": "80aae74c461daad946cc61bb22a1e6025ee2b4889f015786b2c6e009c3c3f37e",
         "tests/evidence/fixtures/live-root.json": "6c2408c2afb58e53e8256c41507c22065963c836903d84549190358386845738",
         "tests/evidence/fixtures/live-session.json": "fd95dbabde707f6a4a3d38c704c60111ff5e3ef58be418bb99794651b5a3110f",
         "tests/evidence/fixtures/small-root.json": "5e923b81276d8c43c760bc91e0d9b0b58c5740c4359a6feebd67d110da2a039c"

@@ -11,7 +11,7 @@
 | `kind`, `schemaVersion` | The envelope. It is read first, and an unknown version stops everything. |
 | `architecture` | The target, `x86_64`. A package is for it or for `any`. |
 | `snapshot` | A date as the alias, and the digest of each package index. The digests are the identity. The order is pacman's preference. |
-| `recipe` | The Ferox commit that holds the recipe, and the operations in the order they run. The recipe is `image/chroot-build.sh`. The profile in `image/profile`, of which `mkarchiso` runs `profiledef.sh`, is not part of the lock; the build receipt names its digest as the job's `profile`. |
+| `recipe` | The recipe, and the operations in the order they run. The recipe is `image/chroot-build.sh`. Its `revision` is the id that git gives the file's bytes, not a commit: `git cat-file blob ID` prints the file in any clone that has it, and a new author or another history does not change it. The profile in `image/profile`, of which `mkarchiso` runs `profiledef.sh`, is not part of the lock; the build receipt names its digest as the job's `profile`. |
 | `verification` | pacman's signature policy, which must require package signatures, and the locked package that holds the trusted keys. |
 | `artifacts` | Files that are not packages: the signed Arch bootstrap system, by its release date. |
 | `requested` | The packages asked for, for the `build` system and for the `image`. |
@@ -36,7 +36,7 @@ The **identity** is the SHA-256 of the lock's content in one canonical spelling.
 | --- | --- | --- |
 | The note, or the order of keys or package rows | Same | Still apply. |
 | Only an address; the bytes keep their digest | Same | Still apply. Record the new retrieval, as [OSB-008](base-candidates/specify-which-inputs-can-be-replaced-without-reopening-a-decision.md) describes. |
-| The recipe commit, or the order of operations | New | Stay true for the old plan. The new one starts without any. |
+| The recipe's bytes, or the order of operations | New | Stay true for the old plan. The new one starts without any. |
 | A version, digest, byte count or disposition | New | The same. The candidate is `pending-reconciliation` until the new lock is reviewed. |
 
 The [OSB-028 record](../../tests/evidence/records/osb-028.json) shows a comment, a recipe change and an unreviewed byte count side by side.
@@ -51,7 +51,13 @@ python3 scripts/lock-image-inputs.py compare OLD.json NEW.json   # fails when th
 After a change of the snapshot, the package list or the lock tools, the [lock workflow](../../.github/workflows/check-image-lock.yml) downloads the pinned indexes, lets pacman resolve the lists again and compares the result with the committed file. If they differ, the job fails and prints the right file; review it and commit it. With pacman and the two index files at hand, `write` does the same locally:
 
 ```sh
-python3 scripts/lock-image-inputs.py write --indexes DIR --recipe-revision COMMIT --output image/inputs.lock.json
+python3 scripts/lock-image-inputs.py write --indexes DIR --output image/inputs.lock.json
 ```
 
-The workflow keeps the recipe commit that the lock names. After a reviewed change of `image/chroot-build.sh`, commit it and make the lock again with that commit; until then a test fails.
+The recipe is read from the checkout. After a reviewed change of `image/chroot-build.sh`, make the lock again; until then a test fails.
+
+## Receipts of the earlier spelling
+
+Until December 28, 2026, `revision` named a commit, `52575fea770d520b0045bd257dfb8f054b9a6594`. That commit left the history when the authors of all commits were corrected on December 27; it is `37c44b82571f6a62fb64c0119636bdad2c831562` now. The lock that named it has the identity `sha256:8048a0ec8a32802f34fd064d88f1baabac627e06e3229adf7c0f4f016007229d`, and the file the SHA-256 `12b2ab550fe9c7b3079d8069472c432d2205814d2b3e3d0326a5d0a9118ef80d`. Receipts and run logs from before keep those values, for example [that of two builds on separate computers](../../tests/boot/observed/two-builds-receipts.json): they say what was run, and are not changed.
+
+The lock `sha256:15f8db4fd729547d15d79f065f2f50ecff25b98a3a31067b18768c24fb6c9089` replaced it. `compare` shows one difference, `/recipe/revision`. Both name the same recipe: `image/chroot-build.sh` in that commit is the blob `b5092809c3e1b46b21066b84bbce759b55f65984`, and the digest of each operation, `sha256:f8994b3b22587a071d6507de36d95ba4bc08c2047014883262a214bbdf0bec8a`, is the same in both. Snapshot, packages, artifacts and policy are equal too. An old receipt still belongs to the old identity; this is the reason to read it as one about the same inputs, not a new run.

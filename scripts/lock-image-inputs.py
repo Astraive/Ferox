@@ -8,7 +8,6 @@
 from collections import Counter
 from pathlib import Path
 import argparse
-import hashlib
 import os
 import re
 import subprocess
@@ -34,23 +33,14 @@ def signature_policy() -> str:
     return re.search(r"^SigLevel = (.+)$", (PROFILE / "pacman.conf").read_text(encoding="utf-8"), re.MULTILINE)[1]
 
 
-def recipe_at(revision: str) -> dict[str, str]:
-    """Identify the recipe by a commit, and take its bytes from that commit instead of the checkout."""
-    def git(*arguments):
-        return subprocess.run(["git", "-C", ROOT, *arguments], check=True, stdout=subprocess.PIPE).stdout
-
-    commit = git("rev-parse", "--verify", f"{revision}^{{commit}}").decode().strip()
-    return {"revision": f"git-sha1:{commit}",
-            "digest": "sha256:" + hashlib.sha256(git("show", f"{commit}:{resolve.RECIPE}")).hexdigest()}
-
-
 def write(args) -> None:
     inputs = parse_json(args.inputs.read_bytes())
     snapshot, _ = resolve.pinned_inputs(inputs)
     contents = {index.repository: (args.indexes / f"{index.repository}.db").read_bytes() for index in snapshot.indexes}
     names = requested()
     resolved = {target: resolve.pacman_resolve(PROFILE / "pacman.conf", contents, names[target]) for target in TARGETS}
-    lock = resolve.build_lock(inputs, contents, names, resolved, recipe_at(args.recipe_revision), signature_policy())
+    lock = resolve.build_lock(inputs, contents, names, resolved,
+                              resolve.recipe_of((ROOT / resolve.RECIPE).read_bytes()), signature_policy())
     # The output only appears once it is complete and has passed every check.
     part = args.output.with_name(args.output.name + ".part")
     part.write_bytes(serialize(lock))
@@ -65,7 +55,6 @@ def main() -> int:
     make = commands.add_parser("write")
     make.add_argument("--inputs", type=Path, default=ROOT / "image/inputs.json")
     make.add_argument("--indexes", type=Path, required=True)
-    make.add_argument("--recipe-revision", default="HEAD")
     make.add_argument("--output", type=Path, required=True)
     compare = commands.add_parser("compare")
     compare.add_argument("reviewed", type=Path)
