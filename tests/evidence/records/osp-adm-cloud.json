@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osp_adm_cloud.py",
-    "revision": "bd8b3860a9edea94692fc997a7e64c8b724653055f45835f3eac0618cf0e8570"
+    "revision": "c80d378a960fc3791c448417649fb37e9c356adb2f5e01a324978770a1ff67aa"
   },
   "cases": [
     {

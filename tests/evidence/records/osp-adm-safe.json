@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/osp_adm_safe.py",
-    "revision": "6efbd652f17bcce2d0e00986e7a5388d9e8706e434c67607572952808f3a6360"
+    "revision": "24099bb30433d917b5cb01ed60b70cc9f09e0031cd2c79e0e7297114f375d224"
   },
   "cases": [
     {
@@ -52,7 +52,7 @@
     {
       "id": "without-consent",
       "role": "contrasting",
-      "situation": "Leave out the owner's approval, the actions and the way back. Then ask for a device that nobody declared.",
+      "situation": "Leave out the owner's approval, the actions, the way back and the word on costs. Then ask for a device that nobody declared.",
       "inputs": {
         "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
       },
@@ -62,6 +62,7 @@
         "refused": {
           "actions": "blocked",
           "approval": "blocked",
+          "assumedCosts": "forbidden",
           "disposable": "blocked",
           "restoration": "blocked"
         },
@@ -72,6 +73,7 @@
         "refused": {
           "actions": "blocked",
           "approval": "blocked",
+          "assumedCosts": "forbidden",
           "disposable": "blocked",
           "restoration": "blocked"
         },

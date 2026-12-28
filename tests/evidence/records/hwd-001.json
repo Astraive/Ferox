@@ -10,7 +10,7 @@
   },
   "procedure": {
     "id": "tests/evidence/cases/hwd_001.py",
-    "revision": "e6356a9a856e7424b9e1cac4055338e068e253797346ff406578127cba75fdd8"
+    "revision": "3ec69eb1c8f0b4db62c9b9b5c6505d73222ba4894d29dfa0461f60daf32a3bfa"
   },
   "cases": [
     {
@@ -71,9 +71,10 @@
     {
       "id": "gaps",
       "role": "contrasting",
-      "situation": "Withhold one receipt, use the other firmware's instead, and ask for a computer, an encrypted root, Secure Boot and a speech review.",
+      "situation": "Withhold one receipt, use the other firmware's instead, offer the installation on the proposed guest with disks to the admitted one, and ask for a computer, an encrypted root, Secure Boot and a speech review.",
       "inputs": {
         "tests/boot/observed/boot-bios-receipts.json": "d006f89b35c210f44a11dd0f85b54c551af41943872b3ed2d04e74370874635a",
+        "tests/installer/observed/install-bios-receipts.json": "c35ed07fdea10c916539fb758e10506650a60989ccc1ca9785055aa56a238f93",
         "docs/project/evidence/targets.json": "813df63b3bea07bd55af18e80491593936743582dc685ad8bbeb4f12ad2c0d10"
       },
       "outputs": {},
@@ -83,7 +84,8 @@
         "computer": "not-admitted",
         "driversInAGuest": "not-covered",
         "encryptedRoot": "not-admitted",
-        "otherFirmware": "other-machine",
+        "guestWithDisks": "other-target",
+        "otherFirmware": "other-target, other-machine",
         "secureBoot": "not-admitted",
         "speech": "not-admitted",
         "withheld": "Not run"
@@ -93,7 +95,8 @@
         "computer": "not-admitted",
         "driversInAGuest": "not-covered",
         "encryptedRoot": "not-admitted",
-        "otherFirmware": "other-machine",
+        "guestWithDisks": "other-target",
+        "otherFirmware": "other-target, other-machine",
         "secureBoot": "not-admitted",
         "speech": "not-admitted",
         "withheld": "Not run"

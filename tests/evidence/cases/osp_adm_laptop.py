@@ -23,7 +23,7 @@ def guest_is_no_laptop(work):
     known = table(work, lambda document: admit(document, "laptop-1", "Example Laptop 1", "revision A"))
 
     def guest(name):
-        return receipt(f"LAPTOP/{name}", "vm", "Example Laptop 1, revision A, as a guest")
+        return receipt("laptop-1", f"LAPTOP/{name}", "vm", "Example Laptop 1, revision A, as a guest")
     return {"suspend": asked(known, "laptop-1", "suspend-and-battery", guest("suspend-and-battery")),
             "display": asked(known, "laptop-1", "internal-display", guest("internal-display")),
             "withoutReceipt": asked(known, "laptop-1", "suspend-and-battery"),

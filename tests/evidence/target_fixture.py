@@ -24,8 +24,8 @@ def admit(document: dict, identity: str, *machine: str) -> None:
                                    decision="https://github.com/Astraive/Ferox/issues/464#madeup-1")
 
 
-def receipt(criterion: str, modality: str, configuration: str, verdict: str = "Pass") -> dict:
-    return {"criterionId": criterion, "target": {"modality": modality, "configuration": configuration},
+def receipt(target: str, criterion: str, modality: str, configuration: str, verdict: str = "Pass") -> dict:
+    return {"criterionId": criterion, "target": {"id": target, "modality": modality, "configuration": configuration},
             "observation": {"verdict": verdict}, "subject": {"sha256": "0" * 64}, "source": {"revision": "0" * 40}}
 
 

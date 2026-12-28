@@ -12,7 +12,7 @@ MACHINE = ("Example Laptop 1", "board revision 1.2", "firmware 7")
                   expected="The receipt counts for this revision.", require={"verdict": "Pass"}, inputs=(TABLE,))
 def tested_revision(work):
     known = table(work, lambda document: admit(document, "laptop-1", *MACHINE))
-    return {"verdict": asked(known, "laptop-1", "audio", receipt("LAPTOP/audio", "physical", ", ".join(MACHINE)))}
+    return {"verdict": asked(known, "laptop-1", "audio", receipt("laptop-1", "LAPTOP/audio", "physical", ", ".join(MACHINE)))}
 
 
 @ticket.contrasting("Offer receipts of other revisions with the same name on the box, and one with the name alone.",
@@ -24,4 +24,4 @@ def same_name(work):
     offered = {"nextRevision": "Example Laptop 1, board revision 1.3, firmware 7",
                "longerNumber": "Example Laptop 1, board revision 1.2.1, firmware 7",
                "otherFirmware": "Example Laptop 1, board revision 1.2, firmware 71", "nameAlone": "Example Laptop 1"}
-    return {name: asked(known, "laptop-1", "audio", receipt("LAPTOP/audio", "physical", text)) for name, text in offered.items()}
+    return {name: asked(known, "laptop-1", "audio", receipt("laptop-1", "LAPTOP/audio", "physical", text)) for name, text in offered.items()}

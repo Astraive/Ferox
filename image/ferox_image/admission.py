@@ -7,7 +7,7 @@ from collections.abc import Mapping
 import re
 
 from .documents import Diagnostic, Refusal, parse_json, pointer, refuse
-from .lock import NAME, RELATIVE_PATH, Fields
+from .lock import MISSING, NAME, RELATIVE_PATH, Fields
 
 KIND = "ferox-hardware-targets"
 MODALITIES = ("vm", "physical", "cloud")
@@ -18,12 +18,14 @@ DECISION = r"https://github\.com/Astraive/Ferox/(?:issues|pull)/\d+#[a-z]+-?\d+"
 
 # Things that name one computer, its place or its user. They are refused also inside a field that may be shared.
 PRIVATE = {
-    "a hardware or network address": r"(?i)\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b|\b\d{1,3}(?:\.\d{1,3}){3}\b",
+    "a hardware or network address": r"(?i)\b[0-9a-f]{2}(?:[:-][0-9a-f]{2}){5}\b|\b\d{1,3}(?:\.\d{1,3}){3}\b"
+        r"|(?<![\w:])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?::[0-9a-f:]*)(?!\w)",
     "a unique number": r"(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b",
     "an e-mail address": r"\S+@\S+\.\S+",
-    "a path in a home directory": r"/(?:home|root|Users)/",
+    "a path in a home directory": r"(?i)[/\\](?:home|root|users)[/\\]|~[/\\]",
     "more than one line": r"[\r\n]",
 }
+LONGEST = 200  # characters of a value that may be shared; a log or a list is longer
 
 
 def decode(data: bytes) -> dict:
@@ -121,8 +123,11 @@ def verdict(table: Mapping, target: str, function: str, receipt: Mapping | None 
     answer = {"target": target, "function": function, "scope": group["scope"], "supported": False}
     if receipt is None:
         return {**answer, "verdict": "Not run"}
+    check_shape(receipt)
     found = []
     seen = receipt["target"]
+    if seen["id"] != target:  # another machine can have every value of this one, and more
+        found.append(Diagnostic("other-target", "/target/id", "the receipt is about another target", seen["id"], (target,)))
     if receipt["criterionId"] not in wanted["criteria"]:
         found.append(Diagnostic("other-function", "/criterionId", "the receipt is about something else",
                                 receipt["criterionId"], tuple(wanted["criteria"])))
@@ -131,7 +136,7 @@ def verdict(table: Mapping, target: str, function: str, receipt: Mapping | None 
                                 seen["modality"], tuple(wanted["evidence"])))
     # As whole words, or 8.2.2 would also be found in 8.2.20.
     other = tuple(value for value in row["machine"]
-                  if not re.search(rf"(?<![\w.-]){re.escape(value)}(?![\w-]|\.\d)", seen.get("configuration") or ""))
+                  if not re.search(rf"(?<![\w.-]){re.escape(value)}(?![\w-]|\.\d)", seen["configuration"]))
     if other:
         found.append(Diagnostic("other-machine", "/target/configuration",
                                 "the receipt comes from another machine or revision", target, other))
@@ -141,9 +146,31 @@ def verdict(table: Mapping, target: str, function: str, receipt: Mapping | None 
             "revision": receipt["source"]["revision"]}
 
 
+def check_shape(receipt: object) -> None:
+    """What a verdict reads of a receipt has to be there. scripts/validate-verification-receipt.py checks all of its form."""
+    found: list[Diagnostic] = []
+    top = Fields(found, receipt, (), "criterionId source subject target observation", "schemaVersion procedure dispositions")
+    top.text("criterionId")
+    for name, required, optional in (("source", "revision", ""), ("target", "id modality configuration", ""),
+                                     ("observation", "verdict", "capturedAt evidencePointer result limitations rationale")):
+        part = Fields(found, top.value.get(name, MISSING), (name,), required, optional)
+        for key in required.split():
+            part.text(key)
+    Fields(found, top.value.get("subject", MISSING), ("subject",), "", "kind identity sha256").optional_text("sha256")
+    if found:
+        raise Refusal(found)
+
+
+def an_object(value: object) -> Mapping:
+    if not isinstance(value, dict):
+        raise refuse("wrong-type", "/", "must be an object")
+    return value
+
+
 def intake(table: Mapping, request: Mapping) -> dict:
     """Is a request to test on a real computer or in a cloud complete enough to ask the owner? It never admits one."""
-    row = table["targets"].get(request.get("target"))
+    name = an_object(request).get("target")
+    row = table["targets"].get(name) if isinstance(name, str) else None
     if row is None:
         raise refuse("unknown-target", "/target", "nobody declared this target", subject=str(request.get("target")))
     if row["status"] == "excluded":
@@ -164,11 +191,13 @@ def shareable(table: Mapping, record: Mapping) -> dict:
     """The record, if every field of it may leave the lab. One that may not refuses the whole record."""
     allowed, never = table["sharing"]["allowed"], table["sharing"]["never"]
     found = [Diagnostic("not-shareable", pointer(name), never.get(name, "it is not on the list of what may be shared"))
-             for name in record if name not in allowed]
+             for name in an_object(record) if name not in allowed]
     for name in record.keys() & allowed.keys():
         if not isinstance(record[name], str):
             found.append(Diagnostic("wrong-type", pointer(name), "must be a short text, not a collection of data"))
             continue
+        if len(record[name]) > LONGEST:
+            found.append(Diagnostic("too-long", pointer(name), f"must have at most {LONGEST} characters"))
         found += [Diagnostic("private-value", pointer(name), f"it holds {what}") for what, pattern in PRIVATE.items()
                   if re.search(pattern, record[name])]
     if found:

@@ -25,7 +25,7 @@ def own_evidence(work):
                              "plug": "not-covered", "refused": {"hostPort": "blocked", "cable": "blocked"}}, inputs=(TABLE,))
 def plug_is_no_promise(work):
     known = table(work, lambda document: admit(document, "dock-1", "Example Dock 1", "firmware 3"))
-    seen = receipt("DOCK/usb-data", "physical", "Example Dock 1, firmware 3, USB-C")
+    seen = receipt("dock-1", "DOCK/usb-data", "physical", "Example Dock 1, firmware 3, USB-C")
     return {"data": asked(known, "dock-1", "usb-data", seen), "display": asked(known, "dock-1", "display-output", seen),
             "charging": asked(known, "dock-1", "charging", seen), "displayAlone": asked(known, "dock-1", "display-output"),
             "plug": asked(known, "dock-1", "every-usb-c-port", seen), **intake(known, "dock-1", hostPort=None, cable=None)}
