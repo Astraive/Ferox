@@ -33,7 +33,7 @@ RECORD, DEVICES = "/run/initramfs/live-root", "/run/initramfs/live-devices"
 HOOK = "image/profile/airootfs/etc/initcpio/hooks/ferox-live"
 LABEL, OTHER = "FEROX_010A1", "2001-01-01-00-00-00-00"  # the label of the ISO, and an identity that it does not have
 OTHER_IMAGE = "0" * 64
-STAGES = ["entry", "options", "medium", "payload", "contents", "format", "root", "init", "handover", "started"]
+STAGES = ["mounts", "entry", "options", "medium", "payload", "contents", "format", "root", "init", "handover", "started"]
 PAYLOAD, DIGEST = "/ferox/x86_64/airootfs.sfs", "/ferox/x86_64/airootfs.sha512"
 UPPER, LOWER = "/run/archiso/cowspace/upperdir", "/run/archiso/airootfs"
 DIRECT = ("QEMU loaded the kernel and the initramfs itself. No firmware, boot loader or boot entry of the ISO was used.",)
@@ -102,9 +102,9 @@ class Lab:
     def start(self, name: str, append: str = "", disks=None, **options):
         print(f"--- start {name}", flush=True)
         args = self.cases.args
-        vm = SerialVM(firmware=args.firmware, accel=args.accel, memory=args.memory, out_dir=args.out / name,
-                      kernel=self.work / "vmlinuz-linux", initramfs=self.work / "initramfs-linux.img",
-                      append=f"{self.command} {append}", disks=disks or (self.witness,), **options)
+        vm = SerialVM(**{"firmware": args.firmware, "accel": args.accel, "memory": args.memory, "out_dir": args.out / name,
+                         "kernel": self.work / "vmlinuz-linux", "initramfs": self.work / "initramfs-linux.img",
+                         "append": f"{self.command} {append}", "disks": disks or (self.witness,), **options})
         self.cases.identity = vm.identity
         with vm:
             yield vm
@@ -603,7 +603,7 @@ def broken_roots(cases):
              "/sbin/init needs /lib64/ld-linux-x86-64.so.2, and the root has none that can be started", limits=mock, iso=lab.iso,
              act=lambda vm: lab.replace_mount(vm, '*" overlay "*', '/usr/bin/mount.real "$@" && rm "$(readlink -f '
                                                                  '/sysroot/lib64/ld-linux-x86-64.so.2)"'),
-             also=lambda vm: {"stagesKept": trace(lab.early(vm, f"cat {RECORD}"))["stages"]}, more={"stagesKept": STAGES[:7]})
+             also=lambda vm: {"stagesKept": trace(lab.early(vm, f"cat {RECORD}"))["stages"]}, more={"stagesKept": [*STAGES[:8], "cleanup"]})
 
 
 def corrected(cases):

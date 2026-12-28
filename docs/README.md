@@ -27,4 +27,5 @@ Ferox is at the design stage, with a first prototype image. Start with the produ
 - [Installed system](architecture/installed-system.md): where an installation writes, and what it leaves out. Proposed.
 - [Rollback boundary](architecture/rollback-boundary.md): what a restore takes back, and what stays. Proposed.
 - [Live root](architecture/live-root.md): how the initramfs finds, checks and mounts the root, and where a start stops.
+- [Early mounts](architecture/early-mounts.md): what the initramfs checks before it looks for the root, and what survives the switch to it.
 - [Contributor evidence preflight](guides/contributor-evidence-preflight.md): verify scope and reproduce sample receipts from a fresh checkout.
