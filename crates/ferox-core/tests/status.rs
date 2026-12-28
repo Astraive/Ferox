@@ -292,7 +292,12 @@ fn what_an_optional_part_leaves_behind_is_stopped() {
     }
 
     // One that left the group cannot be stopped with it. The answer does not wait for it.
-    system.program("scud", "printf 0.3; setsid sleep 2 & exit 0");
+    // It has to have left before the program ends, or it is stopped like the others.
+    let left = system.0.path().join("left");
+    let left = left.display();
+    let behind =
+        format!("setsid sh -c '>{left}; sleep 2' & until [ -e {left} ]; do sleep 0.01; done");
+    system.program("scud", &format!("printf 0.3; {behind}; exit 0"));
     let version = &system.status().components[0].version;
     assert!(
         reason(version).ends_with("scud ended, and its output did not"),

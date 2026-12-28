@@ -1,0 +1,156 @@
+{
+  "contract": "The messages between the host and the adapter for Scud, written by hand from docs/architecture/consumer-contract.md and Scud's reference.",
+  "owners": {
+    "ferox": [
+      "request",
+      "plan",
+      "scope",
+      "which surface is used"
+    ],
+    "scud": [
+      "providerPlan",
+      "category",
+      "the packages and their dependencies"
+    ]
+  },
+  "conversation": [
+    {
+      "host": {
+        "message": "hello",
+        "versions": {
+          "from": 1,
+          "to": 1
+        }
+      },
+      "provider": {
+        "message": "hello",
+        "provider": "scud",
+        "versions": {
+          "from": 1,
+          "to": 1
+        },
+        "capabilities": [
+          "install-reasons",
+          "observed-outcome",
+          "preview-writes-nothing",
+          "root-identity",
+          "stable-plan-id"
+        ]
+      },
+      "meaning": "agreed"
+    },
+    {
+      "host": {
+        "message": "preview",
+        "version": 1,
+        "request": "first",
+        "plan": "sha256:a7937b64b8caa58f03721bb6bacf5c78cb235febe0e70b1b84cd99541461a08e",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "change": {
+          "kind": "install",
+          "package": "tree"
+        }
+      },
+      "provider": {
+        "message": "previewed",
+        "request": "first",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "providerPlan": "<plan of scud>"
+      },
+      "meaning": "previewed"
+    },
+    {
+      "host": {
+        "message": "preview",
+        "version": 1,
+        "request": "again",
+        "plan": "sha256:b4c9e14061c2fd453b36700e3b0da008db2189c711ac629f0f583089164e267d",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "change": {
+          "kind": "install",
+          "package": "tree"
+        }
+      },
+      "provider": {
+        "message": "previewed",
+        "request": "again",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "providerPlan": "<plan of scud>"
+      },
+      "meaning": "previewed"
+    },
+    {
+      "host": {
+        "message": "preview",
+        "version": 1,
+        "request": "held-by-scud",
+        "plan": "sha256:c457d60471904018972e2d2489c880a996b37c347f9d7f904ebf93ba667cfe2b",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "change": {
+          "kind": "remove",
+          "package": "glibc"
+        }
+      },
+      "provider": {
+        "message": "failed",
+        "request": "held-by-scud",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "category": "plan-blocked",
+        "detail": "<words>"
+      },
+      "meaning": "ended"
+    },
+    {
+      "host": {
+        "message": "preview",
+        "version": 1,
+        "request": "unknown",
+        "plan": "sha256:b23a6a8439c0dde5515893e7c90c1e3233b8616e634470f20dc4928bcf3609bc",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "change": {
+          "kind": "install",
+          "package": "no-such-package-anywhere"
+        }
+      },
+      "provider": {
+        "message": "failed",
+        "request": "unknown",
+        "scope": {
+          "installation": "this-machine",
+          "root": "host"
+        },
+        "category": "package-not-found",
+        "detail": "<words>"
+      },
+      "meaning": "ended"
+    },
+    {
+      "notAsked": {
+        "missingCapabilities": [
+          "scoped-cancel"
+        ]
+      }
+    }
+  ]
+}

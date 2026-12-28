@@ -1,0 +1,81 @@
+{
+  "comparison": "inventory-rejoin",
+  "control": {
+    "calls": [
+      "--json list"
+    ],
+    "comparison": {
+      "dependencies": [
+        "glibc"
+      ],
+      "differences": [],
+      "keptExplicit": [
+        "nano"
+      ],
+      "mayOfferCleanup": true,
+      "native": "sha256:f4827a17bd3d5a26d8728cc547a43d49b8c8482c6e4610fb1990b3441bd7ee4f",
+      "provider": "sha256:a64c881f935f7c60968fdf0c622065177d6024ea5c190420f7adda5e8b738c6f",
+      "unknownReason": []
+    },
+    "operation": "inventory",
+    "profileClaims": 0,
+    "provider": {
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    },
+    "target": "a made-up database of pacman and a stand-in; the run with the real ones is in the job `scud`"
+  },
+  "negative": {
+    "calls": [
+      "--json list"
+    ],
+    "comparison": {
+      "dependencies": [],
+      "differences": [
+        {
+          "native": {
+            "architecture": "x86_64",
+            "reason": "dependency",
+            "version": "2:2.42+r17-1"
+          },
+          "package": "glibc",
+          "provider": {
+            "architecture": "x86_64",
+            "reason": "unknown",
+            "version": "2:2.42+r17-1"
+          }
+        },
+        {
+          "native": {
+            "architecture": "x86_64",
+            "reason": "explicit",
+            "version": "8.7-1"
+          },
+          "package": "nano",
+          "provider": {
+            "architecture": "i686",
+            "reason": "explicit",
+            "version": "8.7-1"
+          }
+        }
+      ],
+      "keptExplicit": [
+        "nano"
+      ],
+      "mayOfferCleanup": false,
+      "native": "sha256:f4827a17bd3d5a26d8728cc547a43d49b8c8482c6e4610fb1990b3441bd7ee4f",
+      "provider": "sha256:dd7573f6bea002fe643e0a69f1f4481cd8783682573162156f6b4731f2a7e9e5",
+      "unknownReason": [
+        "glibc"
+      ]
+    },
+    "operation": "inventory",
+    "profileClaims": 0,
+    "provider": {
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    },
+    "target": "a made-up database of pacman and a stand-in; the run with the real ones is in the job `scud`"
+  },
+  "ticket": "BRG-013"
+}

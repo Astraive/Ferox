@@ -1,0 +1,16 @@
+[
+  {
+    "operationId": "01-jq-example",
+    "plan": {
+      "id": "1-0a1b2c3d-4e5f6071-8293a4b5-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "target": {
+        "environmentId": "native",
+        "backend": "pacman",
+        "scope": "system"
+      }
+    },
+    "outcome": {
+      "state": "succeeded"
+    }
+  }
+]

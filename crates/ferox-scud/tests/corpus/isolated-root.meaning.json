@@ -1,0 +1,7 @@
+[
+  {
+    "environmentId": "01-ubuntu-example",
+    "scope": "user",
+    "state": "ready"
+  }
+]

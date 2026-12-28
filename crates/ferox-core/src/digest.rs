@@ -1,4 +1,4 @@
-use std::fmt;
+use std::{fmt, str::FromStr};
 
 use serde::{Deserialize, Serialize, ser::Error as _};
 use serde_json::Value;
@@ -44,6 +44,14 @@ impl TryFrom<String> for Digest {
                     .all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
         });
         valid.then_some(Self(text)).ok_or(DigestError)
+    }
+}
+
+impl FromStr for Digest {
+    type Err = DigestError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        text.to_owned().try_into()
     }
 }
 
@@ -120,7 +128,7 @@ mod tests {
     fn the_form_is_the_usual_one_and_no_other_is_read() {
         let empty = "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
         assert_eq!(Digest::of("").as_str(), empty);
-        assert!(Digest::try_from(empty.to_owned()).is_ok());
+        assert!(empty.parse::<Digest>().is_ok());
         for text in ["", "sha256:", &empty[7..], &empty.to_uppercase()] {
             assert!(Digest::try_from(text.to_owned()).is_err(), "{text}");
         }

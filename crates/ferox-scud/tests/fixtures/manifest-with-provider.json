@@ -1,0 +1,20 @@
+{
+  "extensions": {
+    "ticket": "BRG-008"
+  },
+  "surfaces": [
+    "discovery",
+    "inventory"
+  ],
+  "fixtureRevision": "sha256:9687776e7be3612a65a009bf7829023c2fb92055f20a0c95fb44caa49e64706a",
+  "provider": {
+    "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04",
+    "artifact": "sha256:5d6cba94a92204509bd03eee5005bcc51e3e2bab04da81fbff893902936277c0",
+    "displayVersion": "scud 1.0.0",
+    "name": "scud"
+  },
+  "architecture": "x86_64",
+  "hostImage": "sha256:4a9ee9d0805f5d4585b5b29d2d10255b257e663b1ab15a9766e5c9c0d3d0cade",
+  "schemaVersion": 1,
+  "kind": "ferox-compatibility-manifest"
+}

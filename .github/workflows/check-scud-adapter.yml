@@ -1,0 +1,94 @@
+name: Check Ferox against a pinned Scud
+'on':
+  pull_request:
+    paths: &paths
+      - crates/ferox-core/**
+      - crates/ferox-scud/**
+      - crates/ferox-updates/**
+      - Cargo.*
+      - rust-toolchain.toml
+      - .github/workflows/check-scud-adapter.yml
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: check-scud-adapter-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  scud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit itself, not GitHub's temporary merge, so that receipts name a real revision.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Read the pinned revision
+        id: pin
+        run: echo "revision=$(jq -er .extensions.revision crates/ferox-scud/interfaces/scud.json)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Astraive/Scud
+          ref: ${{ steps.pin.outputs.revision }}
+          path: target/scud-source
+          persist-credentials: false
+
+      - name: Compare the made-up examples with Scud's schema at this revision
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --requirement tests/verification/requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -B - <<'PYTHON'
+          import hashlib, json, jsonschema
+          from pathlib import Path
+          corpus = Path("crates/ferox-scud/tests/corpus")
+          index = json.loads((corpus / "index.json").read_bytes())
+          schema = Path("target/scud-source", index["source"]["schema"]).read_bytes()
+          assert index["source"]["schemaDigest"] == "sha256:" + hashlib.sha256(schema).hexdigest()
+          validator = jsonschema.Draft202012Validator(json.loads(schema))
+          for vector in index["vectors"]:
+              validator.validate(json.loads((corpus / f"{vector['name']}.wire.json").read_bytes()))
+              print(vector["name"], "follows the schema")
+          PYTHON
+
+      - name: Build the test of Ferox
+        run: |
+          rustup toolchain install
+          tests=$(cargo test --locked --no-run --package ferox-updates --test provider_transcript --message-format json \
+            | jq -r 'select(.executable != null) | .executable')
+          echo "TESTS=$tests" >> "$GITHUB_ENV"
+
+      - name: Say what is missing, and start nothing else
+        run: |
+          status=0
+          python3 -B crates/ferox-updates/tests/arch-root/pinned_scud.py --source target/scud-source \
+            --scud target/scud-source/target/release/scud --tests "$TESTS" --out "$RUNNER_TEMP/without" || status=$?
+          test "$status" = 2
+          jq -e '.observation.verdict == "Not run" and (.observation.rationale | contains("the build of Scud"))' \
+            "$RUNNER_TEMP"/without/*.json
+
+      - name: Build Scud
+        working-directory: target/scud-source
+        run: rustup toolchain install && cargo build --release --locked --bin scud
+
+      - name: Ask the real Scud in the pinned Arch root
+        run: |
+          # Arch lets an ordinary user make a user namespace, and Ubuntu does not. This machine is thrown away.
+          sudo sysctl -q kernel.apparmor_restrict_unprivileged_userns=0
+          git config --global --add safe.directory '*' && sudo git config --global --add safe.directory '*'
+          sudo --preserve-env=GITHUB_RUN_ID,GITHUB_SERVER_URL,GITHUB_REPOSITORY,GITHUB_RUN_ATTEMPT \
+            python3 -B crates/ferox-updates/tests/arch-root/pinned_scud.py --source target/scud-source \
+            --scud target/scud-source/target/release/scud --tests "$TESTS" --out "$RUNNER_TEMP/receipts"
+          for receipt in "$RUNNER_TEMP"/{without,receipts}/*-receipt.json; do
+            "$RUNNER_TEMP/venv/bin/python" -B scripts/validate-verification-receipt.py "$receipt"
+          done

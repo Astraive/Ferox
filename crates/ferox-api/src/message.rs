@@ -1,11 +1,13 @@
 use std::fmt;
 
-use ferox_core::{OperationId, Redacted};
+use ferox_core::{Digest, OperationId, Redacted};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 
+use crate::{Consent, PackageChange, Reconciliation};
+
 /// The version of the protocol that this crate speaks.
-pub const PROTOCOL: Protocol = Protocol { major: 1, minor: 0 };
+pub const PROTOCOL: Protocol = Protocol { major: 1, minor: 1 };
 
 /// Another `major` is another protocol. A higher `minor` has more operations or more fields in
 /// `hello`, and changes nothing that was there. An answer that is a document, such as a status or a
@@ -58,6 +60,10 @@ pub enum ErrorCode {
     TooLarge,
     UnknownOperation,
     NotAllowed,
+    /// The server has too much to do, or another program works on the same root. Ask again later.
+    Busy,
+    /// The plan is not waiting for a yes, or the system changed since it was made. Make a new one.
+    Stale,
     /// The request was understood and could not be answered.
     Failed,
     /// A code of a later minor version.
@@ -65,18 +71,40 @@ pub enum ErrorCode {
     Other,
 }
 
-/// All operations of this version. Each only reads.
+/// All operations of this version.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Request {
     Hello,
     Status,
     OperationRecord { id: OperationId },
+    History { before: Option<OperationId> },
+    Diagnosis { id: OperationId },
+    PreviewPackages(PackageChange),
+    WaitingPlan { fingerprint: Digest },
+    Approve(Consent),
+    Reconcile(Reconciliation),
 }
 
 pub(crate) const HELLO: &str = "hello";
 pub(crate) const STATUS: &str = "status";
 pub(crate) const OPERATION_RECORD: &str = "operationRecord";
-pub(crate) const OPERATIONS: [&str; 3] = [HELLO, STATUS, OPERATION_RECORD];
+pub(crate) const HISTORY: &str = "history";
+pub(crate) const DIAGNOSIS: &str = "diagnosis";
+pub(crate) const PREVIEW_PACKAGES: &str = "previewPackages";
+pub(crate) const WAITING_PLAN: &str = "waitingPlan";
+pub(crate) const APPROVE: &str = "approve";
+pub(crate) const RECONCILE: &str = "reconcile";
+pub(crate) const OPERATIONS: [&str; 9] = [
+    HELLO,
+    STATUS,
+    OPERATION_RECORD,
+    HISTORY,
+    DIAGNOSIS,
+    PREVIEW_PACKAGES,
+    WAITING_PLAN,
+    APPROVE,
+    RECONCILE,
+];
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -84,8 +112,20 @@ struct NoParameters {}
 
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct RecordParameters {
+struct OfOperation {
     id: OperationId,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HistoryParameters {
+    before: Option<OperationId>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PlanParameters {
+    fingerprint: Digest,
 }
 
 impl Request {
@@ -94,15 +134,30 @@ impl Request {
             Self::Hello => HELLO,
             Self::Status => STATUS,
             Self::OperationRecord { .. } => OPERATION_RECORD,
+            Self::History { .. } => HISTORY,
+            Self::Diagnosis { .. } => DIAGNOSIS,
+            Self::PreviewPackages(_) => PREVIEW_PACKAGES,
+            Self::WaitingPlan { .. } => WAITING_PLAN,
+            Self::Approve(_) => APPROVE,
+            Self::Reconcile(_) => RECONCILE,
         }
     }
 
     pub fn encode(&self, id: u64) -> Result<Vec<u8>, serde_json::Error> {
         let parameters = match self {
             Self::Hello | Self::Status => serde_json::to_value(NoParameters {}),
-            Self::OperationRecord { id } => {
-                serde_json::to_value(RecordParameters { id: id.clone() })
+            Self::OperationRecord { id } | Self::Diagnosis { id } => {
+                serde_json::to_value(OfOperation { id: id.clone() })
             }
+            Self::History { before } => serde_json::to_value(HistoryParameters {
+                before: before.clone(),
+            }),
+            Self::PreviewPackages(change) => serde_json::to_value(change),
+            Self::WaitingPlan { fingerprint } => serde_json::to_value(PlanParameters {
+                fingerprint: fingerprint.clone(),
+            }),
+            Self::Approve(consent) => serde_json::to_value(consent),
+            Self::Reconcile(reconciliation) => serde_json::to_value(reconciliation),
         }?;
         serde_json::to_vec(&RequestMessage {
             protocol: PROTOCOL,
@@ -132,8 +187,17 @@ impl Request {
             HELLO => parse::<NoParameters>(parameters).map(|_| Self::Hello),
             STATUS => parse::<NoParameters>(parameters).map(|_| Self::Status),
             OPERATION_RECORD => {
-                parse(parameters).map(|RecordParameters { id }| Self::OperationRecord { id })
+                parse(parameters).map(|OfOperation { id }| Self::OperationRecord { id })
             }
+            HISTORY => {
+                parse(parameters).map(|HistoryParameters { before }| Self::History { before })
+            }
+            DIAGNOSIS => parse(parameters).map(|OfOperation { id }| Self::Diagnosis { id }),
+            PREVIEW_PACKAGES => parse(parameters).map(Self::PreviewPackages),
+            WAITING_PLAN => parse(parameters)
+                .map(|PlanParameters { fingerprint }| Self::WaitingPlan { fingerprint }),
+            APPROVE => parse(parameters).map(Self::Approve),
+            RECONCILE => parse(parameters).map(Self::Reconcile),
             other => {
                 let message = format!("there is no operation `{other}`");
                 return Err((Some(id), Refusal::new(ErrorCode::UnknownOperation, message)));

@@ -1,0 +1,32 @@
+{
+  "kind": "ferox-provider-interface",
+  "schemaVersion": 1,
+  "provider": "scud",
+  "surfaces": {
+    "discovery": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      }
+    },
+    "inventory": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "install-reasons"
+      ]
+    },
+    "preview": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "preview-writes-nothing",
+        "stable-plan-id"
+      ]
+    }
+  }
+}

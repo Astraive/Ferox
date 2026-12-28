@@ -1,0 +1,34 @@
+{
+  "comparison": "pin-validity",
+  "control": {
+    "afterTheAuthorityChanged": {
+      "newDecision": {
+        "declaration": "sha256:626e3b1de760aab74db2a23f36afa79fca18705adbd3fe3379c7035c3210ffdc",
+        "policy": "test-2"
+      },
+      "oldDecision": "nobody has admitted the surface inventory under the present rules"
+    },
+    "at": "2026-12-28T23:59:59Z",
+    "calls": "none: this only reads the documents",
+    "first": {
+      "declaration": "sha256:4c34be22cb80cfbcdcef894439131d34d8c802631d34079efc08b2a7f505b3fd",
+      "policy": "test-1"
+    },
+    "operation": "inventory",
+    "provider": {
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    }
+  },
+  "negative": {
+    "calls": [],
+    "expired": "the admission expired at 2026-12-29T00:00:00Z",
+    "operation": "inventory",
+    "provider": {
+      "artifact": "sha256:20750e39f1b89ec06f47aca19fe915501870549269e9180c57d5a0eab6ccfd1a",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    },
+    "unknownTime": "the time is not known, so nobody can say whether the admission still counts"
+  },
+  "ticket": "BRG-011"
+}

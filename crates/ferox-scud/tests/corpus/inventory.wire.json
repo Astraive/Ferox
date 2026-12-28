@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "operation": "inventory",
+  "status": "success",
+  "target": {
+    "environmentId": "native",
+    "name": "Native packages",
+    "backend": "pacman",
+    "scope": "system",
+    "generation": null
+  },
+  "payload": {
+    "intents": [],
+    "current": true,
+    "generation": 3,
+    "firstObservedAt": "2026-12-15T10:18:02Z",
+    "observedAt": "2026-12-15T10:18:02Z",
+    "changes": [],
+    "packages": [
+      {
+        "name": "glibc",
+        "arch": "x86_64",
+        "versionRaw": "2:2.42+r17-1",
+        "reason": "dependency",
+        "ownership": "unmanaged"
+      },
+      {
+        "name": "nano",
+        "arch": "x86_64",
+        "versionRaw": "8.7-1",
+        "reason": "explicit",
+        "ownership": "unmanaged"
+      }
+    ]
+  },
+  "diagnostics": []
+}

@@ -1,0 +1,141 @@
+{
+  "ticket": "OSI-189",
+  "title": "Translate cancellation into a scoped coordination request",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "Two questions are open, and one is given up.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "host": "preview",
+          "request": "question-2",
+          "plan": "plan B"
+        },
+        {
+          "host": "cancel",
+          "request": "question-2"
+        },
+        {
+          "provider": {
+            "message": "cancelled",
+            "request": "question-2",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          }
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        }
+      ],
+      "expected": {
+        "/4/sent": {
+          "message": "cancel",
+          "version": 1,
+          "request": "question-2"
+        },
+        "/5/meaning/ended/ending": "cancelled",
+        "/6/meaning/previewed/request": "question-1"
+      }
+    },
+    {
+      "role": "control",
+      "situation": "The provider had made the change before it heard of the cancel.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "host": "cancel",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "result": "committed"
+          },
+          "root": [
+            "jq"
+          ]
+        }
+      ],
+      "expected": {
+        "/5/sent/request": "question-1",
+        "/6/meaning/ended/ending": "committedBeforeCancel",
+        "/6/record": [
+          "approved",
+          "applying",
+          {
+            "finished": "committed"
+          }
+        ]
+      }
+    }
+  ]
+}

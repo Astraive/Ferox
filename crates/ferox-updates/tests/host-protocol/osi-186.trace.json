@@ -1,0 +1,205 @@
+{
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider adds a note that the host does not know.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "previewed": {
+              "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+              "providerPlan": "provider plan 1",
+              "request": "question-1",
+              "scope": {
+                "installation": "this-machine",
+                "root": "host"
+              }
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "mirror": "a near one",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [
+            "approved",
+            "applying"
+          ],
+          "sent": {
+            "message": "apply",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        }
+      ]
+    },
+    {
+      "role": "control",
+      "situation": "The provider says that the host has to understand something new.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "incompatible": {
+              "mandatory": [
+                "split"
+              ],
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "mandatory": [
+              "split"
+            ],
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "split": [
+              "now",
+              "after a restart"
+            ]
+          },
+          "record": []
+        },
+        {
+          "held": {
+            "notWaiting": "question-1"
+          },
+          "record": [],
+          "says": "nothing was asked with the ID question-1, or it does not wait for this"
+        }
+      ]
+    }
+  ],
+  "contractVersion": 1,
+  "conversation": "sha256:a38c5b1868e303eb71af75670c3d437e57c676e20ff6ba604fd0abe5a2072cca",
+  "owners": "Ferox owns the request, the plan and the record of the operation. The provider owns what it sent: its plan, its progress and its claim.",
+  "provider": "a recording; no package was changed",
+  "ticket": "OSI-186",
+  "title": "Validate extension fields in the provider envelope"
+}

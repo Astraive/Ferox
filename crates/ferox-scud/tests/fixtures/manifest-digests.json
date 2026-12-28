@@ -1,0 +1,5 @@
+{
+  "note": "Made with Python: the SHA-256 of the sorted compact JSON.",
+  "hostOnly": "sha256:6e7d675f87ca1d807ce2c80cb3ef6f5627d15b38ec20e871a3f73cfb66a5c152",
+  "withProvider": "sha256:933e10309f71e0284d4a5317c4b22ace9aa3497915fce6f53419bcdc7330b6e2"
+}

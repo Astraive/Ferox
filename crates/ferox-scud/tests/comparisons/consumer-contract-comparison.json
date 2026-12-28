@@ -1,0 +1,78 @@
+{
+  "comparison": "consumer-contract",
+  "control": {
+    "calls": "none: this only reads the documents",
+    "holds": {
+      "discovery": [],
+      "inventory": [],
+      "isolatedRoots": [
+        {
+          "reason": "notOffered"
+        }
+      ],
+      "nativeExecution": [
+        {
+          "reason": "notOffered"
+        }
+      ],
+      "preview": [],
+      "recoveryReceipts": [
+        {
+          "reason": "notOffered"
+        }
+      ]
+    },
+    "operation": "every surface",
+    "provider": {
+      "artifact": "none: a described interface without a program",
+      "descriptor": "sha256:46a66bfac1a48970204dbdfe970b43e317cdac5b394de81c702062f922e1f8ff"
+    }
+  },
+  "negative": {
+    "calls": "none: this only reads the documents",
+    "holds": {
+      "discovery": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ],
+      "inventory": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ],
+      "isolatedRoots": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ],
+      "nativeExecution": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ],
+      "preview": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ],
+      "recoveryReceipts": [
+        {
+          "problem": "this is not a valid document: missing field `kind` at line 4 column 1",
+          "reason": "noDescriptor"
+        }
+      ]
+    },
+    "operation": "every surface",
+    "provider": {
+      "artifact": "none: a described interface without a program",
+      "descriptor": "sha256:a4798e99778b7d547c66ab81ac534b491e92cbebac29f8e06a95bbec5a47c3b1"
+    }
+  },
+  "ticket": "BRG-007"
+}

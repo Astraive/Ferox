@@ -1,0 +1,202 @@
+{
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The answer is about this machine and the root that was asked for.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "previewed": {
+              "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+              "providerPlan": "provider plan 1",
+              "request": "question-1",
+              "scope": {
+                "installation": "this-machine",
+                "root": "host"
+              }
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        }
+      ]
+    },
+    {
+      "role": "control",
+      "situation": "The answer is as it should be, and about another machine.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "quarantined": {
+              "expected": {
+                "installation": "this-machine",
+                "root": "host"
+              },
+              "found": {
+                "installation": "another-machine",
+                "root": "host"
+              },
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "another-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        },
+        {
+          "held": {
+            "notWaiting": "question-1"
+          },
+          "record": [],
+          "says": "nothing was asked with the ID question-1, or it does not wait for this"
+        },
+        {
+          "meaning": {
+            "orphan": {
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        }
+      ]
+    }
+  ],
+  "contractVersion": 1,
+  "conversation": "sha256:88b32d0c2dad6533b669d78c16ae6d88305d48b623bc0a0a5f5bae9bde9a5d90",
+  "owners": "Ferox owns the request, the plan and the record of the operation. The provider owns what it sent: its plan, its progress and its claim.",
+  "provider": "a recording; no package was changed",
+  "ticket": "OSI-184",
+  "title": "Validate the machine and root scope of package responses"
+}

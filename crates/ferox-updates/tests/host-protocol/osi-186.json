@@ -1,0 +1,121 @@
+{
+  "ticket": "OSI-186",
+  "title": "Validate extension fields in the provider envelope",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider adds a note that the host does not know.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1",
+            "mirror": "a near one"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        }
+      ],
+      "expected": {
+        "/3/meaning": {
+          "previewed": {
+            "request": "question-1",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        "/4/sent/message": "apply"
+      }
+    },
+    {
+      "role": "control",
+      "situation": "The provider says that the host has to understand something new.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1",
+            "split": [
+              "now",
+              "after a restart"
+            ],
+            "mandatory": [
+              "split"
+            ]
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        }
+      ],
+      "expected": {
+        "/3/meaning/incompatible": {
+          "request": "question-1",
+          "mandatory": [
+            "split"
+          ]
+        },
+        "/4/held/notWaiting": "question-1",
+        "/4/sent": null,
+        "/4/record": []
+      }
+    }
+  ]
+}

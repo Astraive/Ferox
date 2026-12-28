@@ -1,0 +1,183 @@
+{
+  "ticket": "OSI-187",
+  "title": "Keep provider progress separate from transaction decisions",
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "Progress comes in steps, and then the end.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "progress",
+            "request": "question-1",
+            "percent": 10
+          }
+        },
+        {
+          "provider": {
+            "message": "progress",
+            "request": "question-1",
+            "percent": 100
+          }
+        },
+        {
+          "provider": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "result": "committed"
+          },
+          "root": [
+            "jq"
+          ]
+        }
+      ],
+      "expected": {
+        "/4/record": [
+          "approved",
+          "applying"
+        ],
+        "/5/record": [
+          "approved",
+          "applying"
+        ],
+        "/6/record": [
+          "approved",
+          "applying"
+        ],
+        "/7/record": [
+          "approved",
+          "applying",
+          {
+            "finished": "committed"
+          }
+        ]
+      }
+    },
+    {
+      "role": "control",
+      "situation": "Progress says 100 percent, and the connection ends.",
+      "steps": [
+        {
+          "provider": {
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            },
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ]
+          }
+        },
+        {
+          "host": "preview",
+          "request": "question-1",
+          "plan": "plan A"
+        },
+        {
+          "provider": {
+            "message": "previewed",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "providerPlan": "provider plan 1"
+          }
+        },
+        {
+          "host": "apply",
+          "request": "question-1"
+        },
+        {
+          "provider": {
+            "message": "progress",
+            "request": "question-1",
+            "percent": 100
+          }
+        },
+        {
+          "host": "closed"
+        },
+        {
+          "provider": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "result": "committed"
+          },
+          "root": [
+            "jq"
+          ]
+        },
+        {
+          "host": "inspect"
+        }
+      ],
+      "expected": {
+        "/5/meaning/progress/percent": 100,
+        "/6/open": [
+          [
+            "question-1",
+            "unknown"
+          ]
+        ],
+        "/6/record": [
+          "approved",
+          "applying"
+        ],
+        "/7/meaning/orphan/request": "question-1",
+        "/7/record": [
+          "approved",
+          "applying"
+        ],
+        "/8/inspected/completion": null
+      }
+    }
+  ]
+}

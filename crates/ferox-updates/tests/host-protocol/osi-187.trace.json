@@ -1,0 +1,333 @@
+{
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "Progress comes in steps, and then the end.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "previewed": {
+              "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+              "providerPlan": "provider plan 1",
+              "request": "question-1",
+              "scope": {
+                "installation": "this-machine",
+                "root": "host"
+              }
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [
+            "approved",
+            "applying"
+          ],
+          "sent": {
+            "message": "apply",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "progress": {
+              "percent": 10,
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "progress",
+            "percent": 10,
+            "request": "question-1"
+          },
+          "record": [
+            "approved",
+            "applying"
+          ]
+        },
+        {
+          "meaning": {
+            "progress": {
+              "percent": 100,
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "progress",
+            "percent": 100,
+            "request": "question-1"
+          },
+          "record": [
+            "approved",
+            "applying"
+          ]
+        },
+        {
+          "meaning": {
+            "ended": {
+              "ending": {
+                "acknowledged": "committed"
+              },
+              "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "result": "committed",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": [
+            "approved",
+            "applying",
+            {
+              "finished": "committed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "control",
+      "situation": "Progress says 100 percent, and the connection ends.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "previewed": {
+              "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+              "providerPlan": "provider plan 1",
+              "request": "question-1",
+              "scope": {
+                "installation": "this-machine",
+                "root": "host"
+              }
+            }
+          },
+          "received": {
+            "message": "previewed",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [
+            "approved",
+            "applying"
+          ],
+          "sent": {
+            "message": "apply",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "providerPlan": "provider plan 1",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        },
+        {
+          "meaning": {
+            "progress": {
+              "percent": 100,
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "progress",
+            "percent": 100,
+            "request": "question-1"
+          },
+          "record": [
+            "approved",
+            "applying"
+          ]
+        },
+        {
+          "open": [
+            [
+              "question-1",
+              "unknown"
+            ]
+          ],
+          "record": [
+            "approved",
+            "applying"
+          ]
+        },
+        {
+          "meaning": {
+            "orphan": {
+              "request": "question-1"
+            }
+          },
+          "received": {
+            "message": "acknowledged",
+            "request": "question-1",
+            "result": "committed",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            }
+          },
+          "record": [
+            "approved",
+            "applying"
+          ]
+        },
+        {
+          "inspected": {
+            "at": "a time",
+            "checkpoint": "before-update",
+            "completion": null,
+            "generation": "generation-7",
+            "operation": "an operation"
+          },
+          "record": [
+            "approved",
+            "applying"
+          ]
+        }
+      ]
+    }
+  ],
+  "contractVersion": 1,
+  "conversation": "sha256:52af0bb76844aaceb11267851d6273d9ffca873ec6585ed8589e233fb52da299",
+  "owners": "Ferox owns the request, the plan and the record of the operation. The provider owns what it sent: its plan, its progress and its claim.",
+  "provider": "a recording; no package was changed",
+  "ticket": "OSI-187",
+  "title": "Keep provider progress separate from transaction decisions"
+}

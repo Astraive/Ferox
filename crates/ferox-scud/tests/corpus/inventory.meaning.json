@@ -1,0 +1,14 @@
+{
+  "packages": {
+    "glibc": {
+      "architecture": "x86_64",
+      "version": "2:2.42+r17-1",
+      "reason": "dependency"
+    },
+    "nano": {
+      "architecture": "x86_64",
+      "version": "8.7-1",
+      "reason": "explicit"
+    }
+  }
+}

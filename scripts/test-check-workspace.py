@@ -43,6 +43,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def member(self, name: str, source: str, more: str = ""):
         directory = self.root / "crates" / name
+        shutil.rmtree(directory, ignore_errors=True)  # the real one, which can have come since
         (directory / "src").mkdir(parents=True)
         (directory / "Cargo.toml").write_text(MANIFEST.format(name=name) + more, encoding="utf-8")
         (directory / "src/lib.rs").write_text(source, encoding="utf-8")

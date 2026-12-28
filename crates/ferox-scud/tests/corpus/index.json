@@ -1,0 +1,52 @@
+{
+  "kind": "ferox-scud-corpus",
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/Astraive/Scud",
+    "revision": "33924f9d44457fc9696adfcf105ccfa0d924aed2",
+    "schema": "schemas/result-envelope.schema.json",
+    "schemaDigest": "sha256:8b900c9ff187a8a74e91d54d7792d726cbdff2fbe2df6db325e7e53ac0508e16"
+  },
+  "note": "Made-up results that follow Scud's schema at this revision. None was printed by a run of Scud.",
+  "vectors": [
+    {
+      "name": "inventory",
+      "command": [
+        "list"
+      ],
+      "wire": "sha256:a64c881f935f7c60968fdf0c622065177d6024ea5c190420f7adda5e8b738c6f",
+      "meaning": "sha256:81547fad0afaf4e6e3237df314f719fc5a5edb3c39ee8a5c373160339cd0b860",
+      "decision": "compare with the native records; install, remove and claim nothing"
+    },
+    {
+      "name": "dry-run",
+      "command": [
+        "install",
+        "--dry-run",
+        "jq"
+      ],
+      "wire": "sha256:29240227316e2d910a41972b889f8963bae0273551a7365ddfb7b8ecc57de60e",
+      "meaning": "sha256:eb255349415b35b4462b9febe6b890eade607529ea64816172277859f4e41acd",
+      "decision": "show it as one part of a host plan; it is no approval"
+    },
+    {
+      "name": "native-apply",
+      "command": [
+        "history"
+      ],
+      "wire": "sha256:3c5825ab98f74d094900d3eabdf6a4fd1dd4bdfb2234f9014040a6dd6bf299f2",
+      "meaning": "sha256:88964d21fa4fb9daec9aa89c1db69374ae0d876e55d4a51887ed62a8c9626463",
+      "decision": "look at the root before the operation of the host ends"
+    },
+    {
+      "name": "isolated-root",
+      "command": [
+        "env",
+        "list"
+      ],
+      "wire": "sha256:e1269945588566b76c6648520a580105a1f6a4b3a464c516c4b6bccd5b9beb0c",
+      "meaning": "sha256:7eb499e2ce8cbc98538bae13e27be407614d32fde31983b4a9597c68273478cf",
+      "decision": "show it as a root that Scud owns; the host plan does not change it"
+    }
+  ]
+}

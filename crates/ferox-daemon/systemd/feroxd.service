@@ -1,0 +1,33 @@
+[Unit]
+Description=Ferox: approved changes of this system
+Documentation=https://github.com/Astraive/Ferox/blob/main/docs/architecture/rust-workspace.md
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/feroxd
+Restart=on-failure
+# A stop waits for the operation that has begun. One that is cut off leaves its root frozen.
+TimeoutStopSec=30min
+
+# It only talks to local programs, and changes neither /usr nor /etc by itself. ProtectSystem=strict
+# would show it a read-only root, and `feroxctl status` would say so.
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

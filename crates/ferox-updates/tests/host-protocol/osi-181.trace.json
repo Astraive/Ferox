@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "role": "reference",
+      "situation": "The provider speaks the versions 1 to 3, and the host only 1.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "meaning": {
+            "agreed": {
+              "capabilities": [
+                "approval-by-plan-id",
+                "preview-writes-nothing",
+                "stable-plan-id"
+              ],
+              "provider": "scud",
+              "version": 1
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 1,
+              "to": 3
+            }
+          },
+          "record": []
+        },
+        {
+          "record": [],
+          "sent": {
+            "change": {
+              "kind": "install",
+              "package": "jq"
+            },
+            "message": "preview",
+            "plan": "sha256:2e6a441ea9a0890ae38fe399ecac84fae4c54d5c8bc261d56ba1af511e77ed56",
+            "request": "question-1",
+            "scope": {
+              "installation": "this-machine",
+              "root": "host"
+            },
+            "version": 1
+          }
+        }
+      ]
+    },
+    {
+      "role": "control",
+      "situation": "The provider speaks only the versions 2 and 3.",
+      "trace": [
+        {
+          "record": [],
+          "sent": {
+            "message": "hello",
+            "versions": {
+              "from": 1,
+              "to": 1
+            }
+          }
+        },
+        {
+          "held": "noProvider",
+          "record": [],
+          "says": "there is no provider to ask; what the host has recorded can still be read"
+        },
+        {
+          "meaning": {
+            "noSharedVersion": {
+              "ours": {
+                "from": 1,
+                "to": 1
+              },
+              "theirs": {
+                "from": 2,
+                "to": 3
+              }
+            }
+          },
+          "received": {
+            "capabilities": [
+              "approval-by-plan-id",
+              "preview-writes-nothing",
+              "stable-plan-id"
+            ],
+            "message": "hello",
+            "provider": "scud",
+            "versions": {
+              "from": 2,
+              "to": 3
+            }
+          },
+          "record": []
+        },
+        {
+          "held": {
+            "noSharedVersion": {
+              "ours": {
+                "from": 1,
+                "to": 1
+              },
+              "theirs": {
+                "from": 2,
+                "to": 3
+              }
+            }
+          },
+          "record": [],
+          "says": "the host speaks the versions Versions { from: 1, to: 1 } of the contract, and the provider Versions { from: 2, to: 3 }"
+        },
+        {
+          "held": {
+            "noSharedVersion": {
+              "ours": {
+                "from": 1,
+                "to": 1
+              },
+              "theirs": {
+                "from": 2,
+                "to": 3
+              }
+            }
+          },
+          "record": [],
+          "says": "the host speaks the versions Versions { from: 1, to: 1 } of the contract, and the provider Versions { from: 2, to: 3 }"
+        }
+      ]
+    }
+  ],
+  "contractVersion": 1,
+  "conversation": "sha256:db3a582a1ef3a1730002b6f4739e302e2a9e4e8a44e3755055fc5c0bf1ca16ed",
+  "owners": "Ferox owns the request, the plan and the record of the operation. The provider owns what it sent: its plan, its progress and its claim.",
+  "provider": "a recording; no package was changed",
+  "ticket": "OSI-181",
+  "title": "Negotiate a shared host coordination protocol"
+}
