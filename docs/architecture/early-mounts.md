@@ -49,7 +49,7 @@ python3 -B -m unittest tests/image/test_live_root_hook.py
 python3 -B tests/boot/early_mounts_test.py --iso build/image/ferox-0.1.0-alpha.1-x86_64.iso --firmware uefi --accel kvm --out results/early-mounts-uefi
 ```
 
-The guest test starts the ISO's kernel and initramfs directly. A fault comes from a second archive behind the initramfs, so the ISO stays as it is.
+The guest test starts the ISO's kernel and initramfs directly. A fault comes from a second archive behind the initramfs, so the ISO stays as it is. The observed receipts for [BIOS](../../tests/boot/observed/early-mounts-bios-receipts.json) and [UEFI](../../tests/boot/observed/early-mounts-uefi-receipts.json) name the ISO and the workflow run.
 
 ## Limits
 
