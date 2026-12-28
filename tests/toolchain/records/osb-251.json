@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "kind": "ferox-evidence-record",
+  "criterionId": "OSB-251",
+  "deliverable": "Ambient variation report",
+  "target": {
+    "id": "pinned-build-root",
+    "modality": "synthetic",
+    "configuration": "The tools of the pinned Arch snapshot in a chroot without network, on a hosted Linux runner; small samples, no image, virtual machine or hardware"
+  },
+  "procedure": {
+    "id": "tests/toolchain/cases/osb_251.py",
+    "revision": "303c8814ab75f91644e5a7dc1d657ffabad0013badd218f54f9d46ad880dd78e"
+  },
+  "cases": [
+    {
+      "id": "two-surroundings",
+      "role": "reference",
+      "situation": "Pack and write the same inputs under two clocks four years apart, in two time zones and languages, with one declared time.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {
+        "receipt-0.json": "791119b301a3d0e8866d15ac7e723cefcfaf10357b10e03bfe703a7dd5bfb7b6",
+        "receipt-1.json": "4b3825f6b0f7adacb544dffca00fd379f0582b85bc62052d32f4f3235ed6fac1"
+      },
+      "expected": "Compare the final images for exact equality.",
+      "required": {
+        "clocksSeen": [
+          "1800000000",
+          "1930000000"
+        ],
+        "sameBytes": true,
+        "verdict": "reproduced"
+      },
+      "observed": {
+        "clocksSeen": [
+          "1800000000",
+          "1930000000"
+        ],
+        "images": [
+          "1ca3a93332a85042956d6156e47db4dc88e3a320edca6ee864a6985245591c8d",
+          "1ca3a93332a85042956d6156e47db4dc88e3a320edca6ee864a6985245591c8d"
+        ],
+        "sameBytes": true,
+        "settings": [
+          {
+            "FEROX_TEST_CLOCK": "1800000000",
+            "LC_ALL": "C",
+            "TZ": "America/New_York"
+          },
+          {
+            "FEROX_TEST_CLOCK": "1930000000",
+            "LC_ALL": "tr_TR.UTF-8",
+            "TZ": "Asia/Tokyo"
+          }
+        ],
+        "verdict": "reproduced"
+      },
+      "verdict": "Pass"
+    },
+    {
+      "id": "clock-in-a-file",
+      "role": "contrasting",
+      "situation": "Let a hook of the build write the time of the builder's clock into one file.",
+      "inputs": {
+        "tests/toolchain/fixtures/small-medium/EFI/BOOT/BOOTx64.EFI": "65a87c6be03344d250af0da2d1e02199180c6e294ad575662859b6cb35270990",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/isolinux.bin": "2503d1489cb4f73a511086a4772d746dde8ef3c1a12f5cc3e1ae50a738bd7643",
+        "tests/toolchain/fixtures/small-medium/boot/syslinux/syslinux.cfg": "d1ea1c58bd56328399384c49f62c4b05408851a897b39351ea2b98a7b3455741",
+        "tests/toolchain/fixtures/small-medium/clock.c": "59e9ecd4b45d49653353899c6601aca592844a87849d1d91e0215d56097cd50a",
+        "tests/toolchain/fixtures/small-medium/loader/entries/01-small.conf": "b4da63c4e587f9b0e86f25609fa154dba8eb356b52376c1b330933f1ed666470",
+        "tests/toolchain/fixtures/small-medium/media-layout.json": "de7b4c3f49d4a57c170b34fcf51d895c03f5b9a52c0a175558d636698b51c1e0",
+        "tests/toolchain/fixtures/small-medium/profile/etc/hostname": "4c47b3e816fbe7d40cef9f665ba8f0be1ae68b5e8e7ed70f5b6bab7f70528e8f",
+        "tests/toolchain/fixtures/small-medium/profile/usr/bin/tool": "443825f6ca90a37acb3f11664cfbbdc8b59ecb247257631af664e9b9f1bc2eaf"
+      },
+      "outputs": {},
+      "expected": "Name the affected generated entry and field.",
+      "required": {
+        "entries": [
+          {
+            "fields": [
+              "digest"
+            ],
+            "path": "usr/lib/built-at",
+            "stage": "the fixture's hook"
+          }
+        ],
+        "firstLayer": "root-entry",
+        "verdict": "nondeterministic"
+      },
+      "observed": {
+        "entries": [
+          {
+            "fields": [
+              "digest"
+            ],
+            "path": "usr/lib/built-at",
+            "stage": "the fixture's hook"
+          }
+        ],
+        "firstLayer": "root-entry",
+        "verdict": "nondeterministic"
+      },
+      "verdict": "Pass"
+    }
+  ],
+  "limitations": [
+    "Small media with stand-ins for the kernel, the initramfs, the loaders and the packages, made with the packer and the writer of the real build. The image workflow compares two whole images with the same code.",
+    "The packer and the writer see another clock through a small library. In the image workflow, tests/image/check_isolation.sh sets the clock of the computer nine days ahead for a second build of the whole image, with another time zone and language."
+  ]
+}
