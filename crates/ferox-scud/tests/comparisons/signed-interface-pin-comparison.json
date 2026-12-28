@@ -1,0 +1,39 @@
+{
+  "comparison": "signed-interface-pin",
+  "control": {
+    "calls": [],
+    "decision": {
+      "compatible": {
+        "architecture": "x86_64",
+        "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
+        "policy": "test-1",
+        "surface": "inventory",
+        "validFrom": "2026-12-28T00:00:00Z",
+        "validUntil": "2026-12-29T00:00:00Z"
+      },
+      "grantsExecution": false,
+      "preview": "nobody looked at the surface preview of this pair"
+    },
+    "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
+    "manifest": "sha256:85f6114c33467c8815531b3260302fc028ad51e4f36b0d3ef80a851a6ae156ee",
+    "operation": "inventory",
+    "provider": {
+      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    }
+  },
+  "negative": {
+    "calls": [],
+    "decision": {
+      "refusal": "the description of the interface is another one than the pinned"
+    },
+    "declaration": "sha256:c96a6ea32414ead7e7a853d7a8c00878d5346e3c285824d3e63184865304fe1f",
+    "manifest": "sha256:85f6114c33467c8815531b3260302fc028ad51e4f36b0d3ef80a851a6ae156ee",
+    "operation": "inventory",
+    "provider": {
+      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "descriptor": "sha256:3632371b87b4b7c638720108b60822f0c8fa645c2482fb44baffe78012e85768"
+    }
+  },
+  "ticket": "BRG-010"
+}

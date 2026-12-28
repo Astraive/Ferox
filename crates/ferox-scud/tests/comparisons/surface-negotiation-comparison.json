@@ -1,0 +1,64 @@
+{
+  "comparison": "surface-negotiation",
+  "control": {
+    "calls": [
+      "--json list"
+    ],
+    "executionCalls": 0,
+    "holds": {
+      "discovery": [],
+      "inventory": [],
+      "isolatedRoots": [],
+      "nativeExecution": [],
+      "preview": [],
+      "recoveryReceipts": []
+    },
+    "operation": "every surface",
+    "provider": {
+      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    }
+  },
+  "negative": {
+    "calls": [
+      "--json install --dry-run jq"
+    ],
+    "executionCalls": 0,
+    "holds": {
+      "discovery": [],
+      "inventory": [
+        {
+          "name": "split-packages",
+          "reason": "unknownMandatory"
+        }
+      ],
+      "isolatedRoots": [],
+      "nativeExecution": [
+        {
+          "reason": "after",
+          "surface": "inventory"
+        }
+      ],
+      "preview": [],
+      "recoveryReceipts": [
+        {
+          "needed": {
+            "major": 1,
+            "minor": 0
+          },
+          "offered": {
+            "major": 2,
+            "minor": 0
+          },
+          "reason": "otherReceipt"
+        }
+      ]
+    },
+    "operation": "every surface",
+    "provider": {
+      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "descriptor": "sha256:be27d2b751d6d9a139a2b49a67fb443964a8b3ea55839d8ba95de88ece4f92d5"
+    }
+  },
+  "ticket": "BRG-012"
+}

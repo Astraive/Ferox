@@ -1,0 +1,73 @@
+{
+  "kind": "ferox-provider-interface",
+  "schemaVersion": 1,
+  "provider": "scud",
+  "surfaces": {
+    "discovery": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      }
+    },
+    "inventory": {
+      "version": {
+        "major": 1,
+        "minor": 2
+      },
+      "capabilities": [
+        "install-reasons",
+        "install-dates"
+      ]
+    },
+    "preview": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "preview-writes-nothing",
+        "stable-plan-id"
+      ]
+    },
+    "nativeExecution": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "approval-by-plan-id",
+        "repeatable-request",
+        "scoped-cancel"
+      ],
+      "receipt": {
+        "major": 1,
+        "minor": 0
+      }
+    },
+    "isolatedRoots": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "root-identity"
+      ]
+    },
+    "recoveryReceipts": {
+      "version": {
+        "major": 1,
+        "minor": 0
+      },
+      "capabilities": [
+        "observed-outcome"
+      ],
+      "receipt": {
+        "major": 1,
+        "minor": 0
+      }
+    }
+  },
+  "extensions": {
+    "madeUp": true
+  }
+}

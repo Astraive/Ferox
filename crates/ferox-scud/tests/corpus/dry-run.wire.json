@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "operation": "install",
+  "status": "success",
+  "target": {
+    "environmentId": "native",
+    "name": "Native packages",
+    "backend": "pacman",
+    "scope": "system",
+    "generation": null
+  },
+  "payload": {
+    "plan": {
+      "id": "1-0a1b2c3d-4e5f6071-8293a4b5-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "change": "install",
+      "package": "jq",
+      "target": {
+        "environmentId": "native",
+        "name": "Native packages",
+        "backend": "pacman",
+        "scope": "system",
+        "generation": null
+      },
+      "policy": {
+        "revision": 1,
+        "sources": [
+          "arch"
+        ]
+      },
+      "inputs": {
+        "authority": {
+          "pacman": "7.1.0"
+        },
+        "installed": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "packageLists": {
+          "extra": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        }
+      },
+      "nothingToDo": false,
+      "actions": [
+        {
+          "effect": "install",
+          "cause": {
+            "kind": "dependency"
+          },
+          "name": "oniguruma",
+          "arch": "x86_64",
+          "beforeVersionRaw": null,
+          "afterVersionRaw": "6.9.10-1",
+          "reason": "dependency",
+          "artifact": {
+            "sourceId": "arch",
+            "repository": "extra",
+            "fileName": "oniguruma-6.9.10-1-x86_64.pkg.tar.zst",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        },
+        {
+          "effect": "install",
+          "cause": {
+            "kind": "requested"
+          },
+          "name": "jq",
+          "arch": "x86_64",
+          "beforeVersionRaw": null,
+          "afterVersionRaw": "1.8.1-1",
+          "reason": "explicit",
+          "artifact": {
+            "sourceId": "arch",
+            "repository": "extra",
+            "fileName": "jq-1.8.1-1-x86_64.pkg.tar.zst",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      ],
+      "trust": [
+        {
+          "repository": "extra",
+          "checks": [
+            "PackageRequired",
+            "PackageTrustedOnly"
+          ],
+          "signatureRequired": true
+        }
+      ],
+      "blockers": [],
+      "requiresRoot": true,
+      "impact": {
+        "downloadBytes": 1000,
+        "cached": [],
+        "installedChangeRaw": "+1.20 MiB",
+        "services": null,
+        "restartRequired": null
+      },
+      "leftovers": null,
+      "synchronizes": false,
+      "remarks": []
+    },
+    "routing": null,
+    "requester": null,
+    "removal": null,
+    "recovery": {
+      "kind": "none",
+      "reason": "native-host"
+    }
+  },
+  "diagnostics": []
+}

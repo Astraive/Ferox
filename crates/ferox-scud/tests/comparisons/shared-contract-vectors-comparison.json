@@ -1,0 +1,87 @@
+{
+  "comparison": "shared-contract-vectors",
+  "control": {
+    "calls": [
+      "--json list",
+      "--json install --dry-run jq",
+      "--json history",
+      "--json env list"
+    ],
+    "corpus": "sha256:9687776e7be3612a65a009bf7829023c2fb92055f20a0c95fb44caa49e64706a",
+    "examples": [
+      {
+        "decision": "compare with the native records; install, remove and claim nothing",
+        "example": "inventory",
+        "meaning": {
+          "packages": {
+            "glibc": {
+              "architecture": "x86_64",
+              "reason": "dependency",
+              "version": "2:2.42+r17-1"
+            },
+            "nano": {
+              "architecture": "x86_64",
+              "reason": "explicit",
+              "version": "8.7-1"
+            }
+          }
+        }
+      },
+      {
+        "decision": "show it as one part of a host plan; it is no approval",
+        "example": "dry-run",
+        "meaning": {
+          "isBlocked": false,
+          "plan": "1-0a1b2c3d-4e5f6071-8293a4b5-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      {
+        "decision": "look at the root before the operation of the host ends",
+        "example": "native-apply",
+        "meaning": [
+          {
+            "operationId": "01-jq-example",
+            "outcome": {
+              "state": "succeeded"
+            },
+            "plan": {
+              "id": "1-0a1b2c3d-4e5f6071-8293a4b5-cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "target": {
+                "backend": "pacman",
+                "environmentId": "native",
+                "scope": "system"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "decision": "show it as a root that Scud owns; the host plan does not change it",
+        "example": "isolated-root",
+        "meaning": [
+          {
+            "environmentId": "01-ubuntu-example",
+            "scope": "user",
+            "state": "ready"
+          }
+        ]
+      }
+    ],
+    "provider": {
+      "artifact": "sha256:462c96bfc0629b5452a907772e0ef844cd43d491c85b6e7411dffa4104c83a2b",
+      "descriptor": "sha256:c0a4dac91f2f1c5db3b57d1f326992b1d1e061026368b0679fd306f92f72ab04"
+    },
+    "source": {
+      "repository": "https://github.com/Astraive/Scud",
+      "revision": "33924f9d44457fc9696adfcf105ccfa0d924aed2",
+      "schema": "schemas/result-envelope.schema.json",
+      "schemaDigest": "sha256:8b900c9ff187a8a74e91d54d7792d726cbdff2fbe2df6db325e7e53ac0508e16"
+    }
+  },
+  "negative": {
+    "calls": "none: the provider was not asked",
+    "operation": "the same",
+    "problem": "the example isolated-root.wire.json is not the one of the index"
+  },
+  "ticket": "BRG-009"
+}

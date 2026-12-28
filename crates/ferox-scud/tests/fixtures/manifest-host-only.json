@@ -1,0 +1,10 @@
+{
+  "kind": "ferox-compatibility-manifest",
+  "schemaVersion": 1,
+  "hostImage": "sha256:4a9ee9d0805f5d4585b5b29d2d10255b257e663b1ab15a9766e5c9c0d3d0cade",
+  "architecture": "x86_64",
+  "provider": null,
+  "surfaces": [],
+  "fixtureRevision": null,
+  "extensions": {}
+}

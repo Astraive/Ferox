@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "operation": "environment-list",
+  "status": "success",
+  "target": null,
+  "diagnostics": [],
+  "payload": {
+    "observed": [],
+    "storage": [],
+    "environments": [
+      {
+        "name": "ubuntu-24.04",
+        "state": "ready",
+        "environmentId": "01-ubuntu-example",
+        "scope": "user",
+        "ownerUid": 1000,
+        "current": 1,
+        "dataVolumes": [],
+        "generations": [
+          {
+            "generation": 1,
+            "state": "ready",
+            "requestId": "01-ubuntu-example",
+            "createdAt": "2026-12-15T10:18:02Z",
+            "distribution": "ubuntu",
+            "release": "24.04",
+            "arch": "x86_64",
+            "image": {
+              "origin": "docker.io/library/ubuntu",
+              "tag": "24.04",
+              "indexDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "manifestDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "repositories": [],
+            "backend": "apt",
+            "backendVersion": "2.8.3",
+            "root": "scud-ubuntu-example-1",
+            "guest": null,
+            "startingInventory": null,
+            "failure": null
+          }
+        ],
+        "checkpoints": []
+      }
+    ]
+  }
+}

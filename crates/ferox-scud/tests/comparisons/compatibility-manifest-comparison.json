@@ -1,0 +1,42 @@
+{
+  "comparison": "compatibility-manifest",
+  "control": {
+    "calls": "none: this only reads the documents",
+    "operation": "inventory",
+    "records": [
+      {
+        "digest": "sha256:6e7d675f87ca1d807ce2c80cb3ef6f5627d15b38ec20e871a3f73cfb66a5c152",
+        "hasProvider": false,
+        "inventory": {
+          "Err": {
+            "notInManifest": "inventory"
+          }
+        },
+        "openPins": [],
+        "record": "manifest-host-only",
+        "sameAsPython": true
+      },
+      {
+        "digest": "sha256:933e10309f71e0284d4a5317c4b22ace9aa3497915fce6f53419bcdc7330b6e2",
+        "hasProvider": true,
+        "inventory": {
+          "Ok": "scud"
+        },
+        "openPins": [],
+        "record": "manifest-with-provider",
+        "sameAsPython": true
+      }
+    ]
+  },
+  "negative": {
+    "calls": "none: this only reads the documents",
+    "displayVersion": "scud 1.0.0",
+    "openPins": [
+      "providerArtifact"
+    ],
+    "operation": "inventory",
+    "record": "manifest-without-artifact",
+    "refusal": "the manifest leaves open: [ProviderArtifact]"
+  },
+  "ticket": "BRG-008"
+}
