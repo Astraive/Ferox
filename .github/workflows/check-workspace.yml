@@ -55,7 +55,7 @@ jobs:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: sudo
         run: |
           cargo build --workspace --locked
-          cargo test --package ferox-daemon --locked -- --ignored --exact another_user_can_ask_and_change_nothing
+          cargo test --package ferox-daemon --locked -- --ignored --exact another_user_can_ask_and_change_nothing many_users_together_cannot_keep_root_out
           cargo test --package ferox-cli --test with_daemon --locked -- --ignored
 
       - name: Watch the calls of a status

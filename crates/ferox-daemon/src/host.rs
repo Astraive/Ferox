@@ -1,7 +1,7 @@
 use std::{
-    collections::{BTreeSet, VecDeque},
+    collections::BTreeSet,
     sync::{Mutex, MutexGuard, PoisonError, RwLock, RwLockWriteGuard},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use ferox_api::{ErrorCode, PackageChange, Refusal};
@@ -9,33 +9,33 @@ use ferox_core::{
     Actor, Approval, BeginError, Digest, Facts, Journal, JournalError, OperationId, Operations,
     Plan, Proposal, Record, Redacted, RootId, Status,
 };
-use ferox_security::{Host, Policy};
+use ferox_security::{Caller, Host, Policy};
 
-use crate::provider::{Provider, Providers, Seen};
+use crate::{
+    provider::{Provider, Providers, Seen},
+    waiting::{Full, Waiting},
+};
 
 /// How long an operation waits for the locks of others.
 const PATIENCE: Duration = Duration::from_secs(10);
-/// How many plans of one user wait for a yes. The oldest makes place for a new one.
-const WAITING_PER_USER: usize = 16;
-/// How many wait together.
-const WAITING: usize = 256;
 
 /// This system, with the providers of its roots.
 pub struct System {
     operations: Operations,
     providers: Providers,
-    /// Only in memory. After a restart everybody has to ask again.
-    waiting: Mutex<VecDeque<Plan>>,
+    policy: Policy,
+    waiting: Mutex<Waiting>,
     /// Read by everything that changes the system, written by the end of the daemon.
     changing: RwLock<()>,
 }
 
 impl System {
-    pub fn new(operations: Operations, providers: Providers) -> Self {
+    pub fn new(operations: Operations, providers: Providers, policy: Policy) -> Self {
         Self {
             operations,
             providers,
-            waiting: Mutex::new(VecDeque::new()),
+            policy,
+            waiting: Mutex::default(),
             changing: RwLock::new(()),
         }
     }
@@ -68,18 +68,8 @@ impl System {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn waiting(&self) -> MutexGuard<'_, VecDeque<Plan>> {
+    fn waiting(&self) -> MutexGuard<'_, Waiting> {
         self.waiting.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
-    /// Takes a plan out, so that nobody else can carry it out as well.
-    fn take(&self, plan: &Plan) -> Result<(), Refusal> {
-        let mut waiting = self.waiting();
-        let place = waiting.iter().position(|other| other == plan);
-        let taken = place.and_then(|place| waiting.remove(place));
-        taken.map(drop).ok_or_else(|| {
-            Refusal::new(ErrorCode::Stale, "somebody has just said yes to this plan")
-        })
     }
 
     fn provider(&self, root: &RootId) -> Result<&dyn Provider, Refusal> {
@@ -206,31 +196,27 @@ impl Host for System {
     }
 
     fn keep(&self, plan: &Plan) -> Result<(), Refusal> {
-        let mut waiting = self.waiting();
-        waiting.retain(|other| other != plan);
-        let requester = &plan.proposal().requester;
-        let is_own = |other: &Plan| other.proposal().requester == *requester;
-        if waiting.iter().filter(|other| is_own(other)).count() >= WAITING_PER_USER {
-            let oldest = waiting.iter().position(is_own);
-            oldest.and_then(|place| waiting.remove(place));
-        }
-        if waiting.len() >= WAITING {
-            let message = "too many plans are waiting for a yes; try again later";
-            return Err(Refusal::new(ErrorCode::Busy, message));
-        }
-        waiting.push_back(plan.clone());
-        Ok(())
+        let is_privileged = match plan.proposal().requester {
+            Actor::User { uid } => self.policy.is_administrator(Caller::new(uid)),
+            _ => false,
+        };
+        self.waiting()
+            .keep(plan.clone(), is_privileged, Instant::now())
+            .map_err(|Full| {
+                let message = "too many plans are waiting for a yes; try again later";
+                Refusal::new(ErrorCode::Busy, message)
+            })
     }
 
     fn waiting(&self, fingerprint: &Digest) -> Option<Plan> {
-        self.waiting()
-            .iter()
-            .find(|plan| plan.fingerprint() == fingerprint)
-            .cloned()
+        self.waiting().find(fingerprint, Instant::now())
     }
 
     fn carry_out(&self, plan: &Plan, approval: &Approval) -> Result<Record, Refusal> {
-        self.take(plan)?;
+        if !self.waiting().take(plan, Instant::now()) {
+            let message = "this plan does not wait any more; ask for a new one";
+            return Err(Refusal::new(ErrorCode::Stale, message));
+        }
         let record = self.work(plan, approval);
         say(approval.operation(), &record);
         // Nothing has begun, so the same plan can be said yes to again.

@@ -17,6 +17,7 @@ use signal_hook::{consts::SIGTERM, iterator::Signals};
 mod host;
 mod listener;
 mod provider;
+mod waiting;
 
 use host::System;
 use listener::Listener;
@@ -59,7 +60,8 @@ fn run(cli: Cli) -> io::Result<()> {
         providers.insert(Fixture::root(), Box::new(Fixture::new(directory)));
     }
     let operations = Operations::new(Journal::new(cli.records), cli.locks);
-    let system = Arc::new(System::new(operations, providers));
+    let policy = Policy::for_daemon_of(geteuid().as_raw());
+    let system = Arc::new(System::new(operations, providers, policy.clone()));
     // Before the socket, so that this process is told about a stop from its first caller on.
     let mut signals = Signals::new([SIGTERM])?;
     let listener = Listener::open(&cli.socket)?;
@@ -80,5 +82,5 @@ fn run(cli: Cli) -> io::Result<()> {
             process::exit(0);
         }
     });
-    listener.serve(&Policy::for_daemon_of(geteuid().as_raw()), &system)
+    listener.serve(&policy, &system)
 }

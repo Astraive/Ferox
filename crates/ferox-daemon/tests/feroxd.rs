@@ -468,6 +468,54 @@ fn only_one_daemon_serves_a_socket_and_it_takes_nothing_else_away() {
     assert_eq!(fs::read_to_string(&socket).unwrap(), "mine");
 }
 
+/// Another test of this file in a process of another user. It ends when it is let go.
+struct OtherUser(Child);
+
+impl OtherUser {
+    fn start(host: &Host, uid: u32, test: &str, told: &[(&str, &str)]) -> Self {
+        // The directory of the build can be closed to other users.
+        let program = host.path("test");
+        if !program.exists() {
+            fs::copy(env::current_exe().unwrap(), &program).unwrap();
+        }
+        let process = Command::new(program)
+            .args(["--exact", test, "--ignored", "--nocapture"])
+            .env("SOCKET", host.path("run/feroxd.sock"))
+            .envs(told.iter().copied())
+            .uid(uid)
+            .gid(uid)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        Self(process)
+    }
+
+    /// Waits for its line `ready`.
+    fn is_ready(&mut self) {
+        let mut said = Vec::new();
+        let stdout = self.0.stdout.as_mut().unwrap();
+        let mut byte = [0];
+        while !said.ends_with(b"ready\n") && stdout.read(&mut byte).unwrap() == 1 {
+            said.push(byte[0]);
+        }
+        let text = String::from_utf8_lossy(&said);
+        assert!(text.ends_with("ready\n"), "{text}");
+    }
+
+    fn let_go(mut self) {
+        drop(self.0.stdin.take());
+        let output = self.0.wait_with_output().unwrap();
+        let said = String::from_utf8_lossy(&output.stdout);
+        assert!(output.status.success(), "{said}");
+    }
+}
+
+fn wait_to_be_let_go() {
+    println!("ready");
+    std::io::stdin().read_line(&mut String::new()).unwrap();
+}
+
 /// What another user does. It runs in a process of that user, for the test below.
 #[test]
 #[ignore = "a process of its own for the test below"]
@@ -506,12 +554,11 @@ fn as_another_user() {
     drop(more);
     until("a place is free again", || connect().is_ok());
     // Nor is one that is held open in the way of root.
-    println!("ready");
     let mut held: Vec<_> = (0..7)
         .map(|_| UnixStream::connect(&socket).unwrap())
         .collect();
     held[0].write_all(&[0, 0]).unwrap();
-    std::io::stdin().read_line(&mut String::new()).unwrap();
+    wait_to_be_let_go();
 }
 
 #[test]
@@ -525,34 +572,14 @@ fn another_user_can_ask_and_change_nothing() {
     let operation = client.approve(yes(&plan)).unwrap().entry.operation;
     let waiting = client.preview_packages(install(&["nano"])).unwrap();
 
-    // The directory of the build can be closed to other users.
-    let program = host.path("test");
-    fs::copy(env::current_exe().unwrap(), &program).unwrap();
-    let mut other = Command::new(program)
-        .args(["--exact", "as_another_user", "--ignored", "--nocapture"])
-        .env("SOCKET", &daemon.socket)
-        .env("FINGERPRINT", waiting.fingerprint().as_str())
-        .env("OPERATION", operation.as_str())
-        .uid(65534)
-        .gid(65534)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let mut said = Vec::new();
-    let mut stdout = other.stdout.take().unwrap();
-    let mut byte = [0];
-    while !said.ends_with(b"ready\n") && stdout.read(&mut byte).unwrap() == 1 {
-        said.push(byte[0]);
-    }
-    assert!(
-        said.ends_with(b"ready\n"),
-        "{}",
-        String::from_utf8_lossy(&said)
-    );
+    let told = [
+        ("FINGERPRINT", waiting.fingerprint().as_str()),
+        ("OPERATION", operation.as_str()),
+    ];
+    let mut other = OtherUser::start(&host, 65534, "as_another_user", &told);
+    other.is_ready();
     assert!(daemon.connect().status().is_ok());
-    drop(other.stdin.take());
-    assert!(other.wait().unwrap().success());
+    other.let_go();
     assert_eq!(
         (host.installed(), host.records()),
         (vec!["oniguruma@1".to_owned()], 1)
@@ -562,4 +589,82 @@ fn another_user_can_ask_and_change_nothing() {
         client.approve(yes(&waiting)).unwrap().entry.stage,
         Stage::Committed
     );
+}
+
+/// How many plans of one user wait, and how many of all.
+const PLANS: (usize, usize) = (16, 256);
+/// How many connections one user has, and how many all ordinary users have.
+const CONNECTIONS: (usize, usize) = (8, 64);
+
+/// What each of many users does, for the test below.
+#[test]
+#[ignore = "a process of its own for the test below"]
+fn as_one_of_many_users() {
+    let socket = env::var_os("SOCKET").unwrap();
+    let connect = || Client::connect(Stream(UnixStream::connect(&socket).unwrap()));
+    let preview = |number: usize| {
+        let mut client = connect().unwrap();
+        client.preview_packages(install(&[&format!("package-{number}")]))
+    };
+    let _held: Vec<_> = match env::var("DOES").unwrap().as_str() {
+        "asks for many plans" => {
+            for number in 0..PLANS.0 {
+                preview(number).unwrap();
+            }
+            vec![]
+        }
+        "finds no place for a plan" => {
+            assert_eq!(refusal(preview(0)), ErrorCode::Busy);
+            vec![]
+        }
+        "holds connections" => {
+            let held = (0..CONNECTIONS.0).map(|_| connect().unwrap()).collect();
+            assert_eq!(refusal(connect().map(drop)), ErrorCode::Busy);
+            held
+        }
+        "finds no connection" => {
+            assert_eq!(refusal(connect().map(drop)), ErrorCode::Busy);
+            vec![]
+        }
+        other => panic!("{other}"),
+    };
+    wait_to_be_let_go();
+}
+
+#[test]
+#[ignore = "needs root, to become other users"]
+fn many_users_together_cannot_keep_root_out() {
+    assert!(geteuid().is_root(), "this test has to run as root");
+    let host = Host::new();
+    for number in 0..PLANS.0 {
+        let package = format!("package-{number}@1");
+        fs::write(host.path("fixture/available").join(package), "").unwrap();
+    }
+    let daemon = host.start();
+    let does = |uid: usize, what| {
+        let uid = u32::try_from(3000 + uid).unwrap();
+        let mut user = OtherUser::start(&host, uid, "as_one_of_many_users", &[("DOES", what)]);
+        user.is_ready();
+        user
+    };
+
+    // Their plans stay when they are gone.
+    let users = PLANS.1 / PLANS.0;
+    for user in 0..users {
+        does(user, "asks for many plans").let_go();
+    }
+    does(users, "finds no place for a plan").let_go();
+    let count = CONNECTIONS.1 / CONNECTIONS.0;
+    let holding: Vec<_> = (0..count)
+        .map(|user| does(user, "holds connections"))
+        .collect();
+    does(count, "finds no connection").let_go();
+    let mut client = daemon.connect();
+    let plan = client.preview_packages(install(&["jq"])).unwrap();
+    let done = client.approve(yes(&plan)).unwrap();
+    assert_eq!(done.entry.stage, Stage::Committed);
+    assert_eq!(host.installed(), ["jq@1"]);
+    for user in holding {
+        user.let_go();
+    }
 }
