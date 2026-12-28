@@ -38,7 +38,7 @@ It also makes an index: the digest of every file that a start reads. Directly be
 
 `check-image.py iso` then follows each firmware to what it would start, and compares that with [boot-routes.json](../../image/boot-routes.json). The build stops when
 
-- a loader setting or a kernel parameter is not in that map. A parameter has to be the same for every firmware; a setting that only one loader has is listed with its reason;
+- a loader setting or a kernel parameter is not in that map. Every line of a loader's configuration counts, also one after or inside an entry. A parameter has to be the same for every firmware; a setting that only one loader has is listed with its reason;
 - the medium or its EFI partition holds a second packed root. It names the root, its digest and the entries that lead to it, also when the content is the same;
 - the EFI partition has no loader under the one name that UEFI looks for on a medium it has never seen. A loader elsewhere starts only on a computer with a saved boot variable for it; or
 - the same file on a USB drive would not start. For BIOS, the first sector has to hold the packaged boot code and the place of `isolinux.bin`. For UEFI, the partition table has to lead to the same loader as the boot catalog.

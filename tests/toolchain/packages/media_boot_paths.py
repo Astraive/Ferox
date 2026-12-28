@@ -664,6 +664,25 @@ def stale_parameters(work):
     return {"refused": sorted(found, key=lambda item: item["path"], reverse=True)}
 
 
+@delta.contrasting("Leave the approved lines as they are, and add others: a longer wait and more kernel parameters after the BIOS entry, "
+                   "an editor for the UEFI loader and a device tree for its entry.",
+                   expected="Flag every line, also where the loader reads it after or inside an entry.",
+                   require={"refused": one("unapproved-option", "/entries/01-ferox.conf", UEFI, "devicetree /other.dtb")
+                            + one("unapproved-option", "/loader", BIOS, "SYSAPPEND 0x3ffff")
+                            + one("unapproved-option", "/loader", BIOS, "TIMEOUT 30", "TIMEOUT 9000")
+                            + one("unapproved-option", "/loader", UEFI, "editor yes")}, inputs=INPUTS)
+def late_lines(work):
+    def add(*lines):
+        def change(folder):
+            for name, line in lines:
+                (folder / name).write_text((folder / name).read_text().rstrip("\n") + f"\n{line}\n")
+        return change
+    found = told(work, lambda disc: (disc / "boot/syslinux/syslinux.cfg").write_text(
+        filled(work, "syslinux.cfg", IDENTITY).rstrip("\n") + "\nSYSAPPEND 0x3ffff\nTIMEOUT 9000\n"),
+        add(("loader/loader.conf", "editor yes"), ("loader/entries/01-ferox.conf", "devicetree /other.dtb")))
+    return {"refused": sorted(found, key=lambda item: (item["path"], item["subject"], item["related"]))}
+
+
 single = ticket("OSB-242", "Common payload cardinality report", MEDIUM, STATIC)
 
 
