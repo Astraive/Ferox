@@ -18,12 +18,19 @@ if [[ ! ${last[1]} =~ ^live-root\ [0-9a-f]+\.([0-9]+)\ handover:\  ]]; then
     exit 1
 fi
 attempt="${BASH_REMATCH[1]}" lost=""
+# The kernel may give the number of a lost mount to the next one. But it lists mounts in the order in which they were made, and
+# the four are older than the root.
 for row in ${last[0]#*mounts: at the switch: }; do
-    number="$(awk -v place="${row%=*}" '$5 == place { printf "%s%s", sep, $1; sep="," }' /proc/self/mountinfo)"
-    [[ $number == "${row#*=}" ]] || lost+="${lost:+ }${row%=*}"
+    number="$(awk -v place="${row%=*}" '$5 == "/" { late="-late" } $5 == place { printf "%s%s%s", sep, $1, late; sep="," }' \
+        /proc/self/mountinfo)"
+    case "$number" in
+        "${row#*=}") ;;
+        '') lost+="${lost:+, }${row%=*} is not there" ;;
+        *) lost+="${lost:+, }$program mounted ${row%=*} again, before any service" ;;
+    esac
 done
 if [[ $lost ]]; then
-    say "$attempt" "mounts: lost at the switch, and mounted again by $program as its first action: $lost"
+    say "$attempt" "mounts: lost at the switch: $lost"
 else
     say "$attempt" "mounts: the same after the switch"
 fi

@@ -127,8 +127,9 @@ def ready_mounts(cases):
         with lab.start("next", iso=lab.iso) as vm:
             cases.log_in(vm)
             again = {"boot": cases.ask(vm, "cat /proc/sys/kernel/random/boot_id"),
-                     "found": cases.ask(vm, f"sudo grep -rls {marker} /run; ls /run/ferox-marker /run/initramfs/ferox-marker "
-                                            "2>/dev/null").split(),
+                     # Not in the log, which has this very command.
+                     "found": cases.ask(vm, f"sudo grep -rls --exclude-dir=log {marker} /run; ls /run/ferox-marker "
+                                            "/run/initramfs/ferox-marker 2>/dev/null").split(),
                      "firstLine": record(cases.ask(vm, f"cat {RECORD}"))[0]}
         case("OSB-156/one-boot-only", "The marker is readable for that boot only.",
              {"readBack": [marker, marker], "nextStart": [], "otherBoot": True, "firstLine": READY},
@@ -138,7 +139,7 @@ def ready_mounts(cases):
         numbers = {place: [row[2] for row in table if row[0] == place] for table in (before,) for place in MOUNTS}
         case("OSB-157/same-mounts", "Each required consumer retains one usable mount.",
              {"before": ONCE, "after": ONCE, "sameMounts": True, "said": "mounts: the same after the switch",
-              "consumers": {"/proc": "cat", "/sys": device, "/dev": "written", "/run": f"{len(lines)}\n1"}},
+              "consumers": {"/proc": "cat", "/sys": device, "/dev": "reached\nwritten", "/run": f"{len(lines)}\n1"}},
              {"before": kernel_rows(before), "after": kernel_rows(after), "numbers": numbers, "consumers": consumers,
               "sameMounts": numbers == {place: [row[2] for row in after if row[0] == place] for place in MOUNTS},
               "said": having(lines, "mounts: the same"), "atTheSwitch": having(lines, "mounts: at the switch")},
@@ -152,10 +153,12 @@ def ready_mounts(cases):
                 ("earlier-record", {}, f"{RECORD} of another start")):
             with lab.start(name, **lab.faulty(f"cp -a {EARLIER}/. /run/", files | more)) as vm:
                 seen = lab.stopped(vm)
+            own = seen["record"][len(record(kept)):]  # the lines before are of the start before
+            seen |= {"record": own, "handovers": count(own, "handover")}
             case(f"OSB-156/{name}", "Detect nonvolatile state before accepting a clean session.",
                  {"stop": "mounts: earlier-state", "entries": 0, **NOTHING,
                   "reason": f"STOP at mounts: earlier-state: /run has to be empty at a start, and it has {says}"},
-                 {**seen, "entries": count(seen["record"], "entry"), "reason": having(seen["record"], "STOP")}, FAULT,
+                 {**seen, "entries": count(own, "entry"), "reason": having(own, "STOP")}, FAULT,
                  "Give a start the runtime directory of the start before it" + (", with its marker." if more else "."))
 
 
@@ -221,7 +224,7 @@ def lost_at_the_switch(cases):
     """The program that switches to the root forgets one mount."""
     with MountLab(cases) as lab:
         for place, says in (
-                ("/sys", "mounts: lost at the switch, and mounted again by systemd as its first action: /sys"),
+                ("/sys", "mounts: lost at the switch: systemd mounted /sys again, before any service"),
                 ("/run", "STOP at started: lost-record: /run is not the one of the initramfs. This service is the first that needs it")):
             with lab.start(f"lost{place.replace('/', '-')}", "break=postmount", iso=lab.iso) as vm:
                 lab.shell(vm)
@@ -230,15 +233,17 @@ def lost_at_the_switch(cases):
                 lab.leave(vm)
                 cases.log_in(vm)
                 after = lab.table(vm, lambda command: cases.ask(vm, command))
-                told = [line for line in record(vm.text()) if "at the switch, and" in line or line.startswith("STOP at started")]
+                told = [line for line in record(vm.text()) if "lost at the switch" in line or line.startswith("STOP at started")]
                 unit = cases.ask(vm, "systemctl show -P ActiveState ferox-live-started.service")
-            numbers = [{row[0]: row[2] for row in table if row[0] in MOUNTS} for table in (before, after)]
+            # A number can be used again, but a mount of the initramfs is always listed before the root.
+            root = [row[0] for row in after].index("/")
+            kept = [row[0] for row in after[:root] if row[0] in MOUNTS and row in before]
             cases.case(f"OSB-157/lost{place.replace('/', '-')}", f"Let the switch to the root drop {place}.",
                        expected="Identify the first affected final-root action.", limits=STAND_IN,
                        require={"told": [says], "otherMount": [place], "after": ONCE, "witnessUnchanged": True,
                                 "service": "failed" if place == "/run" else "active"},
                        observed={"told": told, "after": kernel_rows(after), "service": unit, **lab.unchanged(),
-                                 "otherMount": [name for name in MOUNTS if numbers[0].get(name) != numbers[1].get(name)]})
+                                 "otherMount": [name for name in MOUNTS if name not in kept]})
 
 
 def repeated_setup(cases):

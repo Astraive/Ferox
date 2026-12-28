@@ -30,12 +30,12 @@ After a stop there is a shell. `exit` mounts what is missing, never over somethi
 
 ## Across the switch to the root
 
-The switch moves the four mounts to the new root, and the kernel keeps the number of each. The hook writes the numbers down as its last act but one, and the [first Ferox service](../../image/profile/airootfs/usr/lib/ferox/live-started) of the root compares them:
+The switch moves the four mounts to the new root, and the kernel keeps the number of each. The hook writes the numbers down as its last act but one, and the [first Ferox service](../../image/profile/airootfs/usr/lib/ferox/live-started) of the root compares them. A number alone would not do, since the kernel may give it to the next mount. So the service also looks whether each of the four is still listed before the root, which was mounted after them:
 
 | Line | Meaning |
 | --- | --- |
 | `mounts: the same after the switch` | Nothing was lost. |
-| `mounts: lost at the switch, and mounted again by systemd as its first action: /sys` | systemd mounts what it does not find, before it starts any service. The system goes on. |
+| `mounts: lost at the switch: systemd mounted /sys again, before any service` | The first program of the root was the first that needed it. The system goes on. |
 | `STOP at started: lost-record: ...` | `/run` was lost, with everything that the initramfs had written. The service is the first that needs it. It fails, and the login still comes. |
 
 ## After a stop of the search
