@@ -95,7 +95,7 @@ def inventory(cases):
     out = cases.args.out / "images"
     shutil.rmtree(out, ignore_errors=True)
     program = program_disk(out)
-    images = {name: empty(out / f"{name}.img") for name in ("free", "large-blocks", "one", "two", "nested", "swap")}
+    images = {name: empty(out / f"{name}.img") for name in ("free", "large-blocks", "one", "swap", "two", "nested")}
     kinds = {"free": "virtio", "large-blocks": "nvme", "one": "sata", "two": "usb", "nested": "virtio", "swap": "sata"}
     disks = [Disk(program)] + [Disk(image, kinds[name], 4096 if name == "large-blocks" else 512) for name, image in images.items()]
     cases.disks = "disks " + ", ".join(f"{name} ({kind})" for name, kind in kinds.items())
