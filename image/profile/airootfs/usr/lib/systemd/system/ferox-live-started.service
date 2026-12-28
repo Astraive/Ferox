@@ -2,7 +2,6 @@
 [Unit]
 Description=Say that the live root has started
 DefaultDependencies=no
-ConditionPathExists=/run/initramfs/live-root
 
 [Service]
 Type=oneshot

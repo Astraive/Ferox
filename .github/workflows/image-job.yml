@@ -221,6 +221,18 @@ jobs:
           python3 -B tests/boot/live_root_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
             --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/live-root-uefi"
 
+      - name: Early mounts test, BIOS
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/early_mounts_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware bios --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/early-mounts-bios"
+
+      - name: Early mounts test, UEFI
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 -B tests/boot/early_mounts_test.py --iso "$RUNNER_TEMP/image/ferox-$VERSION-x86_64.iso" \
+            --firmware uefi --accel "${{ steps.accelerator.outputs.accel }}" --out "$RUNNER_TEMP/results/early-mounts-uefi"
+
       - name: Integration test, BIOS
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
@@ -278,7 +290,7 @@ jobs:
               detail = (f"{build['image']['sizeBytes'] / 2**20:.0f} MiB, {build['packageLock']['packages']} packages, "
                         f"linux {build['kernel']}, sha256 {build['image']['sha256']}")
           print(f"| Build | {os.environ['BUILD'] or 'not reached'} | {cell(detail)} |")
-          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "session-bios", "session-uefi",
+          for name in ("live-root", "boot-bios", "boot-uefi", "early-boot-files", "early-boot-vm", "live-root-bios", "live-root-uefi", "early-mounts-bios", "early-mounts-uefi", "session-bios", "session-uefi",
                        "baseline-bios", "baseline-uefi", "integration-bios", "integration-uefi",
                        "state-bios", "state-uefi", "payload-bios", "payload-uefi", "terminal-bios", "terminal-uefi", "install-bios", "install-uefi"):
               found = sorted((temp / "results" / name).glob("*receipt.json"))
