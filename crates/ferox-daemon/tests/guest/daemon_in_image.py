@@ -53,21 +53,29 @@ def without_free_space(cases, vm, options: str = "") -> dict:
     return status
 
 
+# What the daemon itself has open and listens on, and what is open in its network. It has a network of its own, so the
+# lists of the live system do not show it.
+LISTENS = r"""for link in /proc/$1/fd/*; do
+  node=$(readlink "$link" | sed -n 's/^socket:\[\(.*\)\]$/\1/p')
+  awk -v node="${node:-none}" '$7 == node && $4 == "00010000" { print $8 }' /proc/$1/net/unix
+done"""
+NETWORK = "cat /proc/$1/net/tcp /proc/$1/net/tcp6 /proc/$1/net/udp /proc/$1/net/udp6 | grep -vc local_address"
+
+
 def service(cases, vm):
-    listeners = "sudo -n ss -Htuln | wc -l"
-    before = cases.ask(vm, listeners)
     alone = without_free_space(cases, vm)
     started, said = cases.run(vm, "systemd-analyze verify /etc/systemd/system/feroxd.service && sudo -n systemctl start feroxd")
+    pid = cases.ask(vm, "systemctl show --value --property MainPID feroxd")
     cases.case("CORE-014/service", "Start the unit, and ask for the status as the user live, with the daemon and without it.",
-               expected="systemd says that it is ready, it listens on one Unix socket and on no network address, and both "
+               expected="systemd says that it is ready, it listens on one Unix socket and has no network socket, and both "
                         "statuses are the same but for the free space.",
                require={"start": [0, ""], "state": "active", "socket": "666 root /run/ferox/feroxd.sock", "sameStatus": True,
-                        "newNetworkListeners": 0, "sockets": "1"},
+                        "listens": "/run/ferox/feroxd.sock", "networkSockets": "0"},
                observed={"start": [started, said], "state": cases.ask(vm, "systemctl is-active feroxd"),
                          "socket": cases.ask(vm, "stat -c '%a %U %n' /run/ferox/feroxd.sock"),
                          "sameStatus": without_free_space(cases, vm) == alone,
-                         "newNetworkListeners": int(cases.ask(vm, listeners)) - int(before),
-                         "sockets": cases.ask(vm, "sudo -n ss -Hlxp | grep -c '\"feroxd\"'")},
+                         "listens": cases.ask(vm, f"sudo -n sh {MOUNT}/listens {pid}"),
+                         "networkSockets": cases.ask(vm, f"sudo -n sh {MOUNT}/network {pid}")},
                limits=LIMITS)
 
 
@@ -146,6 +154,8 @@ def live(cases):
         tree.mkdir()
         for file in (Path(os.environ["PROGRAMS"], "feroxctl"), Path(os.environ["PROGRAMS"], "feroxd"), UNIT):
             shutil.copy(file, tree)
+        (tree / "listens").write_text(LISTENS + "\n", encoding="utf-8")
+        (tree / "network").write_text(NETWORK + "\n", encoding="utf-8")
         subprocess.run(["mkfs.ext4", "-q", "-L", VOLUME, "-d", tree, volume, "128M"], check=True)
         with cases.boot("feroxd", disks=(volume,)) as vm:
             set_up(cases, vm)
