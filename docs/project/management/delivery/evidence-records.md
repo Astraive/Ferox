@@ -35,7 +35,7 @@ A record is not a [receipt](verification-receipts.md). It has no time and no com
 
 ### Tickets of one work package
 
-Tickets that share code and fixtures can share one file, `tests/evidence/packages/PACKAGE.py`. It has one `Ticket` object for each, with its own cases, and lists them in `tickets = (...)`. The record is `PACKAGE.json` beside it. Everything else here applies to it too.
+Tickets that share code and fixtures can share one file, `tests/evidence/packages/PACKAGE.py`. It has one `Ticket` object for each, with its own cases, and lists them in `tickets = (...)`. The record is `PACKAGE.json` beside it. Everything else here applies to it too. Packages that need the pinned Arch tools are in `tests/toolchain/packages/`, such as [media_boot_paths.py](../../../../tests/toolchain/packages/media_boot_paths.py).
 
 ## How it works
 

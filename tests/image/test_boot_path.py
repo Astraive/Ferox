@@ -1,5 +1,6 @@
 """Read synthetic PE metadata, without creating an image or running a loader."""
 from pathlib import Path
+import json
 import struct
 import sys
 import unittest
@@ -124,6 +125,34 @@ class FirmwareIdentityTest(unittest.TestCase):
     def test_unknown_machine_remains_distinct_from_a_supported_target(self):
         self.assertEqual(boot_path.identify(header(0x1234)), ("uefi", "machine 0x1234"))
         self.assert_refused(header(0x1234), "machine 0x1234", "uefi")
+
+
+class RoutePolicyTest(unittest.TestCase):
+    """image/boot-routes.json, and what happens to a copy with a mistake."""
+
+    def setUp(self):
+        self.policy = json.loads((ROOT / "image/boot-routes.json").read_bytes())
+
+    def refused(self):
+        with self.assertRaises(Refusal) as caught:
+            boot_path.read_policy(json.dumps(self.policy).encode())
+        return [(item.code, item.path) for item in caught.exception.diagnostics]
+
+    def test_the_map_names_the_included_rows(self):
+        included = {row.id for row in targets.decode((ROOT / "image/targets.json").read_bytes()).rows
+                    if row.decision.status == "included"}
+        self.assertEqual(set(boot_path.read_policy(json.dumps(self.policy).encode())["only"]), included)
+
+    def test_a_setting_without_a_reason_or_with_one_text_is_refused(self):
+        del self.policy["shared"]["console"]["reason"]
+        self.policy["only"]["x86_64-uefi"]["timeout"]["values"] = "3"
+        self.policy["transports"]["network"]["status"] = "maybe"
+        self.assertEqual(self.refused(), [("unknown-value", "/transports/network/status"), ("missing-field", "/shared/console/reason"),
+                                          ("wrong-type", "/only/x86_64-uefi/timeout/values")])
+
+    def test_another_version_is_refused(self):
+        self.policy["schemaVersion"] = 2
+        self.assertEqual(self.refused(), [("unknown-kind", "/kind")])
 
 
 if __name__ == "__main__":
