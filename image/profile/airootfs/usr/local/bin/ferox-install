@@ -352,6 +352,13 @@ plan_sysfs_binding() {
     say "$path"
 }
 
+# Use the same native positive partition-number bound for lsblk's reported
+# number and the kernel fallback. Check canonical length before arithmetic.
+plan_partition_number() {
+    local number=$1
+    [[ "$number" =~ ^[1-9][0-9]{0,9}$ ]] && ((number <= 2147483647))
+}
+
 # PARTN may be absent from udev/blkid even if lsblk sees the partition. The read-only
 # kernel partition attribute is the actual number; a real partition is an immediate
 # child of its disk in the device tree. Recheck both bindings and the number.
@@ -366,7 +373,7 @@ plan_kernel_partition() {
         die "the kernel's partition is not a direct child of the selected disk ($node $devno)"
     partn=$(cat -- "$child/partition" 2>/dev/null) ||
         die "cannot read the kernel's partition number for the plan ($node $devno)"
-    if ! [[ "$partn" =~ ^[1-9][0-9]{0,9}$ ]] || ((partn > 2147483647)); then
+    if ! plan_partition_number "$partn"; then
         die "the kernel's partition number is not valid for the plan ($node $devno)"
     fi
     if ! root_again=$(plan_sysfs_binding "$selected" "$selected_no") ||
@@ -412,9 +419,11 @@ plan_disk_and_partitions() {
                 -z "$partn$parent" ]] || die "the plan's selected device is not a whole disk ($node $type $devno)"
             whole=$node whole_no=$devno
         else
-            [[ "$type" == part && ( -z "$parent" || "$parent" == "$selected" ) &&
-                ( -z "$partn" || "$partn" =~ ^[1-9][0-9]*$ ) ]] ||
+            [[ "$type" == part && ( -z "$parent" || "$parent" == "$selected" ) ]] ||
                 die "cannot identify a partition of the selected disk in the plan ($node $type $devno)"
+            if [[ -n "$partn" ]] && ! plan_partition_number "$partn"; then
+                die "the reported partition number is not valid for the plan ($node $devno)"
+            fi
             partition_nodes+=("$node")
             devnos[$node]=$devno partns[$node]=$partn parents[$node]=$parent
         fi
